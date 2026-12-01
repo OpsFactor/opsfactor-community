@@ -487,6 +487,7 @@ public class SupplyPlanFacade {
 
         Long supplyPlanId = validaConfiguredViewSelectionSupplyPlanningBookCommunity(
                 configuredViewSelectionDTO);
+        Long referencePlanId = resolveSupplyReferencePlanId(configuredViewSelectionDTO.referencePlanId, supplyPlanId);
 
         CadastroEParametrosProjection cadastroEParametrosProjection = cadastroEParametrosProjectionFactory.getParametrosProjectionCompletoDeCache();
 
@@ -505,6 +506,14 @@ public class SupplyPlanFacade {
                 configuredViewSelectionDTO);
 
         SupplyPlan supplyPlan = supplyPlanRepository.findById(supplyPlanId).get();
+        if (referencePlanId != null) {
+            SupplyPlan referencePlan = supplyPlanRepository.findById(referencePlanId)
+                    .orElseThrow(() -> new IllegalArgumentException(
+                            "Supply reference plan " + referencePlanId + " not found"));
+            return planningBookService.getPlanningBookDTO(
+                    keyFigureProjectionFactory.getKeyFigureProjectionDeSupplyPlanComReferencia(
+                            supplyPlan, referencePlan, location, configuredViewProjection));
+        }
 
         KeyFigureProjection keyFigureProjection = keyFigureProjectionFactory.getKeyFigureProjectionDeSupplyPlan(
                 supplyPlan,
@@ -513,6 +522,36 @@ public class SupplyPlanFacade {
                 true);
 
         return planningBookService.getPlanningBookDTO(keyFigureProjection);
+
+    }
+
+    /** Habilitação por edição, restrita à abertura do Planning Book. */
+    protected boolean supportsSupplyReferencePlan() {
+
+        return false;
+
+    }
+
+    /** Resolve o identificador opcional antes da leitura de dados da grade. */
+    private Long resolveSupplyReferencePlanId(String requestedReference, Long mainPlanId) {
+
+        if (requestedReference == null) {
+            return null;
+        }
+        if (!supportsSupplyReferencePlan()) {
+            throw new RequiresEnterpriseVersionException("Supply Planning reference plan");
+        }
+
+        Long referencePlanId;
+        try {
+            referencePlanId = Long.valueOf(requestedReference);
+        } catch (NumberFormatException exception) {
+            throw new IllegalArgumentException("Supply reference plan id must be numeric", exception);
+        }
+        if (mainPlanId.equals(referencePlanId)) {
+            throw new IllegalArgumentException("Supply reference plan must differ from the main plan");
+        }
+        return referencePlanId;
 
     }
 

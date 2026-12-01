@@ -19,6 +19,7 @@ import com.opsfactor.community.capability.planningbook.facade.dto.KeyFigureDTOAb
 import com.opsfactor.community.capability.planningbook.facade.dto.PlanningBookDTO;
 import com.opsfactor.community.capability.planningbook.keyfigure.domain.EditMode;
 import com.opsfactor.community.capability.planningbook.keyfigure.domain.KeyFigureInterface;
+import com.opsfactor.community.capability.planningbook.keyfigure.domain.SupplyReferenceKeyFigure;
 import com.opsfactor.community.capability.planningbook.keyfigure.domain.KeyFigureStandard;
 import com.opsfactor.community.capability.planningbook.keyfigure.domain.KeyFigureStandardEnum;
 import com.opsfactor.community.capability.planningbook.keyfigure.domain.dfudata.DFUDataKeyFigureAbstract;
@@ -330,6 +331,10 @@ public class PlanningBookService {
             keyFigureDTO.importaUnavailableReasons(
                     keyFigureProjection.getCalendario(),
                     keyFigureProjection.getUnavailableReasons(keyFigure, material, location));
+            if (keyFigure instanceof SupplyReferenceKeyFigure reference) {
+                keyFigureDTO.importaUnavailableReasons(
+                        keyFigureProjection.getCalendario(), reference.unavailablePeriods());
+            }
             groupDTO.keyFigures.add(keyFigureDTO);
         }
 

@@ -289,6 +289,25 @@ public class KeyFigureProjectionFactory {
 
     }
 
+    /**
+     * Materializa as duas fotografias pelo caminho normal do Supply Planning Book.
+     * A referência usa o mesmo escopo e a mesma UOM e acrescenta somente séries de leitura.
+     */
+    public KeyFigureProjection getKeyFigureProjectionDeSupplyPlanComReferencia(
+            SupplyPlan supplyPlan,
+            SupplyPlan referencePlan,
+            Location location,
+            ConfiguredViewProjection configuredViewProjection) {
+
+        KeyFigureProjection main = getKeyFigureProjectionDeSupplyPlan(
+                supplyPlan, location, configuredViewProjection, true);
+        KeyFigureProjection reference = getKeyFigureProjectionDeSupplyPlan(
+                referencePlan, location, configuredViewProjection, true);
+        SupplyReferenceSeries.append(main, reference);
+        return main;
+
+    }
+
     public KeyFigureProjection getKeyFigureProjectionDeSupplyPlan(SupplyPlan supplyPlan, Location location, ConfiguredViewProjection configuredViewProjection, boolean apagarCacheProjectionsAposInicializacao) {
 
         CadastroEParametrosProjection cadastroEParametrosProjection = configuredViewProjection.getCadastroEParametrosProjection();

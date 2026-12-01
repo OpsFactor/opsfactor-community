@@ -659,6 +659,20 @@ class SupplyPlanFacadeCommunityContractTest {
     }
 
     @Test
+    void getPlanningBookDTOShouldRejectReferencePlanInCommunityBeforeReadingData() {
+
+        SupplyPlanFacade supplyPlanFacade = new SupplyPlanFacade();
+        ConfiguredViewSelectionDTO selection = new ConfiguredViewSelectionDTO();
+        selection.planId = "1";
+        selection.referencePlanId = "2";
+        selection.viewName = "Supply View";
+        selection.locationId = "LOC";
+        Assertions.assertThrows(RequiresEnterpriseVersionException.class,
+                () -> supplyPlanFacade.getPlanningBookDTO(selection, "planner"));
+
+    }
+
+    @Test
     void getPlanningBookDTOShouldRejectMissingSelectionBeforeLoadingPlanOrView() {
 
         SupplyPlanFacade supplyPlanFrontService = new SupplyPlanFacade();
