@@ -56,6 +56,8 @@ public class ClusteringRestController {
         try {
             clusteringFrontService.saveClusterProdutosDTO(materialClusterDTO);
             return ResponseEntity.ok("OK");
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage(), e);
         } catch (RuntimeException e) {
             log.error("Error saving material cluster", e);
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, e.getMessage(), e);
@@ -73,6 +75,8 @@ public class ClusteringRestController {
         try {
             clusteringFrontService.saveClusterLocationsDTO(clusterLocationsDTO);
             return ResponseEntity.ok("OK");
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage(), e);
         } catch (RuntimeException e) {
             log.error("Error saving location cluster", e);
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, e.getMessage(), e);

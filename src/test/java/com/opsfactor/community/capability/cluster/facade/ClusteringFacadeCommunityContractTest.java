@@ -39,6 +39,43 @@ import java.util.Optional;
 public class ClusteringFacadeCommunityContractTest {
 
     @Test
+    void rejeitaValorDuplicadoNaRegraDeMaterial() {
+
+        ClusteringFacade facade = new ClusteringFacade();
+        ClusterProdutosDTO cluster = new ClusterProdutosDTO();
+        RegraAlocaoClusterProdutosDTO regra = new RegraAlocaoClusterProdutosDTO();
+        regra.setCriterio(Constantes.RegraAlocacaoClusterProdutosTipo.CARACTERISTICA);
+        CaracteristicaProdutoDTO caracteristica = new CaracteristicaProdutoDTO();
+        caracteristica.setCaracteristicaId("BRAND");
+        caracteristica.setListaAtributos(List.of("Example", "Example"));
+        regra.setCaracteristicaDTO(caracteristica);
+        cluster.getRegraAlocacaoClusterDTOList().add(regra);
+
+        var error = Assertions.assertThrows(IllegalArgumentException.class,
+                () -> facade.validaRegrasAlocacaoClusterProdutosCommunity(cluster));
+        Assertions.assertEquals("Duplicate material characteristic value: Example", error.getMessage());
+
+    }
+
+    @Test
+    void rejeitaStatusDesconhecidoNaRegraDeMaterial() {
+
+        ClusteringFacade facade = new ClusteringFacade();
+        ClusterProdutosDTO cluster = new ClusterProdutosDTO();
+        RegraAlocaoClusterProdutosDTO regra = new RegraAlocaoClusterProdutosDTO();
+        regra.setCriterio(Constantes.RegraAlocacaoClusterProdutosTipo.STATUS_PRODUTO);
+        CaracteristicaProdutoDTO status = new CaracteristicaProdutoDTO();
+        status.setDescricao("UNKNOWN");
+        regra.setCaracteristicaDTO(status);
+        cluster.getRegraAlocacaoClusterDTOList().add(regra);
+
+        var error = Assertions.assertThrows(IllegalArgumentException.class,
+                () -> facade.validaRegrasAlocacaoClusterProdutosCommunity(cluster));
+        Assertions.assertEquals("Invalid material cluster status: UNKNOWN", error.getMessage());
+
+    }
+
+    @Test
     public void validaRegrasAlocacaoClusterProdutosCommunityShouldAcceptCompleteCharacteristicRule() {
 
         ClusteringFacade clusteringFrontService = new ClusteringFacade();

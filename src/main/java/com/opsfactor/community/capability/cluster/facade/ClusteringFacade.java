@@ -125,6 +125,7 @@ public class ClusteringFacade {
 
             regraAlocacaoClusterProdutos.setClusterProdutos(clusterProdutos);
             regraAlocacaoClusterProdutos.setPrioridade(clusterProdutosDTO.getPriority());
+            regraAlocacaoClusterProdutos.setRegraAlocacaoTipo(regraAlocacaoClusterDTO.getCriterio());
             /*
              * O primeiro save materializa o id usado pelos filhos de status.
              * A regra so entra no agregado depois dessa fotografia salva para
@@ -140,20 +141,10 @@ public class ClusteringFacade {
 
             switch (regraAlocacaoClusterDTO.getCriterio()) {
                 case STATUS_PRODUTO:
-                    regraAlocacaoClusterProdutos.setRegraAlocacaoTipo(Constantes.RegraAlocacaoClusterProdutosTipo.STATUS_PRODUTO);
-                    if (caracteristicaDTO.getDescricao().toUpperCase().equals("NOT RELEASED")) {
-                        regraAlocacaoClusterProdutos.addStatusProduto(Constantes.StatusProduto.NAO_LANCADO);
-                    } else if (caracteristicaDTO.getDescricao().toUpperCase().equals("NEW")) {
-                        throw new RequiresEnterpriseVersionException("New material cluster allocation");
-                    } else if (caracteristicaDTO.getDescricao().toUpperCase().equals("REGULAR")) {
-                        regraAlocacaoClusterProdutos.addStatusProduto(Constantes.StatusProduto.REGULAR);
-                    } else if (caracteristicaDTO.getDescricao().toUpperCase().equals("DISCONTINUED")) {
-                        regraAlocacaoClusterProdutos.addStatusProduto(Constantes.StatusProduto.DESCONTINUADO);
-                    }
+                    regraAlocacaoClusterProdutos.addStatusProduto(
+                            resolveStatusClusterMaterialCommunity(caracteristicaDTO.getDescricao()));
                     break;
                 case CARACTERISTICA:
-                    regraAlocacaoClusterProdutos.setRegraAlocacaoTipo(
-                            Constantes.RegraAlocacaoClusterProdutosTipo.CARACTERISTICA);
                     CaracteristicaProduto caracteristicaProduto = getCaracteristicaProdutoCommunity(
                             regraAlocacaoClusterDTO.getCaracteristicaDTO().getCaracteristicaId());
                     for (String atributoCaracteristica : regraAlocacaoClusterDTO.getCaracteristicaDTO().getListaAtributos()) {
@@ -202,6 +193,7 @@ public class ClusteringFacade {
 
             regraAlocacaoClusterLocations.setClusterLocations(clusterLocations);
             regraAlocacaoClusterLocations.setPrioridade(clusterLocationsDTO.getPriority());
+            regraAlocacaoClusterLocations.setRegraAlocacaoTipo(regraAlocacaoClusterDTO.getCriterio());
             /*
              * Mesmo contrato dos clusters de material: o id da regra e
              * necessario antes de criar filhos pais/estado ou tipo de
@@ -214,7 +206,6 @@ public class ClusteringFacade {
 
             switch (regraAlocacaoClusterDTO.getCriterio()) {
                 case TIPO_LOCATION:
-                    regraAlocacaoClusterLocations.setRegraAlocacaoTipo(Constantes.RegraAlocacaoClusterLocationsTipo.TIPO_LOCATION);
                     Location.TipoLocation tipoLocation = ((RegraAlocaoClusterLocationsTipoLocationDTO) regraAlocacaoClusterDTO).getLocationType();
                     RegraAlocacaoClusterLocationsTipoLocation regraAlocacaoClusterLocationsTipoLocation = new RegraAlocacaoClusterLocationsTipoLocation(
                             new RegraAlocacaoClusterLocationsTipoLocation.RegraAlocacaoClusterLocationsTipoLocationCompositeKey(
@@ -222,7 +213,6 @@ public class ClusteringFacade {
                     regraAlocacaoClusterLocations.addRegraAlocacaoTipoLocation(regraAlocacaoClusterLocationsTipoLocation);
                     break;
                 case PAIS_ESTADO:
-                    regraAlocacaoClusterLocations.setRegraAlocacaoTipo(Constantes.RegraAlocacaoClusterLocationsTipo.PAIS_ESTADO);
                     String pais = ((RegraAlocaoClusterLocationsPaisEstadoDTO) regraAlocacaoClusterDTO).getPais();
                     String estado = ((RegraAlocaoClusterLocationsPaisEstadoDTO) regraAlocacaoClusterDTO).getEstado();
                     RegraAlocacaoClusterLocationsPaisEstado regraAlocacaoClusterLocationsPaisEstado = new RegraAlocacaoClusterLocationsPaisEstado(
@@ -293,6 +283,19 @@ public class ClusteringFacade {
             throw new IllegalArgumentException(
                     "Material cluster status allocation description is required");
         }
+        resolveStatusClusterMaterialCommunity(caracteristicaProdutoDTO.getDescricao());
+
+    }
+
+    /** Resolve o status pelo mesmo catálogo usado na validação e na persistência. */
+    private Constantes.StatusProduto resolveStatusClusterMaterialCommunity(String status) {
+
+        return switch (status.toUpperCase(Locale.ROOT)) {
+            case "NOT RELEASED" -> Constantes.StatusProduto.NAO_LANCADO;
+            case "REGULAR" -> Constantes.StatusProduto.REGULAR;
+            case "DISCONTINUED" -> Constantes.StatusProduto.DESCONTINUADO;
+            default -> throw new IllegalArgumentException("Invalid material cluster status: " + status);
+        };
 
     }
 
@@ -315,6 +318,12 @@ public class ClusteringFacade {
                 .orElseGet(Collections::emptyList);
         if (atributoList.isEmpty() || atributoList.stream().anyMatch(atributo -> atributo == null || atributo.isBlank())) {
             throw new IllegalArgumentException("At least one material characteristic value is required");
+        }
+        Set<String> atributosDistintos = new HashSet<>();
+        for (String atributo : atributoList) {
+            if (!atributosDistintos.add(atributo)) {
+                throw new IllegalArgumentException("Duplicate material characteristic value: " + atributo);
+            }
         }
     }
 
