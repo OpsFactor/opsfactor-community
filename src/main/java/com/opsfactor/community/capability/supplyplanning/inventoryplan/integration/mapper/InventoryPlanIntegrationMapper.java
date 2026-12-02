@@ -7,6 +7,7 @@ import jakarta.annotation.Nullable;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -26,27 +27,44 @@ public class InventoryPlanIntegrationMapper implements IntegrationMapperInterfac
      * a coluna de Supply Plan nao aparece no CSV/XLSX. O JSON ainda carrega o
      * id na chave do DTO para manter rastreabilidade da linha.</p>
      */
-    public static final List<String> processedFileHeaders = List.of(
-            "Location Id",
-            "Product Id",
-            "Reference Date (represents the end of each period : month/week/day)",
-            "UOM - Unit of Measure Id",
-            "Safety Stock Quantity",
-            "Maximum Stock Quantity",
-            "Projected Stock - Working Version",
-            "Projected Stock - Unconstrained Version",
-            "Projected Stock - Constrained Version",
-            "Default SNP UOM",
-            "Projected Stock in SNP UOM - Working Version",
-            "Projected Stock in SNP UOM - Unconstrained Version",
-            "Projected Stock in SNP UOM - Constrained Version");
 
+    /** Mantém a ordem do layout ao apresentar os títulos no idioma selecionado. */
     @Override
-    public List<String> getProcessedFileHeaders() {
+    public List<String> getProcessedFileHeaders(Locale locale) {
 
-        return processedFileHeaders;
+        return switch (locale.toLanguageTag()) {
+            case "pt-BR" -> List.of(
+                    "Código do local",
+                    "Código do material",
+                    "Data de referência (fim do período: mês/semana/dia)",
+                    "Código da unidade de medida",
+                    "Quantidade de estoque de segurança",
+                    "Quantidade de estoque máximo",
+                    "Estoque projetado - versão de trabalho",
+                    "Estoque projetado - versão sem restrições",
+                    "Estoque projetado - versão com restrições",
+                    "Unidade de medida padrão SNP",
+                    "Estoque projetado na unidade SNP - versão de trabalho",
+                    "Estoque projetado na unidade SNP - versão sem restrições",
+                    "Estoque projetado na unidade SNP - versão com restrições");
+            default -> List.of(
+                    "Location Id",
+                    "Product Id",
+                    "Reference Date (represents the end of each period : month/week/day)",
+                    "UOM - Unit of Measure Id",
+                    "Safety Stock Quantity",
+                    "Maximum Stock Quantity",
+                    "Projected Stock - Working Version",
+                    "Projected Stock - Unconstrained Version",
+                    "Projected Stock - Constrained Version",
+                    "Default SNP UOM",
+                    "Projected Stock in SNP UOM - Working Version",
+                    "Projected Stock in SNP UOM - Unconstrained Version",
+                    "Projected Stock in SNP UOM - Constrained Version");
+        };
 
     }
+
 
     @Override
     public InventoryPlanIntegrationDataDto getDtoWithoutPrimaryKeyFromEntity(

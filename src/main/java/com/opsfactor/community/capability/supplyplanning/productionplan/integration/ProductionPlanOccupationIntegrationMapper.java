@@ -8,6 +8,7 @@ import jakarta.annotation.Nullable;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -23,39 +24,68 @@ public class ProductionPlanOccupationIntegrationMapper implements IntegrationMap
     /**
      * Headers publicos legados do arquivo de Production Plan Occupation.
      */
-    public static final List<String> processedFileHeaders = List.of(
-            "Supply Plan Id",
-            "Location Id",
-            "Output Material Id",
-            "Planned Date",
-            "Production Version Id",
-            "Routing Id",
-            "Bill of Materials",
-            "Resource Id",
-            "Routing Cluster",
-            "Resource Capacity Unit of Measure",
-            "Resource Capacity Period",
-            "Unit of Measure Id",
-            "Unconstrained Planned Order Quantity",
-            "Unconstrained Firm Order Quantity",
-            "Unconstrained Total Resource Consumption",
-            "Constrained Planned Order Quantity",
-            "Constrained Firm Order Quantity",
-            "Constrained Total Resource Consumption",
-            "Default SNP Unit of Measure",
-            "Unconstrained Planned Order Quantity in default SNP unit",
-            "Unconstrained Firm Order Quantity in default SNP unit",
-            "Constrained Planned Order Quantity in default SNP unit",
-            "Constrained Firm Order Quantity in default SNP unit",
-            "Set-up time (hours)",
-            "Set-up sequence for current period");
 
+    /** Mantém a ordem do layout ao apresentar os títulos no idioma selecionado. */
     @Override
-    public List<String> getProcessedFileHeaders() {
+    public List<String> getProcessedFileHeaders(Locale locale) {
 
-        return processedFileHeaders;
+        return switch (locale.toLanguageTag()) {
+            case "pt-BR" -> List.of(
+                    "Código do plano de suprimento",
+                    "Código do local",
+                    "Código do material de saída",
+                    "Data planejada",
+                    "Código da versão de produção",
+                    "Código do roteiro",
+                    "Lista técnica",
+                    "Código do recurso",
+                    "Cluster de roteiros",
+                    "Unidade de medida da capacidade do recurso",
+                    "Período da capacidade do recurso",
+                    "Código da unidade de medida",
+                    "Quantidade planejada sem restrições",
+                    "Quantidade firme sem restrições",
+                    "Consumo total do recurso sem restrições",
+                    "Quantidade planejada com restrições",
+                    "Quantidade firme com restrições",
+                    "Consumo total do recurso com restrições",
+                    "Unidade de medida padrão SNP",
+                    "Quantidade planejada sem restrições na unidade padrão SNP",
+                    "Quantidade firme sem restrições na unidade padrão SNP",
+                    "Quantidade planejada com restrições na unidade padrão SNP",
+                    "Quantidade firme com restrições na unidade padrão SNP",
+                    "Tempo de setup (horas)",
+                    "Sequência de setup no período atual");
+            default -> List.of(
+                    "Supply Plan Id",
+                    "Location Id",
+                    "Output Material Id",
+                    "Planned Date",
+                    "Production Version Id",
+                    "Routing Id",
+                    "Bill of Materials",
+                    "Resource Id",
+                    "Routing Cluster",
+                    "Resource Capacity Unit of Measure",
+                    "Resource Capacity Period",
+                    "Unit of Measure Id",
+                    "Unconstrained Planned Order Quantity",
+                    "Unconstrained Firm Order Quantity",
+                    "Unconstrained Total Resource Consumption",
+                    "Constrained Planned Order Quantity",
+                    "Constrained Firm Order Quantity",
+                    "Constrained Total Resource Consumption",
+                    "Default SNP Unit of Measure",
+                    "Unconstrained Planned Order Quantity in default SNP unit",
+                    "Unconstrained Firm Order Quantity in default SNP unit",
+                    "Constrained Planned Order Quantity in default SNP unit",
+                    "Constrained Firm Order Quantity in default SNP unit",
+                    "Set-up time (hours)",
+                    "Set-up sequence for current period");
+        };
 
     }
+
 
     @Override
     public com.opsfactor.community.capability.supplyplanning.productionplan.integration.ProductionPlanOccupationIntegrationDataDto getDtoWithoutPrimaryKeyFromEntity(

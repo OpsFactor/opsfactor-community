@@ -11,6 +11,7 @@ import jakarta.annotation.Nullable;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -37,12 +38,22 @@ public class VersaoMalhaIntegrationMapper implements IntegrationMapperInterface<
             "Default Origin Location for Raw Materials",
             "Default Origin Location for Raw Materials Lead Time Days");
 
+    /** Mantém a ordem do layout ao apresentar os títulos no idioma selecionado. */
     @Override
-    public List<String> getProcessedFileHeaders() {
+    public List<String> getProcessedFileHeaders(Locale locale) {
 
-        return processedFileHeaders;
+        return switch (locale.toLanguageTag()) {
+            case "pt-BR" -> List.of(
+                    "Código da versão da malha de suprimento",
+                    "Descrição da versão da malha de suprimento",
+                    "Localidade de origem padrão para clientes",
+                    "Localidade de origem padrão para matérias-primas",
+                    "Lead time da localidade de origem padrão para matérias-primas (dias)");
+            default -> processedFileHeaders;
+        };
 
     }
+
 
     /**
      * Converte a entidade para DTO omitindo apenas a chave primaria.

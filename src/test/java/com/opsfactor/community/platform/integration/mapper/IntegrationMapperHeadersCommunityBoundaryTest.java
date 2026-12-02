@@ -113,7 +113,7 @@ class IntegrationMapperHeadersCommunityBoundaryTest {
     void communityIntegrationMappersShouldPublishStableOpenHeaders() {
 
         for (HeaderMapper headerMapper : getCommunityHeaderMappers()) {
-            List<String> processedFileHeaders = headerMapper.integrationMapper().getProcessedFileHeaders();
+            List<String> processedFileHeaders = headerMapper.integrationMapper().getProcessedFileHeaders(java.util.Locale.ENGLISH);
 
             /*
              * Headers de XLSX/CSV sao superficie publica. Duplicidade ou texto

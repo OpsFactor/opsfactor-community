@@ -11,6 +11,7 @@ import com.opsfactor.community.platform.integration.validation.IntegrationFieldV
 
 import jakarta.annotation.Nullable;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -30,25 +31,39 @@ public class RoteiroIntegrationMapper implements IntegrationMapperInterface<Rote
      * <p>A lista evita colunas de setup, manutencao, turnos ou scheduling para
      * manter o cadastro alinhado ao heuristico Community.</p>
      */
-    public static final List<String> processedFileHeaders = List.of(
-        "Routing Id",
-        "Description",
-        "Location Id",
-        "Output Material Id",
-        "Base Quantity",
-        "Base Quantity UOM",
-        "Routing can be used without production version",
-        "Priority",
-        "Active (true/false or 1/0)");
 
     /**
      * Retorna a ordem oficial das colunas processadas em arquivo.
      */
-    public List<String> getProcessedFileHeaders() {
+    /** Traduz os títulos mantendo a ordem específica da edição. */
+    @Override
+    public List<String> getProcessedFileHeaders(Locale locale) {
 
-        return processedFileHeaders;
+        return switch (locale.toLanguageTag()) {
+            case "pt-BR" -> List.of(
+                    "Código do roteiro",
+                    "Descrição",
+                    "Código do local",
+                    "Código do material de saída",
+                    "Quantidade base",
+                    "Unidade de medida da quantidade base",
+                    "Roteiro pode ser usado sem versão de produção",
+                    "Prioridade",
+                    "Ativo (true/false ou 1/0)");
+            default -> List.of(
+                    "Routing Id",
+                    "Description",
+                    "Location Id",
+                    "Output Material Id",
+                    "Base Quantity",
+                    "Base Quantity UOM",
+                    "Routing can be used without production version",
+                    "Priority",
+                    "Active (true/false or 1/0)");
+        };
 
     }
+
 
     @Override
     public RoteiroIntegrationDataDto getDtoWithoutPrimaryKeyFromEntity(Roteiro entity) {

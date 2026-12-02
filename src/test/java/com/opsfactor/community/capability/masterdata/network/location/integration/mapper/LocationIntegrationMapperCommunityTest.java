@@ -260,7 +260,7 @@ public class LocationIntegrationMapperCommunityTest {
 
         LocationIntegrationMapper locationIntegrationMapper = new LocationIntegrationMapper();
 
-        List<String> processedFileHeaders = locationIntegrationMapper.getProcessedFileHeaders();
+        List<String> processedFileHeaders = locationIntegrationMapper.getProcessedFileHeaders(java.util.Locale.ENGLISH);
 
         Assertions.assertTrue(LocationIntegrationMapper.class.isAnnotationPresent(Component.class));
         Assertions.assertEquals(List.of(

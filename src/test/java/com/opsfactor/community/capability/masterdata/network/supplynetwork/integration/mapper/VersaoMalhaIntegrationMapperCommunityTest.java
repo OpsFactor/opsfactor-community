@@ -37,10 +37,10 @@ class VersaoMalhaIntegrationMapperCommunityTest {
                         "Default Origin Location for Clients",
                         "Default Origin Location for Raw Materials",
                         "Default Origin Location for Raw Materials Lead Time Days"),
-                versaoMalhaIntegrationMapper.getProcessedFileHeaders());
+                versaoMalhaIntegrationMapper.getProcessedFileHeaders(java.util.Locale.ENGLISH));
         Assertions.assertThrows(
                 UnsupportedOperationException.class,
-                () -> versaoMalhaIntegrationMapper.getProcessedFileHeaders().add("Distance Km"));
+                () -> versaoMalhaIntegrationMapper.getProcessedFileHeaders(java.util.Locale.ENGLISH).add("Distance Km"));
 
     }
 

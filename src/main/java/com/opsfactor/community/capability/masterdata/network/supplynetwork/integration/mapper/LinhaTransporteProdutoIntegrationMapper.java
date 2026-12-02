@@ -16,6 +16,7 @@ import org.springframework.stereotype.Component;
 
 import jakarta.annotation.Nullable;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -35,24 +36,38 @@ public class LinhaTransporteProdutoIntegrationMapper implements IntegrationMappe
      * Headers publicos do template Community de transportation lane/material.
      * A lista e imutavel para preservar o contrato aberto da edicao.
      */
-    public static final List<String> processedFileHeaders = List.of(
-            "Supply Network Version Id",
-            "Origin Location Id",
-            "Destination Location Id",
-            "Material Id",
-            "Priority (0 = largest priority)",
-            "Lead Time (Days)",
-            "Multiple Minimum Transfer Lot Size UOM Id",
-            "Minimum Transfer Lot Size",
-            "Multiple Transfer",
-            "Active : TRUE/FALSE or 1/0 (Default = True if empty)");
 
+    /** Mantém a ordem do layout ao apresentar os títulos no idioma selecionado. */
     @Override
-    public List<String> getProcessedFileHeaders() {
+    public List<String> getProcessedFileHeaders(Locale locale) {
 
-        return processedFileHeaders;
+        return switch (locale.toLanguageTag()) {
+            case "pt-BR" -> List.of(
+                    "Código da versão da malha de suprimento",
+                    "Código do local de origem",
+                    "Código do local de destino",
+                    "Código do material",
+                    "Prioridade (0 = maior prioridade)",
+                    "Lead time (dias)",
+                    "Código da unidade de medida do lote mínimo e múltiplo de transferência",
+                    "Lote mínimo de transferência",
+                    "Múltiplo de transferência",
+                    "Ativo: TRUE/FALSE ou 1/0 (padrão True quando vazio)");
+            default -> List.of(
+                    "Supply Network Version Id",
+                    "Origin Location Id",
+                    "Destination Location Id",
+                    "Material Id",
+                    "Priority (0 = largest priority)",
+                    "Lead Time (Days)",
+                    "Multiple Minimum Transfer Lot Size UOM Id",
+                    "Minimum Transfer Lot Size",
+                    "Multiple Transfer",
+                    "Active : TRUE/FALSE or 1/0 (Default = True if empty)");
+        };
 
     }
+
 
     /**
      * Converte a entidade para DTO omitindo a chave composta da lane/material.

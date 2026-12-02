@@ -22,7 +22,7 @@ public class InventoryPlanIntegrationMapperCommunityTest {
 
         InventoryPlanIntegrationMapper mapper = new InventoryPlanIntegrationMapper();
 
-        List<String> processedFileHeaders = mapper.getProcessedFileHeaders();
+        List<String> processedFileHeaders = mapper.getProcessedFileHeaders(java.util.Locale.ENGLISH);
 
         Assertions.assertEquals(
                 List.of(
@@ -77,7 +77,8 @@ public class InventoryPlanIntegrationMapperCommunityTest {
         Assertions.assertEquals(13, processedFileRow.getRowSize());
         Assertions.assertEquals("LOC_01", processedFileRow.getColumnValue(0));
         Assertions.assertEquals("MAT_01", processedFileRow.getColumnValue(1));
-        Assertions.assertEquals(referenceDate.toString(), processedFileRow.getColumnValue(2));
+        Assertions.assertEquals(referenceDate, processedFileRow.getColumnValue(2));
+        Assertions.assertEquals(referenceDate.toString(), processedFileRow.getColumnValueAsString(2));
         Assertions.assertFalse(processedFileRow.getRowAsObjectList().contains(42L));
 
     }

@@ -12,6 +12,7 @@ import com.opsfactor.community.platform.utility.fileprocessing.ProcessedFileRow;
 import jakarta.annotation.Nullable;
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -89,14 +90,11 @@ public interface IntegrationMapperInterface<DTO extends IntegrationDataDtoAbstra
     }
 
     public default int getDeleteProcessedFileRowPosition(SUPPORTDATA supportData) {
-        return getProcessedFileHeaders().size();
+        return getProcessedFileHeaders(Locale.ENGLISH).size();
     }
 
-    /**
-     * Headers funcionais do `ProcessedFile`, sem considerar a coluna tecnica
-     * `Delete`.
-     */
-    public List<String> getProcessedFileHeaders();
+    /** Colunas funcionais no idioma solicitado, sem a coluna técnica Delete. */
+    public List<String> getProcessedFileHeaders(Locale locale);
 
     /**
      * Linhas de cabecalho do arquivo processado, sem considerar a coluna
@@ -111,12 +109,27 @@ public interface IntegrationMapperInterface<DTO extends IntegrationDataDtoAbstra
         ProcessedFileRow processedFileRow = new ProcessedFileRow();
 
         // adiciona colunas-base ao header
-        for (String nomeHeader : getProcessedFileHeaders()) {
+        for (String nomeHeader : getProcessedFileHeaders(Locale.ENGLISH)) {
             processedFileRow.addContent(nomeHeader);
         }
 
         // retorna lista de 1 só elemento (apenas 1 linha cabeçalho)
         return List.of(processedFileRow);
+
+    }
+
+    /** Localiza layouts fixos e conserva a montagem própria dos layouts dinâmicos. */
+    public default List<ProcessedFileRow> getFileHeaderRows(SUPPORTDATA supportData, Locale locale) {
+
+        List<String> canonicalHeaders = getProcessedFileHeaders(Locale.ENGLISH);
+        List<String> localizedHeaders = getProcessedFileHeaders(locale);
+        if (canonicalHeaders.equals(localizedHeaders)) return getFileHeaderRows(supportData);
+        if (canonicalHeaders.size() != localizedHeaders.size()) {
+            throw new IllegalStateException("Localized integration headers must preserve the canonical column count");
+        }
+        ProcessedFileRow header = new ProcessedFileRow();
+        localizedHeaders.forEach(header::addContent);
+        return List.of(header);
 
     }
 
@@ -197,6 +210,19 @@ public interface IntegrationMapperInterface<DTO extends IntegrationDataDtoAbstra
         
         return processedFile;
         
+    }
+
+    /** Aplica o locale somente ao cabeçalho e mantém a conversão de dados do mapper. */
+    public default ProcessedFile convertEntityCollectionToProcessedFile(
+            Collection<ENTITY> persistedEntityCollection, SUPPORTDATA supportData, Locale locale) {
+
+        ProcessedFile processedFile = new ProcessedFile();
+        processedFile.addRows(getFileHeaderRows(supportData, locale));
+        for (ENTITY entity : persistedEntityCollection) {
+            processedFile.addRow(convertEntityToProcessedFileRow(entity, supportData));
+        }
+        return processedFile;
+
     }
     
     public default int getNumberOfFileHeaderRows(SUPPORTDATA supportData) {

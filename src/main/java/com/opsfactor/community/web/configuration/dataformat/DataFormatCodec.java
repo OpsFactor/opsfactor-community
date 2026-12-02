@@ -46,6 +46,17 @@ public final class DataFormatCodec {
 
     public PreparedWrite prepareWrite(Object value, JavaType javaType, DataFormat format,
                                       Map<String, String> options) throws IOException {
+        return prepareWrite(value, javaType, format, options, null, null);
+    }
+
+    /**
+     * Applies display headers only to tabular files, keeping canonical field names
+     * for reading DTO values and for structured formats. The expected canonical
+     * layout prevents an outdated translation from being attached to another field.
+     */
+    public PreparedWrite prepareWrite(Object value, JavaType javaType, DataFormat format,
+                                      Map<String, String> options, List<String> canonicalHeaders,
+                                      List<String> displayHeaders) throws IOException {
         Objects.requireNonNull(format);
         if (format == DataFormat.JSON) {
             // Templates historically exposed temporal cells as ISO text, even when Jackson
@@ -56,9 +67,21 @@ public final class DataFormatCodec {
         Map<String, String> selectedOptions = options == null ? Map.of() : options;
         if (format == DataFormat.CSV || format == DataFormat.XLSX) {
             Table table = table(value, javaType, format);
+            List<String> fileHeaders = table.headers;
+            if (canonicalHeaders != null || displayHeaders != null) {
+                if (canonicalHeaders == null || displayHeaders == null
+                        || (!table.headers.isEmpty() && !table.headers.equals(canonicalHeaders))
+                        || displayHeaders.size() != canonicalHeaders.size()
+                        || displayHeaders.stream().anyMatch(header -> header == null || header.isBlank())
+                        || new HashSet<>(displayHeaders).size() != displayHeaders.size()) {
+                    throw new IOException("Localized headers do not match the canonical export layout");
+                }
+                if (!table.headers.isEmpty()) fileHeaders = List.copyOf(displayHeaders);
+            }
+            List<String> selectedHeaders = fileHeaders;
             return output -> {
-                if (format == DataFormat.CSV) writeCsv(table, output, selectedOptions);
-                else writeXlsx(table, output);
+                if (format == DataFormat.CSV) writeCsv(table, output, selectedOptions, selectedHeaders);
+                else writeXlsx(table, output, selectedHeaders);
             };
         }
         Payload payload = payload(value, javaType);
@@ -304,7 +327,7 @@ public final class DataFormatCodec {
         return result;
     }
 
-    private void writeXlsx(Table table, OutputStream output) throws IOException {
+    private void writeXlsx(Table table, OutputStream output, List<String> displayHeaders) throws IOException {
         SXSSFWorkbook workbook = new SXSSFWorkbook(200);
         workbook.setCompressTempFiles(true);
         try {
@@ -312,10 +335,10 @@ public final class DataFormatCodec {
             // Reuse workbook styles: creating one per cell exhausts Excel's style limit.
             Map<String, CellStyle> dateStyles = new HashMap<>();
             int rowIndex = 0;
-            if (!table.matrix && !table.headers.isEmpty()) writeXlsxRow(sheet.createRow(rowIndex++), table.headers, dateStyles);
+            if (!table.matrix && !table.headers.isEmpty()) writeXlsxRow(sheet.createRow(rowIndex++), displayHeaders, dateStyles);
             for (Object row : table.rows) {
                 if (rowIndex >= 1_048_576) throw new IOException("XLSX exceeds the worksheet row limit; choose CSV");
-                List<?> values = cells(table, row, true);
+                List<?> values = table.matrix && rowIndex == 0 ? displayHeaders : cells(table, row, true);
                 if (values.size() > 16_384) throw new IOException("XLSX exceeds the worksheet column limit");
                 writeXlsxRow(sheet.createRow(rowIndex++), values, dateStyles);
             }
@@ -380,7 +403,8 @@ public final class DataFormatCodec {
         }
     }
 
-    private void writeCsv(Table table, OutputStream output, Map<String, String> options) throws IOException {
+    private void writeCsv(Table table, OutputStream output, Map<String, String> options,
+                          List<String> displayHeaders) throws IOException {
         char separator = separator(options.getOrDefault("fieldSeparator", options.getOrDefault("csvDelimiter", ",")));
         String decimal = options.getOrDefault("decimalSeparator", options.getOrDefault("csvDecimalSeparator", "."));
         if ("dot".equals(decimal)) decimal = ".";
@@ -391,8 +415,13 @@ public final class DataFormatCodec {
         String newline = lineEnding.equals("crlf") ? "\r\n" : "\n";
         Writer writer = new BufferedWriter(new OutputStreamWriter(output, StandardCharsets.UTF_8));
         if (!table.matrix && !table.headers.isEmpty() && !"false".equals(options.get("csvIncludeHeaders")))
-            csvRow(writer, table.headers, separator, decimal, newline);
-        for (Object row : table.rows) csvRow(writer, cells(table, row, false), separator, decimal, newline);
+            csvRow(writer, displayHeaders, separator, decimal, newline);
+        int rowIndex = 0;
+        for (Object row : table.rows) {
+            csvRow(writer, table.matrix && rowIndex == 0 ? displayHeaders : cells(table, row, false),
+                    separator, decimal, newline);
+            rowIndex++;
+        }
         writer.flush();
     }
 

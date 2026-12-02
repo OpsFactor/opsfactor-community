@@ -180,7 +180,7 @@ public class ParametrosMaterialLocationIntegrationMapperCommunityTest {
         ParametrosMaterialLocationIntegrationMapper parametrosMaterialLocationIntegrationMapper =
                 new ParametrosMaterialLocationIntegrationMapper();
 
-        List<String> processedFileHeaders = parametrosMaterialLocationIntegrationMapper.getProcessedFileHeaders();
+        List<String> processedFileHeaders = parametrosMaterialLocationIntegrationMapper.getProcessedFileHeaders(java.util.Locale.ENGLISH);
 
         Assertions.assertEquals(List.of(
                 "Location Id",

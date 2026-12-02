@@ -29,7 +29,7 @@ public class ProductionIntegrationMapperHeadersCommunityTest {
         ListaTecnicaIntegrationMapper listaTecnicaIntegrationMapper =
                 new ListaTecnicaIntegrationMapper();
 
-        List<String> processedFileHeaders = listaTecnicaIntegrationMapper.getProcessedFileHeaders();
+        List<String> processedFileHeaders = listaTecnicaIntegrationMapper.getProcessedFileHeaders(java.util.Locale.ENGLISH);
 
         assertMapperIsSpringComponent(ListaTecnicaIntegrationMapper.class);
         Assertions.assertEquals(List.of(
@@ -54,7 +54,7 @@ public class ProductionIntegrationMapperHeadersCommunityTest {
         ListaTecnicaComponenteIntegrationMapper listaTecnicaComponenteIntegrationMapper =
                 new ListaTecnicaComponenteIntegrationMapper();
 
-        List<String> processedFileHeaders = listaTecnicaComponenteIntegrationMapper.getProcessedFileHeaders();
+        List<String> processedFileHeaders = listaTecnicaComponenteIntegrationMapper.getProcessedFileHeaders(java.util.Locale.ENGLISH);
 
         assertMapperIsSpringComponent(ListaTecnicaComponenteIntegrationMapper.class);
         Assertions.assertEquals(List.of(
@@ -74,7 +74,7 @@ public class ProductionIntegrationMapperHeadersCommunityTest {
         RoteiroIntegrationMapper roteiroIntegrationMapper =
                 new RoteiroIntegrationMapper();
 
-        List<String> processedFileHeaders = roteiroIntegrationMapper.getProcessedFileHeaders();
+        List<String> processedFileHeaders = roteiroIntegrationMapper.getProcessedFileHeaders(java.util.Locale.ENGLISH);
 
         assertMapperIsSpringComponent(RoteiroIntegrationMapper.class);
         Assertions.assertEquals(List.of(
@@ -99,7 +99,7 @@ public class ProductionIntegrationMapperHeadersCommunityTest {
         VersaoProducaoIntegrationMapper versaoProducaoIntegrationMapper =
                 new VersaoProducaoIntegrationMapper();
 
-        List<String> processedFileHeaders = versaoProducaoIntegrationMapper.getProcessedFileHeaders();
+        List<String> processedFileHeaders = versaoProducaoIntegrationMapper.getProcessedFileHeaders(java.util.Locale.ENGLISH);
 
         assertMapperIsSpringComponent(VersaoProducaoIntegrationMapper.class);
         Assertions.assertEquals(List.of(
@@ -122,7 +122,7 @@ public class ProductionIntegrationMapperHeadersCommunityTest {
         DisponibilidadeRecursoProdutivoIntegrationMapper disponibilidadeRecursoProdutivoIntegrationMapper =
                 new DisponibilidadeRecursoProdutivoIntegrationMapper();
 
-        List<String> processedFileHeaders = disponibilidadeRecursoProdutivoIntegrationMapper.getProcessedFileHeaders();
+        List<String> processedFileHeaders = disponibilidadeRecursoProdutivoIntegrationMapper.getProcessedFileHeaders(java.util.Locale.ENGLISH);
 
         assertMapperIsSpringComponent(DisponibilidadeRecursoProdutivoIntegrationMapper.class);
         Assertions.assertEquals(List.of(

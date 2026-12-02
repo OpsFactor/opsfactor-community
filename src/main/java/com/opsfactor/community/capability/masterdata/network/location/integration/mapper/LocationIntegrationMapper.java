@@ -15,6 +15,7 @@ import org.springframework.stereotype.Component;
 import jakarta.annotation.Nullable;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -55,9 +56,23 @@ public class LocationIntegrationMapper implements IntegrationMapperInterface<Loc
     /**
      * Retorna a ordem oficial das colunas processadas em arquivo.
      */
-    public List<String> getProcessedFileHeaders() {
 
-        return processedFileHeaders;
+    /** Rótulos das colunas fixas, na ordem do layout de locations Community. */
+    public List<String> getProcessedFileHeaders(Locale locale) {
+
+        return switch (locale.toLanguageTag()) {
+            case "en" -> processedFileHeaders;
+            case "pt-BR" -> List.of("Código do local", "Descrição",
+                    "Ativa (True/False ou 1/0): padrão True quando vazio",
+                    "Tipo de local: 'Internal', 'End Client', 'Supplier', 'Commercial Region' ou 'Transshipment Point'. Padrão 'Internal'",
+                    "País", "Estado", "Cidade", "Local de referência para parâmetros de material-local",
+                    "Disponível no painel de produção: true/false ou 0/1",
+                    "Disponível no painel de suprimentos: true/false ou 0/1",
+                    "Capacidade de produção finita (plano restrito, padrão true): true/false ou 0/1",
+                    "Unidade de medida padrão do planejamento de suprimentos (SNP)",
+                    "Estoque de segurança considera demanda indireta (padrão true): true/false ou 0/1");
+            default -> throw new IllegalArgumentException("Unsupported interface locale: " + locale);
+        };
 
     }
 
@@ -283,7 +298,7 @@ public class LocationIntegrationMapper implements IntegrationMapperInterface<Loc
         ProcessedFileRow processedFileRow = new ProcessedFileRow();
 
         // adiciona colunas-base ao header
-        for (String nomeHeader : getProcessedFileHeaders()) {
+        for (String nomeHeader : getProcessedFileHeaders(Locale.ENGLISH)) {
             processedFileRow.addContent(nomeHeader);
         }
 
@@ -294,6 +309,19 @@ public class LocationIntegrationMapper implements IntegrationMapperInterface<Loc
         // retorna lista de 1 só elemento (apenas 1 linha cabeçalho)
         return List.of(processedFileRow);
         
+    }
+
+    /** Acrescenta os nomes cadastrados das características ao cabeçalho localizado. */
+    @Override
+    public List<ProcessedFileRow> getFileHeaderRows(LocationIntegrationSupportData supportData, Locale locale) {
+
+        ProcessedFileRow header = new ProcessedFileRow();
+        getProcessedFileHeaders(locale).forEach(header::addContent);
+        for (CaracteristicaLocation characteristic : supportData.getCaracteristicaLocationList()) {
+            header.addContent(characteristic.getDescricao());
+        }
+        return List.of(header);
+
     }
 
     @Override
@@ -316,7 +344,7 @@ public class LocationIntegrationMapper implements IntegrationMapperInterface<Loc
 
         if (!supportData.getCaracteristicaLocationList().isEmpty()) {
             dto.valueByCharacteristic = new HashMap<>();
-            int primeiraColunaCaracteristica = getProcessedFileHeaders().size();
+            int primeiraColunaCaracteristica = getProcessedFileHeaders(Locale.ENGLISH).size();
             for (int indiceCaracteristica = 0;
                  indiceCaracteristica < supportData.getCaracteristicaLocationList().size();
                  indiceCaracteristica++) {

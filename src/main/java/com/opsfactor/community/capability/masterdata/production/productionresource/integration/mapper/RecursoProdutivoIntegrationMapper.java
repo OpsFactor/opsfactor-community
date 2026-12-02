@@ -9,6 +9,7 @@ import org.springframework.stereotype.Component;
 
 import jakarta.annotation.Nullable;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -28,21 +29,31 @@ public class RecursoProdutivoIntegrationMapper implements IntegrationMapperInter
      * de configuracao e validacao Enterprise. Payloads JSON com esse campo
      * continuam sendo rejeitados explicitamente pelo mapper.</p>
      */
-    public static final List<String> processedFileHeaders = List.of(
-        "Production Resource Id",
-        "Description",
-        "Location Id",
-        "Efficiency (1.0 if empty)",
-        "Active (true/false or 1/0)");
 
     /**
      * Retorna a ordem oficial das colunas processadas em arquivo.
      */
-    public List<String> getProcessedFileHeaders() {
+    /** Traduz os títulos mantendo a ordem específica da edição. */
+    @Override
+    public List<String> getProcessedFileHeaders(Locale locale) {
 
-        return processedFileHeaders;
+        return switch (locale.toLanguageTag()) {
+            case "pt-BR" -> List.of(
+                    "Código do recurso produtivo",
+                    "Descrição",
+                    "Código do local",
+                    "Eficiência (1,0 quando vazia)",
+                    "Ativo (true/false ou 1/0)");
+            default -> List.of(
+                    "Production Resource Id",
+                    "Description",
+                    "Location Id",
+                    "Efficiency (1.0 if empty)",
+                    "Active (true/false or 1/0)");
+        };
 
     }
+
 
     @Override
     public RecursoProdutivoIntegrationDataDto getDtoWithoutPrimaryKeyFromEntity(RecursoProdutivo entity) {

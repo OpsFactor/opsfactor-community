@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component;
 
 import jakarta.annotation.Nullable;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -34,26 +35,42 @@ public class LinhaTransporteIntegrationMapper implements IntegrationMapperInterf
      * <p>A lista e imutavel para impedir que uma rotina de import/export altere
      * em runtime o contrato aberto da edicao.</p>
      */
-    public static final List<String> processedFileHeaders = List.of(
-            "Supply Network Version Id",
-            "Origin Location Id",
-            "Destination Location Id",
-            "Priority (0 = largest priority)",
-            "Lead Time (Days)",
-            "Enable Transportation Line for Discontinued Materials (TRUE/FALSE or 1/0)",
-            "Enable Transportation Line for Materials not yet launched (TRUE/FALSE or 1/0)",
-            "Enable Transportation Line for All Materials (TRUE/FALSE or 1/0)",
-            "Multiple Minimum Transfer Lot Size UOM Id",
-            "Minimum Transfer Lot Size",
-            "Multiple Transfer",
-            "Active : TRUE/FALSE or 1/0 (Default = True if empty)");
 
+    /** Traduz os títulos mantendo a ordem específica da edição. */
     @Override
-    public List<String> getProcessedFileHeaders() {
+    public List<String> getProcessedFileHeaders(Locale locale) {
 
-        return processedFileHeaders;
+        return switch (locale.toLanguageTag()) {
+            case "pt-BR" -> List.of(
+                    "Código da versão da malha de suprimento",
+                    "Código do local de origem",
+                    "Código do local de destino",
+                    "Prioridade (0 = maior prioridade)",
+                    "Lead time (dias)",
+                    "Habilitar linha para materiais descontinuados (TRUE/FALSE ou 1/0)",
+                    "Habilitar linha para materiais ainda não lançados (TRUE/FALSE ou 1/0)",
+                    "Habilitar linha para todos os materiais (TRUE/FALSE ou 1/0)",
+                    "Código da unidade de medida do lote mínimo e múltiplo de transferência",
+                    "Lote mínimo de transferência",
+                    "Múltiplo de transferência",
+                    "Ativo: TRUE/FALSE ou 1/0 (padrão True quando vazio)");
+            default -> List.of(
+                    "Supply Network Version Id",
+                    "Origin Location Id",
+                    "Destination Location Id",
+                    "Priority (0 = largest priority)",
+                    "Lead Time (Days)",
+                    "Enable Transportation Line for Discontinued Materials (TRUE/FALSE or 1/0)",
+                    "Enable Transportation Line for Materials not yet launched (TRUE/FALSE or 1/0)",
+                    "Enable Transportation Line for All Materials (TRUE/FALSE or 1/0)",
+                    "Multiple Minimum Transfer Lot Size UOM Id",
+                    "Minimum Transfer Lot Size",
+                    "Multiple Transfer",
+                    "Active : TRUE/FALSE or 1/0 (Default = True if empty)");
+        };
 
     }
+
 
     /**
      * Converte a entidade para DTO omitindo a chave origem/destino/versao.

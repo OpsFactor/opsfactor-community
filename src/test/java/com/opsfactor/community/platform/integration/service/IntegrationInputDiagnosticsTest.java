@@ -155,7 +155,7 @@ class IntegrationInputDiagnosticsTest {
 
         }
         @Override
-        public List<String> getProcessedFileHeaders() { return List.of("Id"); }
+        public List<String> getProcessedFileHeaders(java.util.Locale locale) { return List.of("Id"); }
         @Override
         public ProcessedFileRow convertEntityToProcessedFileRow(String entity, Void support) { return new ProcessedFileRow(List.of(entity)); }
 

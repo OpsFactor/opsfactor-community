@@ -9,6 +9,7 @@ import org.springframework.stereotype.Component;
 
 import jakarta.annotation.Nullable;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -27,23 +28,35 @@ public class VersaoProducaoIntegrationMapper implements IntegrationMapperInterfa
      * <p>A coluna de material valida o output derivado dos mestres e não cria
      * uma segunda associação de material na versão.</p>
      */
-    public static final List<String> processedFileHeaders = List.of(
-            "Id",
-            "Location Id",
-            "Priority",
-            "Output Material Id",
-            "Routing Id",
-            "Bill of Materials Id",
-            "Active");
 
     /**
      * Retorna a ordem oficial das colunas processadas em arquivo.
      */
-    public List<String> getProcessedFileHeaders() {
+    /** Mantém a ordem do layout ao apresentar os títulos no idioma selecionado. */
+    @Override
+    public List<String> getProcessedFileHeaders(Locale locale) {
 
-        return processedFileHeaders;
+        return switch (locale.toLanguageTag()) {
+            case "pt-BR" -> List.of(
+                    "Código",
+                    "Código do local",
+                    "Prioridade",
+                    "Código do material de saída",
+                    "Código do roteiro",
+                    "Código da lista técnica",
+                    "Ativo");
+            default -> List.of(
+                    "Id",
+                    "Location Id",
+                    "Priority",
+                    "Output Material Id",
+                    "Routing Id",
+                    "Bill of Materials Id",
+                    "Active");
+        };
 
     }
+
 
     @Override
     public VersaoProducaoIntegrationDataDto getDtoWithoutPrimaryKeyFromEntity(VersaoProducao entity) {

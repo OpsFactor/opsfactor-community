@@ -388,7 +388,7 @@ public class IntegrationPrimaryKeyTextUploadTest {
         }
 
         @Override
-        public List<String> getProcessedFileHeaders() {
+        public List<String> getProcessedFileHeaders(java.util.Locale locale) {
 
             return List.of("Material Id", "Location Id", "Description");
 

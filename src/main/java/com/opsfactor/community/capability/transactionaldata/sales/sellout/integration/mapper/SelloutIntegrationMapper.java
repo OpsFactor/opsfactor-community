@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 
 import jakarta.annotation.Nullable;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -24,20 +25,30 @@ public class SelloutIntegrationMapper implements IntegrationMapperInterface<Sell
      * Headers publicos do template sell-out Community. A lista e imutavel para
      * evitar que um fluxo de upload altere o contrato compartilhado da edicao.
      */
-    public static final List<String> processedFileHeaders = List.of(
-            "Document Id",
-            "Reference Date",
-            "Origin Location Id",
-            "Material Id",
-            "Unit of Measure Id",
-            "Quantity");
 
+    /** Mantém a ordem do layout ao apresentar os títulos no idioma selecionado. */
     @Override
-    public List<String> getProcessedFileHeaders() {
+    public List<String> getProcessedFileHeaders(Locale locale) {
 
-        return processedFileHeaders;
+        return switch (locale.toLanguageTag()) {
+            case "pt-BR" -> List.of(
+                    "Código do documento",
+                    "Data de referência",
+                    "Código do local de origem",
+                    "Código do material",
+                    "Código da unidade de medida",
+                    "Quantidade");
+            default -> List.of(
+                    "Document Id",
+                    "Reference Date",
+                    "Origin Location Id",
+                    "Material Id",
+                    "Unit of Measure Id",
+                    "Quantity");
+        };
 
     }
+
 
     /**
      * Converte entidade sell-out para DTO sem a chave primaria do documento.

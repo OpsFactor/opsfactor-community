@@ -779,7 +779,7 @@ class IntegrationServiceComConfiguracoesInterfaceTest {
         }
 
         @Override
-        public List<String> getProcessedFileHeaders() {
+        public List<String> getProcessedFileHeaders(java.util.Locale locale) {
 
             return List.of("Id");
 

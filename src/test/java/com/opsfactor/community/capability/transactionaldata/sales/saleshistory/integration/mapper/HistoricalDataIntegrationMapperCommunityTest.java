@@ -105,7 +105,7 @@ public class HistoricalDataIntegrationMapperCommunityTest {
     public void selloutTemplateShouldExposeOnlyQuantitativeHistoricalSalesCommunity() {
 
         SelloutIntegrationMapper selloutIntegrationMapper = new SelloutIntegrationMapper();
-        List<String> processedFileHeaders = selloutIntegrationMapper.getProcessedFileHeaders();
+        List<String> processedFileHeaders = selloutIntegrationMapper.getProcessedFileHeaders(java.util.Locale.ENGLISH);
 
         Assertions.assertEquals(
                 List.of(
@@ -147,7 +147,7 @@ public class HistoricalDataIntegrationMapperCommunityTest {
     public void stockTemplateShouldExposeOnlyInitialInventorySnapshotCommunity() {
 
         EstoqueIntegrationMapper estoqueIntegrationMapper = new EstoqueIntegrationMapper();
-        List<String> processedFileHeaders = estoqueIntegrationMapper.getProcessedFileHeaders();
+        List<String> processedFileHeaders = estoqueIntegrationMapper.getProcessedFileHeaders(java.util.Locale.ENGLISH);
 
         Assertions.assertEquals(
                 List.of(
@@ -182,7 +182,8 @@ public class HistoricalDataIntegrationMapperCommunityTest {
         Assertions.assertEquals(5, processedFileRow.row().size());
         Assertions.assertEquals("LOC_01", processedFileRow.getColumnValue(0));
         Assertions.assertEquals("MAT_01", processedFileRow.getColumnValue(1));
-        Assertions.assertEquals(referenceDate.toString(), processedFileRow.getColumnValue(2));
+        Assertions.assertEquals(referenceDate, processedFileRow.getColumnValue(2));
+        Assertions.assertEquals(referenceDate.toString(), processedFileRow.getColumnValueAsString(2));
         Assertions.assertEquals(20.0d, processedFileRow.getColumnValue(4));
 
     }

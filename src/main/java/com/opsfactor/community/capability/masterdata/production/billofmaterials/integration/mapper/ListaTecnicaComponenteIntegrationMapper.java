@@ -11,6 +11,7 @@ import com.opsfactor.community.platform.integration.validation.IntegrationFieldV
 
 import jakarta.annotation.Nullable;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -30,20 +31,29 @@ public class ListaTecnicaComponenteIntegrationMapper implements IntegrationMappe
      * Colunas de substituicao, perdas, custos ou uso em line scheduling devem
      * ser adicionadas somente em mappers Enterprise.</p>
      */
-    public static final List<String> processedFileHeaders = List.of(
-        "Bill of Materials Id",
-        "Component Material Id",
-        "Component Material Quantity Unit of Measure Id",
-        "Component Material Quantity");
 
     /**
      * Retorna a ordem oficial das colunas processadas em arquivo.
      */
-    public List<String> getProcessedFileHeaders() {
+    /** Mantém a ordem do layout ao apresentar os títulos no idioma selecionado. */
+    @Override
+    public List<String> getProcessedFileHeaders(Locale locale) {
 
-        return processedFileHeaders;
+        return switch (locale.toLanguageTag()) {
+            case "pt-BR" -> List.of(
+                    "Código da lista técnica",
+                    "Código do material componente",
+                    "Código da unidade de medida da quantidade do componente",
+                    "Quantidade do material componente");
+            default -> List.of(
+                    "Bill of Materials Id",
+                    "Component Material Id",
+                    "Component Material Quantity Unit of Measure Id",
+                    "Component Material Quantity");
+        };
 
     }
+
 
     @Override
     public ListaTecnicaComponenteIntegrationDataDto getDtoWithoutPrimaryKeyFromEntity(ListaTecnicaComponente entity) {

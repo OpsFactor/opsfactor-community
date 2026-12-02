@@ -122,7 +122,7 @@ public class RecursoProdutivoIntegrationMapperCommunityTest {
         RecursoProdutivoIntegrationMapper recursoProdutivoIntegrationMapper =
                 new RecursoProdutivoIntegrationMapper();
 
-        List<String> processedFileHeaders = recursoProdutivoIntegrationMapper.getProcessedFileHeaders();
+        List<String> processedFileHeaders = recursoProdutivoIntegrationMapper.getProcessedFileHeaders(java.util.Locale.ENGLISH);
 
         Assertions.assertTrue(RecursoProdutivoIntegrationMapper.class.isAnnotationPresent(Component.class));
         Assertions.assertEquals(List.of(

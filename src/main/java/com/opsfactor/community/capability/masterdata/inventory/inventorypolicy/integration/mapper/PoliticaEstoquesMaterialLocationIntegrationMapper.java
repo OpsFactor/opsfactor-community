@@ -15,6 +15,7 @@ import jakarta.annotation.Nullable;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -32,23 +33,32 @@ public class PoliticaEstoquesMaterialLocationIntegrationMapper implements Integr
         PoliticaEstoquesMaterialLocation,
         PoliticaEstoquesMaterialLocationIntegrationSupportData> {
 
-    private static final List<String> PROCESSED_FILE_HEADERS = List.of(
-            "Inventory Policy Id",
-            "Material Id",
-            "Location Id",
-            "Operational Model : MTS / MTO (default = MTS if empty)",
-            "Reorder Model : DRP / KANBAN (default = DRP if empty)",
-            "Safety Stock Type : DAYS / QUANTITY (default = DAYS if empty)",
-            "DRP Safety Stock or Kanban Target Stock (# days or quantity)",
-            "DRP Maximum Stock (# days or quantity)");
 
     /**
      * Headers Community sem colunas de otimizacao Enterprise.
      */
-    @Override
-    public List<String> getProcessedFileHeaders() {
 
-        return PROCESSED_FILE_HEADERS;
+    /** Traduz as colunas compartilhadas sem alterar valores de enum ou posições. */
+    @Override
+    public List<String> getProcessedFileHeaders(Locale locale) {
+
+        return switch (locale.toLanguageTag()) {
+            case "pt-BR" -> List.of("Código da política de estoque", "Código do material", "Código do local",
+                    "Modelo operacional: MTS / MTO (padrão MTS quando vazio)",
+                    "Modelo de reposição: DRP / KANBAN (padrão DRP quando vazio)",
+                    "Tipo de estoque de segurança: DAYS / QUANTITY (padrão DAYS quando vazio)",
+                    "Estoque de segurança DRP ou estoque alvo Kanban (dias ou quantidade)",
+                    "Estoque máximo DRP (dias ou quantidade)");
+            default -> List.of(
+                    "Inventory Policy Id",
+                    "Material Id",
+                    "Location Id",
+                    "Operational Model : MTS / MTO (default = MTS if empty)",
+                    "Reorder Model : DRP / KANBAN (default = DRP if empty)",
+                    "Safety Stock Type : DAYS / QUANTITY (default = DAYS if empty)",
+                    "DRP Safety Stock or Kanban Target Stock (# days or quantity)",
+                    "DRP Maximum Stock (# days or quantity)");
+        };
 
     }
 

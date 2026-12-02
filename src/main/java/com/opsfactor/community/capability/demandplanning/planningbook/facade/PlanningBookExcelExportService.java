@@ -5,6 +5,7 @@ import com.opsfactor.community.capability.planningbook.facade.dto.GroupDTO;
 import com.opsfactor.community.capability.planningbook.facade.dto.KeyFigureDTOAbstract;
 import com.opsfactor.community.capability.planningbook.facade.dto.PlanningBookDTO;
 import com.opsfactor.community.capability.configuration.facade.dto.ConfiguredViewSelectionDTO;
+import com.opsfactor.community.capability.configuration.facade.InterfaceLocaleService;
 import com.opsfactor.community.capability.demandplanning.demandplan.facade.DemandPlanningFacade;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.ss.usermodel.*;
@@ -39,9 +40,21 @@ public class PlanningBookExcelExportService {
     @Autowired
     private DemandPlanningFacade demandPlanningFrontService;
 
+    @Autowired
+    private InterfaceLocaleService interfaceLocaleService;
+
     public void writePlanningBookExcelToOutputStream(
             ConfiguredViewSelectionDTO configuredViewSelectionDTO,
             String userId,
+            OutputStream outputStream) throws IOException {
+        writePlanningBookExcelToOutputStream(configuredViewSelectionDTO, userId, true, outputStream);
+    }
+
+    /** Permite solicitar explicitamente os títulos canônicos de integração. */
+    public void writePlanningBookExcelToOutputStream(
+            ConfiguredViewSelectionDTO configuredViewSelectionDTO,
+            String userId,
+            boolean localizedHeaders,
             OutputStream outputStream) throws IOException {
         if (configuredViewSelectionDTO == null) {
             throw new IllegalArgumentException("configuredViewSelectionDTO is required");
@@ -51,17 +64,21 @@ public class PlanningBookExcelExportService {
         }
 
         PlanningBookDTO planningBookDTO = demandPlanningFrontService.getPlanningBookDTO(configuredViewSelectionDTO, userId);
-        writePlanningBookExcelToOutputStream(planningBookDTO, outputStream);
+        Locale locale = localizedHeaders
+                ? Locale.forLanguageTag(interfaceLocaleService.getPreference(userId).effectiveLocale())
+                : Locale.ENGLISH;
+        writePlanningBookExcelToOutputStream(planningBookDTO, locale, outputStream);
     }
 
     private void writePlanningBookExcelToOutputStream(
             PlanningBookDTO dto,
+            Locale locale,
             OutputStream outputStream) throws IOException {
         if (outputStream == null) {
             throw new IllegalArgumentException("outputStream is required");
         }
 
-        Workbook workbook = exportPlanningBookWorkbook(dto);
+        Workbook workbook = exportPlanningBookWorkbook(dto, locale);
         try {
             workbook.write(outputStream);
             outputStream.flush();
@@ -87,8 +104,19 @@ public class PlanningBookExcelExportService {
      *  - workbook.close()
      *  - se for SXSSFWorkbook: ((SXSSFWorkbook)workbook).dispose()
      */
-    private Workbook exportPlanningBookWorkbook(PlanningBookDTO dto) {
+    private Workbook exportPlanningBookWorkbook(PlanningBookDTO dto, Locale locale) {
         validaPlanningBookDTOParaExport(dto);
+
+        // Valida antes de criar arquivos temporários do SXSSF.
+        Map<String, String> canonicalNamesByHeader = new HashMap<>();
+        for (ColumnDefDTO column : dto.getColumnDefs()) {
+            String header = column.workbookHeader(locale);
+            String canonical = column.workbookHeader(Locale.ENGLISH);
+            String previous = canonicalNamesByHeader.putIfAbsent(header, canonical);
+            if (previous != null && !previous.equals(canonical)) {
+                throw new IllegalArgumentException("Ambiguous Planning Book workbook header: " + header);
+            }
+        }
 
         // janela de 200 linhas em memória (ajuste conforme seu caso)
         SXSSFWorkbook wb = new SXSSFWorkbook(200);
@@ -116,9 +144,7 @@ public class PlanningBookExcelExportService {
         int freezeCol = 0;
         for (int c = 0; c < cols.size(); c++) {
             ColumnDefDTO col = cols.get(c);
-            String headerName = (col.getName() != null && !col.getName().isBlank())
-                    ? col.getName()
-                    : col.getField();
+            String headerName = col.workbookHeader(locale);
 
             Cell cell = header.createCell(c, CellType.STRING);
             cell.setCellValue(headerName);

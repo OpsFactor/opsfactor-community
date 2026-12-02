@@ -6,6 +6,7 @@ import jakarta.annotation.Nullable;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -25,28 +26,27 @@ public class DistributionPlanIntegrationMapper implements IntegrationMapperInter
      * a coluna de Supply Plan nao aparece no CSV/XLSX. O JSON ainda carrega o
      * id na chave do DTO.</p>
      */
-    public static final List<String> processedFileHeaders = List.of(
-            "Origin Location Id",
-            "Destination Location Id",
-            "Product Id",
-            "Planned Delivery Date (represents the end of each period : month/week/day)",
-            "Suggested Order Emission Date",
-            "Unit of Measure Id",
-            "Unconstrained Planned Order Quantity",
-            "Unconstrained Firm Order Quantity",
-            "Constrained Planned Order Quantity",
-            "Constrained Firm Order Quantity",
-            "Order Balance Without Shipment",
-            "Fulfilled Order Balance Without Shipment",
-            "Unfulfilled Order Balance Without Shipment",
-            "Shipment in Picking",
-            "Fulfilled Shipment in Picking",
-            "Unfulfilled Shipment in Picking");
 
     @Override
-    public List<String> getProcessedFileHeaders() {
+    public List<String> getProcessedFileHeaders(Locale locale) {
 
-        return processedFileHeaders;
+        return switch (locale.toLanguageTag()) {
+            case "pt-BR" -> List.of(
+                    "Código do local de origem", "Código do local de destino", "Código do material",
+                    "Data planejada de entrega (fim do período: mês/semana/dia)",
+                    "Data sugerida de emissão do pedido", "Código da unidade de medida",
+                    "Quantidade planejada sem restrições", "Quantidade firme sem restrições",
+                    "Quantidade planejada com restrições", "Quantidade firme com restrições",
+                    "Saldo de ordem sem remessa", "Saldo sem remessa atendido", "Saldo sem remessa não atendido",
+                    "Remessa em separação", "Remessa em separação atendida", "Remessa em separação não atendida");
+            default -> List.of(
+                    "Origin Location Id", "Destination Location Id", "Product Id",
+                    "Planned Delivery Date (represents the end of each period : month/week/day)",
+                    "Suggested Order Emission Date", "Unit of Measure Id", "Unconstrained Planned Order Quantity",
+                    "Unconstrained Firm Order Quantity", "Constrained Planned Order Quantity", "Constrained Firm Order Quantity",
+                    "Order Balance Without Shipment", "Fulfilled Order Balance Without Shipment", "Unfulfilled Order Balance Without Shipment",
+                    "Shipment in Picking", "Fulfilled Shipment in Picking", "Unfulfilled Shipment in Picking");
+        };
 
     }
 

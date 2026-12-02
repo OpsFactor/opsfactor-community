@@ -28,7 +28,7 @@ class ListaTecnicaIntegrationMapperCommunityTest {
                 .locationId("LOC")
                 .outputQuantity(10.0)
                 .build();
-        dto.setIntegrationInputContext(new IntegrationInputContext(true, 181, mapper.getProcessedFileHeaders()));
+        dto.setIntegrationInputContext(new IntegrationInputContext(true, 181, mapper.getProcessedFileHeaders(java.util.Locale.ENGLISH)));
 
         DataUploadException exception = Assertions.assertThrows(DataUploadException.class,
                 () -> mapper.updateEntityNonPrimaryFieldsFromDTO(entity, dto, getSupportData(entity), null));
@@ -65,7 +65,7 @@ class ListaTecnicaIntegrationMapperCommunityTest {
         ListaTecnicaIntegrationMapper mapper = new ListaTecnicaIntegrationMapper();
         ListaTecnicaIntegrationDataDto dto = ListaTecnicaIntegrationDataDto.builder().build();
         dto.primaryKeyDto = new ListaTecnicaIntegrationDataDto.ListaTecnicaPrimaryKeyIntegrationDTO(null);
-        dto.setIntegrationInputContext(new IntegrationInputContext(true, 181, mapper.getProcessedFileHeaders()));
+        dto.setIntegrationInputContext(new IntegrationInputContext(true, 181, mapper.getProcessedFileHeaders(java.util.Locale.ENGLISH)));
 
         DataUploadException exception = Assertions.assertThrows(DataUploadException.class,
                 () -> mapper.convertDTOToEntity(dto, Map.of(), new ListaTecnicaIntegrationSupportData(), null));

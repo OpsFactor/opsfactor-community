@@ -31,6 +31,9 @@ public class ParametrosGlobais implements Serializable {
     // ex : America/Sao_Paulo
     private String timeZone;
 
+    /** Idioma padrão da interface. Nulo mantém o padrão informado pelo runtime. */
+    private String defaultLocale;
+
     /**
      * Logo customizado do topo da aplicacao em formato data URL base64.
      *

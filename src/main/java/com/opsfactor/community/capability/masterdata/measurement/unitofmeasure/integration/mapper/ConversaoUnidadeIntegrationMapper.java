@@ -9,6 +9,7 @@ import org.springframework.stereotype.Component;
 
 import jakarta.annotation.Nullable;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -25,20 +26,29 @@ public class ConversaoUnidadeIntegrationMapper implements IntegrationMapperInter
     /**
      * Headers publicados para conversoes globais de UOM no Community.
      */
-    public static final List<String> processedFileHeaders = List.of(
-        "Origin Unit of Measure Id",
-        "Target Unit of Measure Id",
-        "Origin Quantity",
-        "Target Quantity");
 
     /**
      * Retorna a ordem oficial das colunas processadas em arquivo.
      */
-    public List<String> getProcessedFileHeaders() {
+    /** Mantém a ordem do layout ao apresentar os títulos no idioma selecionado. */
+    @Override
+    public List<String> getProcessedFileHeaders(Locale locale) {
 
-        return processedFileHeaders;
+        return switch (locale.toLanguageTag()) {
+            case "pt-BR" -> List.of(
+                    "Código da unidade de medida de origem",
+                    "Código da unidade de medida de destino",
+                    "Quantidade de origem",
+                    "Quantidade de destino");
+            default -> List.of(
+                    "Origin Unit of Measure Id",
+                    "Target Unit of Measure Id",
+                    "Origin Quantity",
+                    "Target Quantity");
+        };
 
     }
+
     
     @Override
     public ConversaoUnidadeIntegrationDataDto getDtoWithoutPrimaryKeyFromEntity(

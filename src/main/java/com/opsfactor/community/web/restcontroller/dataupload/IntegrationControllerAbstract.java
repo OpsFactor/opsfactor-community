@@ -1,6 +1,7 @@
 package com.opsfactor.community.web.restcontroller.dataupload;
 
 import com.opsfactor.community.web.dto.controller.ResponseDTO;
+import com.opsfactor.community.capability.configuration.facade.InterfaceLocaleService;
 import com.opsfactor.community.platform.integration.dto.IntegrationDataDtoAbstract;
 import com.opsfactor.community.platform.integration.capability.DataReadCapability;
 import com.opsfactor.community.platform.integration.capability.DataImportCapability;
@@ -34,6 +35,8 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.method.RequestMappingInfo;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import jakarta.annotation.PostConstruct;
 import java.io.IOException;
@@ -44,6 +47,7 @@ import java.lang.reflect.Type;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -94,6 +98,9 @@ public abstract class IntegrationControllerAbstract<ENTITY, DATARECORDDTO extend
      */
     @Autowired
     private AuthenticationService authenticationService;
+
+    @Autowired
+    private InterfaceLocaleService interfaceLocaleService;
 
     /**
      * Service concreto da subclasse de integracao. Cada controller especializado
@@ -327,6 +334,10 @@ public abstract class IntegrationControllerAbstract<ENTITY, DATARECORDDTO extend
 
     public List<List<Object>> getFile() {
         validaAutorizacaoGetCommunity();
+        if (localizedFileRequested()) {
+            return integrationService.getFullFileContents(Locale.forLanguageTag(
+                    interfaceLocaleService.getPreference(authenticationService.getAuthenticatedUserId()).effectiveLocale()));
+        }
         return fileReader.read(null);
     }
 
@@ -334,7 +345,23 @@ public abstract class IntegrationControllerAbstract<ENTITY, DATARECORDDTO extend
         validaIntegrationDtoPresenteCommunity(integrationDto);
         if (integrationDto.dataFilter == null) return getFile();
         validaAutorizacaoGetCommunity();
+        if (localizedFileRequested()) {
+            return integrationService.getFilteredFileContents(integrationDto.dataFilter, Locale.forLanguageTag(
+                    interfaceLocaleService.getPreference(authenticationService.getAuthenticatedUserId()).effectiveLocale()));
+        }
         return fileReader.read(integrationDto.dataFilter);
+    }
+
+    /** A localização é padrão para CSV/XLSX e pode ser desativada pelo chamador. */
+    private boolean localizedFileRequested() {
+
+        if (!(RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attributes)) return false;
+        HttpServletRequest request = attributes.getRequest();
+        String format = request.getParameter("format");
+        format = format == null ? "" : format.trim();
+        if (!"csv".equalsIgnoreCase(format) && !"xlsx".equalsIgnoreCase(format)) return false;
+        return !"false".equalsIgnoreCase(request.getParameter("localizedHeaders"));
+
     }
 
     public List<DATARECORDDTO> getDataRecordDtoList() {

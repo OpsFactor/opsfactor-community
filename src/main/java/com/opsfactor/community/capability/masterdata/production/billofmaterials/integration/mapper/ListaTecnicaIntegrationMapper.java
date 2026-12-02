@@ -10,6 +10,7 @@ import com.opsfactor.community.platform.integration.validation.IntegrationFieldV
 
 import jakarta.annotation.Nullable;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -28,25 +29,39 @@ public class ListaTecnicaIntegrationMapper implements IntegrationMapperInterface
      * <p>A lista fica imutavel para que exportacao, importacao e documentacao
      * OpenAPI conversem sobre a mesma superficie operacional minima.</p>
      */
-    public static final List<String> processedFileHeaders = List.of(
-        "Bill of Materials Id",
-        "Description",
-        "Location Id",
-        "Output Material Id",
-        "Output Quantity",
-        "Output Unit of Measure Id",
-        "Priority",
-        "Active (true/false or 1/0)",
-        "Bill of Materials can be used without production version");
 
     /**
      * Retorna a ordem oficial das colunas processadas em arquivo.
      */
-    public List<String> getProcessedFileHeaders() {
+    /** Mantém a ordem do layout ao apresentar os títulos no idioma selecionado. */
+    @Override
+    public List<String> getProcessedFileHeaders(Locale locale) {
 
-        return processedFileHeaders;
+        return switch (locale.toLanguageTag()) {
+            case "pt-BR" -> List.of(
+                    "Código da lista técnica",
+                    "Descrição",
+                    "Código do local",
+                    "Código do material de saída",
+                    "Quantidade de saída",
+                    "Código da unidade de medida de saída",
+                    "Prioridade",
+                    "Ativo (true/false ou 1/0)",
+                    "Lista técnica pode ser usada sem versão de produção");
+            default -> List.of(
+                    "Bill of Materials Id",
+                    "Description",
+                    "Location Id",
+                    "Output Material Id",
+                    "Output Quantity",
+                    "Output Unit of Measure Id",
+                    "Priority",
+                    "Active (true/false or 1/0)",
+                    "Bill of Materials can be used without production version");
+        };
 
     }
+
 
     @Override
     public ListaTecnicaIntegrationDataDto getDtoWithoutPrimaryKeyFromEntity(ListaTecnica entity) {

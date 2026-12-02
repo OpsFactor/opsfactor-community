@@ -12,6 +12,7 @@ import org.springframework.stereotype.Component;
 
 import jakarta.annotation.Nullable;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -31,19 +32,27 @@ public class DisponibilidadeRecursoProdutivoIntegrationMapper implements Integra
      * dinamicamente a superficie publica e exponha colunas Enterprise, como
      * capacidade produtiva por quantidade/UOM.</p>
      */
-    public static final List<String> processedFileHeaders = List.of(
-            "Production Resource Id",
-            "Reference Date",
-            "Available Hours");
 
     /**
      * Retorna a ordem oficial das colunas processadas em arquivo.
      */
-    public List<String> getProcessedFileHeaders() {
+    /** Traduz os títulos mantendo a ordem específica da edição. */
+    @Override
+    public List<String> getProcessedFileHeaders(Locale locale) {
 
-        return processedFileHeaders;
+        return switch (locale.toLanguageTag()) {
+            case "pt-BR" -> List.of(
+                    "Código do recurso produtivo",
+                    "Data de referência",
+                    "Horas disponíveis");
+            default -> List.of(
+                    "Production Resource Id",
+                    "Reference Date",
+                    "Available Hours");
+        };
 
     }
+
 
     @Override
     public DisponibilidadeRecursoProdutivoIntegrationDataDto getDtoWithoutPrimaryKeyFromEntity(

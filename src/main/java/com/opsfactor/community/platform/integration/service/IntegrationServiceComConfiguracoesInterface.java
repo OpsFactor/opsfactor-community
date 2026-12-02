@@ -651,6 +651,26 @@ public interface IntegrationServiceComConfiguracoesInterface<
 
     }
 
+    /** Extrai o mesmo conjunto de entidades com cabeçalhos no locale selecionado. */
+    public default List<List<Object>> getFullFileContents(Locale locale) {
+
+        SUPPORTDATA supportData = getSupportData();
+        Collection<ENTITY> entities = validaPersistedEntityCollectionForRead(
+                getAllPersistedEntities(), "Full integration entity snapshot");
+        return getMapper().convertEntityCollectionToProcessedFile(entities, supportData, locale).getFileContentsAsObjects();
+
+    }
+
+    /** Extrai a seleção filtrada com cabeçalhos no locale selecionado. */
+    public default List<List<Object>> getFilteredFileContents(DATAFILTER dataFilter, Locale locale) {
+
+        SUPPORTDATA supportData = getSupportData();
+        Collection<ENTITY> entities = validaPersistedEntityCollectionForRead(
+                getFilteredPersistedEntities(dataFilter), "Filtered integration entity snapshot");
+        return getMapper().convertEntityCollectionToProcessedFile(entities, supportData, locale).getFileContentsAsObjects();
+
+    }
+
     public default List<List<Object>> getFilteredFileContents(DATAFILTER dataFilter) {
 
         return getFilteredFile(dataFilter).getFileContentsAsObjects();

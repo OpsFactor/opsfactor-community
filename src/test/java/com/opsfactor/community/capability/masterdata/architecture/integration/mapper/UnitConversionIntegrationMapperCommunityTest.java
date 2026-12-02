@@ -24,7 +24,7 @@ public class UnitConversionIntegrationMapperCommunityTest {
         ConversaoUnidadeIntegrationMapper conversaoUnidadeIntegrationMapper =
                 new ConversaoUnidadeIntegrationMapper();
 
-        List<String> processedFileHeaders = conversaoUnidadeIntegrationMapper.getProcessedFileHeaders();
+        List<String> processedFileHeaders = conversaoUnidadeIntegrationMapper.getProcessedFileHeaders(java.util.Locale.ENGLISH);
 
         Assertions.assertTrue(ConversaoUnidadeIntegrationMapper.class.isAnnotationPresent(Component.class));
         Assertions.assertEquals(List.of(
@@ -44,7 +44,7 @@ public class UnitConversionIntegrationMapperCommunityTest {
         ConversaoUnidadeProdutoIntegrationMapper conversaoUnidadeProdutoIntegrationMapper =
                 new ConversaoUnidadeProdutoIntegrationMapper();
 
-        List<String> processedFileHeaders = conversaoUnidadeProdutoIntegrationMapper.getProcessedFileHeaders();
+        List<String> processedFileHeaders = conversaoUnidadeProdutoIntegrationMapper.getProcessedFileHeaders(java.util.Locale.ENGLISH);
 
         Assertions.assertTrue(ConversaoUnidadeProdutoIntegrationMapper.class.isAnnotationPresent(Component.class));
         Assertions.assertEquals(List.of(

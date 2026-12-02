@@ -98,7 +98,7 @@ public class ProdutoIntegrationMapperCommunityTest {
 
         ProdutoIntegrationMapper produtoIntegrationMapper = new ProdutoIntegrationMapper();
         CaracteristicaProduto caracteristicaProduto = getMaterialCharacteristic("BRAND", "Brand");
-        List<String> processedFileHeaders = produtoIntegrationMapper.getProcessedFileHeaders();
+        List<String> processedFileHeaders = produtoIntegrationMapper.getProcessedFileHeaders(java.util.Locale.ENGLISH);
         ProcessedFileRow headerRow = produtoIntegrationMapper.getFileHeaderRows(
                 getProdutoIntegrationSupportData(caracteristicaProduto)).get(0);
 
@@ -119,7 +119,7 @@ public class ProdutoIntegrationMapperCommunityTest {
     public void materialIntegrationShouldKeepEnterpriseEconomicFieldsDefensivelyHidden() {
 
         ProdutoIntegrationMapper produtoIntegrationMapper = new ProdutoIntegrationMapper();
-        List<String> processedFileHeaders = produtoIntegrationMapper.getProcessedFileHeaders();
+        List<String> processedFileHeaders = produtoIntegrationMapper.getProcessedFileHeaders(java.util.Locale.ENGLISH);
 
         Assertions.assertTrue(Arrays.stream(ProdutoIntegrationDataDto.class.getDeclaredFields())
                 .anyMatch(field -> field.getName().equals("unitCogs")));

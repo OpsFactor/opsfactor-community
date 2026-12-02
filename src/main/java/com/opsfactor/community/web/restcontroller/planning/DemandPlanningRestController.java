@@ -210,6 +210,7 @@ public class DemandPlanningRestController {
     @Secured("ROLE_ADMIN")
     public void getPlanningBookDTOComoArquivoExcel(
             @RequestBody ConfiguredViewSelectionDTO configuredViewSelectionDTO,
+            @RequestParam(value = "localizedHeaders", defaultValue = "true") boolean localizedHeaders,
             HttpServletResponse response) {
 
         response.setHeader("Content-Disposition", "attachment; filename=\"planning-book.xlsx\"");
@@ -218,7 +219,7 @@ public class DemandPlanningRestController {
         String userId = getUserIdAutenticadoCommunity();
         try {
             ServletOutputStream out = response.getOutputStream();
-            planningBookExcelExportService.writePlanningBookExcelToOutputStream(configuredViewSelectionDTO, userId, out);
+            planningBookExcelExportService.writePlanningBookExcelToOutputStream(configuredViewSelectionDTO, userId, localizedHeaders, out);
         } catch (IOException | RuntimeException e) {
             log.error("Error exporting Demand Planning Book XLSX", e);
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, e.getMessage(), e);

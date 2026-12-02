@@ -4,11 +4,15 @@ import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.service.UnidadeMedidaService;
 import com.opsfactor.community.capability.configuration.facade.ParametrosGlobaisFacade;
+import com.opsfactor.community.capability.configuration.facade.InterfaceLocaleService;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.opsfactor.community.platform.utility.Constantes;
 import com.opsfactor.community.platform.utility.MetodosUtilidade;
 import jakarta.annotation.Nullable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -79,9 +83,17 @@ public class ParametrosGlobaisController {
          */
         parametrosGlobaisControllerPolicy.validaParametrosGlobaisDTO(dto);
 
+        if (dto.isDefaultLocaleProvided()) {
+            try {
+                InterfaceLocaleService.validateSelection(dto.getDefaultLocale());
+            } catch (IllegalArgumentException exception) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, exception.getMessage(), exception);
+            }
+        }
         ParametrosGlobais parametrosGlobais = parametrosGlobaisFrontService.getParametrosGlobais();
 
         parametrosGlobais.setTimeZone(dto.getTimeZone());
+        if (dto.isDefaultLocaleProvided()) parametrosGlobais.setDefaultLocale(dto.getDefaultLocale());
         parametrosGlobais.setModeloCadastroProdutoLocation(parseEnum(
                 ParametrosGlobais.ModeloCadastroProdutoLocation.class,
                 dto.getModeloCadastroProdutoLocation(),
@@ -220,6 +232,8 @@ public class ParametrosGlobaisController {
     public static class ParametrosGlobaisDTO {
         private Long id;
         private String timeZone;
+        private String defaultLocale;
+        private boolean defaultLocaleProvided;
         private String modeloCadastroProdutoLocation;
         private String tipoDocumentoVenda;
         /**
@@ -272,6 +286,7 @@ public class ParametrosGlobaisController {
             ParametrosGlobaisDTO dto = new ParametrosGlobaisDTO();
             dto.setId(parametrosGlobais.getId());
             dto.setTimeZone(parametrosGlobais.getTimeZone());
+            dto.setDefaultLocale(parametrosGlobais.getDefaultLocale());
             dto.setModeloCadastroProdutoLocation(parametrosGlobais.getModeloCadastroProdutoLocation().name());
             dto.setTipoDocumentoVenda(Constantes.TipoDocumentoVenda.SELLOUT.name());
             dto.setDemandPlanningHistoricalDisplayPeriods(
@@ -322,6 +337,13 @@ public class ParametrosGlobaisController {
         public void setId(Long id) { this.id = id; }
         public String getTimeZone() { return timeZone; }
         public void setTimeZone(String timeZone) { this.timeZone = timeZone; }
+        public String getDefaultLocale() { return defaultLocale; }
+        public void setDefaultLocale(String defaultLocale) {
+            this.defaultLocale = defaultLocale;
+            this.defaultLocaleProvided = true;
+        }
+        @JsonIgnore
+        public boolean isDefaultLocaleProvided() { return defaultLocaleProvided; }
         public String getModeloCadastroProdutoLocation() { return modeloCadastroProdutoLocation; }
         public void setModeloCadastroProdutoLocation(String modeloCadastroProdutoLocation) { this.modeloCadastroProdutoLocation = modeloCadastroProdutoLocation; }
         public String getTipoDocumentoVenda() { return tipoDocumentoVenda; }

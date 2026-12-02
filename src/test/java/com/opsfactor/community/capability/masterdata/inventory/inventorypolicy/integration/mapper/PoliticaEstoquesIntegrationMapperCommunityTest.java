@@ -32,7 +32,7 @@ public class PoliticaEstoquesIntegrationMapperCommunityTest {
         PoliticaEstoquesIntegrationMapper politicaEstoquesIntegrationMapper =
                 new PoliticaEstoquesIntegrationMapper();
 
-        List<String> processedFileHeaders = politicaEstoquesIntegrationMapper.getProcessedFileHeaders();
+        List<String> processedFileHeaders = politicaEstoquesIntegrationMapper.getProcessedFileHeaders(java.util.Locale.ENGLISH);
 
         Assertions.assertEquals(
                 List.of(
@@ -80,7 +80,7 @@ public class PoliticaEstoquesIntegrationMapperCommunityTest {
         PoliticaEstoquesMaterialLocationIntegrationMapper mapper =
                 new PoliticaEstoquesMaterialLocationIntegrationMapper();
 
-        List<String> processedFileHeaders = mapper.getProcessedFileHeaders();
+        List<String> processedFileHeaders = mapper.getProcessedFileHeaders(java.util.Locale.ENGLISH);
 
         Assertions.assertEquals(
                 List.of(

@@ -9,6 +9,7 @@ import jakarta.annotation.Nullable;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -24,17 +25,24 @@ public class LocationCharacteristicIntegrationMapper implements IntegrationMappe
     /**
      * Headers do arquivo Enterprise de caracteristicas de location.
      */
-    public static final List<String> processedFileHeaders = List.of(
-            "Location Characteristic Id",
-            "Description",
-            "Type (BINARY / NUMERICAL / CATEGORICAL)");
 
+    /** Mantém a ordem do layout ao apresentar os títulos no idioma selecionado. */
     @Override
-    public List<String> getProcessedFileHeaders() {
+    public List<String> getProcessedFileHeaders(Locale locale) {
 
-        return processedFileHeaders;
+        return switch (locale.toLanguageTag()) {
+            case "pt-BR" -> List.of(
+                    "Código da característica de localidade",
+                    "Descrição",
+                    "Tipo (BINARY / NUMERICAL / CATEGORICAL)");
+            default -> List.of(
+                    "Location Characteristic Id",
+                    "Description",
+                    "Type (BINARY / NUMERICAL / CATEGORICAL)");
+        };
 
     }
+
 
     @Override
     public com.opsfactor.community.capability.masterdata.classification.characteristic.integration.LocationCharacteristicIntegrationDataDto getDtoWithoutPrimaryKeyFromEntity(

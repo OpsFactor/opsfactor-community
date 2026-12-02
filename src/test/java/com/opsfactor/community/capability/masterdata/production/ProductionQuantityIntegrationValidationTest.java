@@ -53,7 +53,7 @@ class ProductionQuantityIntegrationValidationTest {
         ListaTecnica entity = bom(10d);
         ListaTecnicaIntegrationMapper mapper = new ListaTecnicaIntegrationMapper();
         ListaTecnicaIntegrationDataDto dto = bomDto(invalidQuantity);
-        dto.setIntegrationInputContext(new IntegrationInputContext(true, 18, mapper.getProcessedFileHeaders()));
+        dto.setIntegrationInputContext(new IntegrationInputContext(true, 18, mapper.getProcessedFileHeaders(java.util.Locale.ENGLISH)));
         DataUploadException exception = assertThrows(DataUploadException.class,
                 () -> mapper.updateEntityNonPrimaryFieldsFromDTO(entity, dto, bomSupport(), null));
         assertTrue(exception.getMessage().contains("BOM"));

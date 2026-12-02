@@ -6,6 +6,7 @@ import jakarta.annotation.Nullable;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -21,31 +22,52 @@ public class ProductionPlanVolumeIntegrationMapper implements IntegrationMapperI
     /**
      * Headers publicos legados do arquivo de Production Plan Volume.
      */
-    public static final List<String> processedFileHeaders = List.of(
-            "Supply Plan Id",
-            "Location Id",
-            "Output Material Id",
-            "Planned Date",
-            "Production Version Id",
-            "Routing Id",
-            "Bill of Materials",
-            "Unit of Measure Id",
-            "Unconstrained Planned Order Quantity",
-            "Unconstrained Firm Order Quantity",
-            "Constrained Planned Order Quantity",
-            "Constrained Firm Order Quantity",
-            "Default SNP Unit of Measure",
-            "Unconstrained Total Planned Order Quantity in default SNP unit",
-            "Unconstrained Total Firm Order Quantity in default SNP unit",
-            "Constrained Total Planned Order Quantity in default SNP unit",
-            "Constrained Total Firm Order Quantity in default SNP unit");
 
+    /** Mantém a ordem do layout ao apresentar os títulos no idioma selecionado. */
     @Override
-    public List<String> getProcessedFileHeaders() {
+    public List<String> getProcessedFileHeaders(Locale locale) {
 
-        return processedFileHeaders;
+        return switch (locale.toLanguageTag()) {
+            case "pt-BR" -> List.of(
+                    "Código do plano de suprimento",
+                    "Código do local",
+                    "Código do material de saída",
+                    "Data planejada",
+                    "Código da versão de produção",
+                    "Código do roteiro",
+                    "Lista técnica",
+                    "Código da unidade de medida",
+                    "Quantidade planejada sem restrições",
+                    "Quantidade firme sem restrições",
+                    "Quantidade planejada com restrições",
+                    "Quantidade firme com restrições",
+                    "Unidade de medida padrão SNP",
+                    "Quantidade total planejada sem restrições na unidade padrão SNP",
+                    "Quantidade total firme sem restrições na unidade padrão SNP",
+                    "Quantidade total planejada com restrições na unidade padrão SNP",
+                    "Quantidade total firme com restrições na unidade padrão SNP");
+            default -> List.of(
+                    "Supply Plan Id",
+                    "Location Id",
+                    "Output Material Id",
+                    "Planned Date",
+                    "Production Version Id",
+                    "Routing Id",
+                    "Bill of Materials",
+                    "Unit of Measure Id",
+                    "Unconstrained Planned Order Quantity",
+                    "Unconstrained Firm Order Quantity",
+                    "Constrained Planned Order Quantity",
+                    "Constrained Firm Order Quantity",
+                    "Default SNP Unit of Measure",
+                    "Unconstrained Total Planned Order Quantity in default SNP unit",
+                    "Unconstrained Total Firm Order Quantity in default SNP unit",
+                    "Constrained Total Planned Order Quantity in default SNP unit",
+                    "Constrained Total Firm Order Quantity in default SNP unit");
+        };
 
     }
+
 
     @Override
     public ProductionPlanVolumeIntegrationDataDto getDtoWithoutPrimaryKeyFromEntity(

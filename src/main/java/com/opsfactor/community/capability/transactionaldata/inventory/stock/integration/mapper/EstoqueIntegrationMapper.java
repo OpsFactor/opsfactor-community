@@ -12,6 +12,7 @@ import org.springframework.stereotype.Component;
 
 import jakarta.annotation.Nullable;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -28,17 +29,31 @@ public class EstoqueIntegrationMapper implements IntegrationMapperInterface<Esto
      * Headers publicos do template de estoque Community. A lista e imutavel
      * para que o contrato de import/export nao mude em runtime.
      */
-    public static final List<String> processedFileHeaders = List.of(
-            "Location Id",
-            "Material Id",
-            "Reference Date (stock at the start of the reference date)",
-            "Unit of Measure Id",
-            "Quantity");
+
+
+    /** Mantém a ordem do arquivo de estoque ao apresentar os títulos no idioma escolhido. */
+    public List<String> getProcessedFileHeaders(Locale locale) {
+
+        return switch (locale.toLanguageTag()) {
+            case "pt-BR" -> List.of("Código do local", "Código do material",
+                    "Data de referência (estoque no início da data de referência)",
+                    "Código da unidade de medida", "Quantidade");
+            default -> List.of(
+                    "Location Id",
+                    "Material Id",
+                    "Reference Date (stock at the start of the reference date)",
+                    "Unit of Measure Id",
+                    "Quantity");
+        };
+
+    }
 
     @Override
-    public List<String> getProcessedFileHeaders() {
+    public List<ProcessedFileRow> getFileHeaderRows(EstoqueIntegrationSupportData supportData, Locale locale) {
 
-        return processedFileHeaders;
+        ProcessedFileRow header = new ProcessedFileRow();
+        getProcessedFileHeaders(locale).forEach(header::addContent);
+        return List.of(header);
 
     }
 

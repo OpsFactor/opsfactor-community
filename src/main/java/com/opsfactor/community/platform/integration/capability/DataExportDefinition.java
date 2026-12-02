@@ -5,6 +5,7 @@ import com.opsfactor.community.web.configuration.dataformat.DataFormat;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.util.Map;
+import java.util.Locale;
 
 /**
  * Read-only integration capability. The selection is typed and the writer is
@@ -17,6 +18,14 @@ public interface DataExportDefinition<S> extends DataOperationDefinition<S>, Dat
 
     void write(S selection, OutputStream output, DataFormat format,
                Map<String, String> options) throws IOException;
+
+    /** Permite que arquivos localizados usem o idioma capturado no momento da solicitação. */
+    default void write(S selection, OutputStream output, DataFormat format,
+                       Map<String, String> options, Locale locale) throws IOException {
+
+        write(selection, output, format, options);
+
+    }
 
     /** The destination is selected at consumption time; domain services retain their own transaction boundaries. */
     @Override

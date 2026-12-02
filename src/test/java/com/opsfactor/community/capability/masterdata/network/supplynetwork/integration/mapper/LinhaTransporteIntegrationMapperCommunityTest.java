@@ -216,7 +216,7 @@ public class LinhaTransporteIntegrationMapperCommunityTest {
         LinhaTransporteIntegrationMapper linhaTransporteIntegrationMapper =
                 new LinhaTransporteIntegrationMapper();
 
-        List<String> processedFileHeaders = linhaTransporteIntegrationMapper.getProcessedFileHeaders();
+        List<String> processedFileHeaders = linhaTransporteIntegrationMapper.getProcessedFileHeaders(java.util.Locale.ENGLISH);
 
         Assertions.assertEquals(List.of(
                 "Supply Network Version Id",
@@ -248,7 +248,7 @@ public class LinhaTransporteIntegrationMapperCommunityTest {
         LinhaTransporteProdutoIntegrationMapper linhaTransporteProdutoIntegrationMapper =
                 new LinhaTransporteProdutoIntegrationMapper();
 
-        List<String> processedFileHeaders = linhaTransporteProdutoIntegrationMapper.getProcessedFileHeaders();
+        List<String> processedFileHeaders = linhaTransporteProdutoIntegrationMapper.getProcessedFileHeaders(java.util.Locale.ENGLISH);
 
         Assertions.assertEquals(List.of(
                 "Supply Network Version Id",

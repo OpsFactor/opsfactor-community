@@ -69,9 +69,9 @@ class RoteiroIntegrationMapperCommunityTest {
 
         Assertions.assertNull(exportedDto.routingClusterId);
         Assertions.assertEquals(9, processedFileRow.getRowSize());
-        Assertions.assertTrue(mapper.getProcessedFileHeaders().contains("Base Quantity"));
-        Assertions.assertTrue(mapper.getProcessedFileHeaders().contains("Base Quantity UOM"));
-        Assertions.assertFalse(mapper.getProcessedFileHeaders().stream()
+        Assertions.assertTrue(mapper.getProcessedFileHeaders(java.util.Locale.ENGLISH).contains("Base Quantity"));
+        Assertions.assertTrue(mapper.getProcessedFileHeaders(java.util.Locale.ENGLISH).contains("Base Quantity UOM"));
+        Assertions.assertFalse(mapper.getProcessedFileHeaders(java.util.Locale.ENGLISH).stream()
                 .anyMatch(header -> header.contains("Routing Cluster")));
 
     }

@@ -14,6 +14,7 @@ import org.springframework.stereotype.Component;
 import jakarta.annotation.Nullable;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -33,25 +34,40 @@ public class ParametrosMaterialLocationIntegrationMapper implements IntegrationM
         ParametrosProdutoLocation,
         ParametrosMaterialLocationIntegrationSupportData> {
 
-    private static final List<String> PROCESSED_FILE_HEADERS = List.of(
-            "Location Id",
-            "Material Id",
-            "Active : True/False or 1/0(if false, material is not part of lineup at location. Default = True if empty)",
-            "Introduction Date",
-            "Discontinuation Date",
-            "Production Minimum/Multiple Unit of Measure (if empty, considers default UOM)",
-            "Production Minimum Order Quantity",
-            "Production Multiple Quantity",
-            "Default Unit of Measure (Supply Planning)",
-            "DP Frozen Horizon in Days");
 
     /**
      * Headers fixos Community. Nao incluir colunas Enterprise aqui sem migrar
      * tambem mapper, OpenAPI e services privados correspondentes.
      */
-    public List<String> getProcessedFileHeaders() {
 
-        return PROCESSED_FILE_HEADERS;
+    /** Mantém os parâmetros e sua ordem ao traduzir as colunas fixas. */
+    @Override
+    public List<String> getProcessedFileHeaders(Locale locale) {
+
+        return switch (locale.toLanguageTag()) {
+            case "pt-BR" -> List.of(
+                    "Código do local",
+                    "Código do material",
+                    "Ativo: True/False ou 1/0 (se falso, o material não pertence ao portfólio da localidade; padrão True quando vazio)",
+                    "Data de introdução",
+                    "Data de descontinuação",
+                    "Unidade de medida do mínimo/múltiplo de produção (quando vazia, usa a unidade padrão)",
+                    "Quantidade mínima de produção",
+                    "Quantidade múltipla de produção",
+                    "Unidade de medida padrão (planejamento de suprimento)",
+                    "Horizonte congelado de DP em dias");
+            default -> List.of(
+                    "Location Id",
+                    "Material Id",
+                    "Active : True/False or 1/0(if false, material is not part of lineup at location. Default = True if empty)",
+                    "Introduction Date",
+                    "Discontinuation Date",
+                    "Production Minimum/Multiple Unit of Measure (if empty, considers default UOM)",
+                    "Production Minimum Order Quantity",
+                    "Production Multiple Quantity",
+                    "Default Unit of Measure (Supply Planning)",
+                    "DP Frozen Horizon in Days");
+        };
 
     }
 
@@ -166,7 +182,7 @@ public class ParametrosMaterialLocationIntegrationMapper implements IntegrationM
         ProcessedFileRow processedFileRow = new ProcessedFileRow();
 
         // adiciona colunas-base ao header
-        for (String nomeHeader : getProcessedFileHeaders()) {
+        for (String nomeHeader : getProcessedFileHeaders(Locale.ENGLISH)) {
             processedFileRow.addContent(nomeHeader);
         }
         

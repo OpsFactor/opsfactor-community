@@ -18,6 +18,7 @@ import jakarta.annotation.Nullable;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -54,9 +55,20 @@ public class ProdutoIntegrationMapper implements IntegrationMapperInterface<Prod
     /**
      * Retorna a ordem oficial das colunas processadas em arquivo.
      */
-    public List<String> getProcessedFileHeaders() {
 
-        return processedFileHeaders;
+    /** Retorna os rótulos das colunas fixas na mesma ordem do layout canônico. */
+    public List<String> getProcessedFileHeaders(Locale locale) {
+
+        return switch (locale.toLanguageTag()) {
+            case "en" -> processedFileHeaders;
+            case "pt-BR" -> List.of(
+                    "Código", "Descrição", "Ativo (True/False ou 1/0): padrão True quando vazio",
+                    "Estágio do ciclo de vida ('Not Launched', 'New', 'Regular', 'Discontinued')",
+                    "Data de introdução", "Data de descontinuação", "Unidade de medida padrão (SNP)",
+                    "Unidade de medida de venda (DP)", "Unidade de medida padrão para transferência (Supply Planning)",
+                    "Modelo operacional ('MTS', 'MTO'): padrão MTS quando vazio");
+            default -> throw new IllegalArgumentException("Unsupported interface locale: " + locale);
+        };
 
     }
 
@@ -229,7 +241,7 @@ public class ProdutoIntegrationMapper implements IntegrationMapperInterface<Prod
         ProcessedFileRow processedFileRow = new ProcessedFileRow();
 
         // adiciona colunas-base ao header
-        for (String nomeHeader : getProcessedFileHeaders()) {
+        for (String nomeHeader : getProcessedFileHeaders(Locale.ENGLISH)) {
             processedFileRow.addContent(nomeHeader);
         }
 
@@ -240,6 +252,19 @@ public class ProdutoIntegrationMapper implements IntegrationMapperInterface<Prod
         // retorna lista de 1 só elemento (apenas 1 linha cabeçalho)
         return List.of(processedFileRow);
         
+    }
+
+    /** Acrescenta os nomes de características cadastradas após as colunas fixas traduzidas. */
+    @Override
+    public List<ProcessedFileRow> getFileHeaderRows(ProdutoIntegrationSupportData supportData, Locale locale) {
+
+        ProcessedFileRow header = new ProcessedFileRow();
+        getProcessedFileHeaders(locale).forEach(header::addContent);
+        for (CaracteristicaProduto characteristic : supportData.getCaracteristicaProdutoList()) {
+            header.addContent(characteristic.getDescricao());
+        }
+        return List.of(header);
+
     }
 
     @Override
@@ -275,7 +300,7 @@ public class ProdutoIntegrationMapper implements IntegrationMapperInterface<Prod
 
         if (!supportData.getCaracteristicaProdutoList().isEmpty()) {
             dto.valueByCharacteristic = new HashMap<>();
-            int primeiraColunaCaracteristica = getProcessedFileHeaders().size();
+            int primeiraColunaCaracteristica = getProcessedFileHeaders(Locale.ENGLISH).size();
             for (int indiceCaracteristica = 0;
                  indiceCaracteristica < supportData.getCaracteristicaProdutoList().size();
                  indiceCaracteristica++) {

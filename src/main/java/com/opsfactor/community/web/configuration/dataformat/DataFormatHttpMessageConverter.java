@@ -20,6 +20,8 @@ import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Locale;
+import java.util.function.Function;
 
 /**
  * Adds binary/table representations to Spring's normal DTO pipeline. Jackson stays
@@ -28,10 +30,15 @@ import java.util.Map;
  */
 public final class DataFormatHttpMessageConverter extends AbstractGenericHttpMessageConverter<Object> {
 
+    /** Optional per-request headers for DTOs whose file labels differ from their API field names. */
+    public static final String CANONICAL_HEADERS_ATTRIBUTE = DataFormatHttpMessageConverter.class.getName() + ".canonicalHeaders";
+    public static final String DISPLAY_HEADERS_ATTRIBUTE = DataFormatHttpMessageConverter.class.getName() + ".displayHeaders";
+
     private final ObjectMapper objectMapper;
     private final DataFormatCodec codec;
     private final String defaultFieldSeparator;
     private final DataFormatPolicy policy;
+    private final Function<HttpServletRequest, Locale> reportLocale;
 
     public DataFormatHttpMessageConverter(ObjectMapper objectMapper) {
 
@@ -47,6 +54,13 @@ public final class DataFormatHttpMessageConverter extends AbstractGenericHttpMes
 
     public DataFormatHttpMessageConverter(ObjectMapper objectMapper, String defaultFieldSeparator, DataFormatPolicy policy) {
 
+        this(objectMapper, defaultFieldSeparator, policy, request -> Locale.ENGLISH);
+
+    }
+
+    public DataFormatHttpMessageConverter(ObjectMapper objectMapper, String defaultFieldSeparator, DataFormatPolicy policy,
+                                          Function<HttpServletRequest, Locale> reportLocale) {
+
         super(java.util.Arrays.stream(DataFormat.values()).filter(format -> format != DataFormat.JSON && policy.supports(format))
                 .map(format -> format == DataFormat.CSV ? new MediaType("text", "csv", StandardCharsets.UTF_8)
                         : MediaType.parseMediaType(format.mediaType())).toArray(MediaType[]::new));
@@ -54,6 +68,7 @@ public final class DataFormatHttpMessageConverter extends AbstractGenericHttpMes
         this.codec = new DataFormatCodec(objectMapper);
         this.defaultFieldSeparator = defaultFieldSeparator;
         this.policy = policy;
+        this.reportLocale = reportLocale;
 
     }
 
@@ -139,12 +154,15 @@ public final class DataFormatHttpMessageConverter extends AbstractGenericHttpMes
         }
         DataFormat format = formatFor(outputMessage.getHeaders().getContentType());
         JavaType javaType = DataFormatTypes.resolve(objectMapper, type, null, body);
+        HttpServletRequest request = currentRequest();
         if (DataFormatGridAdapter.supports(body.getClass())) {
-            body = DataFormatGridAdapter.matrix(body, objectMapper, format == DataFormat.XLSX);
+            boolean localize = request != null && !"false".equalsIgnoreCase(request.getParameter("localizedHeaders"))
+                    && (format == DataFormat.CSV || format == DataFormat.XLSX);
+            Locale locale = localize ? reportLocale.apply(request) : Locale.ENGLISH;
+            body = DataFormatGridAdapter.matrix(body, objectMapper, format == DataFormat.XLSX, locale);
             javaType = objectMapper.getTypeFactory().constructCollectionType(List.class,
                     objectMapper.getTypeFactory().constructCollectionType(List.class, Object.class));
         }
-        HttpServletRequest request = currentRequest();
         Map<String, String> options = new LinkedHashMap<>();
         if (request != null) {
             for (String name : new String[]{"fieldSeparator", "decimalSeparator", "csvDelimiter", "csvDecimalSeparator",
@@ -158,7 +176,20 @@ public final class DataFormatHttpMessageConverter extends AbstractGenericHttpMes
         options.putIfAbsent("fieldSeparator", defaultFieldSeparator);
         // Preparation rejects hierarchical flat-file exports before a response body
         // or attachment header exists, allowing the normal Spring error pipeline.
-        DataFormatCodec.PreparedWrite prepared = codec.prepareWrite(body, javaType, format, options);
+        Object canonicalHeaders = request == null ? null : request.getAttribute(CANONICAL_HEADERS_ATTRIBUTE);
+        Object displayHeaders = request == null ? null : request.getAttribute(DISPLAY_HEADERS_ATTRIBUTE);
+        DataFormatCodec.PreparedWrite prepared;
+        if (canonicalHeaders == null && displayHeaders == null) {
+            prepared = codec.prepareWrite(body, javaType, format, options);
+        } else if (canonicalHeaders instanceof List<?> canonical && displayHeaders instanceof List<?> display
+                && canonical.stream().allMatch(String.class::isInstance)
+                && display.stream().allMatch(String.class::isInstance)) {
+            prepared = codec.prepareWrite(body, javaType, format, options,
+                    canonical.stream().map(String.class::cast).toList(),
+                    display.stream().map(String.class::cast).toList());
+        } else {
+            throw new IOException("Invalid localized header metadata");
+        }
         // File names describe the resource, without API/authentication/transport prefixes.
         String resourcePath = request == null ? "data"
                 : request.getRequestURI().substring(request.getContextPath().length());

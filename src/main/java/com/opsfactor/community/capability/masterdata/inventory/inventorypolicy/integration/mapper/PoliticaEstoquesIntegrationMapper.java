@@ -8,6 +8,7 @@ import jakarta.annotation.Nullable;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -24,19 +25,23 @@ public class PoliticaEstoquesIntegrationMapper implements IntegrationMapperInter
         PoliticaEstoques,
         PoliticaEstoquesIntegrationSupportData> {
 
-    private static final List<String> PROCESSED_FILE_HEADERS = List.of(
-            "Id",
-            "Priority",
-            "Start Date",
-            "End Date");
 
     /**
      * Headers fixos do cabecalho de politica de estoque.
      */
-    @Override
-    public List<String> getProcessedFileHeaders() {
 
-        return PROCESSED_FILE_HEADERS;
+    /** Apresenta a política de estoque mantendo a ordem do layout canônico. */
+    @Override
+    public List<String> getProcessedFileHeaders(Locale locale) {
+
+        return switch (locale.toLanguageTag()) {
+            case "pt-BR" -> List.of("Código", "Prioridade", "Data inicial", "Data final");
+            default -> List.of(
+                    "Id",
+                    "Priority",
+                    "Start Date",
+                    "End Date");
+        };
 
     }
 
