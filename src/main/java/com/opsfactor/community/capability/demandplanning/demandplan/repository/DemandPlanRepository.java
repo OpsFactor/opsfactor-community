@@ -18,11 +18,13 @@ import java.util.Optional;
 public interface DemandPlanRepository extends JpaRepository<DemandPlan,Long> {
 
     @Query("SELECT dp FROM DemandPlan dp " +
-            "LEFT JOIN FETCH dp.perfilExecucaoDemandPlan pedp")
+            "LEFT JOIN FETCH dp.perfilExecucaoDemandPlan pedp " +
+            "LEFT JOIN FETCH pedp.perfilCalendario")
     List<DemandPlan> customFindAllComPerfilExecucao();
 
     @Query("SELECT dp FROM DemandPlan dp " +
             "LEFT JOIN FETCH dp.perfilExecucaoDemandPlan pedp " +
+            "LEFT JOIN FETCH pedp.perfilCalendario " +
             "WHERE dp.id = :id")
     Optional<DemandPlan> customFindByIdComPerfilExecucao(Long id);
 

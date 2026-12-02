@@ -110,6 +110,9 @@ public class SupplyPlanServiceTest {
     @Autowired
     private PerfilExecucaoSupplyPlanRepository perfilExecucaoSupplyPlanRepository;
 
+    @Autowired
+    private com.opsfactor.community.capability.supplyplanning.supplyplan.repository.SupplyPlanRepository supplyPlanRepository;
+
     /** Acesso SQL da massa de teste local; nao representa caminho funcional produtivo. */
     @Autowired
     JdbcTemplate jdbcTemplate;
@@ -351,6 +354,7 @@ public class SupplyPlanServiceTest {
         // PERFIL DE EXECUÇÃO SUPPLY PLANNING
         jdbcTemplate.update(
             "INSERT INTO perfil_calendario (id,tipo_perfil_calendario,tamanho_bucket_base,numero_periodos_bucket_base) VALUES ('CALENDARIO_MENSAL_TESTE','SIMPLES','MENSAL','12');\n" +
+            "UPDATE perfil_execucao_demand_plan SET perfil_calendario_id='CALENDARIO_MENSAL_TESTE' WHERE id='Perfil DP Teste';\n" +
             "INSERT INTO perfil_execucao_supply_plan (id,modo_execucao,salva_inventory_plan,perfil_calendario_id) VALUES ('Perfil Heuristico','0','1','CALENDARIO_MENSAL_TESTE');");
         
         // POLITICA OPERACIONAL DE ESTOQUES / SAFETY STOCK
@@ -441,6 +445,32 @@ public class SupplyPlanServiceTest {
         
     }
     
+    @Test
+    public void demandCalendarIsAvailableAfterRepositorySessionCloses() {
+        var demand = demandPlanRepository.customFindByIdComPerfilExecucao(1L).orElseThrow();
+        org.junit.jupiter.api.Assertions.assertEquals(12,
+                demand.getPerfilExecucaoDemandPlan().getPerfilCalendario().getNumeroPeriodosBucketBase());
+        var listed = demandPlanRepository.customFindAllComPerfilExecucao().stream()
+                .filter(candidate -> candidate.getId().equals(1L)).findFirst().orElseThrow();
+        org.junit.jupiter.api.Assertions.assertEquals(12,
+                listed.getPerfilExecucaoDemandPlan().getPerfilCalendario().getNumeroPeriodosBucketBase());
+    }
+
+    @Test
+    public void supplyCalendarIsAvailableAfterRepositorySessionCloses() {
+        jdbcTemplate.update("insert into supply_plan (id, demand_plan_id, perfil_execucao_supply_plan_id, versao_malha_id) values (990, 1, 'Perfil Heuristico', 'VERSAO_MALHA_01')");
+        try {
+            var plan = supplyPlanRepository.customFindById(990L).orElseThrow();
+            org.junit.jupiter.api.Assertions.assertEquals(12,
+                    plan.getDemandPlan().getPerfilExecucaoDemandPlan().getPerfilCalendario().getNumeroPeriodosBucketBase());
+            var listed = supplyPlanRepository.findAll().stream()
+                    .filter(candidate -> candidate.getId().equals(990L)).findFirst().orElseThrow();
+            org.junit.jupiter.api.Assertions.assertNotNull(listed.getPerfilExecucaoSupplyPlan().getModoExecucao());
+        } finally {
+            jdbcTemplate.update("delete from supply_plan where id=990");
+        }
+    }
+
     @Test
     @Transactional
     public void supplyPlanTest() throws Exception {

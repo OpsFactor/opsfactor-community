@@ -20,7 +20,9 @@ import java.util.Optional;
 @Repository
 public interface SupplyPlanRepository extends JpaRepository<SupplyPlan,Long> {
     
-    @EntityGraph(attributePaths = "perfilCalendarioSupplyPlan")
+    @EntityGraph(type = EntityGraph.EntityGraphType.LOAD, attributePaths = {
+            "perfilCalendarioSupplyPlan", "perfilExecucaoSupplyPlan", "demandPlan",
+            "demandPlan.perfilExecucaoDemandPlan", "demandPlan.perfilExecucaoDemandPlan.perfilCalendario"})
     public List<SupplyPlan> findAll();
         
     public boolean existsById(Long supplyPlanId);
@@ -51,6 +53,9 @@ public interface SupplyPlanRepository extends JpaRepository<SupplyPlan,Long> {
     @Query("SELECT DISTINCT sp FROM SupplyPlan sp " + // distinct pois há um join com 2 coleções
             "LEFT JOIN FETCH sp.perfilExecucaoSupplyPlan pesp " +
             "LEFT JOIN FETCH sp.perfilCalendarioSupplyPlan " +
+            "LEFT JOIN FETCH sp.demandPlan dp " +
+            "LEFT JOIN FETCH dp.perfilExecucaoDemandPlan pedp " +
+            "LEFT JOIN FETCH pedp.perfilCalendario " +
             "WHERE sp.id = :supplyPlanId")
     Optional<SupplyPlan> customFindById(
             Long supplyPlanId);
@@ -105,7 +110,9 @@ public interface SupplyPlanRepository extends JpaRepository<SupplyPlan,Long> {
             @Param("presetConstraintGroupIdCollection")
             Collection<String> presetConstraintGroupIdCollection);
 
-    @EntityGraph(attributePaths = "perfilCalendarioSupplyPlan")
+    @EntityGraph(type = EntityGraph.EntityGraphType.LOAD, attributePaths = {
+            "perfilCalendarioSupplyPlan", "perfilExecucaoSupplyPlan", "demandPlan",
+            "demandPlan.perfilExecucaoDemandPlan", "demandPlan.perfilExecucaoDemandPlan.perfilCalendario"})
     List<SupplyPlan> findByDemandPlanId(Long demandPlanId);
 
     /** Marks a published shipment snapshot, including a known-empty result. */
