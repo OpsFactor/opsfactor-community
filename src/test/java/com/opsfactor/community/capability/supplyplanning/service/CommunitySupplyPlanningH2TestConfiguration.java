@@ -57,13 +57,17 @@ class CommunitySupplyPlanningH2TestConfiguration {
                         location_id,
                         material_id,
                         supply_plan_id,
-                        unidade_medida_id
+                        unidade_medida_id,
+                        quantidade_saldo_sem_remessa,
+                        quantidade_remessa_em_separacao,
+                        quantidade_saldo_sem_remessa_atendida_restrita,
+                        quantidade_remessa_em_separacao_atendida_restrita
                     ) KEY (
                         data_referencia,
                         location_id,
                         material_id,
                         supply_plan_id
-                    ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                    ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
                     """;
 
         }
