@@ -1,6 +1,7 @@
 package com.opsfactor.community.capability.demandplanning.planningbook.facade;
 
 import com.opsfactor.community.capability.planningbook.facade.dto.ColumnDefDTO;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.opsfactor.community.capability.planningbook.facade.dto.GroupDTO;
 import com.opsfactor.community.capability.planningbook.facade.dto.PlanningBookDTO;
 import com.opsfactor.community.capability.planningbook.facade.dto.specializedkeyfigure.KeyFigureDTOPadrao;
@@ -8,11 +9,14 @@ import com.opsfactor.community.capability.configuration.facade.dto.ConfiguredVie
 import com.opsfactor.community.capability.demandplanning.demandplan.facade.DemandPlanningFacade;
 import com.opsfactor.community.platform.exception.RequiresEnterpriseVersionException;
 import java.io.ByteArrayOutputStream;
+import java.io.ByteArrayInputStream;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.test.util.ReflectionTestUtils;
 
 /**
@@ -93,9 +97,28 @@ class PlanningBookExcelExportServiceCommunityContractTest {
                 planningBookExcelExportService,
                 "writePlanningBookExcelToOutputStream",
                 planningBookDTOValido(),
+                Locale.ENGLISH,
                 byteArrayOutputStream);
 
         Assertions.assertTrue(byteArrayOutputStream.size() > 0);
+
+    }
+
+    @Test
+    void workbookUsesTheRequestedLocaleForStructuralHeaders() throws Exception {
+
+        PlanningBookExcelExportService service = new PlanningBookExcelExportService();
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        ReflectionTestUtils.invokeMethod(service, "writePlanningBookExcelToOutputStream",
+                planningBookDTOValido(), Locale.forLanguageTag("pt-BR"), output);
+        try (XSSFWorkbook workbook = new XSSFWorkbook(new ByteArrayInputStream(output.toByteArray()))) {
+            Assertions.assertEquals("Material", workbook.getSheetAt(0).getRow(0).getCell(0).getStringCellValue());
+            Assertions.assertEquals("Indicador", workbook.getSheetAt(0).getRow(0).getCell(2).getStringCellValue());
+        }
+        var dto = new ObjectMapper().valueToTree(
+                ColumnDefDTO.builder().field("keyFigure").name("Key Figure").build());
+        Assertions.assertEquals("Key Figure", dto.get("name").asText());
+        Assertions.assertFalse(dto.has("workbookHeader"));
 
     }
 
@@ -155,7 +178,8 @@ class PlanningBookExcelExportServiceCommunityContractTest {
                 () -> ReflectionTestUtils.invokeMethod(
                         planningBookExcelExportService,
                         "exportPlanningBookWorkbook",
-                        planningBookDTO));
+                        planningBookDTO,
+                        Locale.ENGLISH));
 
         Assertions.assertTrue(
                 illegalArgumentException.getMessage().contains(expectedMessageFragment),
