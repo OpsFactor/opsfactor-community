@@ -28,6 +28,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -325,16 +326,21 @@ public class TaskSchedulingServiceCommunityContractTest {
          * ScheduledTaskExecution. A excecao relancada para a API deve manter a
          * mesma mensagem publica e tambem encadear a falha original.
          */
+        ZoneId taskZone = ZoneId.of("Asia/Singapore");
+        LocalDateTime beforeSupplier = LocalDateTime.now(taskZone);
         TaskSchedulingException taskSchedulingException = Assertions.assertThrows(
                 TaskSchedulingException.class,
                 () -> taskSchedulingService.criaSalvaEExecutaScheduledTaskImediatoSincronoComSupplier(
                         () -> {
+                            LocalDateTime generatedAt = TaskExecutionTime.now(() -> "UTC");
+                            Assertions.assertFalse(generatedAt.isBefore(beforeSupplier));
+                            Assertions.assertFalse(generatedAt.isAfter(LocalDateTime.now(taskZone)));
                             throw supplierFailure;
                         },
                         "TestProcess",
                         "admin",
                         "Broken supplier",
-                        "UTC"));
+                        taskZone.getId()));
 
         Assertions.assertEquals("supplier failed", taskSchedulingException.getMessage());
         Assertions.assertSame(supplierFailure, taskSchedulingException.getCause());

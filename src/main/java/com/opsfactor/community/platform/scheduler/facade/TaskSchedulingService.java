@@ -1,5 +1,6 @@
 package com.opsfactor.community.platform.scheduler.facade;
 
+import com.opsfactor.community.platform.scheduler.services.TaskExecutionTime;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -500,8 +501,9 @@ public class TaskSchedulingService {
             return null;
         }
 
-        // roda na mesma thread
-        return tarefaAExecutar.get();
+        try (var executionTime = TaskExecutionTime.useTimeZone(scheduledTaskImediato.getTimeZone())) {
+            return tarefaAExecutar.get();
+        }
 
     }
 

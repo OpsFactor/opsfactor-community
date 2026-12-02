@@ -1,5 +1,7 @@
 package com.opsfactor.community.platform.scheduler.services;
 
+import java.util.concurrent.atomic.AtomicReference;
+import java.time.ZoneId;
 import com.opsfactor.community.platform.scheduler.domain.ScheduledTaskAbstract;
 import com.opsfactor.community.platform.scheduler.domain.ScheduledTaskExecution;
 import org.junit.jupiter.api.Test;
@@ -81,6 +83,58 @@ class TaskErrorMessageTest {
 
         assertTrue(execution.getMensagemErroResumida().contains("Missing conversion"));
         assertTrue(execution.getMensagemErroStackTrace().contains("CIRCULAR REFERENCE"));
+
+    }
+
+    @Test
+    void usesSavedTaskTimeZoneForResultAndRestoresPlatformClockAfterFailure() {
+
+        String taskTimeZone = "Asia/Singapore";
+        ZoneId taskZone = ZoneId.of(taskTimeZone);
+        ScheduledTaskAbstract scheduledTask = mock(ScheduledTaskAbstract.class);
+        ScheduledTaskPersistenceService persistence = mock(ScheduledTaskPersistenceService.class);
+        ScheduledTaskExecution execution = new ScheduledTaskExecution();
+        when(scheduledTask.getAtivo()).thenReturn(true);
+        when(scheduledTask.getTimeZone()).thenReturn(taskTimeZone);
+        when(scheduledTask.getDataHorarioAtualNoTimeZone()).thenAnswer(call -> LocalDateTime.now(taskZone));
+        when(persistence.createAndSaveExecution(scheduledTask)).thenReturn(execution);
+        AtomicReference<LocalDateTime> generatedAt = new AtomicReference<>();
+
+        LocalDateTime before = LocalDateTime.now(taskZone);
+        new ResultTask(scheduledTask, persistence, () -> {
+            generatedAt.set(TaskExecutionTime.now(() -> {
+                throw new AssertionError("A scheduled task must not read the global time zone again");
+            }));
+            throw new IllegalStateException("Stop after generating the result");
+        }).run();
+
+        assertNotNull(generatedAt.get());
+        assertFalse(generatedAt.get().isBefore(before));
+        assertFalse(generatedAt.get().isAfter(execution.getHorarioFim()));
+        assertTrue(execution.getMensagemErroResumida().contains("Stop after generating the result"));
+
+        ZoneId platformZone = ZoneId.of("UTC");
+        LocalDateTime beforeDirectCall = LocalDateTime.now(platformZone);
+        LocalDateTime directResult = TaskExecutionTime.now(platformZone::getId);
+        assertFalse(directResult.isBefore(beforeDirectCall));
+        assertFalse(directResult.isAfter(LocalDateTime.now(platformZone)));
+
+    }
+
+    private static class ResultTask extends Task<Void, Runnable> {
+
+        ResultTask(ScheduledTaskAbstract scheduledTask, ScheduledTaskPersistenceService persistence, Runnable generateResult) {
+
+            super(scheduledTask, persistence, generateResult);
+
+        }
+
+        @Override
+        public void executaTask(Void parameters, Runnable generateResult) {
+
+            generateResult.run();
+
+        }
 
     }
 

@@ -1,5 +1,6 @@
 package com.opsfactor.community.capability.supplyplanning.service;
 
+import com.opsfactor.community.platform.scheduler.services.TaskExecutionTime;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.projection.SupplyNetworkProjection;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.projection.SupplyNetworkProjectionFactory;
 import com.opsfactor.community.capability.supplyplanning.distributionplan.domain.DistributionPlanItem;
@@ -509,7 +510,8 @@ public class SupplyPlanService {
          * reexecucoes; os artefatos calculados ja foram limpos acima quando
          * havia plano existente.
          */
-        supplyPlan.setHorarioGeracao(LocalDateTime.now());
+        supplyPlan.setHorarioGeracao(TaskExecutionTime.now(() ->
+                cadastroEParametrosProjectionFactory.getParametrosProjectionCompletoDeCache().getParametrosGlobais().getTimeZone()));
         supplyPlan.setUsuarioGeradorPlano((userId != null) ? userId : "System");
         if (novoSupplyPlan) {
             /*

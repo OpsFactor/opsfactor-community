@@ -170,7 +170,9 @@ public abstract class Task<DTOPARAMETROS,SERVICE> implements Runnable {
     }
     
     private void executaTask(DTOPARAMETROS dtoParametros) {
-        executaTask(dtoParametros, service);
+        try (var executionTime = TaskExecutionTime.useTimeZone(scheduledTaskAbstract.getTimeZone())) {
+            executaTask(dtoParametros, service);
+        }
     }
 
     /**

@@ -1,5 +1,6 @@
 package com.opsfactor.community.capability.demandplanning.service;
 
+import com.opsfactor.community.platform.scheduler.services.TaskExecutionTime;
 import com.opsfactor.community.capability.cluster.domain.location.ClusterLocations;
 import com.opsfactor.community.capability.cluster.domain.produto.ClusterMateriais;
 import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
@@ -519,7 +520,7 @@ public class DemandPlanningService {
         }
         demandPlan.setPerfilCalendarioOrigemId(perfilExecucaoDemandPlan.getPerfilCalendario().getId());
         demandPlan.setDescricao(descricao);
-        demandPlan.setHorarioGeracao(LocalDateTime.now());
+        demandPlan.setHorarioGeracao(TaskExecutionTime.now(parametrosGlobais::getTimeZone));
         demandPlan.setUsuarioGeradorPlano((userId != null) ? userId : "System");
         demandPlan.setTamanhoBucket(perfilExecucaoDemandPlan.getTamanhoBucket());
         // ao salvar no banco converte a data para a 1a data do período (diario, semanal ou mensal)
