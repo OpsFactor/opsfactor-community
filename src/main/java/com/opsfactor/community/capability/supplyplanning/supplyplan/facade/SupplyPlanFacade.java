@@ -299,7 +299,8 @@ public class SupplyPlanFacade {
                                 + index
                                 + " for Supply Planning selector.");
             }
-            if (supplyPlan.getDemandPlan() == null || supplyPlan.getDemandPlan().getId() == null) {
+            if (!supplyPlan.isImportedFromFiles()
+                    && (supplyPlan.getDemandPlan() == null || supplyPlan.getDemandPlan().getId() == null)) {
                 throw new IllegalStateException(
                         "Supply Plan repository returned item without Demand Plan id at index "
                                 + index

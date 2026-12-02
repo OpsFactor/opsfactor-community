@@ -46,6 +46,11 @@ public interface VersaoProducaoRepository extends JpaRepository<VersaoProducao, 
             + "JOIN FETCH lt.materialOutput")
     List<VersaoProducao> customFindAllForIntegrationExport();
 
+    @Query("SELECT vp FROM VersaoProducao vp "
+            + "JOIN FETCH vp.location JOIN FETCH vp.roteiro JOIN FETCH vp.listaTecnica lt "
+            + "LEFT JOIN FETCH lt.materialOutput WHERE vp.id IN :ids")
+    List<VersaoProducao> findAllForSupplyPlanImport(@Param("ids") Collection<String> ids);
+
     @Override
     @CacheEvict(value = "supplyNetworkProjection", allEntries = true)
     <S extends VersaoProducao> S save(S entity);

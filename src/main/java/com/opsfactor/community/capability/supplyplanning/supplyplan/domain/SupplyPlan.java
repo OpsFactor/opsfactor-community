@@ -50,6 +50,14 @@ public class SupplyPlan implements Comparable<SupplyPlan> {
     private LocalDateTime horarioGeracao;
     
     String usuarioGeradorPlano;
+
+    /** Imported plans retain their original horizon. */
+    @Column(name = "imported_from_files")
+    private Boolean importedFromFiles;
+
+    public boolean isImportedFromFiles() {
+        return Boolean.TRUE.equals(importedFromFiles);
+    }
     
     /**
      * Guarda referência ao plano de suporte usado para se projetar o estoque inicial deste plano
@@ -182,7 +190,7 @@ public class SupplyPlan implements Comparable<SupplyPlan> {
 
     public Calendario getCalendarioDoSupplyPlanParaLocationComPeriodoPassadoParaEstoqueInicial(CadastroEParametrosProjection cadastroEParametrosProjection, Location location) {
 
-        if (getPerfilCalendarioSupplyPlan() != null) {
+        if (isImportedFromFiles() || getPerfilCalendarioSupplyPlan() != null) {
             return getCalendarioDoSupplyPlanParaLocation(cadastroEParametrosProjection, location).comPeriodoPassado();
         }
 
@@ -207,6 +215,10 @@ public class SupplyPlan implements Comparable<SupplyPlan> {
      * @return
      */
     public Calendario getCalendarioDoSupplyPlanParaLocation(CadastroEParametrosProjection cadastroEParametrosProjection, Location location) {
+
+        if (isImportedFromFiles()) {
+            return getCalendarioDoSupplyPlan(cadastroEParametrosProjection.getParametrosGlobais());
+        }
 
         if (getPerfilCalendarioSupplyPlan() != null) {
             Calendario calendario = getCalendarioDoSupplyPlan(cadastroEParametrosProjection.getParametrosGlobais());

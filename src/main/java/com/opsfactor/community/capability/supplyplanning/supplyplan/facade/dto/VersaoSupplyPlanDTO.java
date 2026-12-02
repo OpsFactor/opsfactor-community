@@ -64,6 +64,9 @@ public class VersaoSupplyPlanDTO implements Serializable {
     /** Data local escolhida pelo bucket inicial da receita, sem forçar o bucket-base. */
     LocalDateTime dataInicioPlano;
 
+    /** Indicates a result imported from files, without a runnable engine input. */
+    Boolean importedFromFiles;
+
     /**
      * Monta o DTO a partir da entidade persistida.
      *
@@ -76,17 +79,23 @@ public class VersaoSupplyPlanDTO implements Serializable {
         supplyPlanId = supplyPlan.getId();
         supplyPlanIdForStartingStockProjection = supplyPlan.getSupplyPlanIdParaProjecaoEstoqueInicial();
         executionProfileId = supplyPlan.getPerfilExecucaoSupplyPlan().getId();
-        demandPlanId = supplyPlan.getDemandPlan().getId();
+        demandPlanId = supplyPlan.getDemandPlan() == null ? null : supplyPlan.getDemandPlan().getId();
         supplyNetworkVersionId = supplyPlan.getVersaoMalha().getId();
         presetConstraintGroupId = supplyPlan.getPresetConstraintGroup() == null
                 ? null
                 : supplyPlan.getPresetConstraintGroup().getId();
         descricaoSupplyPlan = supplyPlan.getDescricao();
-        descricaoDemandPlan = supplyPlan.getDemandPlan().getDescricao();
+        descricaoDemandPlan = supplyPlan.getDemandPlan() == null ? null : supplyPlan.getDemandPlan().getDescricao();
         tamanhoBucket = supplyPlan.getTamanhoBucket();
         horarioGeracao = supplyPlan.getHorarioGeracao();
         dataInicioPlano = supplyPlan.getDataInicioPlano();
-        periodoReferencia = CalendarioSimples.getDescricaoPeriodo(supplyPlan.getDemandPlan().getDataInicioPlano(), supplyPlan.getDemandPlan().getTamanhoBucket());
+        if (supplyPlan.isImportedFromFiles()) {
+            importedFromFiles = true;
+            periodoReferencia = CalendarioSimples.getDescricaoPeriodo(dataInicioPlano, tamanhoBucket);
+        } else {
+            periodoReferencia = CalendarioSimples.getDescricaoPeriodo(supplyPlan.getDemandPlan().getDataInicioPlano(),
+                    supplyPlan.getDemandPlan().getTamanhoBucket());
+        }
 
     }
 }

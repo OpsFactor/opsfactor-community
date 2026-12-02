@@ -188,7 +188,8 @@ class SupplyPlanFacadeCommunityContractTest {
                         "tamanhoBucket",
                         "horarioGeracao",
                         "periodoReferencia",
-                        "dataInicioPlano"));
+                        "dataInicioPlano",
+                        "importedFromFiles"));
 
     }
 
@@ -559,6 +560,21 @@ class SupplyPlanFacadeCommunityContractTest {
                 "Supply Plan repository returned item without supply network version id at index 0 for Supply Planning selector.",
                 malhaAusenteException.getMessage());
 
+    }
+
+    @Test
+    void importedPlanWithoutDemandPlanAppearsInSelector() throws Exception {
+        SupplyPlanFacade service = criaSupplyPlanFrontServiceComLocationsValidas();
+        SupplyPlan plan = criaSupplyPlanSeletor(1L, null, "SUPPLY-PROFILE", "MALHA-1");
+        plan.setImportedFromFiles(true);
+        plan.setTamanhoBucket(Constantes.TamanhoBucket.MENSAL);
+        plan.setDataInicioPlano(LocalDateTime.of(2026, 11, 1, 0, 0));
+        plan.setHorarioGeracao(LocalDateTime.of(2026, 11, 1, 12, 0));
+        setPrivateField(service, "supplyPlanRepository", getSupplyPlanRepositoryComCustomFindAllForSelector(List.of(plan)));
+        var result = service.getSupplyPlanningSelectDTO();
+        Assertions.assertEquals(1, result.supplyPlanDTOList.size());
+        Assertions.assertEquals(Boolean.TRUE, result.supplyPlanDTOList.get(0).getImportedFromFiles());
+        Assertions.assertNull(result.supplyPlanDTOList.get(0).getDemandPlanId());
     }
 
     @Test
