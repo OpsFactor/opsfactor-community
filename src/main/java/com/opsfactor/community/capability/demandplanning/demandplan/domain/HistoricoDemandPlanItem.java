@@ -27,7 +27,9 @@ import java.time.LocalDateTime;
 @Setter
 @Builder
 @Entity
-@Table(name = "historico_demand_plan_item")
+// O Hibernate usa este índice com as colunas da PK para ordenar a chave na criação do schema.
+@Table(name = "historico_demand_plan_item",
+        indexes = @Index(columnList = "demandPlan_id, produto_id, location_id, dataReferencia", unique = true))
 public class HistoricoDemandPlanItem implements Serializable {
 
     @EmbeddedId
