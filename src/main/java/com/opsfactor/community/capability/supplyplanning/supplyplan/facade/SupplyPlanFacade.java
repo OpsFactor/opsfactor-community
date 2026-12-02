@@ -76,6 +76,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import jakarta.persistence.NoResultException;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -900,6 +901,10 @@ public class SupplyPlanFacade {
                         selectedPlanningBookCellDTO.keyFigure);
         
 
+        if (usesPersistedSupplyDetailSnapshot(keyFigureStandardEnum)) {
+            return getDetalhesFotografiaSupplyPlanningBook(selectedPlanningBookCellDTO, userId, keyFigureStandardEnum);
+        }
+
         if (keyFigureStandardEnum.equals(KeyFigureStandardEnum.DEMANDA_INDIRETA_TOTAL)) {
             return getDetalhesDemandaIndiretaSupplyPlanningBook(
                     selectedPlanningBookCellDTO,
@@ -1630,6 +1635,10 @@ public class SupplyPlanFacade {
             }
         }
 
+        if (selectedPlanningBookCellDTOs.stream().anyMatch(cell -> cell.detailMaterialIds != null)) {
+            throw new IllegalArgumentException("Supply Planning detail material ids are read-only.");
+        }
+
         if (selectedPlanningBookCellDTOs.stream()
                 .anyMatch(selectedPlanningBookCellDTO -> selectedPlanningBookCellDTO.referencePlanId != null)) {
             throw new RequiresEnterpriseVersionException("Supply Planning reference plan");
@@ -1828,6 +1837,88 @@ public class SupplyPlanFacade {
 
     }
 
+    /** As KFs privadas consultam fotografias no mesmo escopo autorizado das células. */
+    protected boolean usesPersistedSupplyDetailSnapshot(KeyFigureStandardEnum keyFigure) {
+
+        return false;
+
+    }
+
+    /** Resolve o escopo da célula antes de delegar a leitura da fotografia privada. */
+    private CellDetailsDTO getDetalhesFotografiaSupplyPlanningBook(
+            SelectedPlanningBookCellDTO selecao, String userId,
+            KeyFigureStandardEnum keyFigure) throws UnitOfMeasureConversionException {
+
+        validaKeyFigureDetalheSupplyPlanningBookCommunity(keyFigure);
+        CadastroEParametrosProjection cadastro =
+                cadastroEParametrosProjectionFactory.getParametrosProjectionCompletoDeCache();
+        SupplyPlan supplyPlan = supplyPlanRepository.findById(selecao.planId).orElseThrow();
+        ParametrosGlobais parametros = cadastro.getParametrosGlobais();
+        Calendario calendario = supplyPlan.getCalendarioDoSupplyPlan(parametros);
+        boolean agrupado = selecao.detailMaterialIds != null;
+        ConfiguredViewProjection view = agrupado
+                ? configuredViewProjectionFactory.getConfiguredViewProjection(
+                        userId, selecao.viewName, ConfiguredView.TipoView.SUPPLYPLANNINGBOOK, cadastro)
+                : configuredViewService.getConfiguredViewProjectionComDTOSelecaoCelulas(
+                        userId, selecao.viewName, ConfiguredView.TipoView.SUPPLYPLANNINGBOOK,
+                        supplyPlan.getTamanhoBucket(), selecao, cadastro);
+        Location location = locationRepository.findById(selecao.getLocationId()).orElseThrow();
+        validaLocationAcessivelSupplyPlanningBookCommunity(
+                view, location, location.getId(), selecao.viewName, "Supply Planning snapshot details");
+
+        CellDetailsDTO detalhe = new CellDetailsDTO();
+        detalhe.locationId = location.getId();
+        detalhe.planId = supplyPlan.getId();
+        detalhe.viewName = selecao.viewName;
+        detalhe.keyFigure = keyFigure;
+        detalhe.tipoPlano = Constantes.TipoPlano.PLANO_TRABALHO;
+        detalhe.period = selecao.period;
+        detalhe.materialId = selecao.getMaterialId();
+
+        int periodo = calendario.getPosicaoPeriodo(selecao.period);
+        if (periodo < calendario.getPosicaoPeriodoPresente() || periodo > calendario.getPosicaoPeriodoFinalFuturo()) {
+            detalhe.unavailabilityReason = "SUPPLY_PLAN_DETAILS_OUTSIDE_PERIOD";
+            return detalhe;
+        }
+        Set<Produto> materiais = agrupado
+                ? resolveMateriaisParaDetalheSupply(view, location, selecao.detailMaterialIds)
+                : view.getMateriaisAAtualizar();
+        preencheDetalhesFotografiaSupplyPlanningBook(detalhe, supplyPlan, location, materiais,
+                calendario, periodo, view.getUnidadeMedidaView(parametros),
+                conversaoUnidadeMedidaProjectionFactory.getUnidadeMedidaProjectionComConversoes());
+        return detalhe;
+
+    }
+
+    /** Revalidates every leaf of the read-only request against the filtered DFUs at the selected location. */
+    static Set<Produto> resolveMateriaisParaDetalheSupply(
+            ConfiguredViewProjection view, Location location, List<String> ids) {
+
+        if (ids.isEmpty() || ids.stream().anyMatch(id -> id == null || id.isBlank())) {
+            throw new IllegalArgumentException("Supply Planning grouped details require material ids.");
+        }
+        Set<String> selecionados = new HashSet<>(ids);
+        Set<Produto> materiais = view.getDfuProjectionFiltrado().getDFUs().stream()
+                .filter(dfu -> location.equals(dfu.getLocation()))
+                .map(DFU::getProduto).filter(material -> selecionados.contains(material.getId()))
+                .collect(Collectors.toSet());
+        if (materiais.size() != selecionados.size()) {
+            throw new IllegalArgumentException("Supply Planning grouped details contain materials outside the selected view and location.");
+        }
+        return materiais;
+
+    }
+
+    /** A edição privada materializa somente a fotografia persistida e autorizada. */
+    protected void preencheDetalhesFotografiaSupplyPlanningBook(
+            CellDetailsDTO detalhe, SupplyPlan supplyPlan, Location location, Set<Produto> materiais,
+            Calendario calendario, int periodo, UnidadeMedida unidadeMedidaView, UnidadeMedidaProjection conversao)
+            throws UnitOfMeasureConversionException {
+
+        throw new RequiresEnterpriseVersionException("Supply Planning snapshot detail");
+
+    }
+
     private KeyFigureStandardSupplyPlanning getKeyFigureStandardSupplyPlanningBookCommunity(String keyFigureId) {
 
         getOptionalKeyFigureStandardEnumSupplyPlanningBook(keyFigureId)
@@ -1884,6 +1975,11 @@ public class SupplyPlanFacade {
                     throw new RequiresEnterpriseVersionException("Supply Planning production orders key figure");
             case INBOUND_FIRME ->
                     throw new RequiresEnterpriseVersionException("Supply Planning inbound orders key figure");
+            case ESTOQUE_FISICO_INICIAL, ESTOQUE_LIVRE_INICIAL, ESTOQUE_COMPROMETIDO_REMESSAS,
+                    OUTBOUND_FIRME, OUTBOUND_REMESSAS_PROJETADAS ->
+                    throw new RequiresEnterpriseVersionException("Supply Planning stock and shipments key figures");
+            case ESTOQUE_BLOQUEADO, ESTOQUE_BLOQUEADO_INICIAL, LIBERACAO_ESTOQUE_BLOQUEADO ->
+                    throw new RequiresEnterpriseVersionException("Supply Planning blocked stock and release key figures");
             case INBOUND_ESTOQUE_EM_TRANSITO ->
                     throw new RequiresEnterpriseVersionException("Supply Planning in-transit inventory key figure");
             case WRITEOFF ->

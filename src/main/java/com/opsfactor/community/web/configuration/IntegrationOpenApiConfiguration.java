@@ -164,7 +164,10 @@ public class IntegrationOpenApiConfiguration {
             "detailedPlanBucketSize",
             "detailedPlanPlanningHorizonInBuckets",
             "roundProductionAndSetupsToDetailedPlanBucket",
-            "segmentInventoryByBatch",
+            "projetaPerdasPorValidade",
+            "consideraBloqueioEstoqueInicial",
+            "consideraDataLiberacaoEstoque",
+            "incrementoPercentualPrioridadeRemessa",
             "increaseWorkingCapitalImpactForOlderBatches",
             "maximumPercentageIncreaseWorkingCapitalImpactForOldestBatch",
             "temporalSplitCurveIdSet",
@@ -459,6 +462,16 @@ public class IntegrationOpenApiConfiguration {
                 openApi,
                 "executionModel",
                 "Community accepts only Heuristic. Optimizer and Process Chain are Enterprise execution engines.");
+
+        restrictSchemaPropertyEnum(
+                openApi,
+                "PerfilExecucaoSupplyPlanDTO",
+                "tipoEstoqueInicial",
+                List.of(PerfilExecucaoSupplyPlan.TipoEstoqueInicial.AGREGADO.name()));
+        describeSchemaPropertyByPropertyName(
+                openApi,
+                "tipoEstoqueInicial",
+                "Community uses aggregated opening stock for all executions.");
 
         restrictSchemaPropertyEnum(
                 openApi,

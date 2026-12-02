@@ -56,6 +56,12 @@ public class SupplyPlan implements Comparable<SupplyPlan> {
      * Long para não depender de outros registros da tabela de supply plan (permitindo exclusão)
      */
     Long supplyPlanIdParaProjecaoEstoqueInicial;
+
+    /** Null for historical or imported results that do not carry physical shipment provenance. */
+    private Boolean shipmentSnapshotAvailable;
+
+    /** True once the source order lines of this execution have been persisted. */
+    private Boolean orderLineSnapshotAvailable;
         
     /** representa o período a partir do qual o plano será gerado */
     @ToString.Include

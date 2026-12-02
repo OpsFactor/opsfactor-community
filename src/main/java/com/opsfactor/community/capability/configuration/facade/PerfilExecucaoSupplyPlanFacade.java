@@ -712,7 +712,14 @@ public class PerfilExecucaoSupplyPlanFacade {
         validaNumeroEnterprise(perfilExecucaoSupplyPlanDTO.getSoftTargetDeviationLinearizationNumberSegments(), "Supply Planning process-chain soft targets");
         validaNumeroEnterprise(perfilExecucaoSupplyPlanDTO.getFirmOrderCogsIncentivePercentage(), "Supply Planning firm orders optimization");
         validaNumeroEnterprise(perfilExecucaoSupplyPlanDTO.getSafetyStockGapPercentualCost(), "Supply Planning safety-stock gap cost");
-        validaBooleanEnterprise(perfilExecucaoSupplyPlanDTO.getSegmentInventoryByBatch(), "Supply Planning inventory batch optimization");
+        if (perfilExecucaoSupplyPlanDTO.getTipoEstoqueInicial()
+                == PerfilExecucaoSupplyPlan.TipoEstoqueInicial.SEGMENTADO_POR_LOTES) {
+            throw new RequiresEnterpriseVersionException("Supply Planning lot-level initial stock");
+        }
+        validaBooleanEnterprise(perfilExecucaoSupplyPlanDTO.getProjetaPerdasPorValidade(), "Supply Planning shelf-life writeoff");
+        validaBooleanEnterprise(perfilExecucaoSupplyPlanDTO.getConsideraBloqueioEstoqueInicial(), "Supply Planning blocked stock");
+        validaBooleanEnterprise(perfilExecucaoSupplyPlanDTO.getConsideraDataLiberacaoEstoque(), "Supply Planning blocked stock release");
+        validaNumeroEnterprise(perfilExecucaoSupplyPlanDTO.getIncrementoPercentualPrioridadeRemessa(), "Supply Planning shipment priority");
         validaBooleanEnterprise(perfilExecucaoSupplyPlanDTO.getIncreaseWorkingCapitalImpactForOlderBatches(), "Supply Planning inventory aging optimization");
         validaNumeroEnterprise(perfilExecucaoSupplyPlanDTO.getMaximumPercentageIncreaseWorkingCapitalImpactForOldestBatch(), "Supply Planning inventory aging optimization");
         validaBooleanEnterprise(perfilExecucaoSupplyPlanDTO.getGenerateDetailedPlan(), "Supply Planning line scheduling");

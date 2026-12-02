@@ -41,7 +41,15 @@ public interface DemandaDiretaConsideradaLinhaRepository extends JpaRepository<D
     @Modifying(clearAutomatically = true, flushAutomatically = true) // https://www.baeldung.com/spring-data-jpa-modifying-annotation
     @Query("UPDATE DemandaDiretaConsideradaLinha ddc "
             + "SET ddc.quantidadeDemandaDiretaPlanoDemandaRestrita = ddc.quantidadeDemandaDiretaPlanoDemandaIrrestrita, "
-            + "ddc.quantidadeDemandaDiretaCarteiraRestrita = ddc.quantidadeDemandaDiretaCarteiraIrrestrita "
+            + "ddc.quantidadeDemandaDiretaCarteiraRestrita = ddc.quantidadeDemandaDiretaCarteiraIrrestrita, "
+            + "ddc.quantidadeRemessaEmSeparacaoAtendidaRestrita = CASE "
+            + "WHEN ddc.quantidadeRemessaEmSeparacao IS NULL OR ddc.quantidadeDemandaDiretaCarteiraIrrestrita IS NULL THEN NULL "
+            + "WHEN ddc.quantidadeDemandaDiretaCarteiraIrrestrita < ddc.quantidadeRemessaEmSeparacao THEN ddc.quantidadeDemandaDiretaCarteiraIrrestrita "
+            + "ELSE ddc.quantidadeRemessaEmSeparacao END, "
+            + "ddc.quantidadeSaldoSemRemessaAtendidaRestrita = CASE "
+            + "WHEN ddc.quantidadeRemessaEmSeparacao IS NULL OR ddc.quantidadeDemandaDiretaCarteiraIrrestrita IS NULL THEN NULL "
+            + "WHEN ddc.quantidadeDemandaDiretaCarteiraIrrestrita <= ddc.quantidadeRemessaEmSeparacao THEN 0.0 "
+            + "ELSE ddc.quantidadeDemandaDiretaCarteiraIrrestrita - ddc.quantidadeRemessaEmSeparacao END "
             + "WHERE ddc.demandaDiretaConsideradaLinhaCompositeKey.supplyPlan.id = :supplyPlanId")
     public void atualizaPlanoRestritoComPlanoIrrestrito(Long supplyPlanId);
 

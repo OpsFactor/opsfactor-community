@@ -1,5 +1,7 @@
 package com.opsfactor.community.capability.supplyplanning.distributionplan.integration;
 
+import com.opsfactor.community.capability.supplyplanning.supplyplan.integration.dto.ShipmentFulfillment;
+
 import com.opsfactor.community.platform.integration.dto.IntegrationDto;
 import com.opsfactor.community.platform.integration.dto.IntegrationOptionsDto;
 import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
@@ -288,6 +290,12 @@ public class DistributionPlanIntegrationService implements IntegrationServiceInt
                 .unconstrainedFirmOrderQuantity(distributionPlanItem.getQuantidadeOrdemFirmeIrrestrita())
                 .constrainedPlannedOrderQuantity(distributionPlanItem.getQuantidadeOrdemPlanejadaRestrita())
                 .constrainedFirmOrderQuantity(distributionPlanItem.getQuantidadeOrdemFirmeRestrita())
+                .orderBalanceWithoutShipment(distributionPlanItem.getQuantidadeSaldoSemRemessa())
+                .fulfilledOrderBalanceWithoutShipment(distributionPlanItem.getQuantidadeSaldoSemRemessaAtendidaRestrita())
+                .unfulfilledOrderBalanceWithoutShipment(ShipmentFulfillment.unfulfilled(distributionPlanItem.getQuantidadeSaldoSemRemessa(), distributionPlanItem.getQuantidadeSaldoSemRemessaAtendidaRestrita()))
+                .shipmentInPicking(distributionPlanItem.getQuantidadeRemessaEmSeparacao())
+                .fulfilledShipmentInPicking(distributionPlanItem.getQuantidadeRemessaEmSeparacaoAtendidaRestrita())
+                .unfulfilledShipmentInPicking(ShipmentFulfillment.unfulfilled(distributionPlanItem.getQuantidadeRemessaEmSeparacao(), distributionPlanItem.getQuantidadeRemessaEmSeparacaoAtendidaRestrita()))
                 .build();
 
     }

@@ -924,9 +924,10 @@ public class SupplyPlanService {
              * calculo Community. Em reexecucao, somente recompomos a carteira
              * quando a propria fotografia de demanda precisou ser reconstruida.
              */
+            Runnable publicaRemessasDoHeuristico = null;
             if (novoSupplyPlan && supplyPlanOpenOrdersHeuristicSpi != null) {
-                supplyPlanOpenOrdersHeuristicSpi
-                        .materializaEntradasECarteiraParaNovoPlanoHeuristico(
+                publicaRemessasDoHeuristico = supplyPlanOpenOrdersHeuristicSpi
+                        .preparaEntradasComPublicacaoDeRemessas(
                                 supplyPlan,
                                 perfilExecucaoSupplyPlan,
                                 supplyNetworkProjection,
@@ -958,10 +959,16 @@ public class SupplyPlanService {
             switch (perfilExecucaoSupplyPlan.getModoExecucao()) {
                 case HEURISTICO:
                     log.info("Gerando Supply Plan Heurístico");
+                    if (!novoSupplyPlan && supplyPlanOpenOrdersHeuristicSpi != null) {
+                        supplyPlanOpenOrdersHeuristicSpi.invalidaFotografiaRemessasNoRecalculo(supplyPlan);
+                    }
                     heuristicoService.executaSupplyPlanHeuristico(
                             supplyPlan, perfilExecucaoSupplyPlan, supplyNetworkProjection, biProjectionCapacidadeProdutiva,
                             politicaEstoquesProjection,
                             materialProjection, locationProjection);
+                    if (publicaRemessasDoHeuristico != null) {
+                        publicaRemessasDoHeuristico.run();
+                    }
                     break;
                 case OTIMIZADOR:
                     /*
@@ -1994,10 +2001,14 @@ public class SupplyPlanService {
          */
         if (deveNeutralizarOrdensFirmesDistribuicaoCommunity()) {
             distributionPlanItemCollection.forEach(this::neutralizaOrdensFirmesCommunity);
+        } else {
+            distributionPlanItemCollection.forEach(linha ->
+                    linha.registraAtendimentoHeuristico(linha.getQuantidadeOrdemFirmeRestrita()));
         }
 
         List<DistributionPlanItem> distributionPlanItems = distributionPlanItemCollection.stream()
                 .filter(x -> salvaZeros ||
+                        x.getQuantidadeSaldoSemRemessa() != null ||
                         Math.abs(x.getQuantidadeOrdemFirmeIrrestrita()) > 0.00001 ||
                         Math.abs(x.getQuantidadeOrdemFirmeRestrita()) > 0.00001 ||
                         Math.abs(x.getQuantidadeOrdemPlanejadaTrabalho()) > 0.00001 ||
@@ -2021,6 +2032,9 @@ public class SupplyPlanService {
 
         if (deveNeutralizarOrdensFirmesDistribuicaoCommunity()) {
             distributionPlanItemCollection.forEach(this::neutralizaOrdensFirmesCommunity);
+        } else {
+            distributionPlanItemCollection.forEach(linha ->
+                    linha.registraAtendimentoHeuristico(linha.getQuantidadeOrdemFirmeRestrita()));
         }
 
         List<DistributionPlanItem> distributionPlanItemsZerados = distributionPlanItemCollection.stream()
@@ -2522,6 +2536,11 @@ public class SupplyPlanService {
         demandaDiretaConsideradaLinhaCollection.forEach(
                 this::neutralizaCarteiraEValoresDemandaDiretaCommunity);
 
+        if (supplyPlanOpenOrdersHeuristicSpi != null) {
+            demandaDiretaConsideradaLinhaCollection.forEach(linha ->
+                    linha.registraAtendimentoHeuristico(linha.getQuantidadeDemandaDiretaCarteiraRestrita()));
+        }
+
         List<DemandaDiretaConsideradaLinha> demandaDiretaConsideradaLinhasASalvar = demandaDiretaConsideradaLinhaCollection.stream()
                 .filter(x -> salvaZeros ||
                         Math.abs(x.getQuantidadePlanoDemandaOriginal()) > 0.00001 ||
@@ -2687,6 +2706,8 @@ public class SupplyPlanService {
                         Math.abs(x.getQuantidadeEstoqueProjetadoIrrestrito()) > 0.00001 ||
                         Math.abs(x.getQuantidadeEstoqueProjetadoRestrito()) > 0.00001 ||
                         Math.abs(x.getQuantidadeEstoqueTransitoInbound()) > 0.00001 ||
+                        x.getQuantidadeEstoqueBloqueado() != null ||
+                        x.getQuantidadeLiberacaoEstoqueBloqueado() != null ||
                         Math.abs(x.getQuantidadeEstoqueSegurancaIrrestrito()) > 0.00001 ||
                         Math.abs(x.getQuantidadeEstoqueSegurancaRestrito()) > 0.00001)
                 .toList();
@@ -2713,6 +2734,8 @@ public class SupplyPlanService {
                         Math.abs(x.getQuantidadeEstoqueProjetadoIrrestrito()) <= 0.00001 &&
                         Math.abs(x.getQuantidadeEstoqueProjetadoRestrito()) <= 0.00001 &&
                         Math.abs(x.getQuantidadeEstoqueTransitoInbound()) <= 0.00001 &&
+                        x.getQuantidadeEstoqueBloqueado() == null &&
+                        x.getQuantidadeLiberacaoEstoqueBloqueado() == null &&
                         Math.abs(x.getQuantidadeEstoqueSegurancaIrrestrito()) <= 0.00001 &&
                         Math.abs(x.getQuantidadeEstoqueSegurancaRestrito()) <= 0.00001)
                 .toList();

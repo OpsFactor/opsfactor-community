@@ -4,6 +4,7 @@ import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.d
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.DemandaDiretaConsideradaLinha;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.integration.dto.FulfilledDemandIntegrationDataDto;
+import com.opsfactor.community.capability.supplyplanning.supplyplan.integration.dto.ShipmentFulfillment;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.repository.DemandaDiretaConsideradaLinhaRepository;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.repository.SupplyPlanRepository;
 import com.opsfactor.community.platform.calendar.Calendario;
@@ -133,7 +134,8 @@ public class FulfilledDemandIntegrationService {
         validateQuantities(unconstrainedDemand, fulfilledDemand, directDemandLine.getMaterial().getId());
         UnidadeMedida unitOfMeasure = directDemandLine.getUnidadeMedidaCadastrado();
 
-        return FulfilledDemandIntegrationDataDto.builder()
+        FulfilledDemandIntegrationDataDto.FulfilledDemandIntegrationDataDtoBuilder dto =
+                FulfilledDemandIntegrationDataDto.builder()
                 .supplyPlanId(directDemandLine.getSupplyPlan().getId())
                 .locationId(directDemandLine.getLocation().getId())
                 .locationDescription(directDemandLine.getLocation().getDescricao())
@@ -144,8 +146,20 @@ public class FulfilledDemandIntegrationService {
                 .unconstrainedDemand(unconstrainedDemand)
                 .fulfilledDemand(fulfilledDemand)
                 .unmetDemand(unconstrainedDemand - fulfilledDemand)
-                .fulfillmentRate(unconstrainedDemand == 0D ? null : fulfilledDemand / unconstrainedDemand)
-                .build();
+                .fulfillmentRate(unconstrainedDemand == 0D ? null : fulfilledDemand / unconstrainedDemand);
+        if (supportsShipmentFulfillment()) {
+            Double orderBalance = directDemandLine.getQuantidadeSaldoSemRemessa();
+            Double fulfilledOrderBalance = directDemandLine.getQuantidadeSaldoSemRemessaAtendidaRestrita();
+            Double shipment = directDemandLine.getQuantidadeRemessaEmSeparacao();
+            Double fulfilledShipment = directDemandLine.getQuantidadeRemessaEmSeparacaoAtendidaRestrita();
+            dto.orderBalanceWithoutShipment(orderBalance)
+                    .fulfilledOrderBalanceWithoutShipment(fulfilledOrderBalance)
+                    .unfulfilledOrderBalanceWithoutShipment(ShipmentFulfillment.unfulfilled(orderBalance, fulfilledOrderBalance))
+                    .shipmentInPicking(shipment)
+                    .fulfilledShipmentInPicking(fulfilledShipment)
+                    .unfulfilledShipmentInPicking(ShipmentFulfillment.unfulfilled(shipment, fulfilledShipment));
+        }
+        return dto.build();
 
     }
 
@@ -153,7 +167,7 @@ public class FulfilledDemandIntegrationService {
     private List<List<Object>> toFile(List<FulfilledDemandIntegrationDataDto> fulfilledDemandList) {
 
         List<List<Object>> fileContents = new ArrayList<>();
-        fileContents.add(List.of(
+        List<Object> headers = new ArrayList<>(List.of(
                 "Supply Plan Id",
                 "Location Id",
                 "Location Description",
@@ -165,9 +179,19 @@ public class FulfilledDemandIntegrationService {
                 "Fulfilled Demand",
                 "Unmet Demand",
                 "Fulfillment Rate"));
+        if (supportsShipmentFulfillment()) {
+            headers.addAll(List.of(
+                    "Order Balance Without Shipment",
+                    "Fulfilled Order Balance Without Shipment",
+                    "Unfulfilled Order Balance Without Shipment",
+                    "Shipment in Picking",
+                    "Fulfilled Shipment in Picking",
+                    "Unfulfilled Shipment in Picking"));
+        }
+        fileContents.add(headers);
 
         for (FulfilledDemandIntegrationDataDto fulfilledDemand : fulfilledDemandList) {
-            fileContents.add(List.of(
+            List<Object> row = new ArrayList<>(List.of(
                     fulfilledDemand.getSupplyPlanId(),
                     fulfilledDemand.getLocationId(),
                     nullableCell(fulfilledDemand.getLocationDescription()),
@@ -179,9 +203,26 @@ public class FulfilledDemandIntegrationService {
                     fulfilledDemand.getFulfilledDemand(),
                     fulfilledDemand.getUnmetDemand(),
                     nullableCell(fulfilledDemand.getFulfillmentRate())));
+            if (supportsShipmentFulfillment()) {
+                row.addAll(List.of(
+                        nullableCell(fulfilledDemand.getOrderBalanceWithoutShipment()),
+                        nullableCell(fulfilledDemand.getFulfilledOrderBalanceWithoutShipment()),
+                        nullableCell(fulfilledDemand.getUnfulfilledOrderBalanceWithoutShipment()),
+                        nullableCell(fulfilledDemand.getShipmentInPicking()),
+                        nullableCell(fulfilledDemand.getFulfilledShipmentInPicking()),
+                        nullableCell(fulfilledDemand.getUnfulfilledShipmentInPicking())));
+            }
+            fileContents.add(row);
         }
 
         return fileContents;
+
+    }
+
+    /** A carteira transacional é disponibilizada pela edição Enterprise. */
+    protected boolean supportsShipmentFulfillment() {
+
+        return false;
 
     }
 

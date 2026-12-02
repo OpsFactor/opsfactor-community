@@ -121,6 +121,12 @@ public class InventoryPlanLinha {
     // portanto não é salvo no distribution plan linha
     // CONSIDERADO NOS CÁLCULOS COMO ENTRADA BASELINE, NÃO COMO ESTOQUE
     private Double quantidadeEstoqueTransitoInbound;
+
+    /** Posição retida no fim do bucket; null em resultados sem essa fotografia. */
+    private Double quantidadeEstoqueBloqueado;
+
+    /** Entrada no estoque livre devido à liberação de lotes no bucket. */
+    private Double quantidadeLiberacaoEstoqueBloqueado;
     
     public Location getLocation() {
         return inventoryPlanLinhaCompositeKey.getLocation();
@@ -130,6 +136,13 @@ public class InventoryPlanLinha {
         return inventoryPlanLinhaCompositeKey.getProduto();
     }
     
+    /** Unit recorded on this physical inventory line, before applying any default. */
+    public UnidadeMedida getUnidadeMedidaCadastrada() {
+
+        return unidadeMedida;
+
+    }
+
     public UnidadeMedida getUnidadeMedida(ParametrosGlobais parametrosGlobais) {
         return (unidadeMedida == null) ? parametrosGlobais.getUnidadeMedidaPadraoSNP() : unidadeMedida;
     }

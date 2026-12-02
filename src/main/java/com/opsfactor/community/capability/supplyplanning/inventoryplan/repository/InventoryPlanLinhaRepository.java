@@ -158,6 +158,34 @@ public interface InventoryPlanLinhaRepository extends JpaRepository<InventoryPla
             @Param("locations") Collection<Location> locations,
             @Param("materiais") Collection<Produto> materiais);
 
+    /** Abertura persistida de uma localização, sem carregar os demais períodos do plano. */
+    @Query("SELECT linha FROM InventoryPlanLinha linha "
+            + "JOIN FETCH linha.inventoryPlanLinhaCompositeKey.produto material "
+            + "LEFT JOIN FETCH linha.unidadeMedida "
+            + "WHERE linha.inventoryPlanLinhaCompositeKey.supplyPlan.id = :planId "
+            + "AND linha.inventoryPlanLinhaCompositeKey.location = :location "
+            + "AND material IN :materials "
+            + "AND linha.inventoryPlanLinhaCompositeKey.dataReferencia BETWEEN :bucketStart AND :bucketEnd")
+    List<InventoryPlanLinha> findPersistedStockForOnePeriod(
+            @Param("planId") Long planId, @Param("location") Location location,
+            @Param("materials") Collection<Produto> materials, @Param("bucketStart") LocalDateTime bucketStart,
+            @Param("bucketEnd") LocalDateTime bucketEnd);
+
+    /** Posições e liberações de bloqueio persistidas na janela solicitada. */
+    @Query("SELECT linha FROM InventoryPlanLinha linha "
+            + "JOIN FETCH linha.inventoryPlanLinhaCompositeKey.produto material "
+            + "LEFT JOIN FETCH linha.unidadeMedida "
+            + "WHERE linha.inventoryPlanLinhaCompositeKey.supplyPlan.id = :planId "
+            + "AND linha.inventoryPlanLinhaCompositeKey.location = :location "
+            + "AND material IN :materials "
+            + "AND linha.inventoryPlanLinhaCompositeKey.dataReferencia BETWEEN :bucketStart AND :bucketEnd "
+            + "AND (linha.quantidadeEstoqueBloqueado IS NOT NULL "
+            + "OR linha.quantidadeLiberacaoEstoqueBloqueado IS NOT NULL)")
+    List<InventoryPlanLinha> findPersistedBlockedStockInRange(
+            @Param("planId") Long planId, @Param("location") Location location,
+            @Param("materials") Collection<Produto> materials, @Param("bucketStart") LocalDateTime bucketStart,
+            @Param("bucketEnd") LocalDateTime bucketEnd);
+
     /**
      * Remove linhas de estoque do Supply Plan associadas as locations informadas.
      */

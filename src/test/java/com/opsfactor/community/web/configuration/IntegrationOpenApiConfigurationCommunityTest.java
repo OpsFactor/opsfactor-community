@@ -414,6 +414,7 @@ public class IntegrationOpenApiConfigurationCommunityTest {
                                         .addProperty("generatePlannedInboundOrders", new StringSchema())
                                         .addProperty("considerInitialStock", new StringSchema())
                                         .addProperty("materialFilterId", new StringSchema())
+                                        .addProperty("tipoEstoqueInicial", new StringSchema())
                                         .addProperty("executionModel", new StringSchema())
                                         .addProperty("aiOptimizer", new StringSchema())
                                         .addProperty("optimizationModelType", new StringSchema())
@@ -448,7 +449,7 @@ public class IntegrationOpenApiConfigurationCommunityTest {
                                         .addProperty("safetyStockFairShare", new StringSchema())
                                         .addProperty("allocateTransfersInFleets", new StringSchema())
                                         .addProperty("greenfieldLocationActivationBudget", new StringSchema())
-                                        .addProperty("segmentInventoryByBatch", new StringSchema())
+                                        .addProperty("consideraBloqueioEstoqueInicial", new StringSchema())
                                         .addProperty("applyFreightCostCurves", new StringSchema())
                                         .addProperty("applyLocationCostCurves", new StringSchema())
                                         .addProperty("softTargetMaximumPercentPenalty", new StringSchema())
@@ -473,6 +474,11 @@ public class IntegrationOpenApiConfigurationCommunityTest {
                 openApi.getComponents().getSchemas().get("PerfilExecucaoSupplyPlanDTO").getProperties().containsKey("materialFilterId"));
         Assertions.assertTrue(
                 openApi.getComponents().getSchemas().get("PerfilExecucaoSupplyPlanDTO").getProperties().containsKey("executionModel"));
+        Assertions.assertEquals(
+                List.of("AGREGADO"),
+                ((StringSchema) openApi.getComponents()
+                        .getSchemas().get("PerfilExecucaoSupplyPlanDTO").getProperties()
+                        .get("tipoEstoqueInicial")).getEnum());
         Assertions.assertEquals(
                 List.of("Heuristic"),
                 ((StringSchema) openApi.getComponents()
@@ -575,7 +581,7 @@ public class IntegrationOpenApiConfigurationCommunityTest {
         Assertions.assertFalse(
                 openApi.getComponents().getSchemas().get("PerfilExecucaoSupplyPlanDTO").getProperties().containsKey("greenfieldLocationActivationBudget"));
         Assertions.assertFalse(
-                openApi.getComponents().getSchemas().get("PerfilExecucaoSupplyPlanDTO").getProperties().containsKey("segmentInventoryByBatch"));
+                openApi.getComponents().getSchemas().get("PerfilExecucaoSupplyPlanDTO").getProperties().containsKey("consideraBloqueioEstoqueInicial"));
         Assertions.assertFalse(
                 openApi.getComponents().getSchemas().get("PerfilExecucaoSupplyPlanDTO").getProperties().containsKey("applyFreightCostCurves"));
         Assertions.assertFalse(

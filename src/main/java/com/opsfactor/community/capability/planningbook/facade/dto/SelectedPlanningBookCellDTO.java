@@ -9,6 +9,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -43,6 +44,9 @@ public class SelectedPlanningBookCellDTO {
      */
     public Map<String,String> locationDescriptionCols;
     public Map<String,String> materialDescriptionCols;
+
+    /** Explicit leaf materials of a grouped row for read-only Supply cell detail. */
+    public List<String> detailMaterialIds;
 
     /*
      * Reservado para uma futura selecao Enterprise de pai agregado. O fluxo

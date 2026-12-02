@@ -309,11 +309,12 @@ public class PerfilExecucaoSupplyPlanDTO {
     private Integer detailedPlanPlanningHorizonInBuckets;
     private Boolean roundProductionAndSetupsToDetailedPlanBucket;
 
-    /**
-     * se true, a otimização será rodada para cada valor de aging possível (em períodos)
-     * tanto o cálculo do writeoff quanto o tempo de processo dependem dessa opção
-     */
-    private Boolean segmentInventoryByBatch;
+    /** Community disponibiliza somente AGREGADO. */
+    private PerfilExecucaoSupplyPlan.TipoEstoqueInicial tipoEstoqueInicial;
+    private Boolean projetaPerdasPorValidade;
+    private Boolean consideraBloqueioEstoqueInicial;
+    private Boolean consideraDataLiberacaoEstoque;
+    private Double incrementoPercentualPrioridadeRemessa;
     /** se true, lotes mais antigos recebem maior impacto de working capital */
     private Boolean increaseWorkingCapitalImpactForOlderBatches;
     /** incremento percentual máximo aplicado ao lote mais antigo modelado */

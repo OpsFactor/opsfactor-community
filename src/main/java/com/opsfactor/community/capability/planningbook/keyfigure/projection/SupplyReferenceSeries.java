@@ -37,14 +37,20 @@ final class SupplyReferenceSeries {
 
         Calendario mainCalendar = main.getCalendario();
         Calendario referenceCalendar = reference.getCalendario();
-        Alignment flows = alignFlows(mainCalendar, referenceCalendar);
+        Alignment flows = alignFlows(mainCalendar, referenceCalendar, false);
+        Alignment shipmentFlows = alignFlows(mainCalendar, referenceCalendar, true);
         Alignment snapshots = alignSnapshots(mainCalendar, referenceCalendar);
+        Alignment openings = alignOpeningSnapshots(mainCalendar, referenceCalendar, false);
+        Alignment initialOnly = alignOpeningSnapshots(mainCalendar, referenceCalendar, true);
         Alignment coverageAlignment = alignCoverage(mainCalendar, referenceCalendar);
 
         for (KeyFigureInterface source : reference.getKeyFiguresApresentadosEOrdenados()) {
             KeyFigureStandard standard = (KeyFigureStandard) source;
             Alignment alignment = switch (standard.getKeyFigureStandardEnum()) {
-                case ESTOQUE, ESTOQUE_SEGURANCA, INBOUND_ESTOQUE_EM_TRANSITO -> snapshots;
+                case ESTOQUE, ESTOQUE_SEGURANCA, INBOUND_ESTOQUE_EM_TRANSITO, ESTOQUE_BLOQUEADO -> snapshots;
+                case ESTOQUE_FISICO_INICIAL, ESTOQUE_LIVRE_INICIAL, ESTOQUE_BLOQUEADO_INICIAL -> initialOnly;
+                case ESTOQUE_COMPROMETIDO_REMESSAS -> openings;
+                case OUTBOUND_FIRME, OUTBOUND_REMESSAS_PROJETADAS -> shipmentFlows;
                 case ESTOQUE_DIAS -> coverageAlignment;
                 default -> flows;
             };
@@ -69,8 +75,8 @@ final class SupplyReferenceSeries {
 
     }
 
-    /** Rateia fluxos por duração da interseção e só compara buckets integralmente cobertos. */
-    private static Alignment alignFlows(Calendario main, Calendario reference) {
+    /** Fluxos físicos de remessa só podem ser somados por períodos inteiros da origem. */
+    private static Alignment alignFlows(Calendario main, Calendario reference, boolean requireWholeSourcePeriods) {
 
         Map<LocalDateTime, List<DestinationShare>> shares = new HashMap<>();
         Map<LocalDateTime, String> unavailable = new HashMap<>();
@@ -104,8 +110,15 @@ final class SupplyReferenceSeries {
                 unavailable.put(targetEnd, "Reference plan does not cover the full period.");
                 continue;
             }
+            if (requireWholeSourcePeriods && contributors.stream().anyMatch(source ->
+                    source.dataHorarioInicial().isBefore(target.dataHorarioInicial())
+                            || source.dataHorarioFinal().isAfter(targetEnd))) {
+                unavailable.put(targetEnd, "Shipment flows require whole periods of the reference plan.");
+                continue;
+            }
             for (PeriodoCalendario source : contributors) {
-                double fraction = (double) overlapSeconds(source, target) / overlapSeconds(source, source);
+                double fraction = requireWholeSourcePeriods ? 1.0
+                        : (double) overlapSeconds(source, target) / overlapSeconds(source, source);
                 shares.computeIfAbsent(source.dataHorarioFinal(), date -> new ArrayList<>())
                         .add(new DestinationShare(targetEnd, fraction));
             }
@@ -137,6 +150,30 @@ final class SupplyReferenceSeries {
                 shares.put(targetEnd, List.of(new DestinationShare(targetEnd, 1)));
             } else {
                 unavailable.put(targetEnd, "Reference plan has no stock snapshot at this period close.");
+            }
+        }
+        return new Alignment(shares, Map.copyOf(unavailable));
+
+    }
+
+    /** Aberturas coincidem pelo início do período, embora os dados da grade sejam indexados pelo fechamento. */
+    private static Alignment alignOpeningSnapshots(Calendario main, Calendario reference, boolean apenasAberturaInicial) {
+
+        Map<LocalDateTime, LocalDateTime> referenceEndsByStart = new HashMap<>();
+        reference.getPeriodos().stream()
+                .filter(source -> source.posicaoPeriodo() >= reference.getPosicaoPeriodoPresente()
+                        && (!apenasAberturaInicial || source.posicaoPeriodo() == reference.getPosicaoPeriodoPresente()))
+                .forEach(source -> referenceEndsByStart.put(source.dataHorarioInicial(), source.dataHorarioFinal()));
+        Map<LocalDateTime, List<DestinationShare>> shares = new HashMap<>();
+        Map<LocalDateTime, String> unavailable = new HashMap<>();
+        for (PeriodoCalendario target : main.getPeriodos()) {
+            LocalDateTime sourceEnd = target.posicaoPeriodo() < main.getPosicaoPeriodoPresente()
+                    ? null : referenceEndsByStart.get(target.dataHorarioInicial());
+            if (sourceEnd == null) {
+                unavailable.put(target.dataHorarioFinal(), "Reference plan has no stock snapshot at this period opening.");
+            } else {
+                shares.computeIfAbsent(sourceEnd, ignored -> new ArrayList<>())
+                        .add(new DestinationShare(target.dataHorarioFinal(), 1));
             }
         }
         return new Alignment(shares, Map.copyOf(unavailable));

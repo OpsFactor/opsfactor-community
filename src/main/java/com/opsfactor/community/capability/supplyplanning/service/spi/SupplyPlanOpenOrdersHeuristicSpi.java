@@ -32,6 +32,27 @@ public interface SupplyPlanOpenOrdersHeuristicSpi {
             LocationProjection locationProjection);
 
     /**
+     * Prepares open-order inputs and returns the publication step for the solved heuristic result.
+     * The default does not maintain edition-specific shipment provenance.
+     */
+    default Runnable preparaEntradasComPublicacaoDeRemessas(
+            SupplyPlan supplyPlan,
+            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyNetworkProjection supplyNetworkProjection,
+            PoliticaEstoquesProjection politicaEstoquesProjection,
+            MaterialProjection materialProjection,
+            LocationProjection locationProjection) {
+
+        materializaEntradasECarteiraParaNovoPlanoHeuristico(supplyPlan, perfilExecucaoSupplyPlan,
+                supplyNetworkProjection, politicaEstoquesProjection, materialProjection, locationProjection);
+        return () -> {};
+    }
+
+    /** Invalida a fotografia de saídas quando a reexecução não tem a origem física dos pedidos. */
+    default void invalidaFotografiaRemessasNoRecalculo(SupplyPlan supplyPlan) {
+    }
+
+    /**
      * Recompõe somente a carteira de vendas quando uma reexecução não possui
      * mais sua fotografia persistida de demanda direta.
      */

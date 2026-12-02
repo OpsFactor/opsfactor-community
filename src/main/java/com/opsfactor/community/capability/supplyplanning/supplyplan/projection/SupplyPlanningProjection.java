@@ -1033,6 +1033,19 @@ public class SupplyPlanningProjection {
 
     }
     
+    /** Adds only the release event recorded on the inventory line requested. */
+    public double getQuantidadeLiberacaoEstoqueBloqueado(int periodo, Produto material, UnidadeMedida target) {
+
+        Optional<InventoryPlanLinha> linha = getInventoryPlanLinha(periodo, material);
+        if (linha.isEmpty() || linha.get().getQuantidadeLiberacaoEstoqueBloqueado() == null
+                || linha.get().getQuantidadeLiberacaoEstoqueBloqueado() == 0) {
+            return 0;
+        }
+        return linha.get().getQuantidadeLiberacaoEstoqueBloqueado()
+                * conversaoUnidadeMedidaProjection.getConversaoParaUnidadeDestino(material, linha.get().getUnidadeMedida(cadastroEParametrosProjection.getParametrosGlobais()), target);
+
+    }
+
     public double getQuantidadeEstoqueTransito(Produto material, UnidadeMedida unidadeMedidaTarget) {
         
         return getInventoryPlanLinhas(material)
@@ -1402,7 +1415,7 @@ public class SupplyPlanningProjection {
 
     }
 
-    public void setQuantidadeDistributionPlanInbound(
+    public DistributionPlanItem setQuantidadeDistributionPlanInbound(
             int posicaoPeriodoExpedicao,
             int posicaoPeriodoRecebimento,
             Produto material,
@@ -1439,6 +1452,7 @@ public class SupplyPlanningProjection {
         });
 
         distributionPlanItemInbound.setQuantidadeEmUnidadeMedida(valor, unidadeMedidaValor, firmePlanejado, tipoPlano, getConversaoUnidadeMedidaProjection());
+        return distributionPlanItemInbound;
 
     }
 

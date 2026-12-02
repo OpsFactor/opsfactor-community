@@ -4,6 +4,7 @@ import com.opsfactor.community.capability.masterdata.network.location.domain.Loc
 import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
 import com.opsfactor.community.capability.planningbook.keyfigure.domain.EditMode;
 import com.opsfactor.community.capability.planningbook.keyfigure.domain.KeyFigureInterface;
+import com.opsfactor.community.capability.planningbook.keyfigure.domain.KeyFigureStandard;
 import com.opsfactor.community.capability.planningbook.keyfigure.domain.KeyFigureStandardEnum;
 import com.opsfactor.community.capability.planningbook.keyfigure.domain.KeyFigureStandardSupplyPlanning;
 import com.opsfactor.community.capability.planningbook.keyfigure.domain.SupplyReferenceKeyFigure;
@@ -83,6 +84,91 @@ class SupplyReferenceSeriesTest {
         }
         verify(main).addDadoDFUKeyFigurePadrao(location, material, aprilEnd, referenceStock, 175d);
         verifyNoMoreInteractions(main);
+
+    }
+
+    @Test
+    void onlyAggregatesWholeReferencePeriodsForShipmentFlow() {
+
+        LocalDateTime inicio = LocalDateTime.of(2026, 6, 1, 0, 0);
+        LocalDateTime fimDia = inicio.plusDays(1).minusSeconds(1);
+        LocalDateTime fimSemana = inicio.plusWeeks(1).minusSeconds(1);
+        Calendario diario = CalendarioSimples.criaCalendarioPeriodosFuturosDeDatas(TamanhoBucket.DIARIO, inicio, fimSemana);
+        Calendario semanal = CalendarioSimples.criaCalendarioPeriodosFuturosDeDatas(TamanhoBucket.SEMANAL, inicio, fimSemana);
+        KeyFigureStandard saida = new KeyFigureStandard(KeyFigureStandardEnum.OUTBOUND_REMESSAS_PROJETADAS);
+        Location location = new Location("LOC");
+        Produto material = new Produto("SKU");
+        KeyFigureProjection fonteSemanal = mock(KeyFigureProjection.class);
+        when(fonteSemanal.getCalendario()).thenReturn(semanal);
+        when(fonteSemanal.getKeyFiguresApresentadosEOrdenados()).thenReturn(List.of(saida));
+        when(fonteSemanal.getDadosKeyFigure(saida)).thenReturn(List.of(
+                DFUDataKeyFigurePadrao.builder().location(location).produto(material)
+                        .data(fimSemana).keyFigure(saida).valor(70d).build()));
+        KeyFigureProjection gradeDiaria = mock(KeyFigureProjection.class);
+        List<KeyFigureInterface> figurasDiarias = new ArrayList<>();
+        when(gradeDiaria.getCalendario()).thenReturn(diario);
+        when(gradeDiaria.getKeyFiguresApresentadosEOrdenados()).thenReturn(figurasDiarias);
+
+        SupplyReferenceSeries.append(gradeDiaria, fonteSemanal);
+
+        assertTrue(((SupplyReferenceKeyFigure) figurasDiarias.getFirst()).unavailablePeriods().containsKey(fimDia));
+        verify(gradeDiaria).getCalendario();
+        verify(gradeDiaria).getKeyFiguresApresentadosEOrdenados();
+        verifyNoMoreInteractions(gradeDiaria);
+
+        KeyFigureProjection fonteDiaria = mock(KeyFigureProjection.class);
+        when(fonteDiaria.getCalendario()).thenReturn(diario);
+        when(fonteDiaria.getKeyFiguresApresentadosEOrdenados()).thenReturn(List.of(saida));
+        when(fonteDiaria.getDadosKeyFigure(saida)).thenReturn(List.of(
+                DFUDataKeyFigurePadrao.builder().location(location).produto(material)
+                        .data(fimDia).keyFigure(saida).valor(70d).build()));
+        KeyFigureProjection gradeSemanal = mock(KeyFigureProjection.class);
+        List<KeyFigureInterface> figurasSemanais = new ArrayList<>();
+        when(gradeSemanal.getCalendario()).thenReturn(semanal);
+        when(gradeSemanal.getKeyFiguresApresentadosEOrdenados()).thenReturn(figurasSemanais);
+
+        SupplyReferenceSeries.append(gradeSemanal, fonteDiaria);
+
+        assertFalse(((SupplyReferenceKeyFigure) figurasSemanais.getFirst()).unavailablePeriods().containsKey(fimSemana));
+        verify(gradeSemanal).addDadoDFUKeyFigurePadrao(location, material, fimSemana, figurasSemanais.getFirst(), 70d);
+
+    }
+
+    @Test
+    void usesTheWeeklyOpeningForMonthlyComparisonWithoutTreatingItAsAClosingSnapshot() {
+
+        LocalDateTime inicio = LocalDateTime.of(2026, 6, 1, 0, 0);
+        LocalDateTime fimSemana = LocalDateTime.of(2026, 6, 7, 23, 59, 59);
+        LocalDateTime fimMes = LocalDateTime.of(2026, 6, 30, 23, 59, 59);
+        Calendario semanal = CalendarioSimples.criaCalendarioPeriodosFuturosDeDatas(TamanhoBucket.SEMANAL, inicio, fimSemana);
+        Calendario mensal = CalendarioSimples.criaCalendarioPeriodosFuturosDeDatas(TamanhoBucket.MENSAL, inicio, fimMes);
+        Location location = new Location("LOC");
+        Produto material = new Produto("SKU");
+        KeyFigureStandard abertura = new KeyFigureStandard(KeyFigureStandardEnum.ESTOQUE_BLOQUEADO_INICIAL);
+        KeyFigureStandard fechamento = new KeyFigureStandard(KeyFigureStandardEnum.ESTOQUE_BLOQUEADO);
+
+        KeyFigureProjection referencia = mock(KeyFigureProjection.class);
+        when(referencia.getCalendario()).thenReturn(semanal);
+        when(referencia.getKeyFiguresApresentadosEOrdenados()).thenReturn(List.of(abertura, fechamento));
+        when(referencia.getDadosKeyFigure(abertura)).thenReturn(List.of(
+                DFUDataKeyFigurePadrao.builder().location(location).produto(material).data(fimSemana)
+                        .keyFigure(abertura).valor(12d).build()));
+        when(referencia.getDadosKeyFigure(fechamento)).thenReturn(List.of(
+                DFUDataKeyFigurePadrao.builder().location(location).produto(material).data(fimSemana)
+                        .keyFigure(fechamento).valor(4d).build()));
+
+        KeyFigureProjection principal = mock(KeyFigureProjection.class);
+        List<KeyFigureInterface> figuras = new ArrayList<>();
+        when(principal.getCalendario()).thenReturn(mensal);
+        when(principal.getKeyFiguresApresentadosEOrdenados()).thenReturn(figuras);
+
+        SupplyReferenceSeries.append(principal, referencia);
+
+        SupplyReferenceKeyFigure estoqueAbertura = (SupplyReferenceKeyFigure) figuras.getFirst();
+        SupplyReferenceKeyFigure estoqueFechamento = (SupplyReferenceKeyFigure) figuras.getLast();
+        verify(principal).addDadoDFUKeyFigurePadrao(location, material, fimMes, estoqueAbertura, 12d);
+        assertFalse(estoqueAbertura.unavailablePeriods().containsKey(fimMes));
+        assertTrue(estoqueFechamento.unavailablePeriods().containsKey(fimMes));
 
     }
 

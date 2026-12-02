@@ -396,6 +396,14 @@ public class KeyFigureProjectionFactory {
                                 keyFigure,
                                 tipoPlano);
                         break;
+                    case ESTOQUE_FISICO_INICIAL:
+                    case ESTOQUE_LIVRE_INICIAL:
+                    case ESTOQUE_BLOQUEADO_INICIAL:
+                    case ESTOQUE_COMPROMETIDO_REMESSAS:
+                    case OUTBOUND_REMESSAS_PROJETADAS:
+                    case OUTBOUND_FIRME:
+                    case ESTOQUE_BLOQUEADO:
+                    case LIBERACAO_ESTOQUE_BLOQUEADO:
                     case INBOUND_ESTOQUE_EM_TRANSITO:
                         materializaKeyFigureSupplyPlanningForaDoCatalogoCommunity(
                                 keyFigureProjection,
@@ -715,6 +723,8 @@ public class KeyFigureProjectionFactory {
                     PRODUCAO_FIRME,
                     INBOUND_FIRME,
                     INBOUND_ESTOQUE_EM_TRANSITO,
+                    ESTOQUE_BLOQUEADO,
+                    LIBERACAO_ESTOQUE_BLOQUEADO,
                     OUTBOUND_PLANEJADO,
                     WRITEOFF,
                     ESTOQUE_DIAS ->

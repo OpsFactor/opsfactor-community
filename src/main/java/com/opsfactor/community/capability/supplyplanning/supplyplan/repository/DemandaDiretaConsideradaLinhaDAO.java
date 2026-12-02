@@ -190,8 +190,12 @@ public class DemandaDiretaConsideradaLinhaDAO {
                     location_id,
                     material_id,
                     supply_plan_id,
-                    unidade_medida_id
-                ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                    unidade_medida_id,
+                    quantidade_saldo_sem_remessa,
+                    quantidade_remessa_em_separacao,
+                    quantidade_saldo_sem_remessa_atendida_restrita,
+                    quantidade_remessa_em_separacao_atendida_restrita
+                ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
                 ON CONFLICT (
                     data_referencia,
                     location_id,
@@ -207,7 +211,11 @@ public class DemandaDiretaConsideradaLinhaDAO {
                     quantidade_demanda_direta_plano_demanda_restrita = excluded.quantidade_demanda_direta_plano_demanda_restrita,
                     quantidade_plano_demanda_original = excluded.quantidade_plano_demanda_original,
                     quantidade_plano_demanda_original_propagada_location_interna = excluded.quantidade_plano_demanda_original_propagada_location_interna,
-                    unidade_medida_id = excluded.unidade_medida_id
+                    unidade_medida_id = excluded.unidade_medida_id,
+                    quantidade_saldo_sem_remessa = excluded.quantidade_saldo_sem_remessa,
+                    quantidade_remessa_em_separacao = excluded.quantidade_remessa_em_separacao,
+                    quantidade_saldo_sem_remessa_atendida_restrita = excluded.quantidade_saldo_sem_remessa_atendida_restrita,
+                    quantidade_remessa_em_separacao_atendida_restrita = excluded.quantidade_remessa_em_separacao_atendida_restrita
                 """;
 
     }
@@ -240,5 +248,9 @@ public class DemandaDiretaConsideradaLinhaDAO {
                         ? null
                         : demandaDiretaConsideradaLinha.getUnidadeMedidaCadastrado().getId(),
                 Types.VARCHAR);
+        preparedStatement.setObject(15, demandaDiretaConsideradaLinha.getQuantidadeSaldoSemRemessa(), Types.DOUBLE);
+        preparedStatement.setObject(16, demandaDiretaConsideradaLinha.getQuantidadeRemessaEmSeparacao(), Types.DOUBLE);
+        preparedStatement.setObject(17, demandaDiretaConsideradaLinha.getQuantidadeSaldoSemRemessaAtendidaRestrita(), Types.DOUBLE);
+        preparedStatement.setObject(18, demandaDiretaConsideradaLinha.getQuantidadeRemessaEmSeparacaoAtendidaRestrita(), Types.DOUBLE);
     }
 }

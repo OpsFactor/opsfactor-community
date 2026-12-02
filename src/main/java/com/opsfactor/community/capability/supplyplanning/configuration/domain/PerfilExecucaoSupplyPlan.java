@@ -10,6 +10,8 @@ import com.opsfactor.community.capability.configuration.projection.parametros.Ca
 import com.opsfactor.community.platform.calendar.Calendario;
 import com.opsfactor.community.platform.utility.Constantes;
 import lombok.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import jakarta.persistence.*;
 import com.opsfactor.community.platform.database.converter.StringSetJsonConverter;
@@ -505,7 +507,26 @@ public class PerfilExecucaoSupplyPlan implements Serializable, Cloneable {
     private ModeloDecaimentoImpactoTemporal modeloDecaimentoImpactoTemporalFuncaoObjetivo;
     private Double fatorDecaimentoExponencialImpactoTemporalFuncaoObjetivo;
     private Double pisoMultiplicadorImpactoTemporalFuncaoObjetivo;
-    private Boolean segmentaEstoqueEmLotes;
+    /** Fonte do saldo de abertura. A segmentação está disponível no Enterprise. */
+    public enum TipoEstoqueInicial {
+        AGREGADO, SEGMENTADO_POR_LOTES
+    }
+
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(length = 30)
+    private TipoEstoqueInicial tipoEstoqueInicial = TipoEstoqueInicial.AGREGADO;
+    private Boolean projetaPerdasPorValidade;
+    private Boolean consideraBloqueioEstoqueInicial;
+    private Boolean consideraDataLiberacaoEstoque;
+    private Double incrementoPercentualPrioridadeRemessa;
+
+    /** Incremento da prioridade sobre o incentivo da ordem na função objetivo. */
+    public double incrementoPrioridadeRemessaEfetivo() {
+
+        return incrementoPercentualPrioridadeRemessa == null ? 0.10 : incrementoPercentualPrioridadeRemessa;
+
+    }
     private Boolean incrementaImpactoWorkingCapitalLotesMaisAntigos;
     @Column(name = "inc_pct_max_imp_work_cap_lote_antigo")
     private Double incrementoPercentualMaximoImpactoWorkingCapitalLoteMaisAntigo;
@@ -1649,9 +1670,31 @@ public class PerfilExecucaoSupplyPlan implements Serializable, Cloneable {
 
     }
 
-    public boolean getSegmentaEstoqueEmLotes() {
+    /** Indica a fonte usada pelo motor para o saldo de abertura. */
+    public boolean usaEstoqueInicialSegmentado() {
 
-        return segmentaEstoqueEmLotes == null ? false : segmentaEstoqueEmLotes;
+        return tipoEstoqueInicial == TipoEstoqueInicial.SEGMENTADO_POR_LOTES;
+
+    }
+
+    /** Habilita a baixa projetada sem condicionar a seleção da base de estoque. */
+    public boolean projetaPerdasPorValidade() {
+
+        return usaEstoqueInicialSegmentado() && Boolean.TRUE.equals(projetaPerdasPorValidade);
+
+    }
+
+    /** Retém lotes com indicador de bloqueio na fotografia de entrada. */
+    public boolean consideraBloqueioEstoqueInicial() {
+
+        return usaEstoqueInicialSegmentado() && Boolean.TRUE.equals(consideraBloqueioEstoqueInicial);
+
+    }
+
+    /** Retém lotes com data projetada até o período em que ficam disponíveis. */
+    public boolean consideraDataLiberacaoEstoque() {
+
+        return usaEstoqueInicialSegmentado() && Boolean.TRUE.equals(consideraDataLiberacaoEstoque);
 
     }
 

@@ -66,6 +66,14 @@ public class DistributionPlanIntegrationDataDto extends IntegrationDataDtoAbstra
     @IntegrationFileColumn(9)
     public Double constrainedFirmOrderQuantity;
 
+    /** Abertura de atendimento. Ausente em planos anteriores ao registro da fotografia. */
+    public Double orderBalanceWithoutShipment;
+    public Double fulfilledOrderBalanceWithoutShipment;
+    public Double unfulfilledOrderBalanceWithoutShipment;
+    public Double shipmentInPicking;
+    public Double fulfilledShipmentInPicking;
+    public Double unfulfilledShipmentInPicking;
+
     /**
      * Chave publica da linha de Distribution Plan.
      */

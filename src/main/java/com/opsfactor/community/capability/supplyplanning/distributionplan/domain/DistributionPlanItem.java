@@ -134,6 +134,34 @@ public class DistributionPlanItem {
     private Float quantidadePedidoBaselineAtendido;
     private Double quantidadeOrdemFirmeRestrita;
 
+    /** Open orders split by whether the quantity has entered picking. Null identifies historical plans. */
+    private Double quantidadeSaldoSemRemessa;
+    private Double quantidadeRemessaEmSeparacao;
+    private Double quantidadeSaldoSemRemessaAtendidaRestrita;
+    private Double quantidadeRemessaEmSeparacaoAtendidaRestrita;
+
+    /** Attributes available units to picked shipments first in a heuristic result. */
+    public void registraAtendimentoHeuristico(double quantidadeAtendida) {
+
+        if (quantidadeRemessaEmSeparacao == null) {
+            return;
+        }
+        quantidadeRemessaEmSeparacaoAtendidaRestrita = Math.min(quantidadeAtendida, quantidadeRemessaEmSeparacao);
+        quantidadeSaldoSemRemessaAtendidaRestrita = Math.max(0, quantidadeAtendida - quantidadeRemessaEmSeparacaoAtendidaRestrita);
+
+    }
+
+    /** Accumulates a disjoint quantity from a single open-order snapshot. */
+    public void adicionaParcelaDaOrdem(double quantidade, boolean remessaEmSeparacao) {
+
+        double semRemessa = quantidadeSaldoSemRemessa == null ? 0 : quantidadeSaldoSemRemessa;
+        double emSeparacao = quantidadeRemessaEmSeparacao == null ? 0 : quantidadeRemessaEmSeparacao;
+        quantidadeSaldoSemRemessa = semRemessa + (remessaEmSeparacao ? 0 : quantidade);
+        quantidadeRemessaEmSeparacao = emSeparacao + (remessaEmSeparacao ? quantidade : 0);
+
+    }
+
+
     private Double quantidadeOrdemFirmeTrabalho;
 
     

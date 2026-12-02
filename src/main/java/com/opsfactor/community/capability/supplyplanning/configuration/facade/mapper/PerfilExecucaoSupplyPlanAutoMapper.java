@@ -134,7 +134,11 @@ public interface PerfilExecucaoSupplyPlanAutoMapper {
     @Mapping(target = "firmOrderCogsIncentivePercentage", expression = "java(null)")
     @Mapping(source = "geraRequisicoesInboundParaMateriaisComProducaoViavel", target = "generatePlannedInboundOrdersWhenProductionIsViable")
     @Mapping(target = "safetyStockGapPercentualCost", expression = "java(null)")
-    @Mapping(target = "segmentInventoryByBatch", expression = "java(false)")
+    @Mapping(target = "tipoEstoqueInicial", expression = "java(PerfilExecucaoSupplyPlan.TipoEstoqueInicial.AGREGADO)")
+    @Mapping(target = "projetaPerdasPorValidade", ignore = true)
+    @Mapping(target = "consideraBloqueioEstoqueInicial", ignore = true)
+    @Mapping(target = "consideraDataLiberacaoEstoque", ignore = true)
+    @Mapping(target = "incrementoPercentualPrioridadeRemessa", ignore = true)
     @Mapping(target = "increaseWorkingCapitalImpactForOlderBatches", expression = "java(false)")
     @Mapping(target = "maximumPercentageIncreaseWorkingCapitalImpactForOldestBatch", expression = "java(null)")
     @Mapping(expression = "java(perfilExecucaoSupplyPlan.getSetPerfilExecucaoPoliticaEstoques().stream().map(x -> x.getPoliticaEstoques().getId()).collect(java.util.stream.Collectors.toSet()))", target = "inventoryPolicyIdSet")
@@ -191,6 +195,11 @@ public interface PerfilExecucaoSupplyPlanAutoMapper {
     @Mapping(target = "enableLineSequencing", expression = "java(false)")
     @Mapping(target = "enableGreenfieldBrownfield", expression = "java(false)")
     @Mapping(target = "enforceSingleOriginPerEconomicGroupPeriod", ignore = true)
+    @Mapping(target = "tipoEstoqueInicial", expression = "java(PerfilExecucaoSupplyPlan.TipoEstoqueInicial.AGREGADO)")
+    @Mapping(target = "projetaPerdasPorValidade", ignore = true)
+    @Mapping(target = "consideraBloqueioEstoqueInicial", ignore = true)
+    @Mapping(target = "consideraDataLiberacaoEstoque", ignore = true)
+    @Mapping(target = "incrementoPercentualPrioridadeRemessa", ignore = true)
     public PerfilExecucaoSupplyPlan converte(PerfilExecucaoSupplyPlanDTO perfilExecucaoSupplyPlanDTO);
         
     public List<PerfilExecucaoSupplyPlanDTO> converteListaEntidadesParaDTOs(List<PerfilExecucaoSupplyPlan> perfilExecucaoSupplyPlanList);

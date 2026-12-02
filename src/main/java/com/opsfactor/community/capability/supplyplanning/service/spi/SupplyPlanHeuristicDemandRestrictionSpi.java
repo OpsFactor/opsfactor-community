@@ -22,6 +22,14 @@ public interface SupplyPlanHeuristicDemandRestrictionSpi {
             SupplyPlanningProjection projection, int periodo, Produto material,
             UnidadeMedida unidade);
 
+    /** Last resort during an inventory shortage: quantities already in picking. */
+    default List<CorteProporcional.Parcela> getParcelasRemessasEmSeparacao(
+            SupplyPlanningProjection projection, int periodo, Produto material, UnidadeMedida unidade) {
+
+        return List.of();
+
+    }
+
     /** Permite que a extensão acompanhe o corte físico do plano de demanda. */
     default void aplicaCorteValoresPlanoDemanda(DemandaDiretaConsideradaLinha linha, double fracaoCortada) {
     }

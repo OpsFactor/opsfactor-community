@@ -139,9 +139,7 @@ public class ConstrainedPlanningHeuristicoRotinas {
                         Constantes.ReferenciaPeriodo.CONSUMO_CAPACIDADE, periodo, material);
         UnidadeMedidaProjection conversoes = projection.getConversaoUnidadeMedidaProjection();
         var restricaoDemandaAdicional = projection.getRestricaoDemandaAdicional();
-        var tiposTransferencia = restricaoDemandaAdicional == null
-                ? List.of(Constantes.FirmePlanejado.PLANEJADO)
-                : List.of(Constantes.FirmePlanejado.PLANEJADO, Constantes.FirmePlanejado.ORDEM);
+        var tiposTransferencia = List.of(Constantes.FirmePlanejado.PLANEJADO);
 
         double restante = CorteProporcional.aplica(
                 deficit, parcelasTransferencias(transferencias, tiposTransferencia, conversoes, unidade, false));
@@ -150,14 +148,18 @@ public class ConstrainedPlanningHeuristicoRotinas {
                     restante, parcelasPlanoDemanda(projection, periodo, material, unidade, expedicoes));
         }
 
+        if (restante > TOLERANCIA_QUANTIDADE) {
+            // Planned transfers dedicated to demand still precede open-order cuts.
+            restante = CorteProporcional.aplica(
+                    restante, parcelasTransferencias(transferencias, tiposTransferencia, conversoes, unidade, true));
+        }
         if (restante > TOLERANCIA_QUANTIDADE && restricaoDemandaAdicional != null) {
             restante = CorteProporcional.aplica(restante,
                     restricaoDemandaAdicional.getParcelasDemandaAdicional(projection, periodo, material, unidade));
-        }
-        if (restante > TOLERANCIA_QUANTIDADE) {
-            // Transferências dedicadas podem atender ambos os grupos e são reconciliadas pelo saldo físico.
-            restante = CorteProporcional.aplica(
-                    restante, parcelasTransferencias(transferencias, tiposTransferencia, conversoes, unidade, true));
+            if (restante > TOLERANCIA_QUANTIDADE) {
+                restante = CorteProporcional.aplica(restante,
+                        restricaoDemandaAdicional.getParcelasRemessasEmSeparacao(projection, periodo, material, unidade));
+            }
         }
         limitaParcelasAtendimentoDemandaDiretaAoVolumeRestrito(transferencias);
         limitaParcelasAtendimentoDemandaDiretaAoVolumeRestrito(expedicoes);

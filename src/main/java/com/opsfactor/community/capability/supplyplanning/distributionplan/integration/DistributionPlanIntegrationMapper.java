@@ -35,7 +35,13 @@ public class DistributionPlanIntegrationMapper implements IntegrationMapperInter
             "Unconstrained Planned Order Quantity",
             "Unconstrained Firm Order Quantity",
             "Constrained Planned Order Quantity",
-            "Constrained Firm Order Quantity");
+            "Constrained Firm Order Quantity",
+            "Order Balance Without Shipment",
+            "Fulfilled Order Balance Without Shipment",
+            "Unfulfilled Order Balance Without Shipment",
+            "Shipment in Picking",
+            "Fulfilled Shipment in Picking",
+            "Unfulfilled Shipment in Picking");
 
     @Override
     public List<String> getProcessedFileHeaders() {
@@ -54,6 +60,12 @@ public class DistributionPlanIntegrationMapper implements IntegrationMapperInter
                 .unconstrainedFirmOrderQuantity(entity.unconstrainedFirmOrderQuantity)
                 .constrainedPlannedOrderQuantity(entity.constrainedPlannedOrderQuantity)
                 .constrainedFirmOrderQuantity(entity.constrainedFirmOrderQuantity)
+                .orderBalanceWithoutShipment(entity.orderBalanceWithoutShipment)
+                .fulfilledOrderBalanceWithoutShipment(entity.fulfilledOrderBalanceWithoutShipment)
+                .unfulfilledOrderBalanceWithoutShipment(entity.unfulfilledOrderBalanceWithoutShipment)
+                .shipmentInPicking(entity.shipmentInPicking)
+                .fulfilledShipmentInPicking(entity.fulfilledShipmentInPicking)
+                .unfulfilledShipmentInPicking(entity.unfulfilledShipmentInPicking)
                 .build();
 
     }
@@ -108,6 +120,12 @@ public class DistributionPlanIntegrationMapper implements IntegrationMapperInter
         linhaArquivo.addContent(entity.unconstrainedFirmOrderQuantity);
         linhaArquivo.addContent(entity.constrainedPlannedOrderQuantity);
         linhaArquivo.addContent(entity.constrainedFirmOrderQuantity);
+        linhaArquivo.addContent(entity.orderBalanceWithoutShipment);
+        linhaArquivo.addContent(entity.fulfilledOrderBalanceWithoutShipment);
+        linhaArquivo.addContent(entity.unfulfilledOrderBalanceWithoutShipment);
+        linhaArquivo.addContent(entity.shipmentInPicking);
+        linhaArquivo.addContent(entity.fulfilledShipmentInPicking);
+        linhaArquivo.addContent(entity.unfulfilledShipmentInPicking);
         return linhaArquivo;
 
     }

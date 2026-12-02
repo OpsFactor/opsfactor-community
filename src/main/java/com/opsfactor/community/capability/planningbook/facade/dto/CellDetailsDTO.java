@@ -30,6 +30,9 @@ public class CellDetailsDTO {
     public Constantes.TipoPlano tipoPlano;
     
     public LocalDate period;
+
+    /** Stable reason code when historical or partially attributable details are unavailable. */
+    public String unavailabilityReason;
     
     public List<Map<String,Object>> detailLines = new ArrayList<>();
 

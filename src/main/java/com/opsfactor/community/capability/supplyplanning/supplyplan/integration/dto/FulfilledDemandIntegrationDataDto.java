@@ -1,5 +1,6 @@
 package com.opsfactor.community.capability.supplyplanning.supplyplan.integration.dto;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Builder;
 import lombok.Value;
 
@@ -48,5 +49,19 @@ public class FulfilledDemandIntegrationDataDto {
 
     /** Razao entre demanda atendida e irrestrita, entre zero e um. */
     Double fulfillmentRate;
+
+    /** Abertura de atendimento da carteira registrada nas execuções Enterprise. */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    Double orderBalanceWithoutShipment;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    Double fulfilledOrderBalanceWithoutShipment;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    Double unfulfilledOrderBalanceWithoutShipment;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    Double shipmentInPicking;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    Double fulfilledShipmentInPicking;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    Double unfulfilledShipmentInPicking;
 
 }

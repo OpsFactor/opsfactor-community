@@ -1555,7 +1555,8 @@ public class SupplyPlanning {
                 double quantidadeProducaoFirme = supplyPlanningProjection.getQuantidadeProductionPlan(i, material, tipoPlano, Constantes.FirmePlanejado.ORDEM, unidadeMedidaPadrao);
                 double quantidadeDistributionPlanPlanejada = supplyPlanningProjection.getQuantidadeDistributionPlanInbound(ReferenciaPeriodo.DISPONIBILIZACAO_MATERIAL, i, material, FirmePlanejado.PLANEJADO, tipoPlano, unidadeMedidaPadrao);
                 double quantidadeDistributionPlanFirme = supplyPlanningProjection.getQuantidadeDistributionPlanInbound(ReferenciaPeriodo.DISPONIBILIZACAO_MATERIAL, i, material, FirmePlanejado.ORDEM, tipoPlano, unidadeMedidaPadrao);
-                double quantidadeEmTransito = supplyPlanningProjection.getQuantidadeEstoqueTransito(i, material, unidadeMedidaPadrao);
+                double quantidadeEmTransito = supplyPlanningProjection.getQuantidadeEstoqueTransito(i, material, unidadeMedidaPadrao)
+                        + supplyPlanningProjection.getQuantidadeLiberacaoEstoqueBloqueado(i, material, unidadeMedidaPadrao);
 
                 // parcela do estoque em trânsito alocado para atendimento direto/indireto da demanda
                 double volumeEstoqueTransitoParaAtendimentoDemandaDiretaOuIndireta = Math.min(
@@ -2290,6 +2291,7 @@ public class SupplyPlanning {
                 + ((consideraEntradasPlanejadas) ? supplyPlanningProjection.getQuantidadeProductionPlan(posicaoPeriodo, material, tipoPlano, Constantes.FirmePlanejado.PLANEJADO, unidadeMedida) : 0)
                 + ((consideraEntradasFirmes) ? supplyPlanningProjection.getQuantidadeProductionPlan(posicaoPeriodo, material, tipoPlano, Constantes.FirmePlanejado.ORDEM, unidadeMedida) : 0)
                 // estoque em trânsito é 100% atribuído ao tipoDemanda baseline
+                + supplyPlanningProjection.getQuantidadeLiberacaoEstoqueBloqueado(posicaoPeriodo, material, unidadeMedida)
                 + ((consideraEntradasFirmes) ? supplyPlanningProjection.getQuantidadeEstoqueTransito(posicaoPeriodo, material, unidadeMedida) : 0)
                 - getDemandaDiretaConsideradaEIndiretaParaProjecaoEstoque(supplyPlanningProjection, posicaoPeriodo, material, tipoPlano, unidadeMedida);
 

@@ -58,6 +58,14 @@ public enum KeyFigureStandardEnum {
     @JsonProperty("Planned Production") PRODUCAO_PLANEJADA,
     @JsonProperty("Inbound Orders") INBOUND_FIRME,
     @JsonProperty("In Transit Inbound") INBOUND_ESTOQUE_EM_TRANSITO,
+    @JsonProperty("Initial Physical Stock") ESTOQUE_FISICO_INICIAL,
+    @JsonProperty("Initial Free Stock") ESTOQUE_LIVRE_INICIAL,
+    @JsonProperty("Initial Blocked Stock") ESTOQUE_BLOQUEADO_INICIAL,
+    @JsonProperty("Stock Committed to Shipments") ESTOQUE_COMPROMETIDO_REMESSAS,
+    @JsonProperty("Projected Shipment Outbound") OUTBOUND_REMESSAS_PROJETADAS,
+    @JsonProperty("Outbound Orders") OUTBOUND_FIRME,
+    @JsonProperty("Blocked Stock") ESTOQUE_BLOQUEADO,
+    @JsonProperty("Blocked Stock Release") LIBERACAO_ESTOQUE_BLOQUEADO,
     @JsonProperty("Production Orders") PRODUCAO_FIRME,
     // KFs de fluxo planejado
     @JsonProperty("Planned Outbound") OUTBOUND_PLANEJADO;
@@ -107,6 +115,14 @@ public enum KeyFigureStandardEnum {
             case INBOUND_PLANEJADO : return TipoPlanoKeyFigure.SUPPLY_PLAN;
             case INBOUND_FIRME : return TipoPlanoKeyFigure.SUPPLY_PLAN;
             case INBOUND_ESTOQUE_EM_TRANSITO : return TipoPlanoKeyFigure.SUPPLY_PLAN;
+            case ESTOQUE_FISICO_INICIAL : return TipoPlanoKeyFigure.SUPPLY_PLAN;
+            case ESTOQUE_LIVRE_INICIAL : return TipoPlanoKeyFigure.SUPPLY_PLAN;
+            case ESTOQUE_BLOQUEADO_INICIAL : return TipoPlanoKeyFigure.SUPPLY_PLAN;
+            case ESTOQUE_COMPROMETIDO_REMESSAS : return TipoPlanoKeyFigure.SUPPLY_PLAN;
+            case OUTBOUND_REMESSAS_PROJETADAS : return TipoPlanoKeyFigure.SUPPLY_PLAN;
+            case OUTBOUND_FIRME : return TipoPlanoKeyFigure.SUPPLY_PLAN;
+            case ESTOQUE_BLOQUEADO : return TipoPlanoKeyFigure.SUPPLY_PLAN;
+            case LIBERACAO_ESTOQUE_BLOQUEADO : return TipoPlanoKeyFigure.SUPPLY_PLAN;
             case PRODUCAO_PLANEJADA : return TipoPlanoKeyFigure.SUPPLY_PLAN;
             case PRODUCAO_FIRME : return TipoPlanoKeyFigure.SUPPLY_PLAN;
             case OUTBOUND_PLANEJADO : return TipoPlanoKeyFigure.SUPPLY_PLAN;
@@ -153,6 +169,14 @@ public enum KeyFigureStandardEnum {
             case INBOUND_PLANEJADO : return EditMode.DETAIL_OR_CELL_EDIT; // SNP
             case INBOUND_FIRME : return EditMode.NOEDIT; // SNP
             case INBOUND_ESTOQUE_EM_TRANSITO : return EditMode.NOEDIT; // SNP Enterprise; bloqueado antes da UI/API Community
+            case ESTOQUE_FISICO_INICIAL : return EditMode.NOEDIT;
+            case ESTOQUE_LIVRE_INICIAL : return EditMode.NOEDIT;
+            case ESTOQUE_BLOQUEADO_INICIAL : return EditMode.NOEDIT;
+            case ESTOQUE_COMPROMETIDO_REMESSAS : return EditMode.NOEDIT;
+            case OUTBOUND_REMESSAS_PROJETADAS : return EditMode.NOEDIT;
+            case OUTBOUND_FIRME : return EditMode.NOEDIT;
+            case ESTOQUE_BLOQUEADO : return EditMode.NOEDIT;
+            case LIBERACAO_ESTOQUE_BLOQUEADO : return EditMode.NOEDIT;
             case PRODUCAO_PLANEJADA : return EditMode.DETAIL_OR_CELL_EDIT; // SNP
             case PRODUCAO_FIRME : return EditMode.NOEDIT; // SNP
             case OUTBOUND_PLANEJADO : return EditMode.NOEDIT; // SNP Enterprise; bloqueado antes da UI/API Community
