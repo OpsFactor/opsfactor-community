@@ -70,6 +70,10 @@ class CommunityEditionHttpBoundaryTest {
 
         try (var context = new AnnotationConfigWebApplicationContext()) {
             context.setServletContext(new MockServletContext());
+            context.getEnvironment().setActiveProfiles("community-http-boundary-test");
+            var authentication = mock(AuthenticationService.class);
+            when(authentication.getAuthenticatedUserId()).thenReturn("test-user");
+            context.addBeanFactoryPostProcessor(factory -> factory.registerSingleton("authenticationService", authentication));
             context.register(CommunityMvc.class);
             context.refresh();
             var mvc = MockMvcBuilders.webAppContextSetup(context).build();
@@ -88,7 +92,7 @@ class CommunityEditionHttpBoundaryTest {
                 mvc.perform(post("/api/secured/data/edition").contentType(DataFormat.fromParameter(format).mediaType()).content(new byte[]{1, 2, 3}))
                         .andExpect(status().isUnsupportedMediaType());
             }
-            var error = mvc.perform(get("/api/secured/data/hierarchical").param("format", "xlsx"))
+            var error = mvc.perform(get("/api/secured/data/community-boundary-hierarchical").param("format", "xlsx"))
                     .andExpect(status().isNotAcceptable()).andExpect(jsonPath("$.code").value("HIERARCHICAL_EXPORT_NOT_SUPPORTED"))
                     .andReturn().getResponse().getContentAsString();
             assertFalse(error.toLowerCase(Locale.ROOT).contains("arrow"));
@@ -126,21 +130,29 @@ class CommunityEditionHttpBoundaryTest {
 
     }
 
-    @Configuration(proxyBeanMethods = false)
+    @org.springframework.boot.test.context.TestConfiguration(proxyBeanMethods = false)
+    @org.springframework.context.annotation.Profile("community-http-boundary-test")
     @EnableWebMvc
     @Import({DataFormatPolicy.class, DataFormatWebConfiguration.class, DataFormatLegacyExportAliases.class, DataFormatExceptionHandler.class})
     static class CommunityMvc {
         @Bean ObjectMapper mapper() { return new ObjectMapper().findAndRegisterModules(); }
+        @Bean com.opsfactor.community.capability.configuration.facade.InterfaceLocaleService localeService() {
+            var service = mock(com.opsfactor.community.capability.configuration.facade.InterfaceLocaleService.class);
+            when(service.getPreference(any())).thenReturn(new com.opsfactor.community.capability.configuration.facade.InterfaceLocaleService.LocalePreference("en", "en"));
+            return service;
+        }
+
         @Bean FixtureController fixture() { return new FixtureController(); }
     }
 
     @RestController
+    @org.springframework.context.annotation.Profile("community-http-boundary-test")
     static class FixtureController {
         @GetMapping("/api/secured/data/file/edition")
         public List<Row> getFile() { return List.of(new Row("001")); }
         @PostMapping("/api/secured/data/edition")
         public List<Row> importData(@RequestBody List<Row> rows) { return rows; }
-        @GetMapping("/api/secured/data/hierarchical")
+        @GetMapping("/api/secured/data/community-boundary-hierarchical")
         public List<Nested> hierarchy() { return List.of(new Nested(new Row("001"))); }
     }
 

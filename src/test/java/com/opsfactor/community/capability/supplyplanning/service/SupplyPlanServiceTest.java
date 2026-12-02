@@ -139,10 +139,10 @@ public class SupplyPlanServiceTest {
              * gerado pelo bootstrap e para manter explicita a topologia usada
              * nos cenarios de supply.
              */
-            "INSERT INTO cluster_locations (id, descricao) VALUES ('101','Store Cluster');\n" +
-            "INSERT INTO cluster_locations (id, descricao) VALUES ('102','DCs Cluster');\n" +
-            "INSERT INTO cluster_locations (id, descricao) VALUES ('103','Factory Cluster');\n" +
-            "INSERT INTO cluster_locations (id, descricao) VALUES ('104','Supplier Cluster');");
+            "INSERT INTO cluster_locations (perfil_clusterizacao_id, id, descricao) VALUES ('LEGADO','101','Store Cluster');\n" +
+            "INSERT INTO cluster_locations (perfil_clusterizacao_id, id, descricao) VALUES ('LEGADO','102','DCs Cluster');\n" +
+            "INSERT INTO cluster_locations (perfil_clusterizacao_id, id, descricao) VALUES ('LEGADO','103','Factory Cluster');\n" +
+            "INSERT INTO cluster_locations (perfil_clusterizacao_id, id, descricao) VALUES ('LEGADO','104','Supplier Cluster');");
         
         // ATUALIZAÇÃO LOCATIONS
         jdbcTemplate.update(
@@ -189,8 +189,8 @@ public class SupplyPlanServiceTest {
              * a factory Community materializa defaults quando nao ha linhas
              * especificas cadastradas para o perfil.
              */
-            "INSERT INTO perfil_execucao_demand_plan (id, descricao,tamanho_bucket,tipo_documento_venda) VALUES ('Perfil DP Teste','Perfil DP Teste','2','0');\n" +
-            "INSERT INTO demand_plan (id, descricao,data_inicio_plano,tamanho_bucket,perfil_execucao_demand_plan_id) VALUES ('1','Demand Plan 01','2020-1-1','2','Perfil DP Teste');");
+            "INSERT INTO perfil_execucao_demand_plan (id, descricao,tamanho_bucket,tipo_documento_venda,perfil_clusterizacao_id) VALUES ('Perfil DP Teste','Perfil DP Teste','2','0','LEGADO');\n" +
+            "INSERT INTO demand_plan (id, descricao,data_inicio_plano,tamanho_bucket,perfil_execucao_demand_plan_id,perfil_clusterizacao_origem_id) VALUES ('1','Demand Plan 01','2020-1-1','2','Perfil DP Teste','LEGADO');");
         jdbcTemplate.update(
             "INSERT INTO demand_plan_item (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO01','FG100','2020-1-31','5');\n" +
             "INSERT INTO demand_plan_item (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO01','FG101','2020-1-31','5');\n" +

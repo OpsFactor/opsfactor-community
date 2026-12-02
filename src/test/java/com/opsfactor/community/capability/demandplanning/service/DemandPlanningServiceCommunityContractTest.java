@@ -86,7 +86,7 @@ public class DemandPlanningServiceCommunityContractTest {
                 SalesProjectionLocationMaterialData.class,
                 ParametrosGeraisDemandPlanningProjection.class,
                 ParametrosForecastProjection.class,
-                CadastroEParametrosProjection.class,
+                ClusterizacaoProjection.class,
                 boolean.class);
         Method stockoutContextHook = DemandPlanningService.class.getDeclaredMethod(
                 "geraDemandPlanForecastProjectionsExecucaoComForecastEContextoStockout",
@@ -96,7 +96,7 @@ public class DemandPlanningServiceCommunityContractTest {
                 LocationProjection.class,
                 ParametrosGeraisDemandPlanningProjection.class,
                 ParametrosForecastProjection.class,
-                CadastroEParametrosProjection.class,
+                ClusterizacaoProjection.class,
                 boolean.class,
                 DemandForecastStockoutContext.class);
 
@@ -121,7 +121,6 @@ public class DemandPlanningServiceCommunityContractTest {
                 "perfilExecucaoDemandPlanRepository",
                 "salesProjectionFactory",
                 "demandPlanProjectionFactory",
-                "cadastroEParametrosProjectionFactory",
                 "unidadeMedidaProjectionFactory",
                 "parametrosDemandPlanningProjectionFactory",
                 "jdbcTemplate");
@@ -413,16 +412,19 @@ public class DemandPlanningServiceCommunityContractTest {
 
         setField(
                 demandPlanningService,
-                "cadastroEParametrosProjectionFactory",
-                new CadastroEParametrosProjectionFactoryStub(cadastroEParametrosProjectionStub));
-        setField(
-                demandPlanningService,
                 "unidadeMedidaProjectionFactory",
                 unidadeMedidaProjectionFactoryStub);
         setField(
                 demandPlanningService,
                 "salesProjectionFactory",
                 salesProjectionFactoryFailingStub);
+
+        var clusterFactory = org.mockito.Mockito.mock(com.opsfactor.community.capability.configuration.projection.cluster.ClusterizacaoProjectionFactory.class);
+        org.mockito.Mockito.when(clusterFactory.getClusterizacaoProjectionDeCache("TEST"))
+                .thenReturn(new ClusterizacaoProjection("TEST", cadastroEParametrosProjectionStub));
+        setField(demandPlanningService, "clusterizacaoProjectionFactory", clusterFactory);
+        var clusterLocations = new ClusterLocations("LOCATION_CLUSTER", true, 1);
+        clusterLocations.setPerfilClusterizacao(new com.opsfactor.community.capability.configuration.domain.cluster.PerfilClusterizacao("TEST", "Test"));
 
         PerfilExecucaoDemandPlan perfilExecucaoDemandPlan = new PerfilExecucaoDemandPlan("PROFILE");
         perfilExecucaoDemandPlan.setTipoDocumentoVenda(Constantes.TipoDocumentoVenda.SELLOUT);
@@ -432,7 +434,7 @@ public class DemandPlanningServiceCommunityContractTest {
         ParametrosDemandPlanNivelClusterProjectionSimples parametrosDemandPlanNivelClusterProjection =
                 new ParametrosDemandPlanNivelClusterProjectionSimples(
                         perfilExecucaoDemandPlan,
-                        new ClusterLocations("LOCATION_CLUSTER", true, 1),
+                        clusterLocations,
                         new ClusterMateriais("MATERIAL_CLUSTER", true, 1),
                         new ParametrosGeraisDemandPlanningProjection(
                                 true,
@@ -1453,7 +1455,7 @@ public class DemandPlanningServiceCommunityContractTest {
                         null,
                         parametrosGeraisDemandPlanningProjection,
                         parametrosForecastProjection,
-                        null,
+                        new ClusterizacaoProjection("TEST", new CadastroEParametrosProjectionStub(new ParametrosGlobais())),
                         false);
 
         Assertions.assertEquals(1, demandPlanForecastProjectionList.size());
