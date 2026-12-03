@@ -125,6 +125,25 @@ class InventoryPlanLinhaCommunityContractTest {
 
     }
 
+    @Test
+    void onlyNonzeroBlockedStockOrReleaseKeepsAnOtherwiseEmptyLine() {
+
+        InventoryPlanLinha linha = criaInventoryPlanLinha();
+        Assertions.assertFalse(linha.possuiEstoqueBloqueadoOuLiberacao());
+
+        linha.setQuantidadeEstoqueBloqueado(0.0);
+        linha.setQuantidadeLiberacaoEstoqueBloqueado(0.0);
+        Assertions.assertFalse(linha.possuiEstoqueBloqueadoOuLiberacao());
+
+        linha.setQuantidadeEstoqueBloqueado(10.0);
+        Assertions.assertTrue(linha.possuiEstoqueBloqueadoOuLiberacao());
+
+        linha.setQuantidadeEstoqueBloqueado(null);
+        linha.setQuantidadeLiberacaoEstoqueBloqueado(5.0);
+        Assertions.assertTrue(linha.possuiEstoqueBloqueadoOuLiberacao());
+
+    }
+
     private static InventoryPlanLinha criaInventoryPlanLinha() {
 
         InventoryPlanLinha.InventoryPlanLinhaCompositeKey inventoryPlanLinhaCompositeKey =

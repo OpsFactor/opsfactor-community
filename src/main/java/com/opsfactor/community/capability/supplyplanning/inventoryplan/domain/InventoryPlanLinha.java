@@ -128,6 +128,14 @@ public class InventoryPlanLinha {
     /** Entrada no estoque livre devido à liberação de lotes no bucket. */
     private Double quantidadeLiberacaoEstoqueBloqueado;
     
+    /** Indica se existe um saldo bloqueado ou uma liberação a persistir no período. */
+    public boolean possuiEstoqueBloqueadoOuLiberacao() {
+
+        return (quantidadeEstoqueBloqueado != null && quantidadeEstoqueBloqueado != 0.0)
+                || (quantidadeLiberacaoEstoqueBloqueado != null && quantidadeLiberacaoEstoqueBloqueado != 0.0);
+
+    }
+
     public Location getLocation() {
         return inventoryPlanLinhaCompositeKey.getLocation();
     }

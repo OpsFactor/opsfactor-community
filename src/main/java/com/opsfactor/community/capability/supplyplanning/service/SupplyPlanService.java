@@ -2708,8 +2708,7 @@ public class SupplyPlanService {
                         Math.abs(x.getQuantidadeEstoqueProjetadoIrrestrito()) > 0.00001 ||
                         Math.abs(x.getQuantidadeEstoqueProjetadoRestrito()) > 0.00001 ||
                         Math.abs(x.getQuantidadeEstoqueTransitoInbound()) > 0.00001 ||
-                        x.getQuantidadeEstoqueBloqueado() != null ||
-                        x.getQuantidadeLiberacaoEstoqueBloqueado() != null ||
+                        x.possuiEstoqueBloqueadoOuLiberacao() ||
                         Math.abs(x.getQuantidadeEstoqueSegurancaIrrestrito()) > 0.00001 ||
                         Math.abs(x.getQuantidadeEstoqueSegurancaRestrito()) > 0.00001)
                 .toList();
@@ -2736,8 +2735,7 @@ public class SupplyPlanService {
                         Math.abs(x.getQuantidadeEstoqueProjetadoIrrestrito()) <= 0.00001 &&
                         Math.abs(x.getQuantidadeEstoqueProjetadoRestrito()) <= 0.00001 &&
                         Math.abs(x.getQuantidadeEstoqueTransitoInbound()) <= 0.00001 &&
-                        x.getQuantidadeEstoqueBloqueado() == null &&
-                        x.getQuantidadeLiberacaoEstoqueBloqueado() == null &&
+                        !x.possuiEstoqueBloqueadoOuLiberacao() &&
                         Math.abs(x.getQuantidadeEstoqueSegurancaIrrestrito()) <= 0.00001 &&
                         Math.abs(x.getQuantidadeEstoqueSegurancaRestrito()) <= 0.00001)
                 .toList();
