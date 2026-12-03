@@ -62,10 +62,10 @@ public class LocationIntegrationMapper implements IntegrationMapperInterface<Loc
 
         return switch (locale.toLanguageTag()) {
             case "en" -> processedFileHeaders;
-            case "pt-BR" -> List.of("Código do local", "Descrição",
+            case "pt-BR" -> List.of("Código da localidade", "Descrição",
                     "Ativa (True/False ou 1/0): padrão True quando vazio",
-                    "Tipo de local: 'Internal', 'End Client', 'Supplier', 'Commercial Region' ou 'Transshipment Point'. Padrão 'Internal'",
-                    "País", "Estado", "Cidade", "Local de referência para parâmetros de material-local",
+                    "Tipo de localidade: 'Internal', 'End Client', 'Supplier', 'Commercial Region' ou 'Transshipment Point'. Padrão 'Internal'",
+                    "País", "Estado", "Cidade", "Localidade de referência para parâmetros de material-localidade",
                     "Disponível no painel de produção: true/false ou 0/1",
                     "Disponível no painel de suprimentos: true/false ou 0/1",
                     "Capacidade de produção finita (plano restrito, padrão true): true/false ou 0/1",

@@ -43,8 +43,8 @@ public class LinhaTransporteIntegrationMapper implements IntegrationMapperInterf
         return switch (locale.toLanguageTag()) {
             case "pt-BR" -> List.of(
                     "Código da versão da malha de suprimento",
-                    "Código do local de origem",
-                    "Código do local de destino",
+                    "Código da localidade de origem",
+                    "Código da localidade de destino",
                     "Prioridade (0 = maior prioridade)",
                     "Lead time (dias)",
                     "Habilitar linha para materiais descontinuados (TRUE/FALSE ou 1/0)",

@@ -43,7 +43,7 @@ public class PoliticaEstoquesMaterialLocationIntegrationMapper implements Integr
     public List<String> getProcessedFileHeaders(Locale locale) {
 
         return switch (locale.toLanguageTag()) {
-            case "pt-BR" -> List.of("Código da política de estoque", "Código do material", "Código do local",
+            case "pt-BR" -> List.of("Código da política de estoque", "Código do material", "Código da localidade",
                     "Modelo operacional: MTS / MTO (padrão MTS quando vazio)",
                     "Modelo de reposição: DRP / KANBAN (padrão DRP quando vazio)",
                     "Tipo de estoque de segurança: DAYS / QUANTITY (padrão DAYS quando vazio)",

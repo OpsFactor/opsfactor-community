@@ -133,7 +133,7 @@ final class DataFormatGridAdapter {
     private static String portugueseLabel(String label, String field) {
 
         return switch (label) {
-            case "Destination Location" -> "locationId".equals(field) ? "Local de destino" : label;
+            case "Destination Location" -> "locationId".equals(field) ? "Localidade de destino" : label;
             case "Material" -> "materialId".equals(field) ? "Material" : label;
             case "Prioritary Origin Id" -> "prioritaryOriginId".equals(field) ? "ID da origem prioritária" : label;
             case "Lead Time (days) From Prioritary Origin" -> "leadTimeFromPrioritaryOrigin".equals(field) ? "Prazo da origem prioritária (dias)" : label;
@@ -141,7 +141,7 @@ final class DataFormatGridAdapter {
             case "Base Material UOM" -> "baseUom".equals(field) ? "Unidade de base do material" : label;
             case "Current Inventory at Destination" -> "currentInventory".equals(field) ? "Estoque atual no destino" : label;
             case "Projected Inventory after Lead Time" -> "projectedInventoryAtDateAfterLeadTime".equals(field) ? "Estoque projetado após o prazo" : label;
-            case "Alternative Origin Location" -> "alternativeOriginLocationId".equals(field) ? "Local de origem alternativa" : label;
+            case "Alternative Origin Location" -> "alternativeOriginLocationId".equals(field) ? "Localidade de origem alternativa" : label;
             case "Alternative Origin Priority" -> "alternativeOriginPriority".equals(field) ? "Prioridade da origem alternativa" : label;
             case "Alternative Origin Lead Time (days)" -> "alternativeOriginLeadTime".equals(field) ? "Prazo da origem alternativa (dias)" : label;
             case "Alternative Origin Delivery Date" -> "alternativeOriginDeliveryDate".equals(field) ? "Data de entrega da origem alternativa" : label;
@@ -170,12 +170,12 @@ final class DataFormatGridAdapter {
             case "Old Value" -> "oldValue".equals(field) || "planningBookOldValue".equals(field) ? "Valor anterior" : label;
             case "New Value" -> "newValue".equals(field) || "planningBookNewValue".equals(field) ? "Novo valor" : label;
             case "Demand Plan Adjustment by DFU / Period" -> field == null ? "Ajuste do plano de demanda por DFU / período" : label;
-            case "Location Id" -> "demandPlanLocationId".equals(field) ? "ID do local" : label;
+            case "Location Id" -> "demandPlanLocationId".equals(field) ? "ID da localidade" : label;
             case "Material Id" -> "demandPlanMaterialId".equals(field) || "materialId".equals(field) ? "ID do material" : label;
             case "Demand Planning UOM Id" -> "demandPlanUomId".equals(field) ? "ID da unidade do planejamento de demanda" : label;
             case "Origin / Destination / Material" -> field == null ? "Origem / Destino / Material" : label;
-            case "Origin Location Id" -> "originLocationId".equals(field) ? "ID do local de origem" : label;
-            case "Destination Location Id" -> "destinationLocationId".equals(field) ? "ID do local de destino" : label;
+            case "Origin Location Id" -> "originLocationId".equals(field) ? "ID da localidade de origem" : label;
+            case "Destination Location Id" -> "destinationLocationId".equals(field) ? "ID da localidade de destino" : label;
             case "Material Description" -> "materialDescription".equals(field) ? "Descrição do material" : label;
             case "Base UOM" -> "baseUomId".equals(field) ? "Unidade de base" : label;
             case "Expedition UOM" -> "deploymentUomId".equals(field) ? "Unidade de expedição" : label;

@@ -53,7 +53,7 @@ public class ColumnDefDTO {
         // Confira também o nome canônico: uma característica não deve ser
         // traduzida apenas porque seu identificador coincide com um campo fixo.
         return switch (field) {
-            case "locationId" -> "Location Id".equals(canonicalName) ? "Código do local" : canonicalName;
+            case "locationId" -> "Location Id".equals(canonicalName) ? "Código da localidade" : canonicalName;
             case "locationDescription" -> "Location Description".equals(canonicalName) ? "Descrição da localidade" : canonicalName;
             case "materialId" -> "Material Id".equals(canonicalName) ? "Código do material" : canonicalName;
             case "materialDescription" -> "Material Description".equals(canonicalName) ? "Descrição do material" : canonicalName;

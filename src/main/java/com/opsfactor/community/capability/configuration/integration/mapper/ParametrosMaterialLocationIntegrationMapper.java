@@ -46,7 +46,7 @@ public class ParametrosMaterialLocationIntegrationMapper implements IntegrationM
 
         return switch (locale.toLanguageTag()) {
             case "pt-BR" -> List.of(
-                    "Código do local",
+                    "Código da localidade",
                     "Código do material",
                     "Ativo: True/False ou 1/0 (se falso, o material não pertence ao portfólio da localidade; padrão True quando vazio)",
                     "Data de introdução",

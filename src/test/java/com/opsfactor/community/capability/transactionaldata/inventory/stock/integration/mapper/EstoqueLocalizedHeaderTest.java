@@ -17,7 +17,7 @@ class EstoqueLocalizedHeaderTest {
                 .getFirst().getRowAsStringListWithEmptyFieldsAsNull();
         var english = mapper.getFileHeaderRows(null, Locale.ENGLISH)
                 .getFirst().getRowAsStringListWithEmptyFieldsAsNull();
-        assertThat(portuguese).containsExactly("Código do local", "Código do material",
+        assertThat(portuguese).containsExactly("Código da localidade", "Código do material",
                 "Data de referência (estoque no início da data de referência)",
                 "Código da unidade de medida", "Quantidade");
         assertThat(english).isEqualTo(mapper.getProcessedFileHeaders(Locale.ENGLISH));

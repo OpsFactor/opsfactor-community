@@ -32,7 +32,7 @@ public class DistributionPlanIntegrationMapper implements IntegrationMapperInter
 
         return switch (locale.toLanguageTag()) {
             case "pt-BR" -> List.of(
-                    "Código do local de origem", "Código do local de destino", "Código do material",
+                    "Código da localidade de origem", "Código da localidade de destino", "Código do material",
                     "Data planejada de entrega (fim do período: mês/semana/dia)",
                     "Data sugerida de emissão do pedido", "Código da unidade de medida",
                     "Quantidade planejada sem restrições", "Quantidade firme sem restrições",

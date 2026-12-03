@@ -34,7 +34,7 @@ public class SelloutIntegrationMapper implements IntegrationMapperInterface<Sell
             case "pt-BR" -> List.of(
                     "Código do documento",
                     "Data de referência",
-                    "Código do local de origem",
+                    "Código da localidade de origem",
                     "Código do material",
                     "Código da unidade de medida",
                     "Quantidade");

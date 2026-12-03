@@ -39,7 +39,7 @@ public class VersaoProducaoIntegrationMapper implements IntegrationMapperInterfa
         return switch (locale.toLanguageTag()) {
             case "pt-BR" -> List.of(
                     "Código",
-                    "Código do local",
+                    "Código da localidade",
                     "Prioridade",
                     "Código do material de saída",
                     "Código do roteiro",

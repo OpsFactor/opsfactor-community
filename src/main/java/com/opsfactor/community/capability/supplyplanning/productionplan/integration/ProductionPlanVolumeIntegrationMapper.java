@@ -30,7 +30,7 @@ public class ProductionPlanVolumeIntegrationMapper implements IntegrationMapperI
         return switch (locale.toLanguageTag()) {
             case "pt-BR" -> List.of(
                     "Código do plano de suprimento",
-                    "Código do local",
+                    "Código da localidade",
                     "Código do material de saída",
                     "Data planejada",
                     "Código da versão de produção",

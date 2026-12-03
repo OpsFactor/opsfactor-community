@@ -25,7 +25,7 @@ class LocationLocalizedHeaderTest {
 
         assertEquals(14, english.size());
         assertEquals(english.size(), portuguese.size());
-        assertEquals("Código do local", portuguese.getFirst());
+        assertEquals("Código da localidade", portuguese.getFirst());
         assertEquals("Região cadastrada", portuguese.getLast());
 
     }

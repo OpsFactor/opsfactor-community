@@ -34,7 +34,7 @@ public class LocationCharacteristicValueIntegrationMapper implements Integration
 
         return switch (locale.toLanguageTag()) {
             case "pt-BR" -> List.of(
-                    "Código do local",
+                    "Código da localidade",
                     "Código da característica de localidade",
                     "Valor da característica");
             default -> List.of(

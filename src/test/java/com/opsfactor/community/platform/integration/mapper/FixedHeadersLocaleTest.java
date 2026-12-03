@@ -60,7 +60,7 @@ class FixedHeadersLocaleTest {
                     .isEqualTo(localized);
         }
         assertThat(new SelloutIntegrationMapper().getProcessedFileHeaders(portuguese))
-                .containsExactly("Código do documento", "Data de referência", "Código do local de origem",
+                .containsExactly("Código do documento", "Data de referência", "Código da localidade de origem",
                         "Código do material", "Código da unidade de medida", "Quantidade");
 
     }

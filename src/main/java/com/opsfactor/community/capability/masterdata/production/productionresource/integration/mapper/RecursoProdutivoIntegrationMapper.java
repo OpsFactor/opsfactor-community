@@ -41,7 +41,7 @@ public class RecursoProdutivoIntegrationMapper implements IntegrationMapperInter
             case "pt-BR" -> List.of(
                     "Código do recurso produtivo",
                     "Descrição",
-                    "Código do local",
+                    "Código da localidade",
                     "Eficiência (1,0 quando vazia)",
                     "Ativo (true/false ou 1/0)");
             default -> List.of(

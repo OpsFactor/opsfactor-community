@@ -43,7 +43,7 @@ public class RoteiroIntegrationMapper implements IntegrationMapperInterface<Rote
             case "pt-BR" -> List.of(
                     "Código do roteiro",
                     "Descrição",
-                    "Código do local",
+                    "Código da localidade",
                     "Código do material de saída",
                     "Quantidade base",
                     "Unidade de medida da quantidade base",

@@ -41,7 +41,7 @@ public class ListaTecnicaIntegrationMapper implements IntegrationMapperInterface
             case "pt-BR" -> List.of(
                     "Código da lista técnica",
                     "Descrição",
-                    "Código do local",
+                    "Código da localidade",
                     "Código do material de saída",
                     "Quantidade de saída",
                     "Código da unidade de medida de saída",

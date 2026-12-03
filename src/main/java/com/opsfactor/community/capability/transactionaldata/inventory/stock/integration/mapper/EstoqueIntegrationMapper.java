@@ -35,7 +35,7 @@ public class EstoqueIntegrationMapper implements IntegrationMapperInterface<Esto
     public List<String> getProcessedFileHeaders(Locale locale) {
 
         return switch (locale.toLanguageTag()) {
-            case "pt-BR" -> List.of("Código do local", "Código do material",
+            case "pt-BR" -> List.of("Código da localidade", "Código do material",
                     "Data de referência (estoque no início da data de referência)",
                     "Código da unidade de medida", "Quantidade");
             default -> List.of(

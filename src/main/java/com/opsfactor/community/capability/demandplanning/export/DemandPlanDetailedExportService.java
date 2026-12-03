@@ -20,7 +20,7 @@ public interface DemandPlanDetailedExportService {
         List<String> english = List.of("Location Id", "Product Id",
                 "Date (represents the end of each period : month/week/day)", "Unit of Measure Id",
                 "Baseline Quantity", "New Products Quantity", "Uplift Quantity", "Adjustment Quantity");
-        List<String> portuguese = List.of("Código do local", "Código do material",
+        List<String> portuguese = List.of("Código da localidade", "Código do material",
                 "Data (fim de cada período: mês/semana/dia)", "Código da unidade de medida",
                 "Quantidade de base", "Quantidade de novos materiais", "Quantidade de incremento", "Quantidade de ajuste");
         if (rows.isEmpty() || rows.getFirst().size() < english.size()

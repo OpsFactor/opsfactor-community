@@ -108,7 +108,10 @@ public final class SupplyPlanImportWorkbook {
             String canonical = definition.columns().get(column);
             String actual = formatter.formatCellValue(header.getCell(column)).strip();
             String localized = columnLabel(canonical, locale);
-            if (!canonical.equals(actual) && !localized.equals(actual)) {
+            // Planilhas emitidas antes da revisão usam o cabeçalho anterior.
+            boolean previousLocationLabel = "pt-BR".equals(locale.toLanguageTag())
+                    && "locationId".equals(canonical) && "Código do local".equals(actual);
+            if (!canonical.equals(actual) && !localized.equals(actual) && !previousLocationLabel) {
                 throw new IllegalArgumentException(definition.name() + " column " + (column + 1)
                         + " must be " + localized
                         + (canonical.equals(localized) ? "" : " (or " + canonical + ")") + ".");

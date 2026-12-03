@@ -171,7 +171,7 @@ public class SupplyPlanningMultiplasLocationsProjection {
                 .sorted()
                 .findFirst()
                 .orElseThrow(() -> new IllegalStateException(
-                        "SupplyPlanningMultiplasLocationsProjection não possui calendars locais para calcular data inicial"));
+                        "SupplyPlanningMultiplasLocationsProjection não possui calendários por localidade para calcular data inicial"));
     }
 
     /**
@@ -184,7 +184,7 @@ public class SupplyPlanningMultiplasLocationsProjection {
                 .sorted(Comparator.reverseOrder()) // Ordenação em ordem decrescente
                 .findFirst()
                 .orElseThrow(() -> new IllegalStateException(
-                        "SupplyPlanningMultiplasLocationsProjection não possui calendars locais para calcular data final"));
+                        "SupplyPlanningMultiplasLocationsProjection não possui calendários por localidade para calcular data final"));
     }
 
 }

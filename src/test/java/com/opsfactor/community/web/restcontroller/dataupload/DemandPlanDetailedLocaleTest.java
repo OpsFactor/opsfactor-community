@@ -45,7 +45,7 @@ class DemandPlanDetailedLocaleTest {
         request.setParameter("format", "csv");
         RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
 
-        assertThat(controller.getDemandPlanDetailedFile(42L).getFirst().getFirst()).isEqualTo("Código do local");
+        assertThat(controller.getDemandPlanDetailedFile(42L).getFirst().getFirst()).isEqualTo("Código da localidade");
         request.setParameter("localizedHeaders", "false");
         assertThat(controller.getDemandPlanDetailedFile(42L)).isSameAs(rows);
         request.setParameter("format", "arrow");

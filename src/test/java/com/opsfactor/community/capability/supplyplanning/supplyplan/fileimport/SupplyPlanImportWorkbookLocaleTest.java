@@ -49,6 +49,12 @@ class SupplyPlanImportWorkbookLocaleTest {
                 if (written.equals(portuguese)) {
                     assertThrows(IllegalArgumentException.class,
                             () -> SupplyPlanImportWorkbook.read(file, List.of(definition), Locale.ENGLISH));
+                    sheet.getRow(0).getCell(0).setCellValue("Código do local");
+                    output.reset();
+                    workbook.write(output);
+                    var previousTemplate = new MockMultipartFile("file", output.toByteArray());
+                    var previousResult = SupplyPlanImportWorkbook.read(previousTemplate, List.of(definition), portuguese);
+                    assertEquals("L1", previousResult.get("Inventory").getFirst().id("locationId"));
                 }
             }
         }
