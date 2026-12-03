@@ -1,12 +1,17 @@
 package com.opsfactor.community.bootstrap;
 
+import com.opsfactor.community.capability.configuration.facade.InterfaceLocaleService;
+import com.opsfactor.community.capability.configuration.service.ParametrosGlobaisService;
 import com.opsfactor.community.platform.database.CommunityJpaConfiguration;
 import jakarta.annotation.PostConstruct;
+import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cache.annotation.EnableCaching;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Import;
+import org.springframework.core.env.Environment;
 
 import java.util.TimeZone;
 
@@ -43,6 +48,20 @@ public class CommunityWebApplication {
     public static void main(String[] args) {
 
         SpringApplication.run(CommunityWebApplication.class, args);
+
+    }
+
+    /** Inicializa o idioma global com a escolha do instalador após a preparação do schema. */
+    @Bean
+    ApplicationRunner initializeInstallerLocale(ParametrosGlobaisService parametrosGlobaisService,
+                                                Environment environment) {
+
+        return arguments -> {
+            String locale = environment.getProperty(InterfaceLocaleService.DEFAULT_LOCALE_ENVIRONMENT_VARIABLE);
+            if (InterfaceLocaleService.isSupportedLocale(locale)) {
+                parametrosGlobaisService.initializeDefaultLocale(locale);
+            }
+        };
 
     }
 

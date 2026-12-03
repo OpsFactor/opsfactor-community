@@ -10,6 +10,8 @@ import java.util.Locale;
 @Service
 public class InterfaceLocaleService {
 
+    public static final String DEFAULT_LOCALE_ENVIRONMENT_VARIABLE = "OPSFACTOR_DEFAULT_LOCALE";
+
     private static final String SCOPE = "user-interface";
     private static final String PARAMETER = "locale";
     private static final Locale BRAZILIAN_PORTUGUESE = Locale.forLanguageTag("pt-BR");
@@ -31,7 +33,7 @@ public class InterfaceLocaleService {
         String configured = parametrosGlobaisFacade.getParametrosGlobais().getDefaultLocale();
         Locale locale = supportedLocale(configured);
         if (locale != null) return locale;
-        locale = supportedLocale(System.getenv("OPSFACTOR_DEFAULT_LOCALE"));
+        locale = supportedLocale(System.getenv(DEFAULT_LOCALE_ENVIRONMENT_VARIABLE));
         return locale != null ? locale : BRAZILIAN_PORTUGUESE;
 
     }
@@ -66,9 +68,16 @@ public class InterfaceLocaleService {
     /** Rejeita explicitamente idiomas que não fazem parte do contrato da interface. */
     public static void validateSelection(String selected) {
 
-        if (selected != null && !selected.equals("pt-BR") && !selected.equals("en")) {
+        if (selected != null && !isSupportedLocale(selected)) {
             throw new IllegalArgumentException("Unsupported interface locale: " + selected);
         }
+
+    }
+
+    /** Indica se o valor informado pode ser salvo como idioma da interface. */
+    public static boolean isSupportedLocale(String value) {
+
+        return supportedLocale(value) != null;
 
     }
 

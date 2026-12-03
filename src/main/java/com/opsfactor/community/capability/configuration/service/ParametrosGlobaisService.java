@@ -27,6 +27,18 @@ public class ParametrosGlobaisService {
     @Autowired
     private ParametrosGlobaisRepository parametrosGlobaisRepository;
 
+    /** Aplica o idioma do instalador no startup, criando os parâmetros em uma base nova. */
+    public void initializeDefaultLocale(String locale) {
+
+        if (parametrosGlobaisRepository.initializeDefaultLocaleIfEmpty(locale) == 0
+                && !parametrosGlobaisRepository.existsById(0L)) {
+            ParametrosGlobais parametrosGlobais = new ParametrosGlobais();
+            parametrosGlobais.setDefaultLocale(locale);
+            saveParametrosGlobais(parametrosGlobais);
+        }
+
+    }
+
     /**
      * Retorna o registro unico de parametros globais ja neutralizado para o
      * recorte Community.
