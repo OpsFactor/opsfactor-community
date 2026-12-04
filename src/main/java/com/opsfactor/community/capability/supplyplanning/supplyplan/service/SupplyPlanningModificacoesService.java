@@ -27,6 +27,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -127,6 +129,9 @@ public class SupplyPlanningModificacoesService {
 
         CadastroEParametrosProjection cadastroEParametrosProjection = supplyPlanningProjectionDestino.getCadastroEParametrosProjection();
 
+        var saldoAnterior = EstoqueLivreNaEdicaoDoPlano.captura(supplyPlanningProjectionDestino, tipoPlano);
+        var saldoAnteriorDependentes = capturaSaldoDependentes(
+                tipoPlano, supplyPlanningProjectionDestino, materiaisModificados, politicaEstoquesProjection);
         double modificacaoSolicitada =
                 Math.max(novoValor, 0) -
                         Math.max(valorAntigo, 0);
@@ -150,7 +155,10 @@ public class SupplyPlanningModificacoesService {
                         null,
                         supplyPlanningProjectionDestino.getSupplyNetworkProjection());
 
-                double estoqueAnteriorEmQuantidade = SupplyPlanning.getEstoqueProjetado(
+                double estoqueAnteriorEmQuantidade = saldoAnterior.containsKey(materialUnico)
+                        ? supplyPlanningProjectionDestino.getQuantidadeEstoqueProjetado(
+                                posicaoPeriodoDisponibilizacaoMaterial, materialUnico, tipoPlano, unidadeMedidaPadraoDestino)
+                        : SupplyPlanning.getEstoqueProjetado(
                         supplyPlanningProjectionDestino,
                         -1,
                         posicaoPeriodoDisponibilizacaoMaterial,
@@ -206,11 +214,8 @@ public class SupplyPlanningModificacoesService {
         }
 
         // salva planos distribuicao, producao e estoques
-        SupplyPlanning.atualizaEstoqueProjetadoSemLimitarAZero(supplyPlanningProjectionDestino, tipoPlano);
+        EstoqueLivreNaEdicaoDoPlano.atualiza(supplyPlanningProjectionDestino, tipoPlano, saldoAnterior);
         SupplyPlanning.atualizaEstoqueSeguranca(supplyPlanningProjectionDestino, tipoPlano);
-        if (!perfilExecucaoSupplyPlan.getPermiteBacklogDemanda()) {
-            SupplyPlanning.limitaEstoquesNegativosAZero(tipoPlano, supplyPlanningProjectionDestino);
-        }
         // if evita que se salvem linhas desnecessariamente
         if (keyFigure.equals(KeyFigureStandardEnum.ESTOQUE_DIAS) || keyFigure.equals(KeyFigureStandardEnum.INBOUND_PLANEJADO)) {
             supplyPlanService.saveDistributionPlanInboundDePlanningProjection(supplyPlanningProjectionDestino, referenciaPeriodo, posicaoPeriodoModificacao, true);
@@ -224,13 +229,13 @@ public class SupplyPlanningModificacoesService {
         // atualiza o inventory plan das DFUs dependentes (material/location de origem ou insumos de produção)
         atualizaESalvaInventoryPlanLinhasDeDFUsDependentes(
                 tipoPlano,
-                supplyPlanningProjectionDestino.getLocation(),
+                Set.of(supplyPlanningProjectionDestino.getLocation()),
                 materiaisModificados,
                 supplyPlanningProjectionDestino.getSupplyPlan(),
                 perfilExecucaoSupplyPlan,
                 supplyPlanningProjectionDestino.getSupplyNetworkProjection(),
                 politicaEstoquesProjection,
-                true, true, true);
+                true, true, true, saldoAnteriorDependentes);
 
     }
 
@@ -397,6 +402,10 @@ public class SupplyPlanningModificacoesService {
 
         if (novoValor == valorAntigoMaterialRecursoProdutivo) return;
 
+        Set<Produto> materiaisModificados = Set.of(materialModificado);
+        var saldoAnterior = EstoqueLivreNaEdicaoDoPlano.captura(supplyPlanningProjection, tipoPlano);
+        var saldoAnteriorDependentes = capturaSaldoDependentes(
+                tipoPlano, supplyPlanningProjection, materiaisModificados, politicaEstoquesProjection);
         if (novoValor < valorAntigoMaterialRecursoProdutivo) {
 
             // Community ajusta somente ordens planejadas. Ordens firmes/transacionais sao Enterprise e
@@ -447,15 +456,10 @@ public class SupplyPlanningModificacoesService {
 
 
         // salva planos distribuicao, producao e estoques
-        SupplyPlanning.atualizaEstoqueProjetadoSemLimitarAZero(
-                supplyPlanningProjection,
-                tipoPlano);
+        EstoqueLivreNaEdicaoDoPlano.atualiza(supplyPlanningProjection, tipoPlano, saldoAnterior);
         SupplyPlanning.atualizaEstoqueSeguranca(
                 supplyPlanningProjection,
                 tipoPlano);
-        if (!perfilExecucaoSupplyPlan.getPermiteBacklogDemanda()) {
-            SupplyPlanning.limitaEstoquesNegativosAZero(tipoPlano, supplyPlanningProjection);
-        }
         supplyPlanService.saveDistributionPlanInboundDePlanningProjection(supplyPlanningProjection, Constantes.ReferenciaPeriodo.DISPONIBILIZACAO_MATERIAL, posicaoPeriodoModificacao, true);
         supplyPlanService.saveProductionPlanOutputDePlanningProjection(supplyPlanningProjection, posicaoPeriodoModificacao, true);
         supplyPlanService.saveInventoryPlanDePlanningProjection(supplyPlanningProjection, true);
@@ -463,13 +467,13 @@ public class SupplyPlanningModificacoesService {
         // atualiza o inventory plan das DFUs dependentes (material/location de origem ou insumos de produção)
         atualizaESalvaInventoryPlanLinhasDeDFUsDependentes(
                 tipoPlano,
-                location,
-                Sets.newHashSet(materialModificado),
+                Set.of(location),
+                materiaisModificados,
                 supplyPlanningProjection.getSupplyPlan(),
                 perfilExecucaoSupplyPlan,
                 supplyPlanningProjection.getSupplyNetworkProjection(),
                 politicaEstoquesProjection,
-                true, true, true);
+                true, true, true, saldoAnteriorDependentes);
 
     }
 
@@ -659,19 +663,36 @@ public class SupplyPlanningModificacoesService {
             boolean consideraComoDependenciaInsumosEmListasTecnicas,
             boolean consideraComoDependenciaLocationsOrigemPossiveis) {
 
+        atualizaESalvaInventoryPlanLinhasDeDFUsDependentes(
+                tipoPlano, locations, materiais, supplyPlan, perfilExecucaoSupplyPlan, supplyNetworkProjection,
+                politicaEstoquesProjection, salvaInventoryPlanZero, consideraComoDependenciaInsumosEmListasTecnicas,
+                consideraComoDependenciaLocationsOrigemPossiveis, Map.of());
+    }
+
+    private void atualizaESalvaInventoryPlanLinhasDeDFUsDependentes(
+            Constantes.TipoPlano tipoPlano, Set<Location> locations, Set<Produto> materiais,
+            SupplyPlan supplyPlan, PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyNetworkProjection supplyNetworkProjection, PoliticaEstoquesProjection politicaEstoquesProjection,
+            boolean salvaInventoryPlanZero, boolean consideraComoDependenciaInsumosEmListasTecnicas,
+            boolean consideraComoDependenciaLocationsOrigemPossiveis,
+            Map<Location, Map<Produto, EstoqueLivreNaEdicaoDoPlano.Serie>> saldoAnterior) {
         validaEntradasAtualizacaoDFUsDependentesCommunity(
-                tipoPlano,
-                locations,
-                materiais,
-                supplyPlan,
-                perfilExecucaoSupplyPlan,
-                supplyNetworkProjection,
+                tipoPlano, locations, materiais, supplyPlan, perfilExecucaoSupplyPlan, supplyNetworkProjection,
                 politicaEstoquesProjection);
         if (locations.isEmpty() || materiais.isEmpty()) {
             return;
         }
 
-        Set<DFU> dfusDependentes = SupplyPlanning.getDfusDependentes(
+        Set<DFU> dfusDependentes = getDfusDependentes(locations, materiais, supplyPlan, supplyNetworkProjection,
+                consideraComoDependenciaInsumosEmListasTecnicas, consideraComoDependenciaLocationsOrigemPossiveis);
+        atualizaESalvaInventoryPlanLinhasDeDFUs(
+                tipoPlano, dfusDependentes, supplyPlan, perfilExecucaoSupplyPlan,
+                supplyNetworkProjection, politicaEstoquesProjection, salvaInventoryPlanZero, saldoAnterior);
+    }
+
+    private Set<DFU> getDfusDependentes(Set<Location> locations, Set<Produto> materiais, SupplyPlan supplyPlan,
+            SupplyNetworkProjection supplyNetworkProjection, boolean consideraInsumos, boolean consideraOrigens) {
+        return SupplyPlanning.getDfusDependentes(
                 AgregacaoDFU.getDFUListDeProdutoCartesianoLocationMaterial(
                         locations,
                         materiais,
@@ -679,12 +700,30 @@ public class SupplyPlanningModificacoesService {
                 supplyPlan.getVersaoMalha(),
                 supplyPlan.getDataInicioPlano(),
                 supplyNetworkProjection,
-                consideraComoDependenciaInsumosEmListasTecnicas, consideraComoDependenciaLocationsOrigemPossiveis);
+                consideraInsumos, consideraOrigens);
+    }
 
-        atualizaESalvaInventoryPlanLinhasDeDFUs(
-                tipoPlano, dfusDependentes, supplyPlan, perfilExecucaoSupplyPlan,
-                supplyNetworkProjection, politicaEstoquesProjection, salvaInventoryPlanZero);
-
+    private Map<Location, Map<Produto, EstoqueLivreNaEdicaoDoPlano.Serie>> capturaSaldoDependentes(
+            Constantes.TipoPlano tipoPlano, SupplyPlanningProjection projection, Set<Produto> materiais,
+            PoliticaEstoquesProjection politicaEstoquesProjection) {
+        SupplyPlan plano = projection.getSupplyPlan();
+        if (!Boolean.TRUE.equals(plano.getOrderLineSnapshotAvailable())) {
+            return Map.of();
+        }
+        var network = projection.getSupplyNetworkProjection();
+        var dependentes = getDfusDependentes(Set.of(projection.getLocation()), materiais, plano, network, true, true);
+        var porLocal = materiaisPorLocation(dependentes);
+        Map<Location, Map<Produto, EstoqueLivreNaEdicaoDoPlano.Serie>> saldos = new LinkedHashMap<>();
+        porLocal.forEach((local, materiaisDoLocal) -> {
+            var projectionDependente = carregaProjectionParaInventario(plano,
+                    projection.getPerfilExecucaoSupplyPlanConsiderado(), network,
+                    politicaEstoquesProjection, local, materiaisDoLocal, porLocal.keySet());
+            var saldo = EstoqueLivreNaEdicaoDoPlano.captura(projectionDependente, tipoPlano);
+            if (!saldo.isEmpty()) {
+                saldos.put(local, saldo);
+            }
+        });
+        return saldos;
     }
 
     /**
@@ -702,6 +741,15 @@ public class SupplyPlanningModificacoesService {
             PoliticaEstoquesProjection politicaEstoquesProjection,
             boolean salvaInventoryPlanZero) {
 
+        atualizaESalvaInventoryPlanLinhasDeDFUs(tipoPlano, dfus, supplyPlan, perfilExecucaoSupplyPlan,
+                supplyNetworkProjection, politicaEstoquesProjection, salvaInventoryPlanZero, Map.of());
+    }
+
+    private void atualizaESalvaInventoryPlanLinhasDeDFUs(
+            Constantes.TipoPlano tipoPlano, Set<DFU> dfus, SupplyPlan supplyPlan,
+            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan, SupplyNetworkProjection supplyNetworkProjection,
+            PoliticaEstoquesProjection politicaEstoquesProjection, boolean salvaInventoryPlanZero,
+            Map<Location, Map<Produto, EstoqueLivreNaEdicaoDoPlano.Serie>> saldoAnterior) {
         if (tipoPlano == null) {
             throw new IllegalArgumentException(
                     "Supply Planning target plan type is required to update dependent Community Inventory Plan lines.");
@@ -718,41 +766,39 @@ public class SupplyPlanningModificacoesService {
                 supplyNetworkProjection,
                 politicaEstoquesProjection);
 
-        CadastroEParametrosProjection cadastroEParametrosProjection = supplyNetworkProjection.getCadastroEParametrosProjection();
-
-        Set<Location> locations = dfus.stream().map(x -> x.getLocation()).collect(Collectors.toSet());
-
-        for (Location location : locations) {
-            Set<Produto> materiais = dfus.stream()
-                    .filter(x -> x.getLocation().equals(location))
-                    .map(x -> x.getProduto())
-                    .collect(Collectors.toSet());
-
-            SupplyPlanningProjection supplyPlanningProjection = supplyPlanProjectionFactory.getSupplyPlanningProjectionCompleto(
-                    supplyPlan,
-                    perfilExecucaoSupplyPlan,
-                    location,
-                    supplyNetworkProjection,
-                    politicaEstoquesProjection,
-                    MaterialProjectionFactory.getProjectionSetMateriais(materiais, cadastroEParametrosProjection),
-                    LocationProjectionFactory.getProjectionSetLocations(locations, cadastroEParametrosProjection));
+        var porLocal = materiaisPorLocation(dfus);
+        porLocal.forEach((location, materiais) -> {
+            var supplyPlanningProjection = carregaProjectionParaInventario(
+                    supplyPlan, perfilExecucaoSupplyPlan, supplyNetworkProjection,
+                    politicaEstoquesProjection, location, materiais, porLocal.keySet());
 
             SupplyPlanning.atualizaEstoqueSeguranca(
                     supplyPlanningProjection,
                     tipoPlano);
-            SupplyPlanning.atualizaEstoqueProjetadoSemLimitarAZero(
-                    supplyPlanningProjection,
-                    tipoPlano);
-            if (!perfilExecucaoSupplyPlan.getPermiteBacklogDemanda()) {
-                SupplyPlanning.limitaEstoquesNegativosAZero(tipoPlano, supplyPlanningProjection);
-            }
+            EstoqueLivreNaEdicaoDoPlano.atualiza(supplyPlanningProjection, tipoPlano,
+                    saldoAnterior.getOrDefault(location, Map.of()));
 
             if (perfilExecucaoSupplyPlan.getSalvaInventoryPlan()) {
                 supplyPlanService.saveInventoryPlanDePlanningProjection(supplyPlanningProjection, salvaInventoryPlanZero);
             }
 
-        }
+        });
 
+    }
+
+    private Map<Location, Set<Produto>> materiaisPorLocation(Set<DFU> dfus) {
+        return dfus.stream().collect(Collectors.groupingBy(DFU::getLocation,
+                Collectors.mapping(DFU::getProduto, Collectors.toSet())));
+    }
+
+    private SupplyPlanningProjection carregaProjectionParaInventario(SupplyPlan plano,
+            PerfilExecucaoSupplyPlan perfil, SupplyNetworkProjection network, PoliticaEstoquesProjection politica,
+            Location local, Set<Produto> materiais, Set<Location> locais) {
+        var cadastro = network.getCadastroEParametrosProjection();
+        return supplyPlanProjectionFactory.getSupplyPlanningProjectionCompleto(
+                plano, perfil, local, network, politica,
+                MaterialProjectionFactory.getProjectionSetMateriais(materiais, cadastro),
+                LocationProjectionFactory.getProjectionSetLocations(locais, cadastro));
     }
 
     /**
