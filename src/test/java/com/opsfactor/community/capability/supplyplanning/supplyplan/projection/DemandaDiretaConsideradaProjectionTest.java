@@ -1,6 +1,7 @@
 package com.opsfactor.community.capability.supplyplanning.supplyplan.projection;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
 import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.DemandaDiretaConsideradaLinha;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
@@ -12,6 +13,19 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicInteger;
+
+import static com.opsfactor.community.capability.supplyplanning.supplyplan.domain.DemandaDiretaConsideradaLinha.PropagacaoDemandaDireta.NAO_PROPAGADA;
+import static com.opsfactor.community.capability.supplyplanning.supplyplan.domain.DemandaDiretaConsideradaLinha.PropagacaoDemandaDireta.PROPAGADA;
+import static com.opsfactor.community.capability.supplyplanning.supplyplan.domain.DemandaDiretaConsideradaLinha.TipoDemandaDireta.CARTEIRA;
+import static com.opsfactor.community.capability.supplyplanning.supplyplan.domain.DemandaDiretaConsideradaLinha.TipoDemandaDireta.PLANO_DEMANDA;
+import static com.opsfactor.community.capability.supplyplanning.supplyplan.domain.DemandaDiretaConsideradaLinha.ValorDemandaDireta.GROSS;
+import static java.util.concurrent.TimeUnit.SECONDS;
 
 /**
  * Contratos diretos da projection de demanda direta considerada.
@@ -138,6 +152,57 @@ class DemandaDiretaConsideradaProjectionTest {
                                 0)
                         .get());
 
+    }
+
+    @Test
+    void concurrentSourcesAccumulateOnTheSameIndexedBucket() throws Exception {
+        int fontes = 4;
+        int parcelasPorFonte = 200;
+        Location origem = new Location("LOC-01");
+        Produto material = new Produto("MAT-01");
+        UnidadeMedida unidade = new UnidadeMedida("EA");
+        UnidadeMedidaProjection conversao = Mockito.mock(UnidadeMedidaProjection.class);
+        Mockito.when(conversao.getConversaoParaUnidadeDestino(material, unidade, unidade)).thenReturn(1.0);
+        var projection = Mockito.spy(new DemandaDiretaConsideradaProjection(
+                new SupplyPlan(), getCalendarioMensalTeste(), conversao));
+        var primeirasConsultas = new CyclicBarrier(fontes);
+        var quantidadeConsultas = new AtomicInteger();
+        Mockito.doAnswer(invocacao -> {
+            Object resultado = invocacao.callRealMethod();
+            if (quantidadeConsultas.incrementAndGet() <= fontes) {
+                primeirasConsultas.await(10, SECONDS);
+            }
+            return resultado;
+        }).when(projection).getDemandaDiretaConsideradaLinha(origem, material, 0);
+
+        List<Future<DemandaDiretaConsideradaLinha>> tarefas = new ArrayList<>();
+        try (var executor = Executors.newFixedThreadPool(fontes)) {
+            for (int fonte = 0; fonte < fontes; fonte++) {
+                boolean remessaEmSeparacao = fonte % 2 == 0;
+                tarefas.add(executor.submit(() -> {
+                    var linha = projection.getOrAddDemandaDiretaConsideradaLinha(origem, material, 0);
+                    linha.setUnidadeMedida(unidade);
+                    for (int parcela = 0; parcela < parcelasPorFonte; parcela++) {
+                        linha.addQuantidadeOriginal(2.0, unidade, PLANO_DEMANDA, PROPAGADA, conversao);
+                        linha.adicionaParcelaDaOrdem(3.0, remessaEmSeparacao);
+                        linha.addQuantidadeOriginal(3.0, unidade, CARTEIRA, NAO_PROPAGADA, conversao);
+                        linha.addValorOriginal(7.0, CARTEIRA, NAO_PROPAGADA, GROSS);
+                    }
+                    return linha;
+                }));
+            }
+            var linha = tarefas.getFirst().get(20, SECONDS);
+            for (var tarefa : tarefas) {
+                Assertions.assertSame(linha, tarefa.get(20, SECONDS));
+            }
+            int parcelas = fontes * parcelasPorFonte;
+            Assertions.assertEquals(List.of(linha), projection.getAllDemandaDiretaConsideradaLinha());
+            Assertions.assertEquals(parcelas * 2.0, linha.getQuantidadePlanoDemandaOriginalPropagadaLocationInterna());
+            Assertions.assertEquals(parcelas * 3.0, linha.getQuantidadeCarteiraOriginal());
+            Assertions.assertEquals(parcelas * 7.0, linha.getGrossSalesCarteiraOriginal());
+            Assertions.assertEquals(parcelas * 1.5, linha.getQuantidadeSaldoSemRemessa());
+            Assertions.assertEquals(parcelas * 1.5, linha.getQuantidadeRemessaEmSeparacao());
+        }
     }
 
     private static DemandaDiretaConsideradaProjection getDemandaDiretaConsideradaProjection() {

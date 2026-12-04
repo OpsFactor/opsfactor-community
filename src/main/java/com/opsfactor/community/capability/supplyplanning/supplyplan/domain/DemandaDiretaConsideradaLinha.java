@@ -146,7 +146,7 @@ public class DemandaDiretaConsideradaLinha {
     }
 
     /** Accumulates a disjoint quantity from a single open-order snapshot. */
-    public void adicionaParcelaDaOrdem(double quantidade, boolean remessaEmSeparacao) {
+    public synchronized void adicionaParcelaDaOrdem(double quantidade, boolean remessaEmSeparacao) {
 
         double semRemessa = quantidadeSaldoSemRemessa == null ? 0 : quantidadeSaldoSemRemessa;
         double emSeparacao = quantidadeRemessaEmSeparacao == null ? 0 : quantidadeRemessaEmSeparacao;
@@ -1023,7 +1023,7 @@ public class DemandaDiretaConsideradaLinha {
                 unidadeMedidaProjection);
     }
 
-    public void updateQuantidadeOriginal(
+    public synchronized void updateQuantidadeOriginal(
             DoubleUnaryOperator funcaoAtualizacaoQuantidadeAtual,
             UnidadeMedida unidadeMedidaAjuste,
             TipoDemandaDireta tipoDemandaDireta,
@@ -1097,7 +1097,7 @@ public class DemandaDiretaConsideradaLinha {
                 valorDemandaDiretao);
     }
 
-    public void updateValorOriginal(
+    public synchronized void updateValorOriginal(
             DoubleUnaryOperator funcaoAtualizacaoQuantidadeAtual,
             TipoDemandaDireta tipoDemandaDireta,
             PropagacaoDemandaDireta propagacaoDemandaDireta,

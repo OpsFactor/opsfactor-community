@@ -92,6 +92,13 @@ public class DemandaDiretaConsideradaProjection {
     public void addDemandPlanRestritoEIrrestritoLinha(DemandaDiretaConsideradaLinha demandaDiretaConsideradaLinha) {
 
         validaDemandaDiretaConsideradaLinhaParaIndexacao(demandaDiretaConsideradaLinha);
+        adicionaOuRetornaLinha(demandaDiretaConsideradaLinha);
+
+    }
+
+    /** Returns the one indexed row even when several demand sources reach the same bucket. */
+    private synchronized DemandaDiretaConsideradaLinha adicionaOuRetornaLinha(
+            DemandaDiretaConsideradaLinha demandaDiretaConsideradaLinha) {
 
         /*
          * A chave funcional da demanda considerada no Supply Plan e mensal. Se
@@ -100,14 +107,16 @@ public class DemandaDiretaConsideradaProjection {
          * para nao somar a mesma demanda mais de uma vez no modelo.
          */
         int periodo = calendario.getPosicaoPeriodo(demandaDiretaConsideradaLinha.getDataReferencia());
-        if (getDemandaDiretaConsideradaLinha(
+        var existente = getDemandaDiretaConsideradaLinha(
                 demandaDiretaConsideradaLinha.getLocation(),
                 demandaDiretaConsideradaLinha.getMaterial(),
-                periodo).isPresent()) {
-            return;
+                periodo);
+        if (existente.isPresent()) {
+            return existente.get();
         }
 
         biEmMemoriaDemandPlanRestritoEIrrestritoLinha.addElementoNoBI(demandaDiretaConsideradaLinha);
+        return demandaDiretaConsideradaLinha;
 
     }
 
@@ -214,8 +223,8 @@ public class DemandaDiretaConsideradaProjection {
                                     location,
                                     material,
                                     calendario.getUltimaDataHorarioPeriodo(periodo)));
-                    addDemandPlanRestritoEIrrestritoLinha(demandaDiretaConsideradaLinha);
-                    return demandaDiretaConsideradaLinha;
+                    validaDemandaDiretaConsideradaLinhaParaIndexacao(demandaDiretaConsideradaLinha);
+                    return adicionaOuRetornaLinha(demandaDiretaConsideradaLinha);
                 });
 
     }
