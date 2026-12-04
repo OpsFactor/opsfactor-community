@@ -57,6 +57,16 @@ public class PoliticaEstoquesProjection {
                 posicaoPeriodo, location, material);
     }
 
+    /** Distingue o limite de estoque configurado como zero da ausência de política de estoque. */
+    public boolean temLimiteEstoqueCadastrado(int periodo, Produto material, Location location) {
+
+        return getPoliticaEstoquesMaterialLocation(periodo, material, location)
+                .filter(politica -> politica.getEstoqueMaximoDrpCadastrado() != null
+                        || politica.getEstoqueSegurancaDrpOuTargetKanbanCadastrado() != null)
+                .isPresent();
+
+    }
+
     public Constantes.SNPCalculoSafetyStock getSNPModeloCalculoSafetyStock(int posicaoPeriodo, Produto material, Location location) {
         
         Optional<PoliticaEstoquesMaterialLocation> optionalPoliticaEstoquesMaterialLocation = getPoliticaEstoquesMaterialLocation(posicaoPeriodo, material, location);

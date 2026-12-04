@@ -20,5 +20,15 @@ public record CommunityInventoryOverviewMaterialLocationDetailDTO(
         double[] constrainedProjectedStock,
         double[] unconstrainedProjectedStock,
         double[] constrainedConsumption,
-        double[] unconstrainedConsumption) {
+        double[] unconstrainedConsumption,
+        double[] constrainedPhysicalStock,
+        double[] unconstrainedPhysicalStock,
+        double[] blockedStock,
+        double[] committedStock,
+        double[] constrainedHealthyStock,
+        double[] unconstrainedHealthyStock,
+        double[] constrainedExcessStock,
+        double[] unconstrainedExcessStock,
+        double[] constrainedUnclassifiedStock,
+        double[] unconstrainedUnclassifiedStock) {
 }

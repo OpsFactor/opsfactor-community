@@ -454,6 +454,17 @@ public class InventoryPlanLinha {
 
     }
 
+    /** Distingue o máximo zero materializado da posição que não tem esse cálculo salvo. */
+    public boolean possuiEstoqueMaximoGravado(Constantes.TipoPlano tipoPlano) {
+
+        return switch (tipoPlano) {
+            case PLANO_RESTRITO -> quantidadeEstoqueMaximoRestrito != null;
+            case PLANO_IRRESTRITO, PLANO_TRABALHO -> quantidadeEstoqueMaximoIrrestrito != null;
+            default -> throw unsupportedTipoPlano("possuiEstoqueMaximoGravado", tipoPlano);
+        };
+
+    }
+
     public double getQuantidadeEstoqueMaximo(Constantes.TipoPlano tipoPlano) {
 
         switch(tipoPlano) {

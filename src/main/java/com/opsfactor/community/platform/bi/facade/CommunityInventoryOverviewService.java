@@ -1,6 +1,10 @@
 package com.opsfactor.community.platform.bi.facade;
 
+import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.projection.PoliticaEstoquesProjection;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
+import com.opsfactor.community.capability.masterdata.network.location.domain.LocationAbstract.TipoLocation;
+import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanLinha;
 import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.projection.SupplyPlanningProjection;
@@ -21,6 +25,8 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 
 /**
  * Publica a visão física do estoque projetado e seu esgotamento agregado.
@@ -31,6 +37,9 @@ import java.util.Map;
  */
 @Service
 public class CommunityInventoryOverviewService {
+
+    private static final Constantes.TipoPlano CONSTRAINED = Constantes.TipoPlano.PLANO_RESTRITO;
+    private static final Constantes.TipoPlano UNCONSTRAINED = Constantes.TipoPlano.PLANO_IRRESTRITO;
 
     /** Materializa o recorte físico indexado antes de calcular a visão de estoque. */
     @Autowired
@@ -59,6 +68,7 @@ public class CommunityInventoryOverviewService {
         int firstFuturePeriod = calendar.getPosicaoPeriodoPresente();
         int finalFuturePeriod = calendar.getPosicaoPeriodoFinalFuturo();
         int numberOfDisplayedPeriods = finalFuturePeriod - firstFuturePeriod + 1;
+        StockCompositionSeries composition = new StockCompositionSeries(numberOfDisplayedPeriods);
         double[] constrainedStock = new double[numberOfDisplayedPeriods];
         double[] unconstrainedStock = new double[numberOfDisplayedPeriods];
         double[] constrainedConsumption = new double[numberOfDisplayedPeriods];
@@ -97,6 +107,7 @@ public class CommunityInventoryOverviewService {
                 addToAggregate(unconstrainedStock, materialLocationDetail.unconstrainedProjectedStock());
                 addToAggregate(constrainedConsumption, materialLocationDetail.constrainedConsumption());
                 addToAggregate(unconstrainedConsumption, materialLocationDetail.unconstrainedConsumption());
+                composition.add(materialLocationDetail);
             }
         }
 
@@ -118,7 +129,8 @@ public class CommunityInventoryOverviewService {
                         constrainedStock,
                         unconstrainedStock,
                         constrainedCoverageDays,
-                        unconstrainedCoverageDays),
+                        unconstrainedCoverageDays,
+                        composition),
                 daysInPeriod,
                 materialLocationDetails);
         return new CommunityInventoryOverviewPhysicalRead(inventoryOverview, projectionContext);
@@ -134,6 +146,7 @@ public class CommunityInventoryOverviewService {
             int finalFuturePeriod) {
 
         int numberOfDisplayedPeriods = finalFuturePeriod - firstFuturePeriod + 1;
+        StockCompositionSeries composition = new StockCompositionSeries(numberOfDisplayedPeriods);
         double[] constrainedStock = new double[numberOfDisplayedPeriods];
         double[] unconstrainedStock = new double[numberOfDisplayedPeriods];
         double[] constrainedConsumption = new double[numberOfDisplayedPeriods];
@@ -142,16 +155,41 @@ public class CommunityInventoryOverviewService {
         for (int period = firstFuturePeriod; period <= finalFuturePeriod; period++) {
 
             int displayedPeriodIndex = period - firstFuturePeriod;
-            constrainedStock[displayedPeriodIndex] += locationProjection.getQuantidadeEstoqueProjetado(
-                    period,
-                    material,
-                    Constantes.TipoPlano.PLANO_RESTRITO,
-                    projectionContext.targetUnitOfMeasure());
-            unconstrainedStock[displayedPeriodIndex] += locationProjection.getQuantidadeEstoqueProjetado(
-                    period,
-                    material,
-                    Constantes.TipoPlano.PLANO_IRRESTRITO,
-                    projectionContext.targetUnitOfMeasure());
+            Optional<InventoryPlanLinha> inventoryLine = locationProjection.getInventoryPlanLinha(period, material);
+            if (inventoryLine.isPresent()) {
+                InventoryPlanLinha line = inventoryLine.get();
+                UnidadeMedida targetUnit = projectionContext.targetUnitOfMeasure();
+                UnidadeMedida sourceUnit = line.getUnidadeMedida(
+                        locationProjection.getCadastroEParametrosProjection().getParametrosGlobais());
+                double conversion = locationProjection.getConversaoUnidadeMedidaProjection()
+                        .getConversaoParaUnidadeDestino(material, sourceUnit, targetUnit);
+                double constrainedFree = line.getQuantidadeEstoqueProjetado(CONSTRAINED) * conversion;
+                double unconstrainedFree = line.getQuantidadeEstoqueProjetado(UNCONSTRAINED) * conversion;
+                constrainedStock[displayedPeriodIndex] = constrainedFree;
+                unconstrainedStock[displayedPeriodIndex] = unconstrainedFree;
+                composition.blockedStock[displayedPeriodIndex] =
+                        Objects.requireNonNullElse(line.getQuantidadeEstoqueBloqueado(), 0.0) * conversion;
+                composition.committedStock[displayedPeriodIndex] =
+                        Objects.requireNonNullElse(line.getQuantidadeEstoqueEmpenhado(), 0.0) * conversion;
+                composition.constrainedPhysicalStock[displayedPeriodIndex] =
+                        line.getQuantidadeEstoqueFisicoProjetado(CONSTRAINED) * conversion;
+                composition.unconstrainedPhysicalStock[displayedPeriodIndex] =
+                        line.getQuantidadeEstoqueFisicoProjetado(UNCONSTRAINED) * conversion;
+                FreeStockClassification constrained = classifyFreeStock(constrainedFree,
+                        constrainedFree > 0
+                                ? getMaximumStock(locationProjection, material, period, CONSTRAINED, line, conversion, targetUnit)
+                                : null);
+                FreeStockClassification unconstrained = classifyFreeStock(unconstrainedFree,
+                        unconstrainedFree > 0
+                                ? getMaximumStock(locationProjection, material, period, UNCONSTRAINED, line, conversion, targetUnit)
+                                : null);
+                composition.constrainedHealthyStock[displayedPeriodIndex] = constrained.healthy();
+                composition.constrainedExcessStock[displayedPeriodIndex] = constrained.excess();
+                composition.constrainedUnclassifiedStock[displayedPeriodIndex] = constrained.unclassified();
+                composition.unconstrainedHealthyStock[displayedPeriodIndex] = unconstrained.healthy();
+                composition.unconstrainedExcessStock[displayedPeriodIndex] = unconstrained.excess();
+                composition.unconstrainedUnclassifiedStock[displayedPeriodIndex] = unconstrained.unclassified();
+            }
             constrainedConsumption[displayedPeriodIndex] += getStockConsumption(
                     locationProjection,
                     period,
@@ -176,12 +214,106 @@ public class CommunityInventoryOverviewService {
                 constrainedStock,
                 unconstrainedStock,
                 constrainedConsumption,
-                unconstrainedConsumption);
+                unconstrainedConsumption,
+                composition.constrainedPhysicalStock,
+                composition.unconstrainedPhysicalStock,
+                composition.blockedStock,
+                composition.committedStock,
+                composition.constrainedHealthyStock,
+                composition.unconstrainedHealthyStock,
+                composition.constrainedExcessStock,
+                composition.unconstrainedExcessStock,
+                composition.constrainedUnclassifiedStock,
+                composition.unconstrainedUnclassifiedStock);
 
     }
 
+    /**
+     * Preserva o máximo efetivo salvo na rodada quando disponível. As linhas sem
+     * máximo salvo usam apenas um limite explícito em quantidade. O último
+     * bucket de um plano pode não ter máximo em dias materializado.
+     */
+    private Double getMaximumStock(
+            SupplyPlanningProjection projection,
+            Produto material,
+            int period,
+            Constantes.TipoPlano planType,
+            InventoryPlanLinha inventoryLine,
+            double conversion,
+            UnidadeMedida targetUnit) {
+
+        Location location = projection.getLocation();
+        if (location.getTipoLocation() != TipoLocation.INTERNA) {
+            return null;
+        }
+        double savedMaximum = inventoryLine.getQuantidadeEstoqueMaximo(planType);
+        if (savedMaximum > 0) {
+            return savedMaximum * conversion;
+        }
+        PoliticaEstoquesProjection policy = projection.getPoliticaEstoquesProjection();
+        if (!policy.temLimiteEstoqueCadastrado(period, material, location)) {
+            return null;
+        }
+        if (inventoryLine.possuiEstoqueMaximoGravado(planType)) {
+            return 0.0;
+        }
+
+        return getFixedMaximumFromPolicy(projection, material, location, period, targetUnit, policy);
+
+    }
+
+    /** Resolve um limite fixo pela mesma regra de target usada no Supply Plan. */
+    private Double getFixedMaximumFromPolicy(
+            SupplyPlanningProjection projection,
+            Produto material,
+            Location location,
+            int period,
+            UnidadeMedida targetUnit,
+            PoliticaEstoquesProjection policy) {
+
+        double safetyStock = policy.getSNPEstoqueSegurancaDrpOuTargetKanban(period, material, location);
+        double maximumStock = policy.getSNPEstoqueMaximoDrp(period, material, location);
+        var profile = projection.getPerfilExecucaoSupplyPlanConsiderado();
+        boolean useMaximum = profile.getTrataPoliticaEstoqueComoDrp(location)
+                || policy.getSNPModeloReabastecimento(period, material, location) != Constantes.SNPModeloReabastecimento.DRP;
+        double limit = switch (profile.getModeloEstoqueTarget()) {
+            case MIN_MAX -> useMaximum ? Math.max(maximumStock, safetyStock) : safetyStock;
+            case ESTOQUE_MEDIO -> (safetyStock + maximumStock) / 2;
+        };
+        if (limit == 0) {
+            return 0.0;
+        }
+        return switch (policy.getSNPModeloCalculoSafetyStock(period, material, location)) {
+            case QUANTITY -> limit * projection.getConversaoUnidadeMedidaProjection().getConversaoParaUnidadeDestino(
+                    material, projection.getCadastroEParametrosProjection().getSNPUnidadeMedidaPadrao(material, location),
+                    targetUnit);
+            case DAYS -> null;
+        };
+
+    }
+
+    /** O excesso é medido na DFU antes da soma. Falta de saldo ou de limite fica visível no residual. */
+    static FreeStockClassification classifyFreeStock(double freeStock, Double maximumStock) {
+
+        if (!Double.isFinite(freeStock)) {
+            throw new IllegalStateException("Inventory Overview free stock must be finite: " + freeStock);
+        }
+        if (maximumStock != null && (!Double.isFinite(maximumStock) || maximumStock < 0)) {
+            throw new IllegalStateException("Inventory Overview maximum stock must be finite and non-negative: " + maximumStock);
+        }
+        if (freeStock < 0 || maximumStock == null) {
+            return new FreeStockClassification(0, 0, freeStock);
+        }
+        double healthy = Math.min(freeStock, maximumStock);
+        return new FreeStockClassification(healthy, freeStock - healthy, 0);
+
+    }
+
+    record FreeStockClassification(double healthy, double excess, double unclassified) {
+    }
+
     /** Adds one already-materialized physical series to the report aggregate without another projection read. */
-    private void addToAggregate(double[] aggregate, double[] materialLocationSeries) {
+    private static void addToAggregate(double[] aggregate, double[] materialLocationSeries) {
 
         for (int periodIndex = 0; periodIndex < aggregate.length; periodIndex++) {
 
@@ -249,7 +381,8 @@ public class CommunityInventoryOverviewService {
             double[] constrainedStock,
             double[] unconstrainedStock,
             double[] constrainedCoverageDays,
-            double[] unconstrainedCoverageDays) {
+            double[] unconstrainedCoverageDays,
+            StockCompositionSeries composition) {
 
         List<CommunityInventoryOverviewPeriodDTO> periods = new ArrayList<>();
         for (int displayedPeriodIndex = 0; displayedPeriodIndex < constrainedStock.length; displayedPeriodIndex++) {
@@ -260,10 +393,64 @@ public class CommunityInventoryOverviewService {
                     constrainedStock[displayedPeriodIndex],
                     unconstrainedStock[displayedPeriodIndex],
                     constrainedCoverageDays[displayedPeriodIndex],
-                    unconstrainedCoverageDays[displayedPeriodIndex]));
+                    unconstrainedCoverageDays[displayedPeriodIndex],
+                    composition.constrainedPhysicalStock[displayedPeriodIndex],
+                    composition.unconstrainedPhysicalStock[displayedPeriodIndex],
+                    composition.blockedStock[displayedPeriodIndex],
+                    composition.committedStock[displayedPeriodIndex],
+                    composition.constrainedHealthyStock[displayedPeriodIndex],
+                    composition.unconstrainedHealthyStock[displayedPeriodIndex],
+                    composition.constrainedExcessStock[displayedPeriodIndex],
+                    composition.unconstrainedExcessStock[displayedPeriodIndex],
+                    composition.constrainedUnclassifiedStock[displayedPeriodIndex],
+                    composition.unconstrainedUnclassifiedStock[displayedPeriodIndex]));
         }
         return periods;
 
+    }
+
+    /** Séries de composição na unidade do relatório, acumuladas sem misturar limites entre DFUs. */
+    private static final class StockCompositionSeries {
+        private final double[] constrainedPhysicalStock;
+        private final double[] unconstrainedPhysicalStock;
+        private final double[] blockedStock;
+        private final double[] committedStock;
+        private final double[] constrainedHealthyStock;
+        private final double[] unconstrainedHealthyStock;
+        private final double[] constrainedExcessStock;
+        private final double[] unconstrainedExcessStock;
+        private final double[] constrainedUnclassifiedStock;
+        private final double[] unconstrainedUnclassifiedStock;
+
+        private StockCompositionSeries(int numberOfPeriods) {
+
+            constrainedPhysicalStock = new double[numberOfPeriods];
+            unconstrainedPhysicalStock = new double[numberOfPeriods];
+            blockedStock = new double[numberOfPeriods];
+            committedStock = new double[numberOfPeriods];
+            constrainedHealthyStock = new double[numberOfPeriods];
+            unconstrainedHealthyStock = new double[numberOfPeriods];
+            constrainedExcessStock = new double[numberOfPeriods];
+            unconstrainedExcessStock = new double[numberOfPeriods];
+            constrainedUnclassifiedStock = new double[numberOfPeriods];
+            unconstrainedUnclassifiedStock = new double[numberOfPeriods];
+
+        }
+
+        private void add(CommunityInventoryOverviewMaterialLocationDetailDTO detail) {
+
+            addToAggregate(constrainedPhysicalStock, detail.constrainedPhysicalStock());
+            addToAggregate(unconstrainedPhysicalStock, detail.unconstrainedPhysicalStock());
+            addToAggregate(blockedStock, detail.blockedStock());
+            addToAggregate(committedStock, detail.committedStock());
+            addToAggregate(constrainedHealthyStock, detail.constrainedHealthyStock());
+            addToAggregate(unconstrainedHealthyStock, detail.unconstrainedHealthyStock());
+            addToAggregate(constrainedExcessStock, detail.constrainedExcessStock());
+            addToAggregate(unconstrainedExcessStock, detail.unconstrainedExcessStock());
+            addToAggregate(constrainedUnclassifiedStock, detail.constrainedUnclassifiedStock());
+            addToAggregate(unconstrainedUnclassifiedStock, detail.unconstrainedUnclassifiedStock());
+
+        }
     }
 
     /** Resultado físico e contexto transitório reutilizável apenas no overlay da mesma requisição. */

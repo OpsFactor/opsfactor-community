@@ -8,5 +8,15 @@ public record CommunityInventoryOverviewPeriodDTO(
         double constrainedProjectedStock,
         double unconstrainedProjectedStock,
         double constrainedDaysOfSupply,
-        double unconstrainedDaysOfSupply) {
+        double unconstrainedDaysOfSupply,
+        double constrainedPhysicalStock,
+        double unconstrainedPhysicalStock,
+        double blockedStock,
+        double committedStock,
+        double constrainedHealthyStock,
+        double unconstrainedHealthyStock,
+        double constrainedExcessStock,
+        double unconstrainedExcessStock,
+        double constrainedUnclassifiedStock,
+        double unconstrainedUnclassifiedStock) {
 }
