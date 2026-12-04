@@ -55,6 +55,9 @@ public class ParametrosGlobaisControllerPolicy {
                 dto.getPermiteAjusteAgregadoSemBaselineLocation(),
                 "Aggregated location adjustment without baseline");
         validaBooleanEnterpriseDesabilitado(
+                dto.getGeraLogModificacoesDemandPlanNivelDfu(),
+                "Demand Plan change audit by material and location");
+        validaBooleanEnterpriseDesabilitado(
                 dto.getRemessasConsomemDisponibilidadeNoPrimeiroPeriodo(),
                 "Deliveries consuming first-period availability");
         validaTextoEnterpriseDesabilitado(

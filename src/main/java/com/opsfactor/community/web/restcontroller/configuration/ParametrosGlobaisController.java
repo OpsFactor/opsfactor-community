@@ -6,6 +6,8 @@ import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.s
 import com.opsfactor.community.capability.configuration.facade.ParametrosGlobaisFacade;
 import com.opsfactor.community.capability.configuration.facade.InterfaceLocaleService;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 import com.opsfactor.community.platform.utility.Constantes;
 import com.opsfactor.community.platform.utility.MetodosUtilidade;
 import jakarta.annotation.Nullable;
@@ -259,6 +261,7 @@ public class ParametrosGlobaisController {
         private Boolean demandPlanningGenerateForecastForDiscontinuedMaterials;
         private Boolean permiteAjusteAgregadoSemBaselineProduto;
         private Boolean permiteAjusteAgregadoSemBaselineLocation;
+        private Boolean geraLogModificacoesDemandPlanNivelDfu;
         private Integer diasHorizonteCongelado;
         private String unidadeMedidaPadraoDP;
         /**
@@ -374,6 +377,22 @@ public class ParametrosGlobaisController {
         public void setPermiteAjusteAgregadoSemBaselineProduto(Boolean permiteAjusteAgregadoSemBaselineProduto) { this.permiteAjusteAgregadoSemBaselineProduto = permiteAjusteAgregadoSemBaselineProduto; }
         public Boolean getPermiteAjusteAgregadoSemBaselineLocation() { return permiteAjusteAgregadoSemBaselineLocation; }
         public void setPermiteAjusteAgregadoSemBaselineLocation(Boolean permiteAjusteAgregadoSemBaselineLocation) { this.permiteAjusteAgregadoSemBaselineLocation = permiteAjusteAgregadoSemBaselineLocation; }
+
+        /** Somente a policy Enterprise preenche este campo para publicação. */
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        @JsonPropertyDescription("Record future Demand Planning Book changes by material and location; omit to preserve the current setting.")
+        public Boolean getGeraLogModificacoesDemandPlanNivelDfu() {
+
+            return geraLogModificacoesDemandPlanNivelDfu;
+
+        }
+
+        /** Recebe a configuração opcional antes da validação da edição. */
+        public void setGeraLogModificacoesDemandPlanNivelDfu(Boolean geraLogModificacoesDemandPlanNivelDfu) {
+
+            this.geraLogModificacoesDemandPlanNivelDfu = geraLogModificacoesDemandPlanNivelDfu;
+
+        }
         public Integer getDiasHorizonteCongelado() { return diasHorizonteCongelado; }
         public void setDiasHorizonteCongelado(Integer diasHorizonteCongelado) { this.diasHorizonteCongelado = diasHorizonteCongelado; }
         public String getUnidadeMedidaPadraoDP() { return unidadeMedidaPadraoDP; }

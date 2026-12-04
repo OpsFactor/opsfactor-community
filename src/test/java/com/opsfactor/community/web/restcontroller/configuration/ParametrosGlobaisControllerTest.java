@@ -25,6 +25,8 @@ class ParametrosGlobaisControllerTest {
     private static final Set<String> COMMUNITY_ACCEPTED_FIELD_NAMES = Set.of(
             "id",
             "timeZone",
+            "defaultLocale",
+            "defaultLocaleProvided",
             "modeloCadastroProdutoLocation",
             "demandPlanningHistoricalDisplayPeriods",
             "horizonteForecastDias",
@@ -41,6 +43,23 @@ class ParametrosGlobaisControllerTest {
 
         invokeValidaParametrosGlobaisCommunity(
                 criaParametrosGlobaisDTOCommunity());
+
+    }
+
+    /** A policy pública não permite ativar a auditoria física privada. */
+    @Test
+    void communityShouldKeepDemandPlanChangeAuditPrivate() throws Exception {
+
+        ParametrosGlobais parametrosGlobais = new ParametrosGlobais();
+        parametrosGlobais.setGeraLogModificacoesDemandPlanNivelDfu(true);
+        ParametrosGlobaisController controller = criaControllerComParametrosGlobais(parametrosGlobais);
+        ParametrosGlobaisController.ParametrosGlobaisDTO payload = criaParametrosGlobaisDTOCommunity();
+        payload.setGeraLogModificacoesDemandPlanNivelDfu(true);
+
+        Assertions.assertFalse(new ObjectMapper().valueToTree(controller.getParametrosGlobaisApi())
+                .has("geraLogModificacoesDemandPlanNivelDfu"));
+        Assertions.assertThrows(RequiresEnterpriseVersionException.class,
+                () -> controller.updateParametrosGlobaisApi(payload));
 
     }
 
@@ -350,7 +369,9 @@ class ParametrosGlobaisControllerTest {
             field.setAccessible(true);
             field.set(parametrosGlobaisDTO, enterpriseFieldValue);
 
-            assertRequiresEnterpriseVersionException(parametrosGlobaisDTO);
+            Assertions.assertThrows(RequiresEnterpriseVersionException.class,
+                    () -> invokeValidaParametrosGlobaisCommunity(parametrosGlobaisDTO),
+                    "Campo Enterprise com valor ativo não foi bloqueado: " + field.getName());
         }
 
     }
