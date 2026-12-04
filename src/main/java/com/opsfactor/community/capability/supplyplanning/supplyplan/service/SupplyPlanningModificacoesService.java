@@ -53,7 +53,6 @@ public class SupplyPlanningModificacoesService {
      * quantidade, embora a UI Community atual bloqueie edicao direta dessa KF.</p>
      */
     private static final Set<KeyFigureStandardEnum> KEY_FIGURES_MODIFICAVEIS_SUPPLY_PLANNING_BOOK_COMMUNITY = Set.of(
-            KeyFigureStandardEnum.ESTOQUE,
             KeyFigureStandardEnum.ESTOQUE_DIAS,
             KeyFigureStandardEnum.INBOUND_PLANEJADO,
             KeyFigureStandardEnum.PRODUCAO_PLANEJADA);
@@ -133,17 +132,6 @@ public class SupplyPlanningModificacoesService {
                         Math.max(valorAntigo, 0);
 
         switch (keyFigure) {
-            case ESTOQUE:
-                SupplyPlanning.modificaEstoqueTotalAgregado(
-                        modificacaoSolicitada,
-                        supplyPlanningProjectionDestino,
-                        referenciaPeriodo, posicaoPeriodoModificacao,
-                        materiaisModificados,
-                        tipoPlano,
-                        unidadeMedidaValor,
-                        true, true,
-                        locationsOrigemConsideradasParaRequisicoes); // pode-se ajustar tanto ordens de produção planejadas como requisições inbound planejadas
-                break;
             case ESTOQUE_DIAS:
                 Produto materialUnico = materiaisModificados.iterator().next();
                 Location locationDestino = supplyPlanningProjectionDestino.getLocation();
@@ -224,11 +212,11 @@ public class SupplyPlanningModificacoesService {
             SupplyPlanning.limitaEstoquesNegativosAZero(tipoPlano, supplyPlanningProjectionDestino);
         }
         // if evita que se salvem linhas desnecessariamente
-        if (keyFigure.equals(KeyFigureStandardEnum.ESTOQUE) || keyFigure.equals(KeyFigureStandardEnum.INBOUND_PLANEJADO)) {
+        if (keyFigure.equals(KeyFigureStandardEnum.ESTOQUE_DIAS) || keyFigure.equals(KeyFigureStandardEnum.INBOUND_PLANEJADO)) {
             supplyPlanService.saveDistributionPlanInboundDePlanningProjection(supplyPlanningProjectionDestino, referenciaPeriodo, posicaoPeriodoModificacao, true);
         }
         // if evita que se salvem linhas desnecessariamente
-        if (keyFigure.equals(KeyFigureStandardEnum.ESTOQUE) || keyFigure.equals(KeyFigureStandardEnum.PRODUCAO_PLANEJADA)) {
+        if (keyFigure.equals(KeyFigureStandardEnum.ESTOQUE_DIAS) || keyFigure.equals(KeyFigureStandardEnum.PRODUCAO_PLANEJADA)) {
             supplyPlanService.saveProductionPlanOutputDePlanningProjection(supplyPlanningProjectionDestino, posicaoPeriodoModificacao, true);
         }
         supplyPlanService.saveInventoryPlanDePlanningProjection(supplyPlanningProjectionDestino, true);

@@ -365,6 +365,11 @@ public class KeyFigureProjectionFactory {
                                 tipoPlano,
                                 (inventoryPlanLinha, tipoPlanoIterado) -> inventoryPlanLinha.getQuantidadeEstoqueProjetado(tipoPlanoIterado));
                         break;
+                    case ESTOQUE_FISICO_PROJETADO:
+                        atualizaKeyFigureProjectionSNPComEstoque(
+                                keyFigureProjection, keyFigure, tipoPlano,
+                                InventoryPlanLinha::getQuantidadeEstoqueFisicoProjetado);
+                        break;
                     case ESTOQUE_DIAS:
                         materializaKeyFigureSupplyPlanningForaDoCatalogoCommunity(
                                 keyFigureProjection,
@@ -400,6 +405,7 @@ public class KeyFigureProjectionFactory {
                     case ESTOQUE_LIVRE_INICIAL:
                     case ESTOQUE_BLOQUEADO_INICIAL:
                     case ESTOQUE_COMPROMETIDO_REMESSAS:
+                    case SAIDA_ESTOQUE_EMPENHADO:
                     case OUTBOUND_REMESSAS_PROJETADAS:
                     case OUTBOUND_FIRME:
                     case ESTOQUE_BLOQUEADO:

@@ -40,13 +40,17 @@ public class InventoryPlanIntegrationMapper implements IntegrationMapperInterfac
                     "Código da unidade de medida",
                     "Quantidade de estoque de segurança",
                     "Quantidade de estoque máximo",
-                    "Estoque projetado - versão de trabalho",
-                    "Estoque projetado - versão sem restrições",
-                    "Estoque projetado - versão com restrições",
+                    "Estoque livre projetado - versão de trabalho",
+                    "Estoque livre projetado - versão sem restrições",
+                    "Estoque livre projetado - versão com restrições",
                     "Unidade de medida padrão SNP",
-                    "Estoque projetado na unidade SNP - versão de trabalho",
-                    "Estoque projetado na unidade SNP - versão sem restrições",
-                    "Estoque projetado na unidade SNP - versão com restrições");
+                    "Estoque livre projetado na unidade SNP - versão de trabalho",
+                    "Estoque livre projetado na unidade SNP - versão sem restrições",
+                    "Estoque livre projetado na unidade SNP - versão com restrições",
+                    "Estoque bloqueado",
+                    "Liberação de estoque bloqueado",
+                    "Estoque empenhado para remessas",
+                    "Saída de estoque empenhado");
             default -> List.of(
                     "Location Id",
                     "Product Id",
@@ -54,13 +58,17 @@ public class InventoryPlanIntegrationMapper implements IntegrationMapperInterfac
                     "UOM - Unit of Measure Id",
                     "Safety Stock Quantity",
                     "Maximum Stock Quantity",
-                    "Projected Stock - Working Version",
-                    "Projected Stock - Unconstrained Version",
-                    "Projected Stock - Constrained Version",
+                    "Free Projected Stock - Working Version",
+                    "Free Projected Stock - Unconstrained Version",
+                    "Free Projected Stock - Constrained Version",
                     "Default SNP UOM",
-                    "Projected Stock in SNP UOM - Working Version",
-                    "Projected Stock in SNP UOM - Unconstrained Version",
-                    "Projected Stock in SNP UOM - Constrained Version");
+                    "Free Projected Stock in SNP UOM - Working Version",
+                    "Free Projected Stock in SNP UOM - Unconstrained Version",
+                    "Free Projected Stock in SNP UOM - Constrained Version",
+                    "Blocked Stock",
+                    "Blocked Stock Release",
+                    "Stock Committed to Shipments",
+                    "Committed Stock Outbound");
         };
 
     }
@@ -81,6 +89,10 @@ public class InventoryPlanIntegrationMapper implements IntegrationMapperInterfac
                 .projectedStockWorkingVersionDefaultSnpUom(entity.projectedStockWorkingVersionDefaultSnpUom)
                 .projectedStockUnconstrainedVersionDefaultSnpUom(entity.projectedStockUnconstrainedVersionDefaultSnpUom)
                 .projectedStockConstrainedVersionDefaultSnpUom(entity.projectedStockConstrainedVersionDefaultSnpUom)
+                .blockedStockQuantity(entity.blockedStockQuantity)
+                .blockedStockReleaseQuantity(entity.blockedStockReleaseQuantity)
+                .committedStockQuantity(entity.committedStockQuantity)
+                .committedStockOutboundQuantity(entity.committedStockOutboundQuantity)
                 .build();
 
     }
@@ -138,6 +150,10 @@ public class InventoryPlanIntegrationMapper implements IntegrationMapperInterfac
         linhaArquivo.addContent(entity.projectedStockWorkingVersionDefaultSnpUom);
         linhaArquivo.addContent(entity.projectedStockUnconstrainedVersionDefaultSnpUom);
         linhaArquivo.addContent(entity.projectedStockConstrainedVersionDefaultSnpUom);
+        linhaArquivo.addContent(entity.blockedStockQuantity);
+        linhaArquivo.addContent(entity.blockedStockReleaseQuantity);
+        linhaArquivo.addContent(entity.committedStockQuantity);
+        linhaArquivo.addContent(entity.committedStockOutboundQuantity);
         return linhaArquivo;
 
     }

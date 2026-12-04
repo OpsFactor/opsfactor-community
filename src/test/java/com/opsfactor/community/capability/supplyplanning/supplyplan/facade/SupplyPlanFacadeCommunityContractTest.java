@@ -776,10 +776,10 @@ class SupplyPlanFacadeCommunityContractTest {
 
         SupplyPlanFacade supplyPlanFrontService = new SupplyPlanFacade();
         SelectedPlanningBookCellDTO primeiraCelula = getSelectedPlanningBookCellDTO(
-                KeyFigureStandardEnum.ESTOQUE,
+                KeyFigureStandardEnum.INBOUND_PLANEJADO,
                 10.0);
         SelectedPlanningBookCellDTO segundaCelula = getSelectedPlanningBookCellDTO(
-                KeyFigureStandardEnum.ESTOQUE,
+                KeyFigureStandardEnum.INBOUND_PLANEJADO,
                 10.0);
         segundaCelula.materialDescriptionCols = Map.of("materialId", "MAT02");
 
@@ -793,7 +793,7 @@ class SupplyPlanFacadeCommunityContractTest {
                 KeyFigureStandardSupplyPlanning.class,
                 keyFigureStandardSupplyPlanning);
         Assertions.assertEquals(
-                KeyFigureStandardEnum.ESTOQUE,
+                KeyFigureStandardEnum.INBOUND_PLANEJADO,
                 ((KeyFigureStandardSupplyPlanning) keyFigureStandardSupplyPlanning).getKeyFigureStandardEnum());
         Assertions.assertEquals(
                 "LOC01",
@@ -1080,7 +1080,7 @@ class SupplyPlanFacadeCommunityContractTest {
         SupplyPlanFacade supplyPlanFrontService = new SupplyPlanFacade();
 
         /*
-         * Stock e editavel somente no Working Plan. Planos restrito/irrestrito
+         * Planned Inbound é editável somente no Working Plan. Planos restrito/irrestrito
          * podem ser representados pela projection para leitura tecnica, mas nao
          * fazem parte do contrato de ajuste manual Community.
          */
@@ -1090,7 +1090,7 @@ class SupplyPlanFacadeCommunityContractTest {
                         supplyPlanFrontService,
                         List.of(getSelectedPlanningBookCellDTOComKeyFigureId(
                                 new KeyFigureStandardSupplyPlanning(
-                                        KeyFigureStandardEnum.ESTOQUE,
+                                        KeyFigureStandardEnum.INBOUND_PLANEJADO,
                                         Constantes.TipoPlano.PLANO_RESTRITO).getId(),
                                 10.0))));
 
@@ -1099,6 +1099,20 @@ class SupplyPlanFacadeCommunityContractTest {
                 invocationTargetException.getCause());
         Assertions.assertTrue(
                 invocationTargetException.getCause().getMessage().contains("not editable in Community"));
+
+    }
+
+    @Test
+    void stockFiguresCannotBeEditedEvenInTheWorkingPlan() {
+
+        SupplyPlanFacade facade = new SupplyPlanFacade();
+        for (var keyFigure : List.of(KeyFigureStandardEnum.ESTOQUE, KeyFigureStandardEnum.ESTOQUE_FISICO_PROJETADO)) {
+            InvocationTargetException error = Assertions.assertThrows(InvocationTargetException.class,
+                    () -> invokeValidaSelecaoModificacaoSupplyPlanningBookCommunity(
+                            facade, List.of(getSelectedPlanningBookCellDTO(keyFigure, 10.0))));
+            Assertions.assertInstanceOf(IllegalArgumentException.class, error.getCause());
+            Assertions.assertTrue(error.getCause().getMessage().contains("not editable"));
+        }
 
     }
 

@@ -34,6 +34,7 @@ public class KeyFigureStandardSupplyPlanning extends KeyFigureStandard {
             KeyFigureStandardEnum.DEMANDA_INDIRETA_TOTAL,
             KeyFigureStandardEnum.ESTOQUE_SEGURANCA,
             KeyFigureStandardEnum.ESTOQUE,
+            KeyFigureStandardEnum.ESTOQUE_FISICO_PROJETADO,
             KeyFigureStandardEnum.PRODUCAO_PLANEJADA,
             KeyFigureStandardEnum.INBOUND_PLANEJADO);
 

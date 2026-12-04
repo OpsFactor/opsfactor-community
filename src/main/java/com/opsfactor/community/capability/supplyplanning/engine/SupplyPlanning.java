@@ -2347,6 +2347,11 @@ public class SupplyPlanning {
                                 posicaoPeriodo -> supplyPlanningProjectionCalendarioOrigem.getQuantidadeEstoqueTransito(posicaoPeriodo, material, unidadeMedida),
                                 posicaoPeriodoNoCalendarioTarget)
                         : 0)
+                + splitTemporalProjectionPorDfuCalendarioOrigemParaCalendarioTarget.getValorNoCalendarioTargetSplitTemporal(
+                        location, material,
+                        posicaoPeriodo -> supplyPlanningProjectionCalendarioOrigem.getQuantidadeLiberacaoEstoqueBloqueado(
+                                posicaoPeriodo, material, unidadeMedida),
+                        posicaoPeriodoNoCalendarioTarget)
                 - splitTemporalProjectionPorDfuCalendarioOrigemParaCalendarioTarget.getValorNoCalendarioTargetSplitTemporal(
                         location, material,
                         posicaoPeriodo -> getDemandaDiretaConsideradaEIndiretaParaProjecaoEstoque(supplyPlanningProjectionCalendarioOrigem, posicaoPeriodo, material, tipoPlano, unidadeMedida),

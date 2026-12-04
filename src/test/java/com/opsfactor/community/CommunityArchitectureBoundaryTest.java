@@ -750,7 +750,6 @@ class CommunityArchitectureBoundaryTest {
             "planningdata/supplyplanning/DemandaDiretaConsideradaLinhaRepository.java",
             "planningdata/supplyplanning/DistributionPlanLegacyBaselineRequirement.java",
             "planningdata/supplyplanning/DistributionPlanItemRepository.java",
-            "planningdata/supplyplanning/InventoryPlanLegacyBaselineRequirement.java",
             "planningdata/supplyplanning/InventoryPlanLinhaRepository.java",
             "planningdata/supplyplanning/ProductionPlanLegacyBaselineRequirement.java",
             "planningdata/supplyplanning/ProductionPlanLinhaRepository.java",

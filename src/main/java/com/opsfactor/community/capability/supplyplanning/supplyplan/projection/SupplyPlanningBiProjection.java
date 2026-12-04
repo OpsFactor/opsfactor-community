@@ -168,6 +168,20 @@ public class SupplyPlanningBiProjection {
      */
     public void preparaBaselineIrrestritoParaExecucaoHeuristica() {
 
+        // A reexecução reaplica os movimentos firmes já persistidos. Reabre a
+        // base operacional do bucket técnico antes de debitar essas ordens.
+        for (InventoryPlanLinha linha : inventoryPlanLinhaBiProjection.getTodosInventoryPlanLinhas()) {
+            Calendario calendario = getCalendario(linha.getLocation());
+            boolean abertura = calendario.getPosicaoPeriodo(linha.getDataReferencia())
+                    == calendario.getPosicaoPeriodoPresente() - 1;
+            Double empenhado = linha.getQuantidadeEstoqueEmpenhado();
+            if (abertura && empenhado != null && empenhado != 0.0) {
+                linha.setQuantidadeEstoqueProjetadoIrrestrito(linha.getQuantidadeEstoqueProjetadoIrrestrito() + empenhado);
+                linha.setQuantidadeEstoqueProjetadoRestrito(linha.getQuantidadeEstoqueProjetadoRestrito() + empenhado);
+                linha.setQuantidadeEstoqueProjetadoTrabalho(linha.getQuantidadeEstoqueProjetadoTrabalho() + empenhado);
+            }
+            linha.registraEstoqueEmpenhado(0.0, 0.0);
+        }
         productionPlanLinhaBiProjection.getTodosProductionPlanLinhas().forEach(productionPlanLinha -> {
             productionPlanLinha.setQuantidadeOrdemPlanejadaProducaoIrrestrita(0.0);
             productionPlanLinha.setQuantidadeOrdemPlanejadaProducaoRestrita(0.0);

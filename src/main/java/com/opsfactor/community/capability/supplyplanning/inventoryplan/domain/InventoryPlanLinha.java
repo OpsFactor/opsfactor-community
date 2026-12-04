@@ -17,10 +17,9 @@ import java.time.LocalDateTime;
 /**
  * Linha de estoque projetado, safety stock e estoque maximo do Supply Plan.
  *
- * <p>O Community usa esta entidade em nivel material/location para planos
- * irrestrito, restrito e de trabalho. Campos `Baseline` antigos permanecem
- * apenas para leitura de bases migradas e nao representam novas colunas
- * funcionais do contrato aberto.</p>
+ * <p>O saldo livre de fechamento é gravado nas versões irrestrita, restrita
+ * e de trabalho. As posições de bloqueio e empenho e suas movimentações vêm
+ * da fotografia transacional compartilhada entre as três versões.</p>
  */
 @Data // lombok: @ToString, @EqualsAndHashCode, @Getter on all fields @Setter on all non-final fields, and @RequiredArgsConstructor
 @EqualsAndHashCode(of="inventoryPlanLinhaCompositeKey")
@@ -75,47 +74,23 @@ public class InventoryPlanLinha {
     private UnidadeMedida unidadeMedida;
     
     // estoque de segurança e estoque máximo : irrestrito
-    @Deprecated
-    @Getter(AccessLevel.NONE)
-    @Setter(AccessLevel.NONE)
-    private Float quantidadeEstoqueSegurancaBaseline; // Compatibilidade legado: campo antigo ainda pode existir em bases migradas.
     private Double quantidadeEstoqueSegurancaIrrestrito;
 
-    @Deprecated
-    @Getter(AccessLevel.NONE)
-    @Setter(AccessLevel.NONE)
-    private Float quantidadeEstoqueMaximoBaseline; // Compatibilidade legado: campo antigo ainda pode existir em bases migradas.
     private Double quantidadeEstoqueMaximoIrrestrito;
 
     // estoque de segurança : restrito
-    @Deprecated
-    @Getter(AccessLevel.NONE)
-    @Setter(AccessLevel.NONE)
-    private Float quantidadeEstoqueSegurancaRestritoBaseline; // Compatibilidade legado: campo antigo ainda pode existir em bases migradas.
     private Double quantidadeEstoqueSegurancaRestrito;
 
-    @Deprecated
-    @Getter(AccessLevel.NONE)
-    @Setter(AccessLevel.NONE)
-    private Float quantidadeEstoqueMaximoRestritoBaseline; // Compatibilidade legado: campo antigo ainda pode existir em bases migradas.
     private Double quantidadeEstoqueMaximoRestrito;
 
     // estoque projetado
-    @Deprecated
-    @Getter(AccessLevel.NONE)
-    @Setter(AccessLevel.NONE)
-    private Float quantidadeEstoqueBaseline; // Compatibilidade legado: campo antigo ainda pode existir em bases migradas.
-    private Double quantidadeEstoqueProjetadoIrrestrito;
+    private Double quantidadeEstoqueLivreProjetadoIrrestrito;
 
     // estoque projetado com as restrições de abastecimento ao longo da cadeia
-    @Deprecated
-    @Getter(AccessLevel.NONE)
-    @Setter(AccessLevel.NONE)
-    private Float quantidadeEstoqueRestritoBaseline; // Compatibilidade legado: campo antigo ainda pode existir em bases migradas.
-    private Double quantidadeEstoqueProjetadoRestrito;
+    private Double quantidadeEstoqueLivreProjetadoRestrito;
 
     // estoque da versão de trabalho do plano
-    private Double quantidadeEstoqueProjetadoTrabalho;
+    private Double quantidadeEstoqueLivreProjetadoTrabalho;
 
     // valor derivado de remessas em aberto. não deduz o estoque da origem, 
     // portanto não é salvo no distribution plan linha
@@ -128,11 +103,36 @@ public class InventoryPlanLinha {
     /** Entrada no estoque livre devido à liberação de lotes no bucket. */
     private Double quantidadeLiberacaoEstoqueBloqueado;
     
-    /** Indica se existe um saldo bloqueado ou uma liberação a persistir no período. */
-    public boolean possuiEstoqueBloqueadoOuLiberacao() {
+    /** Posição comercial de fechamento, incluindo a abertura técnica em P−1. */
+    private Double quantidadeEstoqueEmpenhado;
+
+    /** Saída de estoque empenhado ao longo do período. */
+    private Double quantidadeSaidaEstoqueEmpenhado;
+
+    /** Salva apenas a posição e a movimentação com quantidade. */
+    public void registraEstoqueEmpenhado(double saldo, double saida) {
+
+        quantidadeEstoqueEmpenhado = saldo == 0.0 ? null : saldo;
+        quantidadeSaidaEstoqueEmpenhado = saida == 0.0 ? null : saida;
+
+    }
+
+    /** Reconcilia livre, bloqueado e empenhado medidos no mesmo fechamento. */
+    public double getQuantidadeEstoqueFisicoProjetado(Constantes.TipoPlano tipoPlano) {
+
+        return getQuantidadeEstoqueProjetado(tipoPlano)
+                + (quantidadeEstoqueBloqueado == null ? 0.0 : quantidadeEstoqueBloqueado)
+                + (quantidadeEstoqueEmpenhado == null ? 0.0 : quantidadeEstoqueEmpenhado);
+
+    }
+
+    /** Indica se as posições ou os movimentos segregados precisam de uma linha. */
+    public boolean possuiEstoqueSegregado() {
 
         return (quantidadeEstoqueBloqueado != null && quantidadeEstoqueBloqueado != 0.0)
-                || (quantidadeLiberacaoEstoqueBloqueado != null && quantidadeLiberacaoEstoqueBloqueado != 0.0);
+                || (quantidadeLiberacaoEstoqueBloqueado != null && quantidadeLiberacaoEstoqueBloqueado != 0.0)
+                || (quantidadeEstoqueEmpenhado != null && quantidadeEstoqueEmpenhado != 0.0)
+                || (quantidadeSaidaEstoqueEmpenhado != null && quantidadeSaidaEstoqueEmpenhado != 0.0);
 
     }
 
@@ -166,69 +166,56 @@ public class InventoryPlanLinha {
 
     public double getEstoqueMaximoIrrestrito() {
 
-        double estoqueSegurancaIrrestrito = getQuantidadeEstoqueSegurancaIrrestrito();
+        return Math.max(getQuantidadeEstoqueMaximoIrrestrito(), getQuantidadeEstoqueSegurancaIrrestrito());
 
-        // Compatibilidade legado: campo antigo ainda pode existir em bases migradas.
-        double estoqueMaximoAntigoConsiderado = Math.max(
-                getQuantidadeInventoryPlanNaoNegativaOuZero(
-                        quantidadeEstoqueMaximoBaseline,
-                        "legacy unrestricted maximum stock"),
-                estoqueSegurancaIrrestrito);
-
-        double estoqueMaximoConsiderado = Math.max(
-                getQuantidadeEstoqueMaximoIrrestrito(),
-                estoqueSegurancaIrrestrito);
-
-        return Math.max(estoqueMaximoAntigoConsiderado, estoqueMaximoConsiderado);
     }
 
     public double getEstoqueMaximoRestrito() {
 
-        double estoqueSegurancaRestrito = getQuantidadeEstoqueSegurancaRestrito();
+        return Math.max(getQuantidadeEstoqueMaximoRestrito(), getQuantidadeEstoqueSegurancaRestrito());
 
-        // Compatibilidade legado: campo antigo ainda pode existir em bases migradas.
-        double estoqueMaximoAntigoConsiderado = Math.max(
-                getQuantidadeInventoryPlanNaoNegativaOuZero(
-                        quantidadeEstoqueMaximoRestritoBaseline,
-                        "legacy restricted maximum stock"),
-                estoqueSegurancaRestrito);
+    }
 
-        double estoqueMaximoConsiderado = Math.max(
-                getQuantidadeEstoqueMaximoRestrito(),
-                estoqueSegurancaRestrito);
+    /** Define o saldo livre gravado para a versão correspondente. */
+    public void setQuantidadeEstoqueProjetadoIrrestrito(Double quantidade) {
 
-        return Math.max(estoqueMaximoAntigoConsiderado, estoqueMaximoConsiderado);
+        quantidadeEstoqueLivreProjetadoIrrestrito = quantidade;
+
     }
 
     public double getQuantidadeEstoqueProjetadoIrrestrito() {
-        return ((quantidadeEstoqueBaseline == null) ? 0 : quantidadeEstoqueBaseline) + // Compatibilidade legado: campo antigo ainda pode existir em bases migradas.
-                ((quantidadeEstoqueProjetadoIrrestrito == null) ? 0 : quantidadeEstoqueProjetadoIrrestrito);
+        return quantidadeEstoqueLivreProjetadoIrrestrito == null ? 0.0 : quantidadeEstoqueLivreProjetadoIrrestrito;
+    }
+
+    /** Define o saldo livre gravado para a versão correspondente. */
+    public void setQuantidadeEstoqueProjetadoTrabalho(Double quantidade) {
+
+        quantidadeEstoqueLivreProjetadoTrabalho = quantidade;
+
     }
 
     public double getQuantidadeEstoqueProjetadoTrabalho() {
-        return (quantidadeEstoqueProjetadoTrabalho == null) ? 0 : quantidadeEstoqueProjetadoTrabalho;
+        return quantidadeEstoqueLivreProjetadoTrabalho == null ? 0.0 : quantidadeEstoqueLivreProjetadoTrabalho;
+    }
+
+    /** Define o saldo livre gravado para a versão correspondente. */
+    public void setQuantidadeEstoqueProjetadoRestrito(Double quantidade) {
+
+        quantidadeEstoqueLivreProjetadoRestrito = quantidade;
+
     }
 
     public double getQuantidadeEstoqueProjetadoRestrito() {
-        return ((quantidadeEstoqueRestritoBaseline == null) ? 0 : quantidadeEstoqueRestritoBaseline) + // Compatibilidade legado: campo antigo ainda pode existir em bases migradas.
-                ((quantidadeEstoqueProjetadoRestrito == null) ? 0 : quantidadeEstoqueProjetadoRestrito);
+        return quantidadeEstoqueLivreProjetadoRestrito == null ? 0.0 : quantidadeEstoqueLivreProjetadoRestrito;
     }
 
     public double getQuantidadeEstoqueSegurancaIrrestrito() {
-        return getQuantidadeInventoryPlanNaoNegativaOuZero(
-                quantidadeEstoqueSegurancaBaseline,
-                "legacy unrestricted safety stock")
-                + getQuantidadeInventoryPlanNaoNegativaOuZero(
-                quantidadeEstoqueSegurancaIrrestrito,
+        return getQuantidadeInventoryPlanNaoNegativaOuZero(quantidadeEstoqueSegurancaIrrestrito,
                 "unrestricted safety stock");
     }
 
     public double getQuantidadeEstoqueSegurancaRestrito() {
-        return getQuantidadeInventoryPlanNaoNegativaOuZero(
-                quantidadeEstoqueSegurancaRestritoBaseline,
-                "legacy restricted safety stock")
-                + getQuantidadeInventoryPlanNaoNegativaOuZero(
-                quantidadeEstoqueSegurancaRestrito,
+        return getQuantidadeInventoryPlanNaoNegativaOuZero(quantidadeEstoqueSegurancaRestrito,
                 "restricted safety stock");
     }
 
@@ -251,67 +238,8 @@ public class InventoryPlanLinha {
     }
 
     /**
-     * Transfere as parcelas baseline historicas para as colunas canônicas da
-     * mesma linha durante um cutover offline, preservando exatamente o valor
-     * efetivo que os getters expunham antes da limpeza.
-     *
-     * <p>Safety stock e estoque projetado eram parcelas aditivas. Estoque
-     * máximo, por outro lado, já era exposto como o maior entre baseline,
-     * valor canônico e safety stock. Por isso o destino recebe o valor efetivo
-     * correspondente antes de a origem ser anulada. O método não escolhe
-     * outra série e deve ser chamado somente pelo executor transacional que
-     * tomou lock pessimista no envelope selecionado.</p>
-     *
-     * @return quantidade de colunas baseline anuladas nesta linha.
-     */
-    public int transferLegacyBaselineToCanonicalFields() {
-
-        double safetyStockUnconstrained = getQuantidadeEstoqueSegurancaIrrestrito();
-        double maximumStockUnconstrained = getEstoqueMaximoIrrestrito();
-        double safetyStockConstrained = getQuantidadeEstoqueSegurancaRestrito();
-        double maximumStockConstrained = getEstoqueMaximoRestrito();
-        double projectedStockUnconstrained = getQuantidadeEstoqueProjetadoIrrestrito();
-        double projectedStockConstrained = getQuantidadeEstoqueProjetadoRestrito();
-        int clearedLegacyColumnCount = 0;
-
-        if (quantidadeEstoqueSegurancaBaseline != null) {
-            quantidadeEstoqueSegurancaIrrestrito = safetyStockUnconstrained;
-            quantidadeEstoqueSegurancaBaseline = null;
-            clearedLegacyColumnCount++;
-        }
-        if (quantidadeEstoqueMaximoBaseline != null) {
-            quantidadeEstoqueMaximoIrrestrito = maximumStockUnconstrained;
-            quantidadeEstoqueMaximoBaseline = null;
-            clearedLegacyColumnCount++;
-        }
-        if (quantidadeEstoqueSegurancaRestritoBaseline != null) {
-            quantidadeEstoqueSegurancaRestrito = safetyStockConstrained;
-            quantidadeEstoqueSegurancaRestritoBaseline = null;
-            clearedLegacyColumnCount++;
-        }
-        if (quantidadeEstoqueMaximoRestritoBaseline != null) {
-            quantidadeEstoqueMaximoRestrito = maximumStockConstrained;
-            quantidadeEstoqueMaximoRestritoBaseline = null;
-            clearedLegacyColumnCount++;
-        }
-        if (quantidadeEstoqueBaseline != null) {
-            quantidadeEstoqueProjetadoIrrestrito = projectedStockUnconstrained;
-            quantidadeEstoqueBaseline = null;
-            clearedLegacyColumnCount++;
-        }
-        if (quantidadeEstoqueRestritoBaseline != null) {
-            quantidadeEstoqueProjetadoRestrito = projectedStockConstrained;
-            quantidadeEstoqueRestritoBaseline = null;
-            clearedLegacyColumnCount++;
-        }
-
-        return clearedLegacyColumnCount;
-
-    }
-
-    /**
      * Valida quantidades auxiliares persistidas no Inventory Plan antes de
-     * somas entre campos legados/novos, conversoes de unidade ou exposicao
+     * conversoes de unidade ou exposicao
      * para Planning Book.
      *
      * <p>Null continua ausencia operacional zero. Valor presente negativo ou

@@ -40,17 +40,17 @@ final class SupplyReferenceSeries {
         Alignment flows = alignFlows(mainCalendar, referenceCalendar, false);
         Alignment shipmentFlows = alignFlows(mainCalendar, referenceCalendar, true);
         Alignment snapshots = alignSnapshots(mainCalendar, referenceCalendar);
-        Alignment openings = alignOpeningSnapshots(mainCalendar, referenceCalendar, false);
         Alignment initialOnly = alignOpeningSnapshots(mainCalendar, referenceCalendar, true);
         Alignment coverageAlignment = alignCoverage(mainCalendar, referenceCalendar);
 
         for (KeyFigureInterface source : reference.getKeyFiguresApresentadosEOrdenados()) {
             KeyFigureStandard standard = (KeyFigureStandard) source;
             Alignment alignment = switch (standard.getKeyFigureStandardEnum()) {
-                case ESTOQUE, ESTOQUE_SEGURANCA, INBOUND_ESTOQUE_EM_TRANSITO, ESTOQUE_BLOQUEADO -> snapshots;
+                case ESTOQUE, ESTOQUE_FISICO_PROJETADO, ESTOQUE_SEGURANCA, INBOUND_ESTOQUE_EM_TRANSITO,
+                        ESTOQUE_BLOQUEADO, ESTOQUE_COMPROMETIDO_REMESSAS -> snapshots;
                 case ESTOQUE_FISICO_INICIAL, ESTOQUE_LIVRE_INICIAL, ESTOQUE_BLOQUEADO_INICIAL -> initialOnly;
-                case ESTOQUE_COMPROMETIDO_REMESSAS -> openings;
-                case OUTBOUND_FIRME, OUTBOUND_REMESSAS_PROJETADAS -> shipmentFlows;
+                case OUTBOUND_FIRME, OUTBOUND_REMESSAS_PROJETADAS, SAIDA_ESTOQUE_EMPENHADO,
+                        LIBERACAO_ESTOQUE_BLOQUEADO -> shipmentFlows;
                 case ESTOQUE_DIAS -> coverageAlignment;
                 default -> flows;
             };

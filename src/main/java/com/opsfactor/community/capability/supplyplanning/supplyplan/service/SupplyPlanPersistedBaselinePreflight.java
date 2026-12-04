@@ -2,8 +2,6 @@ package com.opsfactor.community.capability.supplyplanning.supplyplan.service;
 
 import com.opsfactor.community.capability.supplyplanning.distributionplan.repository.DistributionPlanLegacyBaselineRequirement;
 import com.opsfactor.community.capability.supplyplanning.distributionplan.repository.DistributionPlanItemRepository;
-import com.opsfactor.community.capability.supplyplanning.inventoryplan.repository.InventoryPlanLegacyBaselineRequirement;
-import com.opsfactor.community.capability.supplyplanning.inventoryplan.repository.InventoryPlanLinhaRepository;
 import com.opsfactor.community.capability.supplyplanning.productionplan.repository.ProductionPlanLegacyBaselineRequirement;
 import com.opsfactor.community.capability.supplyplanning.productionplan.repository.ProductionPlanLinhaRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,9 +30,6 @@ public class SupplyPlanPersistedBaselinePreflight {
     private static final int MAXIMUM_ISSUE_COUNT_PER_SERIES = 25;
 
     /** Consulta escalar dos resíduos baseline de Inventory Plan por envelope. */
-    @Autowired
-    private InventoryPlanLinhaRepository inventoryPlanLinhaRepository;
-
     /** Consulta escalar dos resíduos baseline de Distribution Plan por envelope. */
     @Autowired
     private DistributionPlanItemRepository distributionPlanItemRepository;
@@ -126,10 +121,7 @@ public class SupplyPlanPersistedBaselinePreflight {
         }
 
         PageRequest issuePageRequest = PageRequest.of(0, MAXIMUM_ISSUE_COUNT_PER_SERIES);
-        SupplyPlanPersistedBaselineSeriesReport inventoryPlanReport = selectedSeriesSet.contains(
-                SupplyPlanPersistedBaselineSeries.INVENTORY)
-                ? getInventoryPlanReport(normalizedSupplyPlanIds, issuePageRequest)
-                : SupplyPlanPersistedBaselineSeriesReport.empty("Inventory Plan");
+        var inventoryPlanReport = SupplyPlanPersistedBaselineSeriesReport.empty("Inventory Plan");
         SupplyPlanPersistedBaselineSeriesReport distributionPlanReport = selectedSeriesSet.contains(
                 SupplyPlanPersistedBaselineSeries.DISTRIBUTION)
                 ? getDistributionPlanReport(normalizedSupplyPlanIds, issuePageRequest)
@@ -144,24 +136,6 @@ public class SupplyPlanPersistedBaselinePreflight {
                 inventoryPlanReport,
                 distributionPlanReport,
                 productionPlanReport);
-
-    }
-
-    /** Executa as duas consultas escalares necessárias apenas para Inventory. */
-    private SupplyPlanPersistedBaselineSeriesReport getInventoryPlanReport(
-            Set<Long> supplyPlanIdSet,
-            PageRequest issuePageRequest) {
-
-        List<SupplyPlanPersistedBaselineIssue> issueList = new ArrayList<>();
-        appendInventoryIssues(
-                issueList,
-                inventoryPlanLinhaRepository.findLegacyBaselineRequirementsBySupplyPlanIdIn(
-                        supplyPlanIdSet,
-                        issuePageRequest));
-        return getSeriesReport(
-                "Inventory Plan",
-                inventoryPlanLinhaRepository.countLegacyBaselineRequirementsBySupplyPlanIdIn(supplyPlanIdSet),
-                issueList);
 
     }
 
@@ -274,31 +248,6 @@ public class SupplyPlanPersistedBaselinePreflight {
 
     }
 
-    private void appendInventoryIssues(
-            List<SupplyPlanPersistedBaselineIssue> issueList,
-            List<InventoryPlanLegacyBaselineRequirement> requirementList) {
-
-        requireRequirementList(requirementList, "Inventory Plan");
-        for (InventoryPlanLegacyBaselineRequirement requirement : requirementList) {
-            if (requirement == null) {
-                throw new IllegalStateException(
-                        "Supply Plan persisted baseline preflight Inventory Plan repository returned a null requirement.");
-            }
-
-            List<String> legacyFieldNameList = getEffectiveInventoryLegacyFieldNameList(requirement);
-            if (!legacyFieldNameList.isEmpty()) {
-                issueList.add(new SupplyPlanPersistedBaselineIssue(
-                        "Inventory Plan",
-                        "supplyPlan=" + getIdentifier(requirement.getSupplyPlanId())
-                                + "/location=" + getIdentifier(requirement.getLocationId())
-                                + "/material=" + getIdentifier(requirement.getMaterialId())
-                                + "/referenceDate=" + getIdentifier(requirement.getReferenceDate()),
-                        legacyFieldNameList));
-            }
-        }
-
-    }
-
     private void appendDistributionIssues(
             List<SupplyPlanPersistedBaselineIssue> issueList,
             List<DistributionPlanLegacyBaselineRequirement> requirementList) {
@@ -364,20 +313,6 @@ public class SupplyPlanPersistedBaselinePreflight {
                             + seriesName
                             + " repository returned null requirements.");
         }
-
-    }
-
-    private List<String> getEffectiveInventoryLegacyFieldNameList(
-            InventoryPlanLegacyBaselineRequirement requirement) {
-
-        List<String> legacyFieldNameList = new ArrayList<>();
-        addIfEffective(legacyFieldNameList, "quantidadeEstoqueSegurancaBaseline", requirement.getSafetyStockBaselineUnconstrained());
-        addIfEffective(legacyFieldNameList, "quantidadeEstoqueMaximoBaseline", requirement.getMaximumStockBaselineUnconstrained());
-        addIfEffective(legacyFieldNameList, "quantidadeEstoqueSegurancaRestritoBaseline", requirement.getSafetyStockBaselineConstrained());
-        addIfEffective(legacyFieldNameList, "quantidadeEstoqueMaximoRestritoBaseline", requirement.getMaximumStockBaselineConstrained());
-        addIfEffective(legacyFieldNameList, "quantidadeEstoqueBaseline", requirement.getProjectedStockBaselineUnconstrained());
-        addIfEffective(legacyFieldNameList, "quantidadeEstoqueRestritoBaseline", requirement.getProjectedStockBaselineConstrained());
-        return legacyFieldNameList;
 
     }
 

@@ -129,18 +129,18 @@ class InventoryPlanLinhaCommunityContractTest {
     void onlyNonzeroBlockedStockOrReleaseKeepsAnOtherwiseEmptyLine() {
 
         InventoryPlanLinha linha = criaInventoryPlanLinha();
-        Assertions.assertFalse(linha.possuiEstoqueBloqueadoOuLiberacao());
+        Assertions.assertFalse(linha.possuiEstoqueSegregado());
 
         linha.setQuantidadeEstoqueBloqueado(0.0);
         linha.setQuantidadeLiberacaoEstoqueBloqueado(0.0);
-        Assertions.assertFalse(linha.possuiEstoqueBloqueadoOuLiberacao());
+        Assertions.assertFalse(linha.possuiEstoqueSegregado());
 
         linha.setQuantidadeEstoqueBloqueado(10.0);
-        Assertions.assertTrue(linha.possuiEstoqueBloqueadoOuLiberacao());
+        Assertions.assertTrue(linha.possuiEstoqueSegregado());
 
         linha.setQuantidadeEstoqueBloqueado(null);
         linha.setQuantidadeLiberacaoEstoqueBloqueado(5.0);
-        Assertions.assertTrue(linha.possuiEstoqueBloqueadoOuLiberacao());
+        Assertions.assertTrue(linha.possuiEstoqueSegregado());
 
     }
 

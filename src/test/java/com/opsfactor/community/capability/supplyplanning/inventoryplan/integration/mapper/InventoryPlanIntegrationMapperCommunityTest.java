@@ -32,13 +32,17 @@ public class InventoryPlanIntegrationMapperCommunityTest {
                         "UOM - Unit of Measure Id",
                         "Safety Stock Quantity",
                         "Maximum Stock Quantity",
-                        "Projected Stock - Working Version",
-                        "Projected Stock - Unconstrained Version",
-                        "Projected Stock - Constrained Version",
+                        "Free Projected Stock - Working Version",
+                        "Free Projected Stock - Unconstrained Version",
+                        "Free Projected Stock - Constrained Version",
                         "Default SNP UOM",
-                        "Projected Stock in SNP UOM - Working Version",
-                        "Projected Stock in SNP UOM - Unconstrained Version",
-                        "Projected Stock in SNP UOM - Constrained Version"),
+                        "Free Projected Stock in SNP UOM - Working Version",
+                        "Free Projected Stock in SNP UOM - Unconstrained Version",
+                        "Free Projected Stock in SNP UOM - Constrained Version",
+                        "Blocked Stock",
+                        "Blocked Stock Release",
+                        "Stock Committed to Shipments",
+                        "Committed Stock Outbound"),
                 processedFileHeaders);
         Assertions.assertThrows(
                 UnsupportedOperationException.class,
@@ -67,6 +71,10 @@ public class InventoryPlanIntegrationMapperCommunityTest {
                 .projectedStockWorkingVersionDefaultSnpUom(-6.0d)
                 .projectedStockUnconstrainedVersionDefaultSnpUom(8.0d)
                 .projectedStockConstrainedVersionDefaultSnpUom(10.0d)
+                .blockedStockQuantity(2.0)
+                .blockedStockReleaseQuantity(1.0)
+                .committedStockQuantity(4.0)
+                .committedStockOutboundQuantity(3.0)
                 .build();
 
         ProcessedFileRow processedFileRow =
@@ -74,7 +82,11 @@ public class InventoryPlanIntegrationMapperCommunityTest {
                         dto,
                         new InventoryPlanIntegrationSupportData());
 
-        Assertions.assertEquals(13, processedFileRow.getRowSize());
+        Assertions.assertEquals(17, processedFileRow.getRowSize());
+        Assertions.assertEquals(2.0, processedFileRow.getColumnValue(13));
+        Assertions.assertEquals(1.0, processedFileRow.getColumnValue(14));
+        Assertions.assertEquals(4.0, processedFileRow.getColumnValue(15));
+        Assertions.assertEquals(3.0, processedFileRow.getColumnValue(16));
         Assertions.assertEquals("LOC_01", processedFileRow.getColumnValue(0));
         Assertions.assertEquals("MAT_01", processedFileRow.getColumnValue(1));
         Assertions.assertEquals(referenceDate, processedFileRow.getColumnValue(2));

@@ -1977,7 +1977,7 @@ public class SupplyPlanFacade {
             case INBOUND_FIRME ->
                     throw new RequiresEnterpriseVersionException("Supply Planning inbound orders key figure");
             case ESTOQUE_FISICO_INICIAL, ESTOQUE_LIVRE_INICIAL, ESTOQUE_COMPROMETIDO_REMESSAS,
-                    OUTBOUND_FIRME, OUTBOUND_REMESSAS_PROJETADAS ->
+                    SAIDA_ESTOQUE_EMPENHADO, OUTBOUND_FIRME, OUTBOUND_REMESSAS_PROJETADAS ->
                     throw new RequiresEnterpriseVersionException("Supply Planning stock and shipments key figures");
             case ESTOQUE_BLOQUEADO, ESTOQUE_BLOQUEADO_INICIAL, LIBERACAO_ESTOQUE_BLOQUEADO ->
                     throw new RequiresEnterpriseVersionException("Supply Planning blocked stock and release key figures");

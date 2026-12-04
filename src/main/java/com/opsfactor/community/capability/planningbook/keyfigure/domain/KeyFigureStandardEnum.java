@@ -51,6 +51,7 @@ public enum KeyFigureStandardEnum {
     @JsonProperty("Total Demand") DEMANDA_TOTAL,
     @JsonProperty("Indirect Demand") DEMANDA_INDIRETA_TOTAL,
     @JsonProperty("Stock") ESTOQUE,
+    @JsonProperty("Projected Physical Stock") ESTOQUE_FISICO_PROJETADO,
     @JsonProperty("Stock in Days") ESTOQUE_DIAS,
     @JsonProperty("Safety Stock") ESTOQUE_SEGURANCA,
     @JsonProperty("Writeoff") WRITEOFF,
@@ -62,6 +63,7 @@ public enum KeyFigureStandardEnum {
     @JsonProperty("Initial Free Stock") ESTOQUE_LIVRE_INICIAL,
     @JsonProperty("Initial Blocked Stock") ESTOQUE_BLOQUEADO_INICIAL,
     @JsonProperty("Stock Committed to Shipments") ESTOQUE_COMPROMETIDO_REMESSAS,
+    @JsonProperty("Committed Stock Outbound") SAIDA_ESTOQUE_EMPENHADO,
     @JsonProperty("Projected Shipment Outbound") OUTBOUND_REMESSAS_PROJETADAS,
     @JsonProperty("Outbound Orders") OUTBOUND_FIRME,
     @JsonProperty("Blocked Stock") ESTOQUE_BLOQUEADO,
@@ -108,7 +110,7 @@ public enum KeyFigureStandardEnum {
             case PRECO_MEDIO_NET : return TipoPlanoKeyFigure.DEMAND_PLAN;
             case DEMANDA_TOTAL : return TipoPlanoKeyFigure.SUPPLY_PLAN;
             case DEMANDA_INDIRETA_TOTAL : return TipoPlanoKeyFigure.SUPPLY_PLAN;
-            case ESTOQUE : return TipoPlanoKeyFigure.SUPPLY_PLAN;
+            case ESTOQUE, ESTOQUE_FISICO_PROJETADO, SAIDA_ESTOQUE_EMPENHADO : return TipoPlanoKeyFigure.SUPPLY_PLAN;
             case ESTOQUE_DIAS : return TipoPlanoKeyFigure.SUPPLY_PLAN;
             case ESTOQUE_SEGURANCA : return TipoPlanoKeyFigure.SUPPLY_PLAN;
             case WRITEOFF : return TipoPlanoKeyFigure.SUPPLY_PLAN;
@@ -162,8 +164,8 @@ public enum KeyFigureStandardEnum {
             case VENDAS_NET : return EditMode.CELLEDIT; // DP Enterprise; bloqueado antes da UI/API Community
             case PRECO_MEDIO_GROSS : return EditMode.NOEDIT; // DP Enterprise; derivado de Gross Sales / Direct Demand
             case PRECO_MEDIO_NET : return EditMode.NOEDIT; // DP Enterprise; derivado de Net Sales / Direct Demand
-            case ESTOQUE : return EditMode.CELLEDIT; // SNP
-            case ESTOQUE_DIAS : return EditMode.NOEDIT; // SNP
+            case ESTOQUE : return EditMode.NOEDIT; // SNP
+            case ESTOQUE_DIAS, ESTOQUE_FISICO_PROJETADO, SAIDA_ESTOQUE_EMPENHADO : return EditMode.NOEDIT; // SNP
             case ESTOQUE_SEGURANCA : return EditMode.NOEDIT; // SNP
             case WRITEOFF : return EditMode.NOEDIT; // SNP
             case INBOUND_PLANEJADO : return EditMode.DETAIL_OR_CELL_EDIT; // SNP

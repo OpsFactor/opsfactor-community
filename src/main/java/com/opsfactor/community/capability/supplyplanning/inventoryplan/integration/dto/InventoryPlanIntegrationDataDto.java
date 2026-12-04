@@ -99,6 +99,18 @@ public class InventoryPlanIntegrationDataDto extends IntegrationDataDtoAbstract<
     @IntegrationFileColumn(12)
     public Object projectedStockConstrainedVersionDefaultSnpUom;
 
+    @IntegrationFileColumn(13)
+    public Double blockedStockQuantity;
+
+    @IntegrationFileColumn(14)
+    public Double blockedStockReleaseQuantity;
+
+    @IntegrationFileColumn(15)
+    public Double committedStockQuantity;
+
+    @IntegrationFileColumn(16)
+    public Double committedStockOutboundQuantity;
+
     /**
      * Chave publica da linha de Inventory Plan.
      */

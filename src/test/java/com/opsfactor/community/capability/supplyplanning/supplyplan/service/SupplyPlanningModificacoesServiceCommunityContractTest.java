@@ -103,7 +103,7 @@ class SupplyPlanningModificacoesServiceCommunityContractTest {
                 IllegalArgumentException.class,
                 () -> supplyPlanningModificacoesService.modificaSupplyPlan(
                         null,
-                        KeyFigureStandardEnum.ESTOQUE,
+                        KeyFigureStandardEnum.INBOUND_PLANEJADO,
                         10.0,
                         8.0,
                         unidadeMedida,
@@ -114,7 +114,7 @@ class SupplyPlanningModificacoesServiceCommunityContractTest {
                 IllegalArgumentException.class,
                 () -> supplyPlanningModificacoesService.modificaSupplyPlan(
                         Constantes.TipoPlano.PLANO_TRABALHO,
-                        KeyFigureStandardEnum.ESTOQUE,
+                        KeyFigureStandardEnum.INBOUND_PLANEJADO,
                         10.0,
                         8.0,
                         null,
@@ -125,7 +125,7 @@ class SupplyPlanningModificacoesServiceCommunityContractTest {
                 IllegalArgumentException.class,
                 () -> supplyPlanningModificacoesService.modificaSupplyPlan(
                         Constantes.TipoPlano.PLANO_TRABALHO,
-                        KeyFigureStandardEnum.ESTOQUE,
+                        KeyFigureStandardEnum.INBOUND_PLANEJADO,
                         10.0,
                         8.0,
                         unidadeMedida,
@@ -137,7 +137,7 @@ class SupplyPlanningModificacoesServiceCommunityContractTest {
                 "Supply Planning target plan type is required for Community Planning Book modification.",
                 tipoPlanoAusenteException.getMessage());
         Assertions.assertEquals(
-                "Unit of measure is required for Community Supply Planning Book modification of ESTOQUE.",
+                "Unit of measure is required for Community Supply Planning Book modification of INBOUND_PLANEJADO.",
                 unidadeMedidaAusenteException.getMessage());
         Assertions.assertEquals(
                 "Supply Planning projection is required for Community Planning Book modification.",
@@ -161,7 +161,7 @@ class SupplyPlanningModificacoesServiceCommunityContractTest {
                 IllegalArgumentException.class,
                 () -> supplyPlanningModificacoesService.modificaSupplyPlan(
                         Constantes.TipoPlano.PLANO_TRABALHO,
-                        KeyFigureStandardEnum.ESTOQUE,
+                        KeyFigureStandardEnum.INBOUND_PLANEJADO,
                         10.0,
                         8.0,
                         unidadeMedida,
@@ -172,7 +172,7 @@ class SupplyPlanningModificacoesServiceCommunityContractTest {
                 IllegalArgumentException.class,
                 () -> supplyPlanningModificacoesService.modificaSupplyPlan(
                         Constantes.TipoPlano.PLANO_TRABALHO,
-                        KeyFigureStandardEnum.ESTOQUE,
+                        KeyFigureStandardEnum.INBOUND_PLANEJADO,
                         10.0,
                         8.0,
                         unidadeMedida,
@@ -183,7 +183,7 @@ class SupplyPlanningModificacoesServiceCommunityContractTest {
                 IllegalArgumentException.class,
                 () -> supplyPlanningModificacoesService.modificaSupplyPlan(
                         Constantes.TipoPlano.PLANO_TRABALHO,
-                        KeyFigureStandardEnum.ESTOQUE,
+                        KeyFigureStandardEnum.INBOUND_PLANEJADO,
                         10.0,
                         8.0,
                         unidadeMedida,
@@ -194,7 +194,7 @@ class SupplyPlanningModificacoesServiceCommunityContractTest {
                 IllegalArgumentException.class,
                 () -> supplyPlanningModificacoesService.modificaSupplyPlan(
                         Constantes.TipoPlano.PLANO_TRABALHO,
-                        KeyFigureStandardEnum.ESTOQUE,
+                        KeyFigureStandardEnum.INBOUND_PLANEJADO,
                         10.0,
                         8.0,
                         unidadeMedida,
