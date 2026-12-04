@@ -48,8 +48,12 @@ public interface SupplyPlanOpenOrdersHeuristicSpi {
         return () -> {};
     }
 
-    /** Invalida a fotografia de saídas quando a reexecução não tem a origem física dos pedidos. */
-    default void invalidaFotografiaRemessasNoRecalculo(SupplyPlan supplyPlan) {
+    /** Prepara a republicação das remessas a partir das entradas do plano que será recalculado. */
+    default Runnable preparaRepublicacaoDeRemessasNoRecalculo(
+            SupplyPlan supplyPlan, SupplyNetworkProjection supplyNetworkProjection,
+            MaterialProjection materialProjection, LocationProjection locationProjection,
+            boolean demandaRegenerada) {
+        return () -> {};
     }
 
     /**

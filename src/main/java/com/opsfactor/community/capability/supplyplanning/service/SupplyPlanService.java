@@ -962,7 +962,9 @@ public class SupplyPlanService {
                 case HEURISTICO:
                     log.info("Gerando Supply Plan Heurístico");
                     if (!novoSupplyPlan && supplyPlanOpenOrdersHeuristicSpi != null) {
-                        supplyPlanOpenOrdersHeuristicSpi.invalidaFotografiaRemessasNoRecalculo(supplyPlan);
+                        publicaRemessasDoHeuristico = supplyPlanOpenOrdersHeuristicSpi
+                                .preparaRepublicacaoDeRemessasNoRecalculo(supplyPlan, supplyNetworkProjection,
+                                        materialProjection, locationProjection, demandaDiretaConsideradaGerada);
                     }
                     heuristicoService.executaSupplyPlanHeuristico(
                             supplyPlan, perfilExecucaoSupplyPlan, supplyNetworkProjection, biProjectionCapacidadeProdutiva,
