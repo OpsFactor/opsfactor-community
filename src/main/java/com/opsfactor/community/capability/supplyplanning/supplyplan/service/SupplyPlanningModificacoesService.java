@@ -707,7 +707,7 @@ public class SupplyPlanningModificacoesService {
             Constantes.TipoPlano tipoPlano, SupplyPlanningProjection projection, Set<Produto> materiais,
             PoliticaEstoquesProjection politicaEstoquesProjection) {
         SupplyPlan plano = projection.getSupplyPlan();
-        if (!Boolean.TRUE.equals(plano.getOrderLineSnapshotAvailable())) {
+        if (!Boolean.TRUE.equals(plano.getShipmentSnapshotAvailable())) {
             return Map.of();
         }
         var network = projection.getSupplyNetworkProjection();

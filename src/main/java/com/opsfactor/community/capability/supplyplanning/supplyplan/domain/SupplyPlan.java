@@ -68,9 +68,6 @@ public class SupplyPlan implements Comparable<SupplyPlan> {
     /** Null for historical or imported results that do not carry physical shipment provenance. */
     private Boolean shipmentSnapshotAvailable;
 
-    /** True once the source order lines of this execution have been persisted. */
-    private Boolean orderLineSnapshotAvailable;
-        
     /** representa o período a partir do qual o plano será gerado */
     @ToString.Include
     private LocalDateTime dataInicioPlano;

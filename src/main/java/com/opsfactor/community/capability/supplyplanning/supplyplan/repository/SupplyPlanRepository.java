@@ -117,11 +117,11 @@ public interface SupplyPlanRepository extends JpaRepository<SupplyPlan,Long> {
 
     /** Marks a published shipment snapshot, including a known-empty result. */
     @Modifying
-    @Query("update SupplyPlan plan set plan.shipmentSnapshotAvailable = true, plan.orderLineSnapshotAvailable = true where plan.id = :supplyPlanId")
+    @Query("update SupplyPlan plan set plan.shipmentSnapshotAvailable = true where plan.id = :supplyPlanId")
     void marcaFotografiaRemessasDisponivel(@Param("supplyPlanId") Long supplyPlanId);
 
     @Modifying
-    @Query("update SupplyPlan plan set plan.shipmentSnapshotAvailable = null, plan.orderLineSnapshotAvailable = null where plan.id = :supplyPlanId")
+    @Query("update SupplyPlan plan set plan.shipmentSnapshotAvailable = null where plan.id = :supplyPlanId")
     void desmarcaFotografiaRemessasDisponivel(@Param("supplyPlanId") Long supplyPlanId);
 
 }

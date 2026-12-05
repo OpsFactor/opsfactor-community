@@ -8,7 +8,6 @@ import com.opsfactor.community.capability.masterdata.product.material.domain.Pro
 import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
 import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanLinha;
 import com.opsfactor.community.capability.supplyplanning.service.spi.SupplyPlanHeuristicDemandRestrictionSpi;
-import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.projection.DemandaDiretaConsideradaProjection;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.projection.SupplyPlanningProjection;
 import com.opsfactor.community.platform.calendar.CalendarioSimples;
@@ -30,7 +29,6 @@ class EstoqueLivreNaEdicaoDoPlanoTest {
     @Test
     void appliesOnlyThePlannedMovementDeltaAndKeepsTheExistingCommitmentShortage() {
         var projection = mock(SupplyPlanningProjection.class);
-        var plano = mock(SupplyPlan.class);
         var local = new Location("PLANT");
         var material = new Produto("SKU");
         var unidade = new UnidadeMedida("EA");
@@ -45,8 +43,6 @@ class EstoqueLivreNaEdicaoDoPlanoTest {
         var calendario = CalendarioSimples.criaCalendarioPeriodosFuturosDeDatas(
                 TamanhoBucket.MENSAL, janeiro, janeiro.plusMonths(2).minusSeconds(1));
 
-        when(projection.getSupplyPlan()).thenReturn(plano);
-        when(plano.getOrderLineSnapshotAvailable()).thenReturn(true);
         when(projection.getCalendario()).thenReturn(calendario);
         when(projection.getLocation()).thenReturn(local);
         when(projection.getMaterialProjection()).thenReturn(materiais);

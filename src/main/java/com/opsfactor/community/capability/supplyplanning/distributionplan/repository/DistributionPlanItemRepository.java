@@ -15,6 +15,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 
@@ -306,5 +307,19 @@ public interface DistributionPlanItemRepository extends JpaRepository<Distributi
             + "SET dpl.quantidadeOrdemFirmeTrabalho = 0 "
             + "WHERE dpl.key.supplyPlan.id = :supplyPlanId")
     public void atualizaOrdensFirmesPlanoTrabalhoComPlanoIrrestrito(Long supplyPlanId);
+
+    /** Carrega as linhas de distribuição da célula selecionada em uma única consulta. */
+    @Query("select line from DistributionPlanItem line "
+            + "join fetch line.key.produto material left join fetch line.unidadeMedida "
+            + "join fetch line.key.locationOrigem join fetch line.key.locationDestino "
+            + "where line.key.supplyPlan.id = :planId and material in :materials "
+            + "and ((:inbound = true and line.key.locationDestino = :location "
+            + "and line.key.dataRecebimento between :start and :end) "
+            + "or (:inbound = false and line.key.locationOrigem = :location "
+            + "and line.key.dataExpedicao between :start and :end))")
+    List<DistributionPlanItem> findPersistedMovementsInCell(
+            @Param("planId") Long planId, @Param("location") Location location,
+            @Param("materials") Collection<Produto> materials, @Param("inbound") boolean inbound,
+            @Param("start") LocalDateTime start, @Param("end") LocalDateTime end);
 
 }

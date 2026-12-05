@@ -8,7 +8,5 @@ O backfill é exclusivamente Community. Nunca rode o `002` em banco usado pelo E
 
 Antes de abrir a aplicação, execute `005-shipment-snapshot-column-<engine>.sql` e `006-verify-shipment-snapshot.sql`. O primeiro cria somente o indicador nullable usado pela entidade de Supply Plan compartilhada. A contagem deve ser zero no corte inicial. O Community não cria nem preenche a tabela privada de movimentos de remessa.
 
-Execute também `007-order-line-snapshot-column-<engine>.sql` e `008-verify-order-line-snapshot.sql`. A contagem deve ser zero. O indicador pertence à entidade de Supply Plan compartilhada, enquanto a fotografia de detalhe por ordem permanece privada.
 
-
-Após 007/008, antes de liberar novas escritas, execute 009-historical-balance-backfill.sql e confira 010-verify-historical-balance.sql. O total antigo vira saldo sem remessa e a parcela de remessa zero por convenção; os marcadores de fotografia continuam nulos. Linhas parcialmente preenchidas ficam intactas e devem ser reconciliadas.
+Após as verificações de estoque inicial e remessas, antes de liberar novas escritas, execute 009-historical-balance-backfill.sql e confira 010-verify-historical-balance.sql. O total antigo vira saldo sem remessa e a parcela de remessa zero por convenção; o marcador de saídas de remessas continua nulo. Linhas parcialmente preenchidas ficam intactas e devem ser reconciliadas.

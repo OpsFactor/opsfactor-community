@@ -9,7 +9,7 @@ SET quantidade_saldo_sem_remessa = quantidade_ordem_firme_irrestrita,
 WHERE quantidade_ordem_firme_irrestrita IS NOT NULL
   AND quantidade_saldo_sem_remessa IS NULL AND quantidade_remessa_em_separacao IS NULL
   AND quantidade_saldo_sem_remessa_atendida_restrita IS NULL AND quantidade_remessa_em_separacao_atendida_restrita IS NULL
-  AND supply_plan_id IN (SELECT id FROM supply_plan WHERE shipment_snapshot_available IS NULL AND order_line_snapshot_available IS NULL);
+  AND supply_plan_id IN (SELECT id FROM supply_plan WHERE shipment_snapshot_available IS NULL);
 
 UPDATE demanda_direta_considerada_linha
 SET quantidade_saldo_sem_remessa = COALESCE(quantidade_carteira_original, 0) + COALESCE(quantidade_carteira_original_propagada_location_interna, 0),
@@ -19,4 +19,4 @@ SET quantidade_saldo_sem_remessa = COALESCE(quantidade_carteira_original, 0) + C
 WHERE (quantidade_carteira_original IS NOT NULL OR quantidade_carteira_original_propagada_location_interna IS NOT NULL)
   AND quantidade_saldo_sem_remessa IS NULL AND quantidade_remessa_em_separacao IS NULL
   AND quantidade_saldo_sem_remessa_atendida_restrita IS NULL AND quantidade_remessa_em_separacao_atendida_restrita IS NULL
-  AND supply_plan_id IN (SELECT id FROM supply_plan WHERE shipment_snapshot_available IS NULL AND order_line_snapshot_available IS NULL);
+  AND supply_plan_id IN (SELECT id FROM supply_plan WHERE shipment_snapshot_available IS NULL);

@@ -22,9 +22,6 @@ final class EstoqueLivreNaEdicaoDoPlano {
     record Serie(UnidadeMedida unidade, List<Periodo> periodos) {}
 
     static Map<Produto, Serie> captura(SupplyPlanningProjection projection, TipoPlano tipoPlano) {
-        if (!Boolean.TRUE.equals(projection.getSupplyPlan().getOrderLineSnapshotAvailable())) {
-            return Map.of();
-        }
         var calendario = projection.getCalendario();
         int primeiro = calendario.getPosicaoPeriodoPresente();
         Map<Produto, Serie> saldos = new LinkedHashMap<>();
