@@ -2013,6 +2013,7 @@ public class SupplyPlanService {
         List<DistributionPlanItem> distributionPlanItems = distributionPlanItemCollection.stream()
                 .filter(x -> salvaZeros ||
                         x.getQuantidadeSaldoSemRemessa() != null ||
+                        x.getQuantidadeRemessaEmTransito() > 0.0 ||
                         Math.abs(x.getQuantidadeOrdemFirmeIrrestrita()) > 0.00001 ||
                         Math.abs(x.getQuantidadeOrdemFirmeRestrita()) > 0.00001 ||
                         Math.abs(x.getQuantidadeOrdemPlanejadaTrabalho()) > 0.00001 ||
@@ -2043,6 +2044,8 @@ public class SupplyPlanService {
 
         List<DistributionPlanItem> distributionPlanItemsZerados = distributionPlanItemCollection.stream()
                 .filter(x ->
+                        x.getQuantidadeSaldoSemRemessa() == null &&
+                        x.getQuantidadeRemessaEmTransito() == 0.0 &&
                         Math.abs(x.getQuantidadeOrdemFirmeIrrestrita()) <= 0.00001 &&
                         Math.abs(x.getQuantidadeOrdemFirmeRestrita()) <= 0.00001 &&
                         Math.abs(x.getQuantidadeOrdemPlanejadaTrabalho()) <= 0.00001 &&

@@ -1981,8 +1981,8 @@ public class SupplyPlanFacade {
                     throw new RequiresEnterpriseVersionException("Supply Planning stock and shipments key figures");
             case ESTOQUE_BLOQUEADO, ESTOQUE_BLOQUEADO_INICIAL, LIBERACAO_ESTOQUE_BLOQUEADO ->
                     throw new RequiresEnterpriseVersionException("Supply Planning blocked stock and release key figures");
-            case INBOUND_ESTOQUE_EM_TRANSITO ->
-                    throw new RequiresEnterpriseVersionException("Supply Planning in-transit inventory key figure");
+            case INBOUND_ESTOQUE_EM_TRANSITO, INBOUND_REMESSAS_EM_SEPARACAO ->
+                    throw new RequiresEnterpriseVersionException("Supply Planning inbound shipment key figures");
             case WRITEOFF ->
                     throw new RequiresEnterpriseVersionException("Supply Planning batch aging/writeoff key figure");
         }

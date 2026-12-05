@@ -411,6 +411,7 @@ public class KeyFigureProjectionFactory {
                     case ESTOQUE_BLOQUEADO:
                     case LIBERACAO_ESTOQUE_BLOQUEADO:
                     case INBOUND_ESTOQUE_EM_TRANSITO:
+                    case INBOUND_REMESSAS_EM_SEPARACAO:
                         materializaKeyFigureSupplyPlanningForaDoCatalogoCommunity(
                                 keyFigureProjection,
                                 keyFigure,
@@ -729,6 +730,7 @@ public class KeyFigureProjectionFactory {
                     PRODUCAO_FIRME,
                     INBOUND_FIRME,
                     INBOUND_ESTOQUE_EM_TRANSITO,
+                    INBOUND_REMESSAS_EM_SEPARACAO,
                     ESTOQUE_BLOQUEADO,
                     LIBERACAO_ESTOQUE_BLOQUEADO,
                     OUTBOUND_PLANEJADO,

@@ -352,6 +352,9 @@ class KeyFigureProjectionFactoryCommunityContractTest {
         assertRequiresEnterpriseVersionException(
                 keyFigureProjectionFactory,
                 new KeyFigureStandard(KeyFigureStandardEnum.INBOUND_ESTOQUE_EM_TRANSITO));
+        assertRequiresEnterpriseVersionException(
+                keyFigureProjectionFactory,
+                new KeyFigureStandard(KeyFigureStandardEnum.INBOUND_REMESSAS_EM_SEPARACAO));
 
     }
 

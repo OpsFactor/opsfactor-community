@@ -137,8 +137,19 @@ public class DistributionPlanItem {
     /** Open orders split by whether the quantity has entered picking. Null identifies historical plans. */
     private Double quantidadeSaldoSemRemessa;
     private Double quantidadeRemessaEmSeparacao;
+
+    /** Recebimento já debitado da origem, fora do volume das ordens firmes. */
+    private Double quantidadeRemessaEmTransito;
     private Double quantidadeSaldoSemRemessaAtendidaRestrita;
     private Double quantidadeRemessaEmSeparacaoAtendidaRestrita;
+
+    /** Reads the already dispatched receipt in the unit of this distribution line. */
+    public double getQuantidadeRemessaEmTransito() {
+
+        return getQuantidadeDistribuicaoNaoNegativaOuZero(
+                quantidadeRemessaEmTransito, "in-transit shipment receipt");
+
+    }
 
     /** Attributes available units to picked shipments first in a heuristic result. */
     public void registraAtendimentoHeuristico(double quantidadeAtendida) {

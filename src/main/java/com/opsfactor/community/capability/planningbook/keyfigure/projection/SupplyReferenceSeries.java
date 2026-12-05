@@ -46,11 +46,12 @@ final class SupplyReferenceSeries {
         for (KeyFigureInterface source : reference.getKeyFiguresApresentadosEOrdenados()) {
             KeyFigureStandard standard = (KeyFigureStandard) source;
             Alignment alignment = switch (standard.getKeyFigureStandardEnum()) {
-                case ESTOQUE, ESTOQUE_FISICO_PROJETADO, ESTOQUE_SEGURANCA, INBOUND_ESTOQUE_EM_TRANSITO,
-                        ESTOQUE_BLOQUEADO, ESTOQUE_COMPROMETIDO_REMESSAS -> snapshots;
+                case ESTOQUE, ESTOQUE_FISICO_PROJETADO, ESTOQUE_SEGURANCA, ESTOQUE_BLOQUEADO,
+                        ESTOQUE_COMPROMETIDO_REMESSAS -> snapshots;
                 case ESTOQUE_FISICO_INICIAL, ESTOQUE_LIVRE_INICIAL, ESTOQUE_BLOQUEADO_INICIAL -> initialOnly;
                 case OUTBOUND_FIRME, OUTBOUND_REMESSAS_PROJETADAS, SAIDA_ESTOQUE_EMPENHADO,
-                        LIBERACAO_ESTOQUE_BLOQUEADO -> shipmentFlows;
+                        LIBERACAO_ESTOQUE_BLOQUEADO, INBOUND_ESTOQUE_EM_TRANSITO,
+                        INBOUND_REMESSAS_EM_SEPARACAO -> shipmentFlows;
                 case ESTOQUE_DIAS -> coverageAlignment;
                 default -> flows;
             };

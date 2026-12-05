@@ -1023,12 +1023,29 @@ public class SupplyPlanningProjection {
      */
     public double getQuantidadeEstoqueTransito(int posicaoPeriodo, Produto material, UnidadeMedida unidadeMedidaTarget) {
         
-        Optional<InventoryPlanLinha> inventoryPlanLinhaOptional = getInventoryPlanLinha(posicaoPeriodo, material);
+        double transitoDistribuicao = getQuantidadeRemessaEmTransitoInbound(posicaoPeriodo, material, unidadeMedidaTarget);
+        if (transitoDistribuicao > 0.0) {
+            return transitoDistribuicao;
+        }
 
-        // se não houver um InventoryPlanLinha retorna 0
-        return inventoryPlanLinhaOptional
+        // Planos históricos armazenam apenas o total da entrada, sem origem recuperável.
+        return getInventoryPlanLinha(posicaoPeriodo, material).stream()
+                .mapToDouble(linha -> linha.getQuantidadeEstoqueTransitoInboundNaUnidadeTarget(
+                        unidadeMedidaTarget, conversaoUnidadeMedidaProjection))
+                .sum();
+
+    }
+
+    /** Soma os recebimentos em trânsito pelas linhas de distribuição da localização de destino. */
+    public double getQuantidadeRemessaEmTransitoInbound(
+            int posicaoPeriodo, Produto material, UnidadeMedida unidadeMedidaTarget) {
+
+        return getDistributionPlanInboundQueue(ReferenciaPeriodo.DISPONIBILIZACAO_MATERIAL, posicaoPeriodo, material)
                 .stream()
-                .mapToDouble(inventoryPlanLinha -> inventoryPlanLinha.getQuantidadeEstoqueTransitoInboundNaUnidadeTarget(unidadeMedidaTarget, conversaoUnidadeMedidaProjection))
+                .filter(linha -> linha.getQuantidadeRemessaEmTransito() > 0.0)
+                .mapToDouble(linha -> linha.getQuantidadeRemessaEmTransito()
+                        * conversaoUnidadeMedidaProjection.getConversaoParaUnidadeDestino(material,
+                                linha.getUnidadeMedida(cadastroEParametrosProjection.getParametrosGlobais()), unidadeMedidaTarget))
                 .sum();
 
     }
@@ -1048,9 +1065,17 @@ public class SupplyPlanningProjection {
 
     public double getQuantidadeEstoqueTransito(Produto material, UnidadeMedida unidadeMedidaTarget) {
         
-        return getInventoryPlanLinhas(material)
-                .stream()
-                .mapToDouble(inventoryPlanLinha -> inventoryPlanLinha.getQuantidadeEstoqueTransitoInboundNaUnidadeTarget(unidadeMedidaTarget, conversaoUnidadeMedidaProjection))
+        // Reúne os períodos da distribuição e os períodos de planos anteriores à migração.
+        Set<Integer> periodos = getDistributionPlanInboundQueue(material).stream()
+                .filter(linha -> linha.getQuantidadeRemessaEmTransito() > 0.0)
+                .map(linha -> calendario.getPosicaoPeriodo(linha.getDataRecebimento()))
+                .collect(Collectors.toSet());
+        getInventoryPlanLinhas(material).stream()
+                .filter(linha -> linha.getQuantidadeEstoqueTransitoInbound() > 0.0)
+                .map(linha -> calendario.getPosicaoPeriodo(linha.getDataReferencia()))
+                .forEach(periodos::add);
+        return periodos.stream()
+                .mapToDouble(periodo -> getQuantidadeEstoqueTransito(periodo, material, unidadeMedidaTarget))
                 .sum();
                 
     }
@@ -1425,7 +1450,17 @@ public class SupplyPlanningProjection {
             FirmePlanejado firmePlanejado,
             Constantes.TipoPlano tipoPlano) {
 
-        DistributionPlanItem distributionPlanItemInbound;
+        DistributionPlanItem linha = getOrAddDistributionPlanInbound(
+                posicaoPeriodoExpedicao, posicaoPeriodoRecebimento, material, locationOrigem);
+        linha.setQuantidadeEmUnidadeMedida(valor, unidadeMedidaValor, firmePlanejado, tipoPlano, getConversaoUnidadeMedidaProjection());
+        return linha;
+
+    }
+
+    /** Resolve a linha do movimento de recebimento sem alterar os volumes já registrados. */
+    public DistributionPlanItem getOrAddDistributionPlanInbound(
+            int posicaoPeriodoExpedicao, int posicaoPeriodoRecebimento, Produto material, Location locationOrigem) {
+
         Optional<DistributionPlanItem> optionalDistributionPlanItem = getDistributionPlanInboundQueue(
                         ReferenciaPeriodo.DISPONIBILIZACAO_MATERIAL,
                         posicaoPeriodoRecebimento,
@@ -1435,7 +1470,7 @@ public class SupplyPlanningProjection {
                         .equals(locationOrigem) && calendario.getPosicaoPeriodo(x.getDataExpedicao())
                         .equals(posicaoPeriodoExpedicao))
                 .findAny();
-        distributionPlanItemInbound = optionalDistributionPlanItem.orElseGet(() -> {
+        return optionalDistributionPlanItem.orElseGet(() -> {
 
             DistributionPlanItem novaDistributionPlanItemInbound = new DistributionPlanItem(new DistributionPlanItemKey(
                     supplyPlan,
@@ -1450,9 +1485,6 @@ public class SupplyPlanningProjection {
             return novaDistributionPlanItemInbound;
 
         });
-
-        distributionPlanItemInbound.setQuantidadeEmUnidadeMedida(valor, unidadeMedidaValor, firmePlanejado, tipoPlano, getConversaoUnidadeMedidaProjection());
-        return distributionPlanItemInbound;
 
     }
 

@@ -59,6 +59,7 @@ public enum KeyFigureStandardEnum {
     @JsonProperty("Planned Production") PRODUCAO_PLANEJADA,
     @JsonProperty("Inbound Orders") INBOUND_FIRME,
     @JsonProperty("In Transit Inbound") INBOUND_ESTOQUE_EM_TRANSITO,
+    @JsonProperty("Shipments in Picking to Receive") INBOUND_REMESSAS_EM_SEPARACAO,
     @JsonProperty("Initial Physical Stock") ESTOQUE_FISICO_INICIAL,
     @JsonProperty("Initial Free Stock") ESTOQUE_LIVRE_INICIAL,
     @JsonProperty("Initial Blocked Stock") ESTOQUE_BLOQUEADO_INICIAL,
@@ -116,7 +117,7 @@ public enum KeyFigureStandardEnum {
             case WRITEOFF : return TipoPlanoKeyFigure.SUPPLY_PLAN;
             case INBOUND_PLANEJADO : return TipoPlanoKeyFigure.SUPPLY_PLAN;
             case INBOUND_FIRME : return TipoPlanoKeyFigure.SUPPLY_PLAN;
-            case INBOUND_ESTOQUE_EM_TRANSITO : return TipoPlanoKeyFigure.SUPPLY_PLAN;
+            case INBOUND_ESTOQUE_EM_TRANSITO, INBOUND_REMESSAS_EM_SEPARACAO : return TipoPlanoKeyFigure.SUPPLY_PLAN;
             case ESTOQUE_FISICO_INICIAL : return TipoPlanoKeyFigure.SUPPLY_PLAN;
             case ESTOQUE_LIVRE_INICIAL : return TipoPlanoKeyFigure.SUPPLY_PLAN;
             case ESTOQUE_BLOQUEADO_INICIAL : return TipoPlanoKeyFigure.SUPPLY_PLAN;
@@ -170,7 +171,7 @@ public enum KeyFigureStandardEnum {
             case WRITEOFF : return EditMode.NOEDIT; // SNP
             case INBOUND_PLANEJADO : return EditMode.DETAIL_OR_CELL_EDIT; // SNP
             case INBOUND_FIRME : return EditMode.NOEDIT; // SNP
-            case INBOUND_ESTOQUE_EM_TRANSITO : return EditMode.NOEDIT; // SNP Enterprise; bloqueado antes da UI/API Community
+            case INBOUND_ESTOQUE_EM_TRANSITO, INBOUND_REMESSAS_EM_SEPARACAO : return EditMode.NOEDIT; // SNP Enterprise
             case ESTOQUE_FISICO_INICIAL : return EditMode.NOEDIT;
             case ESTOQUE_LIVRE_INICIAL : return EditMode.NOEDIT;
             case ESTOQUE_BLOQUEADO_INICIAL : return EditMode.NOEDIT;
