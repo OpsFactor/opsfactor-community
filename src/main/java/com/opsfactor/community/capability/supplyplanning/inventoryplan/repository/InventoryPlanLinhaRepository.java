@@ -51,6 +51,10 @@ public interface InventoryPlanLinhaRepository extends JpaRepository<InventoryPla
     List<InventoryPlanLinha> findByInventoryPlanLinhaCompositeKeySupplyPlanIdAndInventoryPlanLinhaCompositeKeyLocationInAndInventoryPlanLinhaCompositeKeyProdutoIn(
             Long supplyPlanId , Collection<Location> locations, Collection<Produto> produtos);
 
+    /** Detecta estoque de remessas empenhado em um plano sem carregar suas linhas. */
+    boolean existsByInventoryPlanLinhaCompositeKeySupplyPlanIdAndQuantidadeEstoqueEmpenhadoGreaterThan(
+            Long supplyPlanId, Double quantidade);
+
     @Query("SELECT ipl FROM InventoryPlanLinha ipl "
             + "LEFT JOIN FETCH ipl.inventoryPlanLinhaCompositeKey.supplyPlan sp "
             + "LEFT JOIN FETCH ipl.inventoryPlanLinhaCompositeKey.location loc "

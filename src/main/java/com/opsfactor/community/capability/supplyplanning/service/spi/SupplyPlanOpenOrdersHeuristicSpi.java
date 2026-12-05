@@ -48,12 +48,14 @@ public interface SupplyPlanOpenOrdersHeuristicSpi {
         return () -> {};
     }
 
-    /** Prepara a republicação das remessas a partir das entradas do plano que será recalculado. */
-    default Runnable preparaRepublicacaoDeRemessasNoRecalculo(
-            SupplyPlan supplyPlan, SupplyNetworkProjection supplyNetworkProjection,
-            MaterialProjection materialProjection, LocationProjection locationProjection,
-            boolean demandaRegenerada) {
-        return () -> {};
+    /** Verifica se os resultados comerciais de um plano permitem reexecução heurística. */
+    default void validaReexecucaoHeuristica(SupplyPlan supplyPlan) {
+
+    }
+
+    /** Retira a disponibilidade de saídas físicas sem dados atuais no resultado recalculado. */
+    default void invalidaProvenienciaRemessasDepoisDoRecalculo(SupplyPlan supplyPlan) {
+
     }
 
     /**

@@ -2976,6 +2976,25 @@ public class SupplyPlanServiceCommunityContractTest {
     }
 
     @Test
+    void validatesShipmentCommitmentsBeforeResettingAnySavedOutput() throws Exception {
+
+        SupplyPlanService service = new SupplyPlanService();
+        TestJdbcTemplate jdbcTemplate = new TestJdbcTemplate();
+        SupplyPlan plan = new SupplyPlan();
+        plan.setId(51L);
+        SupplyPlanOpenOrdersHeuristicSpi openOrders = Mockito.mock(SupplyPlanOpenOrdersHeuristicSpi.class);
+        IllegalStateException protectedPlan = new IllegalStateException("Keep the saved shipment plan");
+        Mockito.doThrow(protectedPlan).when(openOrders).validaReexecucaoHeuristica(plan);
+        setField(service, "jdbcTemplate", jdbcTemplate);
+        setField(service, "supplyPlanOpenOrdersHeuristicSpi", openOrders);
+
+        Assertions.assertSame(protectedPlan, Assertions.assertThrows(IllegalStateException.class,
+                () -> service.reiniciaArtefatosSupplyPlanExistente(plan, true)));
+        Assertions.assertTrue(jdbcTemplate.supplyPlanIdsAtualizados.isEmpty());
+
+    }
+
+    @Test
     public void reiniciaArtefatosSupplyPlanExistenteShouldRejectMissingSupplyPlan() {
 
         SupplyPlanService supplyPlanService = new SupplyPlanService();

@@ -961,17 +961,14 @@ public class SupplyPlanService {
             switch (perfilExecucaoSupplyPlan.getModoExecucao()) {
                 case HEURISTICO:
                     log.info("Gerando Supply Plan Heurístico");
-                    if (!novoSupplyPlan && supplyPlanOpenOrdersHeuristicSpi != null) {
-                        publicaRemessasDoHeuristico = supplyPlanOpenOrdersHeuristicSpi
-                                .preparaRepublicacaoDeRemessasNoRecalculo(supplyPlan, supplyNetworkProjection,
-                                        materialProjection, locationProjection, demandaDiretaConsideradaGerada);
-                    }
                     heuristicoService.executaSupplyPlanHeuristico(
                             supplyPlan, perfilExecucaoSupplyPlan, supplyNetworkProjection, biProjectionCapacidadeProdutiva,
                             politicaEstoquesProjection,
                             materialProjection, locationProjection);
                     if (publicaRemessasDoHeuristico != null) {
                         publicaRemessasDoHeuristico.run();
+                    } else if (!novoSupplyPlan && supplyPlanOpenOrdersHeuristicSpi != null) {
+                        supplyPlanOpenOrdersHeuristicSpi.invalidaProvenienciaRemessasDepoisDoRecalculo(supplyPlan);
                     }
                     break;
                 case OTIMIZADOR:
@@ -1695,6 +1692,10 @@ public class SupplyPlanService {
 
         if (supplyPlan == null) {
             throw new IllegalArgumentException("Supply Plan is required.");
+        }
+
+        if (supplyPlanOpenOrdersHeuristicSpi != null) {
+            supplyPlanOpenOrdersHeuristicSpi.validaReexecucaoHeuristica(supplyPlan);
         }
 
         Long supplyPlanId = supplyPlan.getId();
