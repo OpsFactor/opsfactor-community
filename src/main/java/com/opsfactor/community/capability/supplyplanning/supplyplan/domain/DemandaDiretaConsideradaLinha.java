@@ -134,6 +134,14 @@ public class DemandaDiretaConsideradaLinha {
     private Double quantidadeSaldoSemRemessaAtendidaRestrita;
     private Double quantidadeRemessaEmSeparacaoAtendidaRestrita;
 
+    /** Volumes de remessas no período da saída física ou projetada, fora das medidas do motor. */
+    private Double quantidadeRemessaSaidaSolicitada;
+    private Double quantidadeRemessaSaidaAtendida;
+
+    /** Saldo atendido de venda local que ainda não entrou em uma remessa. */
+    private Double quantidadeSaldoLocalSemRemessaAtendido;
+
+
     /** Attributes available units to picked shipments first in a heuristic result. */
     public void registraAtendimentoHeuristico(double quantidadeAtendida) {
 

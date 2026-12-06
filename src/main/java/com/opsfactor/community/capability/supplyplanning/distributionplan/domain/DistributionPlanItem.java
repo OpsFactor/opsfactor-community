@@ -143,6 +143,11 @@ public class DistributionPlanItem {
     private Double quantidadeSaldoSemRemessaAtendidaRestrita;
     private Double quantidadeRemessaEmSeparacaoAtendidaRestrita;
 
+    /** Volumes de remessas no período da saída física ou projetada, fora das medidas do motor. */
+    private Double quantidadeRemessaSaidaSolicitada;
+    private Double quantidadeRemessaSaidaAtendida;
+
+
     /** Reads the already dispatched receipt in the unit of this distribution line. */
     public double getQuantidadeRemessaEmTransito() {
 

@@ -1,11 +1,13 @@
 package com.opsfactor.community.capability.supplyplanning.supplyplan.repository;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.DemandaDiretaConsideradaLinha;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -89,5 +91,29 @@ public interface DemandaDiretaConsideradaLinhaRepository extends JpaRepository<D
             "LEFT JOIN FETCH dpril.unidadeMedida um " +
             "WHERE dpril.demandaDiretaConsideradaLinhaCompositeKey.supplyPlan.id IN :supplyPlanIds")
     public Collection<DemandaDiretaConsideradaLinha> customFindAllBySupplyPlanSet(Set<Long> supplyPlanIds);
+
+    /** Consulta em lote as vendas locais na célula ou no intervalo de períodos selecionado. */
+    @Query("select linha from DemandaDiretaConsideradaLinha linha "
+            + "join fetch linha.demandaDiretaConsideradaLinhaCompositeKey.material material "
+            + "join fetch linha.demandaDiretaConsideradaLinhaCompositeKey.location loc "
+            + "left join fetch linha.unidadeMedida "
+            + "where linha.demandaDiretaConsideradaLinhaCompositeKey.supplyPlan.id = :planId "
+            + "and loc = :location and material in :materials "
+            + "and linha.demandaDiretaConsideradaLinhaCompositeKey.dataReferencia between :inicio and :fim "
+            + "and (linha.quantidadeRemessaSaidaSolicitada > 0 or linha.quantidadeSaldoLocalSemRemessaAtendido > 0)")
+    Collection<DemandaDiretaConsideradaLinha> findLocalOutboundInPeriods(
+            @Param("planId") Long planId, @Param("location") Location location,
+            @Param("materials") Collection<Produto> materials,
+            @Param("inicio") LocalDateTime inicio, @Param("fim") LocalDateTime fim);
+
+    /** Limpa somente o saldo comercial já derivado quando o plano perde sua origem física atual. */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("update DemandaDiretaConsideradaLinha linha set linha.quantidadeSaldoLocalSemRemessaAtendido = null "
+            + "where linha.demandaDiretaConsideradaLinhaCompositeKey.supplyPlan.id = :planId "
+            + "and linha.quantidadeSaldoLocalSemRemessaAtendido is not null")
+    void limpaSaldoLocalSemRemessaAtendido(@Param("planId") Long planId);
+
+    boolean existsByDemandaDiretaConsideradaLinhaCompositeKeySupplyPlanIdAndQuantidadeRemessaSaidaSolicitadaGreaterThan(
+            Long supplyPlanId, double quantidade);
 
 }

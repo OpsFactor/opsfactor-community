@@ -195,6 +195,8 @@ public interface DistributionPlanItemRepository extends JpaRepository<Distributi
 
     Boolean existsByKeySupplyPlanId(Long supplyPlanId);
 
+    boolean existsByKeySupplyPlanIdAndQuantidadeRemessaEmSeparacaoGreaterThan(Long supplyPlanId, double quantidade);
+
     /**
      * Remove linhas de distribuicao do Supply Plan para as locations de origem informadas.
      */
