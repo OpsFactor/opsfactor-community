@@ -230,8 +230,8 @@ public class CommunityInventoryOverviewService {
 
     /**
      * Preserva o máximo efetivo salvo na rodada quando disponível. As linhas sem
-     * máximo salvo usam apenas um limite explícito em quantidade. O último
-     * bucket de um plano pode não ter máximo em dias materializado.
+     * máximo salvo recompõem o limite em quantidade a partir da política vigente
+     * e dos fluxos gravados na rodada. O fechamento final pode ficar sem teto em dias.
      */
     private Double getMaximumStock(
             SupplyPlanningProjection projection,
@@ -246,7 +246,8 @@ public class CommunityInventoryOverviewService {
         if (location.getTipoLocation() != TipoLocation.INTERNA) {
             return null;
         }
-        double savedMaximum = inventoryLine.getQuantidadeEstoqueMaximo(planType);
+        double savedMaximum = planType == CONSTRAINED
+                ? inventoryLine.getQuantidadeEstoqueMaximoRestrito() : inventoryLine.getQuantidadeEstoqueMaximoIrrestrito();
         if (savedMaximum > 0) {
             return savedMaximum * conversion;
         }
@@ -258,16 +259,17 @@ public class CommunityInventoryOverviewService {
             return 0.0;
         }
 
-        return getFixedMaximumFromPolicy(projection, material, location, period, targetUnit, policy);
+        return getMaximumFromPolicy(projection, material, location, period, planType, targetUnit, policy);
 
     }
 
-    /** Resolve um limite fixo pela mesma regra de target usada no Supply Plan. */
-    private Double getFixedMaximumFromPolicy(
+    /** Usa a mesma cobertura do Supply Plan para converter a política em dias em quantidade. */
+    private Double getMaximumFromPolicy(
             SupplyPlanningProjection projection,
             Produto material,
             Location location,
             int period,
+            Constantes.TipoPlano planType,
             UnidadeMedida targetUnit,
             PoliticaEstoquesProjection policy) {
 
@@ -283,12 +285,17 @@ public class CommunityInventoryOverviewService {
         if (limit == 0) {
             return 0.0;
         }
-        return switch (policy.getSNPModeloCalculoSafetyStock(period, material, location)) {
-            case QUANTITY -> limit * projection.getConversaoUnidadeMedidaProjection().getConversaoParaUnidadeDestino(
-                    material, projection.getCadastroEParametrosProjection().getSNPUnidadeMedidaPadrao(material, location),
-                    targetUnit);
-            case DAYS -> null;
-        };
+        UnidadeMedida planningUnit = projection.getCadastroEParametrosProjection()
+                .getSNPUnidadeMedidaPadrao(material, location);
+        if (policy.getSNPModeloCalculoSafetyStock(period, material, location) == Constantes.SNPCalculoSafetyStock.DAYS) {
+            if (period >= projection.getCalendario().getPosicaoPeriodoFinalFuturo()) {
+                return null;
+            }
+            limit = SupplyPlanning.getQuantidadeRelativaACoberturaEstoqueEmDias(
+                    period, limit, location, material, planType, planningUnit, projection);
+        }
+        return limit * projection.getConversaoUnidadeMedidaProjection()
+                .getConversaoParaUnidadeDestino(material, planningUnit, targetUnit);
 
     }
 
