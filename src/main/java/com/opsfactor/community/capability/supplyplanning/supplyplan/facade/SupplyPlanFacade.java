@@ -1877,7 +1877,13 @@ public class SupplyPlanFacade {
         detalhe.materialId = selecao.getMaterialId();
 
         int periodo = calendario.getPosicaoPeriodo(selecao.period);
-        if (periodo < calendario.getPosicaoPeriodoPresente() || periodo > calendario.getPosicaoPeriodoFinalFuturo()) {
+        // As séries de saída têm um zero explícito na abertura e permitem consultar seu detalhe vazio.
+        int primeiroPeriodo = calendario.getPosicaoPeriodoPresente();
+        int menorPeriodo = switch (keyFigure) {
+            case OUTBOUND_REMESSAS_PROJETADAS, OUTBOUND_FIRME -> primeiroPeriodo - 1;
+            default -> primeiroPeriodo;
+        };
+        if (periodo < menorPeriodo || periodo > calendario.getPosicaoPeriodoFinalFuturo()) {
             detalhe.unavailabilityReason = "SUPPLY_PLAN_DETAILS_OUTSIDE_PERIOD";
             return detalhe;
         }

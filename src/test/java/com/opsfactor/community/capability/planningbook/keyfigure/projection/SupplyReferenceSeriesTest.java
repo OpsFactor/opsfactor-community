@@ -93,7 +93,7 @@ class SupplyReferenceSeriesTest {
         LocalDateTime inicio = LocalDateTime.of(2026, 6, 1, 0, 0);
         LocalDateTime fimDia = inicio.plusDays(1).minusSeconds(1);
         LocalDateTime fimSemana = inicio.plusWeeks(1).minusSeconds(1);
-        Calendario diario = CalendarioSimples.criaCalendarioPeriodosFuturosDeDatas(TamanhoBucket.DIARIO, inicio, fimSemana);
+        Calendario diario = CalendarioSimples.criaCalendarioDeDatas(TamanhoBucket.DIARIO, inicio.minusDays(1), inicio, fimSemana);
         Calendario semanal = CalendarioSimples.criaCalendarioPeriodosFuturosDeDatas(TamanhoBucket.SEMANAL, inicio, fimSemana);
         KeyFigureStandard saida = new KeyFigureStandard(KeyFigureStandardEnum.OUTBOUND_REMESSAS_PROJETADAS);
         Location location = new Location("LOC");
@@ -111,7 +111,9 @@ class SupplyReferenceSeriesTest {
 
         SupplyReferenceSeries.append(gradeDiaria, fonteSemanal);
 
-        assertTrue(((SupplyReferenceKeyFigure) figurasDiarias.getFirst()).unavailablePeriods().containsKey(fimDia));
+        var remessaReferencia = (SupplyReferenceKeyFigure) figurasDiarias.getFirst();
+        assertTrue(remessaReferencia.unavailablePeriods().containsKey(fimDia));
+        assertFalse(remessaReferencia.unavailablePeriods().containsKey(inicio.minusSeconds(1)));
         verify(gradeDiaria).getCalendario();
         verify(gradeDiaria).getKeyFiguresApresentadosEOrdenados();
         verifyNoMoreInteractions(gradeDiaria);

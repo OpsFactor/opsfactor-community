@@ -2,6 +2,7 @@ package com.opsfactor.community.capability.planningbook.keyfigure.projection;
 
 import com.opsfactor.community.capability.planningbook.keyfigure.domain.KeyFigureInterface;
 import com.opsfactor.community.capability.planningbook.keyfigure.domain.KeyFigureStandard;
+import com.opsfactor.community.capability.planningbook.keyfigure.domain.KeyFigureStandardEnum;
 import com.opsfactor.community.capability.planningbook.keyfigure.domain.SupplyReferenceKeyFigure;
 import com.opsfactor.community.capability.planningbook.keyfigure.domain.dfudata.DFUDataKeyFigureAbstract;
 import com.opsfactor.community.capability.planningbook.keyfigure.domain.dfudata.DFUDataKeyFigurePadrao;
@@ -42,10 +43,14 @@ final class SupplyReferenceSeries {
         Alignment snapshots = alignSnapshots(mainCalendar, referenceCalendar);
         Alignment initialOnly = alignOpeningSnapshots(mainCalendar, referenceCalendar, true);
         Alignment coverageAlignment = alignCoverage(mainCalendar, referenceCalendar);
+        LocalDateTime commonOpening = mainCalendar.getDataHorarioInicialPresente().equals(referenceCalendar.getDataHorarioInicialPresente())
+                ? mainCalendar.getDataHorarioInicialPresente().minusSeconds(1)
+                : null;
 
         for (KeyFigureInterface source : reference.getKeyFiguresApresentadosEOrdenados()) {
             KeyFigureStandard standard = (KeyFigureStandard) source;
-            Alignment alignment = switch (standard.getKeyFigureStandardEnum()) {
+            KeyFigureStandardEnum type = standard.getKeyFigureStandardEnum();
+            Alignment alignment = switch (type) {
                 case ESTOQUE, ESTOQUE_FISICO_PROJETADO, ESTOQUE_SEGURANCA, ESTOQUE_BLOQUEADO,
                         ESTOQUE_COMPROMETIDO_REMESSAS -> snapshots;
                 case ESTOQUE_FISICO_INICIAL, ESTOQUE_LIVRE_INICIAL, ESTOQUE_BLOQUEADO_INICIAL -> initialOnly;
@@ -55,7 +60,14 @@ final class SupplyReferenceSeries {
                 case ESTOQUE_DIAS -> coverageAlignment;
                 default -> flows;
             };
-            SupplyReferenceKeyFigure series = new SupplyReferenceKeyFigure(source, alignment.unavailablePeriods());
+            Map<LocalDateTime, String> unavailable = alignment.unavailablePeriods();
+            // Aberturas distintas continuam exigindo cobertura comprovada do plano de referência.
+            if (commonOpening != null && (type == KeyFigureStandardEnum.OUTBOUND_FIRME
+                    || type == KeyFigureStandardEnum.OUTBOUND_REMESSAS_PROJETADAS)) {
+                unavailable = new HashMap<>(unavailable);
+                unavailable.remove(commonOpening);
+            }
+            SupplyReferenceKeyFigure series = new SupplyReferenceKeyFigure(source, Map.copyOf(unavailable));
             main.getKeyFiguresApresentadosEOrdenados().add(series);
             for (DFUDataKeyFigureAbstract sourceValue : reference.getDadosKeyFigure(source)) {
                 LocalDateTime sourceEnd = referenceCalendar.getUltimaDataHorarioPeriodo(sourceValue.getData());
