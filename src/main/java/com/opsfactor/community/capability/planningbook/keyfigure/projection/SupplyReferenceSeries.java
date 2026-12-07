@@ -83,8 +83,14 @@ final class SupplyReferenceSeries {
 
         Map<LocalDateTime, List<DestinationShare>> shares = new HashMap<>();
         Map<LocalDateTime, String> unavailable = new HashMap<>();
-        int present = main.getPosicaoPeriodoPresente();
-        boolean sameOpening = main.getDataHorarioInicialPresente().equals(reference.getDataHorarioInicialPresente());
+        int mainOpeningPosition = main.getPosicaoPeriodoPresente() - 1;
+        Integer referenceOpeningPosition = reference.getPosicaoPeriodoFinalPassado();
+        PeriodoCalendario referenceOpening = referenceOpeningPosition == null ? null
+                : reference.getPeriodo(referenceOpeningPosition);
+        LocalDateTime referenceOpeningEnd = referenceOpening == null
+                ? reference.getDataHorarioInicialPresente().minusSeconds(1) : referenceOpening.dataHorarioFinal();
+        LocalDateTime referenceOpeningStart = referenceOpening == null
+                ? referenceOpeningEnd : referenceOpening.dataHorarioInicial();
         List<PeriodoCalendario> sourcePeriods = reference.getPeriodos().stream()
                 .filter(period -> period.posicaoPeriodo() >= reference.getPosicaoPeriodoPresente())
                 .toList();
@@ -92,11 +98,15 @@ final class SupplyReferenceSeries {
 
         for (PeriodoCalendario target : main.getPeriodos()) {
             LocalDateTime targetEnd = target.dataHorarioFinal();
-            if (target.posicaoPeriodo() < present) {
-                // Na abertura comum, os fluxos ainda não começaram e a grade preenche zero.
-                if (!sameOpening || target.posicaoPeriodo() != present - 1) {
-                    unavailable.put(targetEnd, "Reference plan flows are unavailable before the planning horizon.");
-                }
+            if (target.posicaoPeriodo() < mainOpeningPosition) {
+                unavailable.put(targetEnd, "Reference plan flows are unavailable before the planning horizon.");
+                continue;
+            }
+            // A abertura da referência tem zero fluxo. A coluna exige o mesmo fechamento,
+            // sem incluir datas anteriores ao P−1, exceto quando ambos são posições de abertura.
+            if (targetEnd.equals(referenceOpeningEnd)
+                    && (target.posicaoPeriodo() == mainOpeningPosition
+                        || !target.dataHorarioInicial().isBefore(referenceOpeningStart))) {
                 continue;
             }
             while (firstCandidate < sourcePeriods.size()

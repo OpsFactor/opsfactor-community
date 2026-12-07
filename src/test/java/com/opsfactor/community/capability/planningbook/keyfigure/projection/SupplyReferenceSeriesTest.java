@@ -81,6 +81,81 @@ class SupplyReferenceSeriesTest {
     }
 
     @Test
+    void displaysTheLaterReferenceOpeningInTheMatchingMonth() {
+        var mayStart = LocalDateTime.of(2026, 5, 1, 0, 0);
+        var julyStart = mayStart.plusMonths(2);
+        var mayClose = mayStart.plusMonths(1).minusSeconds(1);
+        var juneClose = julyStart.minusSeconds(1);
+        var julyClose = julyStart.plusMonths(1).minusSeconds(1);
+        var firstCalendar = CalendarioSimples.criaCalendarioDeDatas(
+                TamanhoBucket.MENSAL, mayStart.minusSeconds(1), mayStart, julyClose);
+        var secondCalendar = CalendarioSimples.criaCalendarioDeDatas(
+                TamanhoBucket.MENSAL, juneClose, julyStart, julyClose);
+        var demand = new KeyFigureStandardSupplyPlanning(KeyFigureStandardEnum.DEMANDA_TOTAL, TipoPlano.PLANO_TRABALHO);
+        var stock = new KeyFigureStandardSupplyPlanning(KeyFigureStandardEnum.ESTOQUE, TipoPlano.PLANO_TRABALHO);
+        var location = new Location("LOC");
+        var material = new Produto("SKU");
+        var reference = mock(KeyFigureProjection.class);
+        when(reference.getCalendario()).thenReturn(secondCalendar);
+        when(reference.getKeyFiguresApresentadosEOrdenados()).thenReturn(List.of(demand, stock));
+        when(reference.getDadosKeyFigure(demand)).thenReturn(List.of(DFUDataKeyFigurePadrao.builder()
+                .location(location).produto(material).data(julyClose).keyFigure(demand).valor(120.0).build()));
+        when(reference.getDadosKeyFigure(stock)).thenReturn(List.of(DFUDataKeyFigurePadrao.builder()
+                .location(location).produto(material).data(juneClose).keyFigure(stock).valor(75.0).build()));
+
+        var main = mock(KeyFigureProjection.class);
+        var figures = new ArrayList<KeyFigureInterface>();
+        when(main.getCalendario()).thenReturn(firstCalendar);
+        when(main.getKeyFiguresApresentadosEOrdenados()).thenReturn(figures);
+
+        SupplyReferenceSeries.append(main, reference);
+
+        var referenceDemand = (SupplyReferenceKeyFigure) figures.getFirst();
+        var referenceStock = (SupplyReferenceKeyFigure) figures.getLast();
+        assertTrue(referenceDemand.unavailablePeriods().containsKey(mayClose));
+        assertTrue(referenceStock.unavailablePeriods().containsKey(mayClose));
+        assertFalse(referenceDemand.unavailablePeriods().containsKey(juneClose));
+        assertFalse(referenceStock.unavailablePeriods().containsKey(juneClose));
+        assertFalse(referenceDemand.unavailablePeriods().containsKey(julyClose));
+        verify(main).getCalendario();
+        verify(main, times(2)).getKeyFiguresApresentadosEOrdenados();
+        verify(main).addDadoDFUKeyFigurePadrao(location, material, juneClose, referenceStock, 75.0);
+        verify(main).addDadoDFUKeyFigurePadrao(location, material, julyClose, referenceDemand, 120.0);
+        verifyNoMoreInteractions(main);
+    }
+
+    @Test
+    void keepsReferenceFlowsAlreadyPlannedInTheMainOpeningMonth() {
+        var mayStart = LocalDateTime.of(2026, 5, 1, 0, 0);
+        var julyStart = mayStart.plusMonths(2);
+        var juneClose = julyStart.minusSeconds(1);
+        var julyClose = julyStart.plusMonths(1).minusSeconds(1);
+        var referenceCalendar = CalendarioSimples.criaCalendarioDeDatas(
+                TamanhoBucket.MENSAL, mayStart.minusSeconds(1), mayStart, julyClose);
+        var mainCalendar = CalendarioSimples.criaCalendarioDeDatas(
+                TamanhoBucket.MENSAL, juneClose, julyStart, julyClose);
+        var demand = new KeyFigureStandardSupplyPlanning(KeyFigureStandardEnum.DEMANDA_TOTAL, TipoPlano.PLANO_TRABALHO);
+        var location = new Location("LOC");
+        var material = new Produto("SKU");
+        var reference = mock(KeyFigureProjection.class);
+        when(reference.getCalendario()).thenReturn(referenceCalendar);
+        when(reference.getKeyFiguresApresentadosEOrdenados()).thenReturn(List.of(demand));
+        when(reference.getDadosKeyFigure(demand)).thenReturn(List.of(DFUDataKeyFigurePadrao.builder()
+                .location(location).produto(material).data(juneClose).keyFigure(demand).valor(120.0).build()));
+
+        var main = mock(KeyFigureProjection.class);
+        var figures = new ArrayList<KeyFigureInterface>();
+        when(main.getCalendario()).thenReturn(mainCalendar);
+        when(main.getKeyFiguresApresentadosEOrdenados()).thenReturn(figures);
+
+        SupplyReferenceSeries.append(main, reference);
+
+        var referenceDemand = (SupplyReferenceKeyFigure) figures.getFirst();
+        assertFalse(referenceDemand.unavailablePeriods().containsKey(juneClose));
+        verify(main).addDadoDFUKeyFigurePadrao(location, material, juneClose, referenceDemand, 120.0);
+    }
+
+    @Test
     void distributesMonthlyReferenceFlowButKeepsStockAtTheMatchingClose() {
 
         LocalDateTime aprilStart = LocalDateTime.of(2026, 4, 1, 0, 0);
