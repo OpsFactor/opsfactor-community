@@ -43,9 +43,6 @@ final class SupplyReferenceSeries {
         Alignment snapshots = alignSnapshots(mainCalendar, referenceCalendar);
         Alignment initialOnly = alignOpeningSnapshots(mainCalendar, referenceCalendar, true);
         Alignment coverageAlignment = alignCoverage(mainCalendar, referenceCalendar);
-        LocalDateTime commonOpening = mainCalendar.getDataHorarioInicialPresente().equals(referenceCalendar.getDataHorarioInicialPresente())
-                ? mainCalendar.getDataHorarioInicialPresente().minusSeconds(1)
-                : null;
 
         for (KeyFigureInterface source : reference.getKeyFiguresApresentadosEOrdenados()) {
             KeyFigureStandard standard = (KeyFigureStandard) source;
@@ -60,14 +57,7 @@ final class SupplyReferenceSeries {
                 case ESTOQUE_DIAS -> coverageAlignment;
                 default -> flows;
             };
-            Map<LocalDateTime, String> unavailable = alignment.unavailablePeriods();
-            // Aberturas distintas continuam exigindo cobertura comprovada do plano de referência.
-            if (commonOpening != null && (type == KeyFigureStandardEnum.OUTBOUND_FIRME
-                    || type == KeyFigureStandardEnum.OUTBOUND_REMESSAS_PROJETADAS)) {
-                unavailable = new HashMap<>(unavailable);
-                unavailable.remove(commonOpening);
-            }
-            SupplyReferenceKeyFigure series = new SupplyReferenceKeyFigure(source, Map.copyOf(unavailable));
+            SupplyReferenceKeyFigure series = new SupplyReferenceKeyFigure(source, alignment.unavailablePeriods());
             main.getKeyFiguresApresentadosEOrdenados().add(series);
             for (DFUDataKeyFigureAbstract sourceValue : reference.getDadosKeyFigure(source)) {
                 LocalDateTime sourceEnd = referenceCalendar.getUltimaDataHorarioPeriodo(sourceValue.getData());
@@ -93,6 +83,8 @@ final class SupplyReferenceSeries {
 
         Map<LocalDateTime, List<DestinationShare>> shares = new HashMap<>();
         Map<LocalDateTime, String> unavailable = new HashMap<>();
+        int present = main.getPosicaoPeriodoPresente();
+        boolean sameOpening = main.getDataHorarioInicialPresente().equals(reference.getDataHorarioInicialPresente());
         List<PeriodoCalendario> sourcePeriods = reference.getPeriodos().stream()
                 .filter(period -> period.posicaoPeriodo() >= reference.getPosicaoPeriodoPresente())
                 .toList();
@@ -100,8 +92,11 @@ final class SupplyReferenceSeries {
 
         for (PeriodoCalendario target : main.getPeriodos()) {
             LocalDateTime targetEnd = target.dataHorarioFinal();
-            if (target.posicaoPeriodo() < main.getPosicaoPeriodoPresente()) {
-                unavailable.put(targetEnd, "Reference plan flows are unavailable in the opening stock period.");
+            if (target.posicaoPeriodo() < present) {
+                // Na abertura comum, os fluxos ainda não começaram e a grade preenche zero.
+                if (!sameOpening || target.posicaoPeriodo() != present - 1) {
+                    unavailable.put(targetEnd, "Reference plan flows are unavailable before the planning horizon.");
+                }
                 continue;
             }
             while (firstCandidate < sourcePeriods.size()

@@ -31,6 +31,56 @@ import static org.mockito.Mockito.when;
 class SupplyReferenceSeriesTest {
 
     @Test
+    void sharedOpeningLeavesEmptyFlowsAvailableWithoutPublishingMovements() {
+        var start = LocalDateTime.of(2026, 1, 1, 0, 0);
+        var opening = start.minusSeconds(1);
+        var earlierClose = start.minusMonths(1).minusSeconds(1);
+        var januaryClose = start.plusMonths(1).minusSeconds(1);
+        var februaryClose = start.plusMonths(2).minusSeconds(1);
+        var mainCalendar = CalendarioSimples.criaCalendarioDeDatas(
+                TamanhoBucket.MENSAL, start.minusMonths(2), start, februaryClose);
+        var referenceCalendar = CalendarioSimples.criaCalendarioDeDatas(
+                TamanhoBucket.MENSAL, opening, start, januaryClose);
+        var demand = new KeyFigureStandardSupplyPlanning(KeyFigureStandardEnum.DEMANDA_TOTAL, TipoPlano.PLANO_TRABALHO);
+        List<KeyFigureInterface> sourceFigures = List.of(demand,
+                new KeyFigureStandardSupplyPlanning(KeyFigureStandardEnum.INBOUND_PLANEJADO, TipoPlano.PLANO_TRABALHO),
+                new KeyFigureStandardSupplyPlanning(KeyFigureStandardEnum.PRODUCAO_PLANEJADA, TipoPlano.PLANO_TRABALHO),
+                new KeyFigureStandard(KeyFigureStandardEnum.OUTBOUND_REMESSAS_PROJETADAS),
+                new KeyFigureStandard(KeyFigureStandardEnum.OUTBOUND_FIRME),
+                new KeyFigureStandard(KeyFigureStandardEnum.INBOUND_ESTOQUE_EM_TRANSITO),
+                new KeyFigureStandard(KeyFigureStandardEnum.INBOUND_REMESSAS_EM_SEPARACAO),
+                new KeyFigureStandard(KeyFigureStandardEnum.LIBERACAO_ESTOQUE_BLOQUEADO),
+                new KeyFigureStandard(KeyFigureStandardEnum.SAIDA_ESTOQUE_EMPENHADO));
+        var location = new Location("LOC");
+        var material = new Produto("SKU");
+        var reference = mock(KeyFigureProjection.class);
+        when(reference.getCalendario()).thenReturn(referenceCalendar);
+        when(reference.getKeyFiguresApresentadosEOrdenados()).thenReturn(sourceFigures);
+        when(reference.getDadosKeyFigure(demand)).thenReturn(List.of(DFUDataKeyFigurePadrao.builder()
+                .location(location).produto(material).data(januaryClose).keyFigure(demand).valor(120.0).build()));
+
+        var main = mock(KeyFigureProjection.class);
+        var figures = new ArrayList<KeyFigureInterface>();
+        when(main.getCalendario()).thenReturn(mainCalendar);
+        when(main.getKeyFiguresApresentadosEOrdenados()).thenReturn(figures);
+
+        SupplyReferenceSeries.append(main, reference);
+
+        assertEquals(sourceFigures.size(), figures.size());
+        for (var figure : figures) {
+            var unavailable = ((SupplyReferenceKeyFigure) figure).unavailablePeriods();
+            assertFalse(unavailable.containsKey(opening), figure.getId());
+            assertFalse(unavailable.containsKey(januaryClose), figure.getId());
+            assertTrue(unavailable.containsKey(earlierClose), figure.getId());
+            assertTrue(unavailable.containsKey(februaryClose), figure.getId());
+        }
+        verify(main).getCalendario();
+        verify(main, times(sourceFigures.size())).getKeyFiguresApresentadosEOrdenados();
+        verify(main).addDadoDFUKeyFigurePadrao(location, material, januaryClose, figures.getFirst(), 120.0);
+        verifyNoMoreInteractions(main);
+    }
+
+    @Test
     void distributesMonthlyReferenceFlowButKeepsStockAtTheMatchingClose() {
 
         LocalDateTime aprilStart = LocalDateTime.of(2026, 4, 1, 0, 0);
@@ -73,6 +123,7 @@ class SupplyReferenceSeriesTest {
         assertEquals(EditMode.NOEDIT, referenceDemand.getEditModePadrao());
         assertFalse(referenceStock.getPadraoPermiteEdicao());
         assertEquals(2, referenceDemand.unavailablePeriods().size());
+        assertTrue(referenceDemand.unavailablePeriods().containsKey(aprilStart.minusSeconds(1)));
         assertTrue(referenceDemand.unavailablePeriods().containsKey(mayEnd));
         assertEquals(31, referenceStock.unavailablePeriods().size());
         assertFalse(referenceStock.unavailablePeriods().containsKey(aprilEnd));
