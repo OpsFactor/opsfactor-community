@@ -78,6 +78,10 @@ class CommunityClusteringProfilePolicyTest {
         when(entityManager.find(PerfilClusterizacao.class, PerfilClusterizacao.ID_LEGADO, LockModeType.PESSIMISTIC_WRITE)).thenReturn(profile);
         var service = new ClusteringFacade();
         ReflectionTestUtils.setField(service, "clusteringProfileService", new PerfilClusterizacaoService(entityManager));
+        ReflectionTestUtils.setField(service, "entityManager", entityManager);
+        jakarta.persistence.Query cleanupQuery = mock(jakarta.persistence.Query.class);
+        when(entityManager.createQuery(anyString())).thenReturn(cleanupQuery);
+        when(cleanupQuery.setParameter(anyString(), any())).thenReturn(cleanupQuery);
         var materialRepository = mock(ClusterProdutosRepository.class);
         var locationRepository = mock(ClusterLocationsRepository.class);
         ReflectionTestUtils.setField(service, "clusterProdutosRepository", materialRepository);

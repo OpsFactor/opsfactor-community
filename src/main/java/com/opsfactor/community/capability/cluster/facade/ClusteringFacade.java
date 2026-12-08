@@ -51,6 +51,10 @@ public class ClusteringFacade {
     @Autowired
     private EntityManager entityManager;
 
+    /** Extensões de edição limpam suas próprias entidades antes do cluster. */
+    @Autowired(required = false)
+    private List<ClusterDeletionExtension> clusterDeletionExtensions = List.of();
+
     /**
      * Repository das regras de alocacao de clusters de materiais. No Community
      * ele persiste regras por status e por caracteristica publica para Demand
@@ -798,6 +802,7 @@ public class ClusteringFacade {
         var cluster = clusterProdutosRepository.findByPerfilClusterizacaoIdAndId(clusterRuleDTO.getClusteringProfileId(), clusterRuleDTO.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Cluster inexistente no perfil informado."));
         if (Boolean.TRUE.equals(cluster.getPadrao())) throw new IllegalArgumentException("O cluster padrão não pode ser removido.");
+        removeClusterDependencies(clusterRuleDTO.getClusteringProfileId(), clusterRuleDTO.getId(), false);
         clusterProdutosRepository.delete(cluster);
 
     }
@@ -819,7 +824,20 @@ public class ClusteringFacade {
         var cluster = clusterLocationsRepository.findByPerfilClusterizacaoIdAndId(clusterRuleDTO.getClusteringProfileId(), clusterRuleDTO.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Cluster inexistente no perfil informado."));
         if (Boolean.TRUE.equals(cluster.getPadrao())) throw new IllegalArgumentException("O cluster padrão não pode ser removido.");
+        removeClusterDependencies(clusterRuleDTO.getClusteringProfileId(), clusterRuleDTO.getId(), true);
         clusterLocationsRepository.delete(cluster);
+
+    }
+
+    /** Limita a limpeza à identidade composta de perfil e cluster. */
+    private void removeClusterDependencies(String profileId, long clusterId, boolean location) {
+
+        clusterDeletionExtensions.forEach(extension -> extension.removeDependencies(profileId, clusterId, location));
+        String association = location ? "clusterLocations" : "clusterMateriais";
+        String clusterPath = "p.parametrosDemandPlanNivelClusterCompositeKey." + association;
+        entityManager.createQuery("delete from ParametrosDemandPlanNivelCluster p where " + clusterPath
+                        + ".id = :clusterId and " + clusterPath + ".perfilClusterizacao.id = :profileId")
+                .setParameter("clusterId", clusterId).setParameter("profileId", profileId).executeUpdate();
 
     }
 
