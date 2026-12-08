@@ -45,7 +45,8 @@ public final class DemandPlanningModelCatalog {
                     Constantes.DPModeloEstatistico.ETS,
                     Constantes.DPModeloEstatistico.TBATS,
                     Constantes.DPModeloEstatistico.BUDGET_DECOMPOSITION,
-                    Constantes.DPModeloEstatistico.CHRONOS);
+                    Constantes.DPModeloEstatistico.CHRONOS,
+                    Constantes.DPModeloEstatistico.TIMESTRAL);
 
     private static final List<String> DP_MODELOS_ESTATISTICOS_RUNTIME_OPTIONS_OPENAPI =
             getJsonPropertyLabels(DP_MODELOS_ESTATISTICOS_RUNTIME_OPTIONS_OPENAPI_ORDER);

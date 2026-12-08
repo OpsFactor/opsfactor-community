@@ -112,7 +112,15 @@ public class Constantes {
         @JsonProperty("Budget as Forecast") BUDGET_DECOMPOSITION, // RMM = ROLLING MOVING AVERAGE
         @JsonProperty("Chronos") CHRONOS,
         @JsonProperty("Price/Campaign/Seasonal/Trend") PRICING_ML,
-        @JsonProperty("Time Series Regression") REGRESSAO_SERIE_TEMPORAL
+        @JsonProperty("Time Series Regression") REGRESSAO_SERIE_TEMPORAL,
+        @JsonProperty("Timestral") TIMESTRAL;
+
+        /** Modelos com histórico multivariado e covariáveis somente históricas. */
+        public boolean isFoundationModel() {
+
+            return this == CHRONOS || this == TIMESTRAL;
+
+        }
     }
 
     /**

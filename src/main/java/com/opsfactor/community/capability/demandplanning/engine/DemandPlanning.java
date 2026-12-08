@@ -124,7 +124,7 @@ public class DemandPlanning {
             case ARIMA -> new ArimaForecastEngine();
             case HOLT_WINTERS -> new HoltWintersForecastEngine();
             case ES -> new ExponentialSmoothingForecastEngine();
-            case SNAIVE, STL, PROPHET, ETS, TBATS, BUDGET_DECOMPOSITION, CHRONOS, PRICING_ML, REGRESSAO_SERIE_TEMPORAL ->
+            case SNAIVE, STL, PROPHET, ETS, TBATS, BUDGET_DECOMPOSITION, CHRONOS, TIMESTRAL, PRICING_ML, REGRESSAO_SERIE_TEMPORAL ->
                     throw new RequiresEnterpriseVersionException("Demand Planning Forecast Model " + dpModeloEstatistico);
         };
 

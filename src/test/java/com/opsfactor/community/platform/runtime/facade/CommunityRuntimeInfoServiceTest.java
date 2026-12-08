@@ -47,7 +47,8 @@ public class CommunityRuntimeInfoServiceTest {
                         option("ETS", "enterprise", false),
                         option("TBATS", "enterprise", false),
                         option("Budget as Forecast", "enterprise", false),
-                        option("Chronos", "enterprise", false)),
+                        option("Chronos", "enterprise", false),
+                        option("Timestral", "enterprise", false)),
                 runtimeInfoDTO.demandPlanningForecastModelOptions());
         Assertions.assertEquals(
                 List.of("Historical Sales"),

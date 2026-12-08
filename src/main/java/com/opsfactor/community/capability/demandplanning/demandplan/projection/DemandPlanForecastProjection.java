@@ -102,6 +102,11 @@ public abstract class DemandPlanForecastProjection {
     @Setter
     private Map<String, double[]> historicalOnlyRegressorSeries = Map.of();
 
+    /** Realizado dos ancestrais da unidade estatística, delimitado ao treino. */
+    @Getter
+    @Setter
+    private Map<String, double[]> ancestorRegressorSeries = Map.of();
+
     /** Diagnostics and transformations of optional inputs, kept with the execution. */
     @Getter
     @Setter

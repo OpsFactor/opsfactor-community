@@ -67,7 +67,8 @@ class DemandPlanningModelCatalogTest {
                         "ETS",
                         "TBATS",
                         "Budget as Forecast",
-                        "Chronos"),
+                        "Chronos",
+                        "Timestral"),
                 DemandPlanningModelCatalog.getDpModelosEstatisticosOpenApiRuntimeOptions());
 
     }
