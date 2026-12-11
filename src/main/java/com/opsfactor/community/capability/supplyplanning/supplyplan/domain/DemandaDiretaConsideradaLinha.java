@@ -33,6 +33,7 @@ import java.util.function.DoubleUnaryOperator;
 @Setter
 @Builder
 @Entity
+@Table(indexes = @Index(columnList = "supply_plan_id, data_referencia, location_id, material_id", unique = true))
 public class DemandaDiretaConsideradaLinha {
 
     @EmbeddedId

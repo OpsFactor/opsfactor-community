@@ -11,7 +11,9 @@ import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.Index;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -37,6 +39,8 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @RequiredArgsConstructor
 @Entity
+@Table(indexes = @Index(columnList = "supply_plan_id, data_referencia, lista_tecnica_id, recurso_produtivo_id, roteiro_id, "
+                + "versao_producao_id", unique = true))
 public class SetupPlanLinha implements Serializable {
 
     /**

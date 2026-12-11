@@ -21,6 +21,7 @@ import org.javatuples.Pair;
 import jakarta.persistence.Embeddable;
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
+import jakarta.persistence.Index;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.io.Serializable;
@@ -41,7 +42,9 @@ import java.util.function.ToDoubleFunction;
 @NoArgsConstructor
 @RequiredArgsConstructor
 @Entity
-@Table(name = "distribution_plan_item")
+@Table(name = "distribution_plan_item",
+        indexes = @Index(columnList = "supply_plan_id, data_expedicao, data_recebimento, location_destino_id, location_origem_id, "
+                + "produto_id", unique = true))
 public class DistributionPlanItem {
 
     /**

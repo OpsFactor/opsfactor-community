@@ -14,6 +14,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Index;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.io.Serializable;
@@ -34,7 +35,8 @@ import lombok.ToString;
 @NoArgsConstructor
 @RequiredArgsConstructor
 @Entity
-@Table(name = "capacidade_produtiva_efetiva_recurso_produtivo_supply_plan")
+@Table(name = "capacidade_produtiva_efetiva_recurso_produtivo_supply_plan",
+        indexes = @Index(columnList = "supply_plan_id, data_referencia, recurso_produtivo_id", unique = true))
 public class CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlan implements Serializable {
 
     @EmbeddedId

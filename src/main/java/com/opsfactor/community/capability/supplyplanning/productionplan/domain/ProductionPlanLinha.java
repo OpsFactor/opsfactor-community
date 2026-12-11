@@ -22,7 +22,9 @@ import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Index;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.Map;
@@ -40,6 +42,8 @@ import java.util.Set;
 @EqualsAndHashCode(of="productionPlanLinhaCompositeKey")
 @NoArgsConstructor
 @Entity
+@Table(indexes = @Index(columnList = "supply_plan_id, data_referencia, lista_tecnica_id, location_id, material_output_id, "
+                + "roteiro_id, versao_producao_id", unique = true))
 public class ProductionPlanLinha {
 
     /**

@@ -26,6 +26,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @RequiredArgsConstructor
 @Entity
+@Table(indexes = @Index(columnList = "supply_plan_id, data_referencia, location_id, produto_id", unique = true))
 public class InventoryPlanLinha {
 
     /**
