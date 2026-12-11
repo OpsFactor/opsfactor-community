@@ -111,11 +111,10 @@ public class DemandPlanningServiceCommunityContractTest {
     public void serviceShouldUseExplicitAutowiredBeanFieldsWithoutDeadClusteringService() throws Exception {
 
         assertAutowiredFields(
-                "clusterLocationService",
+                "clusterizacaoProjectionFactory",
                 "demandForecastWorkflowService",
                 "demandPlanItemRepository",
                 "historicoDemandPlanItemRepository",
-                "clusterMateriaisDemandPlanningRepository",
                 "demandPlanRepository",
                 "supplyPlanRepository",
                 "perfilExecucaoDemandPlanRepository",

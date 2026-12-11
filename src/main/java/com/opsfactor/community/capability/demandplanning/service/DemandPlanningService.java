@@ -29,13 +29,11 @@ import com.opsfactor.community.capability.demandplanning.demandplan.projection.D
 import com.opsfactor.community.capability.demandplanning.demandplan.projection.DemandPlanForecastProjection;
 import com.opsfactor.community.capability.demandplanning.demandplan.projection.DemandPlanForecastProjectionMaterialLocation;
 import com.opsfactor.community.capability.demandplanning.demandplan.projection.DemandPlanProjectionFactory;
-import com.opsfactor.community.capability.cluster.repository.material.ClusterMateriaisRepository;
 import com.opsfactor.community.capability.demandplanning.configuration.repository.PerfilExecucaoDemandPlanRepository;
 import com.opsfactor.community.capability.demandplanning.demandplan.repository.DemandPlanItemRepository;
 import com.opsfactor.community.capability.demandplanning.demandplan.repository.DemandPlanRepository;
 import com.opsfactor.community.capability.demandplanning.demandplan.repository.HistoricoDemandPlanItemRepository;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.repository.SupplyPlanRepository;
-import com.opsfactor.community.capability.cluster.service.ClusterLocationService;
 import com.opsfactor.community.capability.demandplanning.engine.DemandPlanning;
 import com.opsfactor.community.capability.demandplanning.forecast.preprocessing.engine.DemandForecastStockoutContext;
 import com.opsfactor.community.capability.demandplanning.forecast.service.DemandForecastWorkflowService;
@@ -88,13 +86,6 @@ public class DemandPlanningService {
     private TransactionTemplate transactionTemplate;
 
     /**
-     * Service de clusters de location usado para descobrir os clusters com
-     * Demand Planning habilitado durante a geracao de uma versao.
-     */
-    @Autowired
-    private ClusterLocationService clusterLocationService;
-
-    /**
      * Workflow Spring que coordena engine estatistica e desagregacao. Esta
      * dependencia e o ponto natural para o Enterprise aplicar `@Primary` quando
      * trouxer foundation models, HTS/STL ou splits compostos.
@@ -114,12 +105,6 @@ public class DemandPlanningService {
      */
     @Autowired
     private HistoricoDemandPlanItemRepository historicoDemandPlanItemRepository;
-
-    /**
-     * Repository transicional do cluster de materiais de Demand Planning.
-     */
-    @Autowired
-    private ClusterMateriaisRepository clusterMateriaisDemandPlanningRepository;
 
     /**
      * Repository de Demand Plan usado para criar, consultar e remover versoes.
@@ -480,9 +465,13 @@ public class DemandPlanningService {
                                         + perfilExecucaoDemandPlanId));
 
         log.info("Iniciando a execucao do demand planning para a data " + dataInicioPlano + " e descricao " + descricao);
+        // A lista de pares deve vir da mesma origem congelada usada para buscar
+        // os parâmetros. Uma lista global também contém clusters de outros perfis.
+        ClusterizacaoProjection clusterizacaoProjection =
+                clusterizacaoProjectionFactory.getClusterizacaoProjectionDeCache(perfilExecucaoDemandPlan.getPerfilClusterizacao().getId());
         List<ClusterLocations> clusterLocationList =
                 getClusterLocationsDemandPlanningParaExecucaoCommunity(
-                        clusterLocationService.getClusterLocationList(false))
+                        clusterizacaoProjection.getClusterLocationsList())
                 .stream()
                 .filter(x -> x.getParametrosClusterLocations().getPlanejaDP())
                 .collect(Collectors.toList());
@@ -491,8 +480,8 @@ public class DemandPlanningService {
          * publico Community: clusters de materiais usados para Demand Planning.
          */
         List<ClusterMateriais> clusterMateriaisDemandPlanningList =
-                getClusterMateriaisDemandPlanningParaExecucaoCommunity(
-                        clusterMateriaisDemandPlanningRepository.findAll());
+                new ArrayList<>(getClusterMateriaisDemandPlanningParaExecucaoCommunity(
+                        clusterizacaoProjection.getClusterMateriaisDemandPlanningList()));
         // Comecamos rodando os clusters materiais de menor prioridade.
         clusterMateriaisDemandPlanningList.sort(Comparator.comparingInt(ClusterMateriais::getPrioridade).reversed());
 
@@ -500,8 +489,7 @@ public class DemandPlanningService {
         // alvo da combinacao cluster material / cluster location definida nos parametros DP.
         UnidadeMedidaProjection unidadeMedidaProjection =
                 unidadeMedidaProjectionFactory.getUnidadeMedidaProjectionCompletoDeCache();
-        ClusterizacaoProjection clusterizacaoProjection =
-                clusterizacaoProjectionFactory.getClusterizacaoProjectionDeCache(perfilExecucaoDemandPlan.getPerfilClusterizacao().getId());
+
         ParametrosGlobais parametrosGlobais = clusterizacaoProjection.getCadastroEParametrosProjection().getParametrosGlobais();
         validaPerfilExecucaoDemandPlanDisponivel(perfilExecucaoDemandPlan, parametrosGlobais);
         ParametrosDemandPlanProjection parametrosDemandPlanProjection =
