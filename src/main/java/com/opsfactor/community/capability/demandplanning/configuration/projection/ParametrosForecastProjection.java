@@ -3,6 +3,7 @@ package com.opsfactor.community.capability.demandplanning.configuration.projecti
 import java.util.Set;
 import java.util.HashSet;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
 import com.opsfactor.community.capability.demandplanning.configuration.domain.ParametrosModeloEstatisticoAbstract;
@@ -36,6 +37,9 @@ public class ParametrosForecastProjection {
     /** Nullable execution policy: null keeps configured inputs; empty disables external series. */
     @lombok.Getter @lombok.Setter
     private Set<String> selectedExternalSeriesIds;
+
+    /** Colunas internas escolhidas pelo AutoFit. Null conserva a configuração manual. */
+    private Set<String> selectedInternalRegressorIds;
 
     /**
      * Janela de mix congelada na revisão sharding; null conserva o fluxo sem sharding.
@@ -160,6 +164,21 @@ public class ParametrosForecastProjection {
      * do forecast/desagregacao usando a mesma unidade de execucao.</p>
      */
     public Constantes.DPModeloUplift modeloUplift;
+
+    /** A estratégia é resolvida pelo motor realmente selecionado no nó ou etapa. */
+    public Constantes.DPModeloUplift getModeloUplift() {
+
+        return modeloUplift == null ? Constantes.DPModeloUplift.DESATIVADO : modeloUplift.paraModelo(dpModeloEstatistico);
+
+    }
+
+    /** Filhos e cópias transportam a receita antes de escolher seu próprio motor. */
+    @JsonIgnore
+    public Constantes.DPModeloUplift getModeloUpliftConfigurado() {
+
+        return modeloUplift;
+
+    }
 
     /**
      * Janela historica usada pelo split top-down por Historical Sales.
@@ -358,7 +377,7 @@ public class ParametrosForecastProjection {
                         : new ParametrosLimpezaHistoricoForecast(
                         parametrosForecastProjection.getParametrosLimpezaHistoricoForecast(),
                         parametrosGlobais),
-                parametrosForecastProjection.getModeloUplift(),
+                parametrosForecastProjection.getModeloUpliftConfigurado(),
                 parametrosForecastProjection.getDpModeloSplit(),
                 parametrosForecastProjection.getNumeroDiasSplitTopDown()
         );
@@ -366,6 +385,8 @@ public class ParametrosForecastProjection {
                 parametrosForecastProjection.getNivelAgregacaoMaterialMapeId();
         this.selectedExternalSeriesIds = parametrosForecastProjection.getSelectedExternalSeriesIds() == null ? null
                 : new HashSet<>(parametrosForecastProjection.getSelectedExternalSeriesIds());
+        this.selectedInternalRegressorIds = parametrosForecastProjection.getSelectedInternalRegressorIds() == null ? null
+                : Set.copyOf(parametrosForecastProjection.getSelectedInternalRegressorIds());
         this.numeroPeriodosMixHistoricoSharding = parametrosForecastProjection.getNumeroPeriodosMixHistoricoSharding();
         this.definicaoMapeShardingSnapshot = parametrosForecastProjection.getDefinicaoMapeShardingSnapshot();
         this.parametrosRegressaoSerieTemporalSnapshot = parametrosForecastProjection.getParametrosRegressaoSerieTemporalSnapshot();

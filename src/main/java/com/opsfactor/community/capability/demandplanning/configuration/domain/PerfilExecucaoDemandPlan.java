@@ -38,6 +38,10 @@ public class PerfilExecucaoDemandPlan {
 
     private String descricao;
 
+    /** Política Enterprise de eventos. Valores ausentes preservam o comportamento dos perfis anteriores. */
+    @Enumerated(EnumType.STRING)
+    private Constantes.DPModeloUplift defaultEventUpliftModel;
+
     /** Receita reutilizável. Demand Planning aceita somente bucket homogêneo nas duas edições. */
     @ManyToOne(fetch = FetchType.LAZY)
     private PerfilCalendarioSimples perfilCalendario;

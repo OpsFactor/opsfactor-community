@@ -29,6 +29,9 @@ public class PerfilExecucaoDemandPlanDTO {
      */
     public String description;
 
+    /** Estratégia de eventos herdada pelos clusters sem escolha explícita (Enterprise). */
+    public Constantes.DPModeloUplift defaultEventUpliftModel;
+
     /** Calendário simples reutilizável que determina bucket e horizonte. */
     public String calendarProfileId;
 

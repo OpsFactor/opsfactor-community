@@ -160,7 +160,20 @@ public class Constantes {
     
     public enum DPModeloUplift {
         @JsonProperty("No Uplift Calculation") DESATIVADO, 
-        @JsonProperty("Event Uplift") ALAVANCAGEM_EVENTO;
+        @JsonProperty("Event Uplift") ALAVANCAGEM_EVENTO,
+        @JsonProperty("Ridge Regression") REGRESSAO_RIDGE,
+        @JsonProperty("Event Scenarios") CENARIOS_MODELO;
+
+        /** Resolve o estimador operacional inclusive para chamadas fora do front-end. */
+        public DPModeloUplift paraModelo(DPModeloEstatistico modelo) {
+
+            if (this != DESATIVADO && modelo != DPModeloEstatistico.ARIMA
+                    && modelo != DPModeloEstatistico.PROPHET && (modelo == null || !modelo.isFoundationModel())) {
+                return REGRESSAO_RIDGE;
+            }
+            return this;
+
+        }
     }
 
     /**

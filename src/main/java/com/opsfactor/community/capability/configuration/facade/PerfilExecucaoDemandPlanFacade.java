@@ -337,6 +337,8 @@ public class PerfilExecucaoDemandPlanFacade {
      */
     private void validaConfiguracoesEnterpriseCommunity(PerfilExecucaoDemandPlanDTO perfilExecucaoDemandPlanDTO) {
 
+        validaParametroEnterpriseCommunity(perfilExecucaoDemandPlanDTO.defaultEventUpliftModel,
+                "Demand Planning event uplift policy");
         validaParametroEnterpriseCommunity(perfilExecucaoDemandPlanDTO.ignoreCircularProductSuccessions,
                 "Demand Planning circular product succession policy");
         if (Boolean.TRUE.equals(perfilExecucaoDemandPlanDTO.constrainPlanEditPeriods)) {

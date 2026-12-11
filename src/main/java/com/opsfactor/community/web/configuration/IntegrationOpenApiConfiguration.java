@@ -181,6 +181,7 @@ public class IntegrationOpenApiConfiguration {
     );
 
     private static final List<String> COMMUNITY_OPENAPI_HIDDEN_DEMAND_EXECUTION_PROFILE_PROPERTIES = List.of(
+            "defaultEventUpliftModel",
             "mapeMaterialAggregationLevelId",
             "mapeLocationAggregationLevelId",
             "defaultAutoTunedDemandPlanConfigurationId",
