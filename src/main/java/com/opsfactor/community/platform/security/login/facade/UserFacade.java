@@ -61,7 +61,7 @@ public class UserFacade {
                         .lastName(x.getLastName())
                         .email(x.getEmail())
                         .active(x.getActive())
-                        .userRoles(getCommunityUserRoles(x))
+                        .userRoles(getAssignedRoles(x))
                         .build())
                 .collect(Collectors.toList());
         validaUserDTOListListagemCommunity(userDTOList);
@@ -82,7 +82,7 @@ public class UserFacade {
     public void saveUserDTO(UserDTO userDTO) {
 
         validaUserDTOCommunity(userDTO);
-        normalizaUserRolesCommunity(userDTO);
+        userDTO.userRoles = rolesToPersist(userDTO.userRoles);
         
         User user = userRepository.findById(userDTO.id).orElse(null);
         boolean usuarioNovo = user == null;
@@ -285,7 +285,7 @@ public class UserFacade {
             }
 
             Set<String> invalidRoles = userDTO.userRoles.stream()
-                    .filter(userRole -> !CommunitySecurityConstants.COMMUNITY_ADMIN_ROLE.equals(userRole))
+                    .filter(userRole -> !getAvailableRoles().contains(userRole))
                     .collect(Collectors.toSet());
             if (!invalidRoles.isEmpty()) {
                 throw new IllegalStateException(
@@ -325,14 +325,13 @@ public class UserFacade {
      * usuarios simples. Se enviar qualquer role Enterprise, falhamos
      * explicitamente para não persistir permissões que esta edição ignora.
      */
-    private void normalizaUserRolesCommunity(UserDTO userDTO) {
+    protected Set<String> rolesToPersist(Set<String> requestedRoles) {
 
-        if (userDTO.userRoles == null || userDTO.userRoles.isEmpty()) {
-            userDTO.userRoles = new HashSet<>(Set.of(CommunitySecurityConstants.COMMUNITY_ADMIN_ROLE));
-            return;
+        if (requestedRoles == null || requestedRoles.isEmpty()) {
+            return new HashSet<>(getAvailableRoles());
         }
 
-        Set<String> rolesNaoPermitidas = userDTO.userRoles.stream()
+        Set<String> rolesNaoPermitidas = requestedRoles.stream()
                 .filter(userRole -> !CommunitySecurityConstants.COMMUNITY_ADMIN_ROLE.equals(userRole))
                 .collect(Collectors.toSet());
         if (!rolesNaoPermitidas.isEmpty()) {
@@ -342,21 +341,25 @@ public class UserFacade {
                             + rolesNaoPermitidas);
         }
 
-        userDTO.userRoles = new HashSet<>(Set.of(CommunitySecurityConstants.COMMUNITY_ADMIN_ROLE));
+        return new HashSet<>(getAvailableRoles());
 
     }
 
     /**
-     * Respostas Community exibem somente a permissão ADMIN. Roles legadas que
-     * eventualmente existam no banco não são expostas pela API de usuários.
+     * Catálogo da edição ativa, compartilhado pela administração Web e pelo MCP Enterprise.
      */
-    private Set<String> getCommunityUserRoles(User user) {
+    public List<String> getAvailableRoles() {
 
-        boolean usuarioPossuiRoleAdmin = user.getUserRoles().stream()
-                .anyMatch(userRole ->
-                        CommunitySecurityConstants.COMMUNITY_ADMIN_ROLE.equals(userRole.getUserRoleType()));
+        return List.of(CommunitySecurityConstants.COMMUNITY_ADMIN_ROLE);
 
-        return usuarioPossuiRoleAdmin ? Set.of(CommunitySecurityConstants.COMMUNITY_ADMIN_ROLE) : Set.of();
+    }
+
+    /** Projetar somente as permissões cadastráveis na edição ativa, sem expor roles antigas desconhecidas. */
+    protected Set<String> getAssignedRoles(User user) {
+
+        List<String> available = getAvailableRoles();
+        return user.getUserRoles().stream().map(UserRole::getUserRoleType)
+                .filter(available::contains).collect(Collectors.toSet());
 
     }
         

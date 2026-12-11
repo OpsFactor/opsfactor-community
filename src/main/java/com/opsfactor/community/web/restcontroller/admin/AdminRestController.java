@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -90,18 +91,13 @@ public class AdminRestController {
     }
 
     /**
-     * Retorna a unica role selecionavel no Community.
+     * Retorna os perfis cadastráveis definidos pela fachada da edição ativa.
      */
     @GetMapping("api/secured/user/rolelist")
-    @Secured("ROLE_ADMIN")
+    @Secured({"ROLE_ADMIN", "ROLE_USER_ADMIN"})
     public List<String> getUserRoleTypeList() {
 
-        /*
-         * Nao expor a enum completa no Community: varios valores existem no
-         * codigo legado para compatibilidade de anotacoes e controllers, mas
-         * nao podem ser selecionados nem persistidos nesta edicao.
-         */
-        return List.of(CommunitySecurityConstants.COMMUNITY_ADMIN_ROLE);
+        return userFrontService.getAvailableRoles();
 
     }
 
@@ -109,7 +105,7 @@ public class AdminRestController {
      * Lista usuarios simples do Community.
      */
     @GetMapping("api/secured/user")
-    @Secured("ROLE_ADMIN")
+    @Secured({"ROLE_ADMIN", "ROLE_USER_ADMIN"})
     public ResponseEntity<List<UserDTO>> getUserDTOList() {
 
         try {
@@ -126,12 +122,14 @@ public class AdminRestController {
      * Cria ou atualiza um usuario Community.
      */
     @PostMapping("api/secured/user")
-    @Secured("ROLE_ADMIN")
+    @Secured({"ROLE_ADMIN", "ROLE_USER_ADMIN"})
     public ResponseEntity<String> saveUserDTO(@RequestBody UserDTO userDTO) {
 
         try {
             userFrontService.saveUserDTO(userDTO);
             return ResponseEntity.ok("User data saved");
+        } catch (AccessDeniedException denied) {
+            throw denied;
         } catch (RuntimeException e) {
             log.error("Error saving Community user {}", userDTO == null ? null : userDTO.id, e);
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, e.getMessage(), e);

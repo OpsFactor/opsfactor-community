@@ -54,6 +54,7 @@ public class AdminRestControllerCommunityContractTest {
     public void getUserRoleTypeListShouldExposeOnlyCommunityAdminRole() {
 
         AdminRestController adminRestController = new AdminRestController();
+        ReflectionTestUtils.setField(adminRestController, "userFrontService", new UserFacade());
 
         Assertions.assertEquals(
                 List.of(CommunitySecurityConstants.COMMUNITY_ADMIN_ROLE),
@@ -78,7 +79,7 @@ public class AdminRestControllerCommunityContractTest {
     }
 
     @Test
-    public void adminControllerSecuredEndpointsShouldStayAdminOnly() {
+    public void shouldKeepDelegatedRolesOnlyOnUserAdministrationEndpoints() {
 
         Arrays
                 .stream(AdminRestController.class.getDeclaredMethods())
@@ -88,10 +89,14 @@ public class AdminRestControllerCommunityContractTest {
                     Assertions.assertNotNull(
                             secured,
                             method.getName() + " deve declarar @Secured(\"ROLE_ADMIN\").");
+                    String[] expected = Set.of("getUserRoleTypeList", "getUserDTOList", "saveUserDTO")
+                            .contains(method.getName())
+                            ? new String[]{CommunitySecurityConstants.COMMUNITY_ADMIN_ROLE, "ROLE_USER_ADMIN"}
+                            : new String[]{CommunitySecurityConstants.COMMUNITY_ADMIN_ROLE};
                     Assertions.assertArrayEquals(
-                            new String[]{CommunitySecurityConstants.COMMUNITY_ADMIN_ROLE},
+                            expected,
                             secured.value(),
-                            method.getName() + " deve ficar restrito ao admin Community.");
+                            method.getName() + " não deve aceitar perfis fora da sua operação administrativa.");
                 });
 
     }

@@ -150,11 +150,19 @@ public class CustomUserDetailsService implements UserDetailsService {
              * bancos legados são ignoradas nesta edição e devem ser
              * reintroduzidas pelo Enterprise.
              */
-            if (CommunitySecurityConstants.COMMUNITY_ADMIN_ROLE.equals(userRole.getUserRoleType())) {
-                authorities.add(new SimpleGrantedAuthority(CommunitySecurityConstants.COMMUNITY_ADMIN_ROLE));
+            String role = userRole.getUserRoleType();
+            if (isSupportedRole(role)) {
+                authorities.add(new SimpleGrantedAuthority(role));
             }
         }
         return authorities;
         
+    }
+
+    /** O serviço de login de cada edição aplica seu catálogo aos perfis persistidos. */
+    protected boolean isSupportedRole(String role) {
+
+        return CommunitySecurityConstants.COMMUNITY_ADMIN_ROLE.equals(role);
+
     }
 }
