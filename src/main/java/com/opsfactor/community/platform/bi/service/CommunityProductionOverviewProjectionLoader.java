@@ -31,6 +31,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.LinkedHashSet;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
@@ -77,6 +78,17 @@ public class CommunityProductionOverviewProjectionLoader {
     public CommunityProductionOverviewProjectionContext load(
             CommunityProductionOverviewSelectionDTO selectionDTO) {
 
+        return load(selectionDTO, cadastro -> MaterialProjectionFactory
+                .getProjectionByMaterialCharacteristicValues(
+                        selectionDTO.valuesByMaterialCharacteristicId, cadastro, false));
+
+    }
+
+    /** Carrega o mesmo contexto com um recorte de materiais da edição consumidora, sobre o snapshot já carregado. */
+    public CommunityProductionOverviewProjectionContext load(
+            CommunityProductionOverviewSelectionDTO selectionDTO,
+            Function<CadastroEParametrosProjection, MaterialProjection> materialScope) {
+
         if (selectionDTO == null) {
             throw new IllegalArgumentException("Production Overview selection is required.");
         }
@@ -94,11 +106,7 @@ public class CommunityProductionOverviewProjectionLoader {
                 clusterAndParametersProjection.getParametrosGlobais());
         LocationProjection locationProjection = getLocationProjection(
                 selectionDTO, clusterAndParametersProjection);
-        MaterialProjection materialProjection = MaterialProjectionFactory
-                .getProjectionByMaterialCharacteristicValues(
-                        selectionDTO.valuesByMaterialCharacteristicId,
-                        clusterAndParametersProjection,
-                        false);
+        MaterialProjection materialProjection = materialScope.apply(clusterAndParametersProjection);
         PoliticaEstoquesProjection inventoryPolicyProjection = inventoryPolicyProjectionFactory
                 .getPoliticaEstoquesProjection(
                         supplyPlanCalendar,
