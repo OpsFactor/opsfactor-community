@@ -48,6 +48,22 @@ public class SalesProjectionLocationMaterialData extends SalesProjectionAbstract
     @Getter(AccessLevel.NONE)
     private Map<Produto,Map<Location,Map<LocalDate,Set<AggregatedByLocationMaterialUOMDate>>>> mapaVendasAgregadasPorPeriodo = new HashMap<>();
 
+    /**
+     * Testa a presença de documentos no intervalo fechado, pelo índice já materializado.
+     * Um lançamento de quantidade zero é observação. Uma primeira venda posterior
+     * à origem da previsão não comprova que a DFU já existia no histórico.
+     */
+    public boolean temRegistroSalesNoPeriodo(Produto material, Location location, LocalDate inicio, LocalDate fim) {
+
+        var registros = mapaVendasAgregadasPorPeriodo.getOrDefault(material, Collections.emptyMap()).get(location);
+        if (registros == null) return false;
+        for (LocalDate data : registros.keySet()) {
+            if (!data.isBefore(inicio) && !data.isAfter(fim)) return true;
+        }
+        return false;
+
+    }
+
     public Set<DFU> getDFUsComSales() {
         Set<DFU> dfus = new HashSet<>();
         for (Produto produto : mapaVendasAgregadasPorPeriodo.keySet()) {

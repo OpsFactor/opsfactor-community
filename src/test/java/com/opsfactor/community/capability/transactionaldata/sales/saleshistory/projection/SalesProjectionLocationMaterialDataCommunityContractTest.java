@@ -43,6 +43,22 @@ class SalesProjectionLocationMaterialDataCommunityContractTest {
     }
 
     @Test
+    void deveDistinguirPrimeiraVendaFuturaDeRegistroHistoricoComQuantidadeZero() {
+
+        var vendas = SalesProjectionLocationMaterialData.builder().build();
+        var produto = new Produto("MAT");
+        var location = new Location("LOC");
+        var dezembro = LocalDate.of(2026, 12, 1);
+        vendas.addSalesAgregado(AggregatedByLocationMaterialUOMDateImpl.builder().material(produto)
+                .location(location).referenceDate(dezembro).uom(new UnidadeMedida("UN")).totalQuantity(0.0).build());
+
+        Assertions.assertFalse(vendas.temRegistroSalesNoPeriodo(produto, location, dezembro.minusMonths(6), dezembro.minusDays(1)));
+        Assertions.assertTrue(vendas.temRegistroSalesNoPeriodo(produto, location, dezembro, dezembro));
+        Assertions.assertFalse(vendas.temRegistroSalesNoPeriodo(produto, new Location("OUTRA"), dezembro, dezembro));
+
+    }
+
+    @Test
     void allSalesProjectionBuildersShouldCreateUsableEmptyIndexes() {
 
         Produto material = new Produto("MAT");
