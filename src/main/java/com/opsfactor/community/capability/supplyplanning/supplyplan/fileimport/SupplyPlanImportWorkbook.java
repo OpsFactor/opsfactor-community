@@ -254,7 +254,8 @@ public final class SupplyPlanImportWorkbook {
 
         }
 
-        private Double optionalFiniteNumber(String column) {
+        /** Lê um número opcional com sinal, que deve ser finito quando informado. */
+        Double optionalFiniteNumber(String column) {
 
             Object value = cells.get(column);
             if (value == null) {

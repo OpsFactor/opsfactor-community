@@ -10,6 +10,8 @@ import com.opsfactor.community.capability.masterdata.demand.dfu.projection.Mater
 import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.projection.PoliticaEstoquesProjection;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.projection.SupplyNetworkProjection;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.projection.UnidadeMedidaProjection;
+import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.DemandaDiretaConsideradaLinha;
+import com.opsfactor.community.capability.supplyplanning.supplyplan.projection.DemandaDiretaConsideradaProjection;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.projection.SupplyPlanningProjection;
 import com.opsfactor.community.platform.calendar.CalendarioSimples;
 import com.opsfactor.community.platform.calendar.Calendario;
@@ -25,6 +27,9 @@ import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.Optional;
+
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 /**
  * Contratos Community das rotinas heuristicas de Supply Planning.
@@ -100,6 +105,45 @@ class SupplyPlanningCommunityContractTest {
         Assertions.assertTrue(illegalStateException.getMessage().contains("calculation model=null"));
         Assertions.assertTrue(illegalStateException.getMessage().contains("material=MAT-02"));
         Assertions.assertTrue(illegalStateException.getMessage().contains("location=LOC-02"));
+
+    }
+
+    @Test
+    void safetyStockCoverageShouldUseZeroForNegativeForecastAndPreserveOutboundTransfers() {
+
+        Produto material = new Produto("MAT-SS");
+        Location location = new Location("LOC-SS");
+        UnidadeMedida unidade = new UnidadeMedida("UN");
+        int periodo = 1;
+        Constantes.TipoPlano plano = Constantes.TipoPlano.PLANO_IRRESTRITO;
+        SupplyPlanningProjection supplyPlanningProjection = mock(SupplyPlanningProjection.class);
+        DemandaDiretaConsideradaProjection demandaDireta = mock(DemandaDiretaConsideradaProjection.class);
+        when(supplyPlanningProjection.getLocation()).thenReturn(location);
+        when(supplyPlanningProjection.getDemandaDiretaConsideradaProjection()).thenReturn(demandaDireta);
+        when(demandaDireta.getQuantidadeOriginal(
+                location,
+                material,
+                periodo,
+                DemandaDiretaConsideradaLinha.TipoDemandaDireta.TOTAL,
+                DemandaDiretaConsideradaLinha.PropagacaoDemandaDireta.TOTAL,
+                unidade)).thenReturn(-3.0d, Double.NEGATIVE_INFINITY);
+        when(supplyPlanningProjection.getQuantidadeDistributionPlanOutboundParaClientes(
+                Constantes.ReferenciaPeriodo.CONSUMO_CAPACIDADE,
+                periodo,
+                material,
+                Constantes.FirmePlanejado.PLANEJADO,
+                plano,
+                unidade)).thenReturn(4.0d);
+
+        Assertions.assertEquals(
+                4.0d,
+                SupplyPlanning.getDemandaDiretaConsideradaParaEstoqueSeguranca(
+                        supplyPlanningProjection, periodo, material, plano, unidade));
+        IllegalStateException exception = Assertions.assertThrows(
+                IllegalStateException.class,
+                () -> SupplyPlanning.getDemandaDiretaConsideradaParaEstoqueSeguranca(
+                        supplyPlanningProjection, periodo, material, plano, unidade));
+        Assertions.assertTrue(exception.getMessage().contains("material MAT-SS / location LOC-SS / period 1"));
 
     }
 

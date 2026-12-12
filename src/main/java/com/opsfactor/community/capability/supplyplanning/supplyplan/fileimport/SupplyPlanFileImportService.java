@@ -315,7 +315,7 @@ public class SupplyPlanFileImportService {
         item.setQuantidadeDemandaDiretaPlanoDemandaIrrestrita(row.quantity("forecastUnconstrained"));
         item.setQuantidadeDemandaDiretaCarteiraRestrita(row.quantity("ordersConstrained"));
         item.setQuantidadeDemandaDiretaCarteiraIrrestrita(row.quantity("ordersUnconstrained"));
-        item.setQuantidadePlanoDemandaOriginal(row.optionalQuantity("originalForecast"));
+        item.setQuantidadePlanoDemandaOriginal(row.optionalFiniteNumber("originalForecast"));
         item.setQuantidadeCarteiraOriginal(row.optionalQuantity("originalOrders"));
         return item;
 

@@ -159,6 +159,28 @@ class SupplyPlanFileImportServiceTest {
     }
 
     @Test
+    void preservesSignedOriginalForecastWhenImportingAPlan() throws Exception {
+
+        when(entityManager.unwrap(Session.class)).thenReturn(session);
+        when(plans.saveAndFlush(any())).thenAnswer(call -> {
+            SupplyPlan plan = call.getArgument(0);
+            plan.setId(9L);
+            return plan;
+        });
+        var demand = workbook("fulfilled-demand", List.of(
+                List.of("D", "SKU", "2026-12-02", "EA", 0, 0, 0, 0, -1)));
+
+        service.importPlan(metadata, new PlanFiles(null, null, null, demand, null), "planner");
+
+        verify(demandWriter).saveInBatch(demandRows.capture());
+        var line = demandRows.getValue().iterator().next();
+        assertThat(line.getQuantidadePlanoDemandaOriginal()).isEqualTo(-1);
+        assertThat(line.getQuantidadeDemandaDiretaPlanoDemandaIrrestrita()).isZero();
+        assertThat(line.getQuantidadeDemandaDiretaPlanoDemandaRestrita()).isZero();
+
+    }
+
+    @Test
     void requestsProfitLossForTheImportedPlanWhenEnabled() throws Exception {
 
         profiles.findById("PROFILE").orElseThrow().setGenerateProfitLoss(true);

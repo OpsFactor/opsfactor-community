@@ -1977,9 +1977,8 @@ public class SupplyPlanning {
      * Retorna a demanda direta considerada para estoque de seguranca no
      * Community.
      *
-     * <p>Safety stock Community tambem parte apenas do Demand Plan. O dado de
-     * safety stock e persistido como total no projection de demanda direta
-     * considerada, portanto nao ha recomposicao entre Demand Plan e carteira.</p>
+     * <p>A cobertura do Community considera a demanda direta original líquida
+     * do Demand Plan quando positiva, além das saídas planejadas para clientes.</p>
      *
      * @return
      */
@@ -1997,11 +1996,17 @@ public class SupplyPlanning {
                 DemandaDiretaConsideradaLinha.TipoDemandaDireta.TOTAL,
                 DemandaDiretaConsideradaLinha.PropagacaoDemandaDireta.TOTAL,
                 unidadeMedida);
+        if (!Double.isFinite(demandaDiretaSafetyStock)) {
+            throw new IllegalStateException(
+                    "Direct demand for safety stock must be finite for material " + material.getId()
+                            + " / location " + location.getId() + " / period " + posicaoPeriodo
+                            + ": " + demandaDiretaSafetyStock + ".");
+        }
 
         double ordensPlanejadasOutboundDemandaDireta = supplyPlanningProjection.getQuantidadeDistributionPlanOutboundParaClientes(
                 ReferenciaPeriodo.CONSUMO_CAPACIDADE, posicaoPeriodo, material, FirmePlanejado.PLANEJADO, tipoPlano, unidadeMedida);
 
-        return demandaDiretaSafetyStock + ordensPlanejadasOutboundDemandaDireta;
+        return Math.max(0.0d, demandaDiretaSafetyStock) + ordensPlanejadasOutboundDemandaDireta;
     }
 
     /**

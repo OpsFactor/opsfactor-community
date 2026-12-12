@@ -199,9 +199,10 @@ public class DemandaDiretaConsideradaLinha {
 
     // GETTERS - QUANTIDADE SELLOUT
     public double getQuantidadePlanoDemandaOriginal() {
-        return getQuantidadeDemandaDiretaNaoNegativaOuZero(
+        return getQuantidadeDemandaDiretaOuZero(
                 quantidadePlanoDemandaOriginal,
-                "original demand plan");
+                "original demand plan",
+                true);
     }
     public double getQuantidadeCarteiraOriginal() {
         return getQuantidadeDemandaDiretaNaoNegativaOuZero(
@@ -209,9 +210,10 @@ public class DemandaDiretaConsideradaLinha {
                 "original customer orders");
     }
     public double getQuantidadePlanoDemandaOriginalPropagadaLocationInterna() {
-        return getQuantidadeDemandaDiretaNaoNegativaOuZero(
+        return getQuantidadeDemandaDiretaOuZero(
                 quantidadePlanoDemandaOriginalPropagadaLocationInterna,
-                "propagated original demand plan");
+                "propagated original demand plan",
+                true);
     }
     public double getQuantidadeCarteiraOriginalPropagadaLocationInterna() {
         return getQuantidadeDemandaDiretaNaoNegativaOuZero(
@@ -340,21 +342,23 @@ public class DemandaDiretaConsideradaLinha {
                 "safety stock direct demand");
     }
 
-    /**
-     * Valida quantidades fisicas de demanda direta antes de qualquer majoracao,
-     * conversao de unidade ou soma de segmentos.
-     *
-     * <p>No Community, o segmento efetivo vem do Demand Plan e a carteira deve
-     * ficar zerada. No Enterprise, os mesmos campos tambem recebem carteira e
-     * valores propagados pelo otimizador. Em ambos os runtimes, `null` continua
-     * representando ausencia operacional igual a zero, mas valor presente
-     * negativo ou nao finito sinaliza snapshot fisico corrompido e deve falhar
-     * antes de alimentar estoque projetado, safety stock, heuristico ou modelo
-     * otimizado.</p>
-     */
     private double getQuantidadeDemandaDiretaNaoNegativaOuZero(
             Number quantidadeDemandaDireta,
             String nomeCampoQuantidade) {
+
+        return getQuantidadeDemandaDiretaOuZero(quantidadeDemandaDireta, nomeCampoQuantidade, false);
+
+    }
+
+    /**
+     * Quantidade ausente vale zero. O plano de demanda original preserva o
+     * sinal dos ajustes locais e propagados; carteira e quantidades físicas
+     * consideradas no Supply Plan devem ser não negativas.
+     */
+    private double getQuantidadeDemandaDiretaOuZero(
+            Number quantidadeDemandaDireta,
+            String nomeCampoQuantidade,
+            boolean aceitaNegativo) {
 
         if (quantidadeDemandaDireta == null) {
             return 0.0d;
@@ -362,11 +366,11 @@ public class DemandaDiretaConsideradaLinha {
 
         double valorQuantidadeDemandaDireta = quantidadeDemandaDireta.doubleValue();
         if (!Double.isFinite(valorQuantidadeDemandaDireta)
-                || valorQuantidadeDemandaDireta < 0.0d) {
+                || (!aceitaNegativo && valorQuantidadeDemandaDireta < 0.0d)) {
             throw new IllegalStateException(
                     "Direct demand quantity "
                             + nomeCampoQuantidade
-                            + " must be finite and non-negative for "
+                            + (aceitaNegativo ? " must be finite for " : " must be finite and non-negative for ")
                             + getContextoLinhaParaMensagem()
                             + ": "
                             + valorQuantidadeDemandaDireta
@@ -620,13 +624,13 @@ public class DemandaDiretaConsideradaLinha {
      * Inicializa o plano irrestrito Community a partir do Demand Plan.
      *
      * <p>O runtime aberto nao possui carteira/sales orders como fonte de
-     * demanda. Assim, a soma da quantidade local com a quantidade propagada
-     * de clientes vira a demanda direta irrestrita no segmento
-     * `PLANO_DEMANDA`, enquanto `CARTEIRA` permanece explicitamente zerado.</p>
+     * demanda. A demanda direta irrestrita no segmento `PLANO_DEMANDA` usa o
+     * saldo positivo da soma das quantidades local e propagada de clientes.
+     * O segmento `CARTEIRA` fica zerado.</p>
      */
     public void atualizaPlanoIrrestritoCommunityComPlanoDemanda() {
 
-        setQuantidadeDemandaDiretaPlanoDemandaIrrestrita(getQuantidadePlanoDemandaTotal());
+        setQuantidadeDemandaDiretaPlanoDemandaIrrestrita(Math.max(0.0d, getQuantidadePlanoDemandaTotal()));
         setQuantidadeDemandaDiretaCarteiraIrrestrita(0.0);
 
     }
@@ -1193,8 +1197,13 @@ public class DemandaDiretaConsideradaLinha {
         }
     }
 
+    /** Soma a previsão local e a propagada com os sinais originais. */
     private double getQuantidadePlanoDemandaTotal() {
-        return getQuantidadePlanoDemandaOriginal() + getQuantidadePlanoDemandaOriginalPropagadaLocationInterna();
+
+        double quantidadePlanoDemanda = getQuantidadePlanoDemandaOriginal()
+                + getQuantidadePlanoDemandaOriginalPropagadaLocationInterna();
+        return getQuantidadeDemandaDiretaOuZero(quantidadePlanoDemanda, "total original demand plan", true);
+
     }
 
     private double getQuantidadeCarteiraTotal() {
@@ -1233,14 +1242,25 @@ public class DemandaDiretaConsideradaLinha {
             double fretePlanoDemanda,
             double freteCarteira) {
 
-        setQuantidadeDemandaDiretaPlanoDemandaIrrestrita(quantidadePlanoDemandaOriginal);
-        setQuantidadeDemandaDiretaCarteiraIrrestrita(quantidadeCarteiraOriginal);
-        setGrossSalesDemandaDiretaPlanoDemandaIrrestrita(grossPlanoDemanda);
-        setGrossSalesDemandaDiretaCarteiraIrrestrita(grossCarteira);
-        setCustoImpostosDemandaDiretaPlanoDemandaIrrestrita(impostosPlanoDemanda);
-        setCustoImpostosDemandaDiretaCarteiraIrrestrita(impostosCarteira);
-        setCustoFreteDemandaDiretaPlanoDemandaIrrestrita(fretePlanoDemanda);
-        setCustoFreteDemandaDiretaCarteiraIrrestrita(freteCarteira);
+        boolean previsaoNegativa = quantidadePlanoDemandaOriginal < 0.0d;
+        double quantidadeCarteiraIrrestrita = previsaoNegativa
+                ? Math.max(0.0d, quantidadePlanoDemandaOriginal + quantidadeCarteiraOriginal)
+                : quantidadeCarteiraOriginal;
+
+        // O Legado limita o total pelo saldo líquido e rateia a carteira pela
+        // quantidade original. Como o Enterprise rateia pela quantidade
+        // irrestrita, a base econômica deve cair na mesma proporção do volume.
+        double fracaoCarteiraIrrestrita = quantidadeCarteiraIrrestrita < quantidadeCarteiraOriginal
+                ? quantidadeCarteiraIrrestrita / quantidadeCarteiraOriginal
+                : 1.0d;
+        setQuantidadeDemandaDiretaPlanoDemandaIrrestrita(Math.max(0.0d, quantidadePlanoDemandaOriginal));
+        setQuantidadeDemandaDiretaCarteiraIrrestrita(quantidadeCarteiraIrrestrita);
+        setGrossSalesDemandaDiretaPlanoDemandaIrrestrita(previsaoNegativa ? 0.0d : grossPlanoDemanda);
+        setGrossSalesDemandaDiretaCarteiraIrrestrita(grossCarteira * fracaoCarteiraIrrestrita);
+        setCustoImpostosDemandaDiretaPlanoDemandaIrrestrita(previsaoNegativa ? 0.0d : impostosPlanoDemanda);
+        setCustoImpostosDemandaDiretaCarteiraIrrestrita(impostosCarteira * fracaoCarteiraIrrestrita);
+        setCustoFreteDemandaDiretaPlanoDemandaIrrestrita(previsaoNegativa ? 0.0d : fretePlanoDemanda);
+        setCustoFreteDemandaDiretaCarteiraIrrestrita(freteCarteira * fracaoCarteiraIrrestrita);
     }
 
     private void atualizaDemandaDiretaIrrestritaComPlanoDemanda() {
@@ -1295,7 +1315,7 @@ public class DemandaDiretaConsideradaLinha {
     }
 
     private void atualizaDemandaDiretaEstoqueSegurancaComPlanoDemanda() {
-        setQuantidadeDemandaDiretaEstoqueSeguranca(getQuantidadePlanoDemandaTotal());
+        setQuantidadeDemandaDiretaEstoqueSeguranca(Math.max(0.0d, getQuantidadePlanoDemandaTotal()));
     }
 
     private void atualizaDemandaDiretaEstoqueSegurancaComCarteira() {
@@ -1304,11 +1324,13 @@ public class DemandaDiretaConsideradaLinha {
 
     private void atualizaDemandaDiretaEstoqueSegurancaComPlanoDemandaEMaisCarteiraBacklog(
             Calendario calendario) {
-        setQuantidadeDemandaDiretaEstoqueSeguranca(getQuantidadePlanoDemandaTotal() + getQuantidadeCarteiraNoPeriodoPresente(calendario));
+        setQuantidadeDemandaDiretaEstoqueSeguranca(
+                Math.max(0.0d, getQuantidadePlanoDemandaTotal() + getQuantidadeCarteiraNoPeriodoPresente(calendario)));
     }
 
     private void atualizaDemandaDiretaEstoqueSegurancaComPlanoDemandaEMaisCarteira() {
-        setQuantidadeDemandaDiretaEstoqueSeguranca(getQuantidadePlanoDemandaTotal() + getQuantidadeCarteiraTotal());
+        setQuantidadeDemandaDiretaEstoqueSeguranca(
+                Math.max(0.0d, getQuantidadePlanoDemandaTotal() + getQuantidadeCarteiraTotal()));
     }
 
     public void atualizaPlanoIrrestritoComQuantidadesOriginaisEMajoracaoPerfilExecucao(
