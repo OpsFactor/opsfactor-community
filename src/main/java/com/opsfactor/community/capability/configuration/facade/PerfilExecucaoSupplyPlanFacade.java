@@ -165,8 +165,13 @@ public class PerfilExecucaoSupplyPlanFacade {
         normalizaFairShareCommunity(perfilExecucaoSupplyPlan);
         // O perfil compartilhado pode ter uma escolha gravada pela edição Enterprise.
         perfilExecucaoSupplyPlanRepository.findById(perfilExecucaoSupplyPlan.getId())
-                .ifPresent(perfilPersistido -> perfilExecucaoSupplyPlan.setEnforceSingleOriginPerEconomicGroupPeriod(
-                        perfilPersistido.getEnforceSingleOriginPerEconomicGroupPeriod()));
+                .ifPresent(perfilPersistido -> {
+                    perfilExecucaoSupplyPlan.setEnforceSingleOriginPerEconomicGroupPeriod(
+                            perfilPersistido.getEnforceSingleOriginPerEconomicGroupPeriod());
+                    if (perfilExecucaoSupplyPlanDTO.getProfitLossPriceSource() == null) {
+                        perfilExecucaoSupplyPlan.setProfitLossPriceSource(perfilPersistido.getProfitLossPriceSource());
+                    }
+                });
         for (PoliticaEstoques politicaEstoques : politicaEstoquesSet) {
             perfilExecucaoSupplyPlan.getSetPerfilExecucaoPoliticaEstoques().add(
                     new PerfilExecucaoPoliticaEstoques(

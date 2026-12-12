@@ -462,6 +462,22 @@ public class PerfilExecucaoSupplyPlan implements Serializable, Cloneable {
      */
     private Boolean generateProfitLoss;
 
+    /** Fonte dos preços de venda da previsão na DRE Enterprise. */
+    @Enumerated(EnumType.STRING)
+    private ProfitLossPriceSource profitLossPriceSource;
+
+    public enum ProfitLossPriceSource {
+        CURRENT_PRICES,
+        DEMAND_PLAN
+    }
+
+    /** Perfis existentes usam os preços vigentes quando o campo está ausente. */
+    public ProfitLossPriceSource getProfitLossPriceSource() {
+
+        return profitLossPriceSource == null ? ProfitLossPriceSource.CURRENT_PRICES : profitLossPriceSource;
+
+    }
+
     /**
      * Permite retroagir impacto de vendas aos materiais de entrada via BOM.
      *

@@ -59,6 +59,7 @@ public class PerfilExecucaoSupplyPlanFacadeTest {
             "targetStockModel",
             "considerProductionConstraints",
             "generateProfitLoss",
+            "profitLossPriceSource",
             "allowSalesProfitLossBomRetroaction",
             "directDemandFairShare",
             "planTypeForWorkVersion",

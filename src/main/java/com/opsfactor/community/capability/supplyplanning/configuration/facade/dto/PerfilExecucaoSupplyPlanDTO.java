@@ -208,6 +208,9 @@ public class PerfilExecucaoSupplyPlanDTO {
      */
     private Boolean generateProfitLoss;
 
+    /** Origem dos preços da previsão para a receita e os impostos de venda da DRE Enterprise. */
+    private PerfilExecucaoSupplyPlan.ProfitLossPriceSource profitLossPriceSource;
+
     /**
      * Define se o futuro motor Enterprise pode retroagir impacto de vendas
      * para materiais de entrada atraves da BOM. Quando omitido, o perfil usa

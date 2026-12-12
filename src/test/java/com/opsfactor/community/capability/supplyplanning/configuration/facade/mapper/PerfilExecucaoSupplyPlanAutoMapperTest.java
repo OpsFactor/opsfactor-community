@@ -25,15 +25,20 @@ class PerfilExecucaoSupplyPlanAutoMapperTest {
         PerfilExecucaoSupplyPlanDTO dto = perfilExecucaoSupplyPlanAutoMapper.converte(perfilExecucaoSupplyPlan);
 
         Assertions.assertTrue(dto.getGenerateProfitLoss());
+        Assertions.assertEquals(PerfilExecucaoSupplyPlan.ProfitLossPriceSource.CURRENT_PRICES,
+                dto.getProfitLossPriceSource());
         Assertions.assertFalse(dto.getAllowSalesProfitLossBomRetroaction());
 
         PerfilExecucaoSupplyPlanDTO reverseDto = new PerfilExecucaoSupplyPlanDTO();
         reverseDto.setGenerateProfitLoss(false);
+        reverseDto.setProfitLossPriceSource(PerfilExecucaoSupplyPlan.ProfitLossPriceSource.DEMAND_PLAN);
         reverseDto.setAllowSalesProfitLossBomRetroaction(true);
 
         PerfilExecucaoSupplyPlan reverseProfile = perfilExecucaoSupplyPlanAutoMapper.converte(reverseDto);
 
         Assertions.assertFalse(reverseProfile.getGenerateProfitLoss());
+        Assertions.assertEquals(PerfilExecucaoSupplyPlan.ProfitLossPriceSource.DEMAND_PLAN,
+                reverseProfile.getProfitLossPriceSource());
         Assertions.assertTrue(reverseProfile.getAllowSalesProfitLossBomRetroaction());
 
     }
