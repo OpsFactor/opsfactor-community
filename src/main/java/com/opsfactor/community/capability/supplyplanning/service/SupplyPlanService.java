@@ -546,8 +546,7 @@ public class SupplyPlanService {
                  * atomica ainda execute a preparacao inicial de estoques,
                  * demanda direta e demais snapshots do plano recem-criado.
                  */
-                supplyPlan = validaSupplyPlanSalvoInicialCommunity(
-                        supplyPlanRepository.saveAndFlush(supplyPlan));
+                supplyPlan = salvaCabecalhoSupplyPlanNovo(supplyPlan);
             }
             getSupplyPlanEnterpriseExecutionService(perfilExecucaoSupplyPlan.getModoExecucao())
                     .executaSupplyPlan(
@@ -831,8 +830,7 @@ public class SupplyPlanService {
         Calendario calendarioSupply = supplyPlan.getCalendarioDoSupplyPlan(parametrosGlobais);
 
         if (novoSupplyPlan) {
-            supplyPlan = validaSupplyPlanSalvoInicialCommunity(
-                    supplyPlanRepository.saveAndFlush(supplyPlan));
+            supplyPlan = salvaCabecalhoSupplyPlanNovo(supplyPlan);
         } else {
             // Reexecucao de plano existente: atualiza somente os metadados para
             // evitar merge do grafo completo de malha/perfil ja carregado.
@@ -1111,6 +1109,17 @@ public class SupplyPlanService {
      * no service porque os mesmos metodos privados podem ser chamados por
      * entry points diferentes, todos antes das projections de Supply Planning.</p>
      */
+    /**
+     * Persiste e valida o cabeçalho antes de usar seu ID nas linhas do plano.
+     * A edição Enterprise pode confirmar a primeira gravação em uma transação
+     * independente para publicar diagnósticos em lotes separados.
+     */
+    protected SupplyPlan salvaCabecalhoSupplyPlanNovo(SupplyPlan supplyPlan) {
+
+        return validaSupplyPlanSalvoInicialCommunity(supplyPlanRepository.saveAndFlush(supplyPlan));
+
+    }
+
     /**
      * Valida o cabecalho salvo de um Supply Plan novo antes de executar o motor.
      *
