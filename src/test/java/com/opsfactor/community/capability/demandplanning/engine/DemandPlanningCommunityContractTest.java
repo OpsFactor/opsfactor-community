@@ -359,7 +359,9 @@ class DemandPlanningCommunityContractTest {
                 Constantes.DPModeloEstatistico.BUDGET_DECOMPOSITION,
                 Constantes.DPModeloEstatistico.CHRONOS,
                 Constantes.DPModeloEstatistico.PRICING_ML,
-                Constantes.DPModeloEstatistico.REGRESSAO_SERIE_TEMPORAL}) {
+                Constantes.DPModeloEstatistico.REGRESSAO_SERIE_TEMPORAL,
+                Constantes.DPModeloEstatistico.REGRESSAO_RIDGE,
+                Constantes.DPModeloEstatistico.REGRESSAO_ELASTIC_NET}) {
             assertRequiresEnterpriseVersionException(dpModeloEstatisticoEnterprise);
         }
 

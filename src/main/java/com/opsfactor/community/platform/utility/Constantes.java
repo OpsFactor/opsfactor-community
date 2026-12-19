@@ -113,7 +113,16 @@ public class Constantes {
         @JsonProperty("Chronos") CHRONOS,
         @JsonProperty("Price/Campaign/Seasonal/Trend") PRICING_ML,
         @JsonProperty("Time Series Regression") REGRESSAO_SERIE_TEMPORAL,
-        @JsonProperty("Timestral") TIMESTRAL;
+        @JsonProperty("Timestral") TIMESTRAL,
+        @JsonProperty("Regression - Ridge") REGRESSAO_RIDGE,
+        @JsonProperty("Regression - Elastic Net") REGRESSAO_ELASTIC_NET;
+
+        /** As três regressões compartilham calendário, sinais e saída local por DFU. */
+        public boolean isTemporalRegression() {
+
+            return this == REGRESSAO_SERIE_TEMPORAL || this == REGRESSAO_RIDGE || this == REGRESSAO_ELASTIC_NET;
+
+        }
 
         /** Modelos com histórico multivariado e covariáveis somente históricas. */
         public boolean isFoundationModel() {
