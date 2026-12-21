@@ -49,6 +49,8 @@ public class PlanningBookDtoCommunityContractTest {
          * `referencePlanId` permanece no DTO por compatibilidade com o front
          * compartilhado, mas e campo Enterprise no Community e deve continuar
          * bloqueado pelos services antes de qualquer alteracao de plano.
+         * `detailMaterialIds` delimita a leitura de detalhes de suprimentos
+         * de uma linha agrupada sem autorizar a edição dessa linha.
          */
         Assertions.assertEquals(
                 Set.of(
@@ -59,6 +61,7 @@ public class PlanningBookDtoCommunityContractTest {
                         "locationId",
                         "locationDescriptionCols",
                         "materialDescriptionCols",
+                        "detailMaterialIds",
                         "keyFigure",
                         "period",
                         "uom",
@@ -109,6 +112,7 @@ public class PlanningBookDtoCommunityContractTest {
                         "keyFigure",
                         "tipoPlano",
                         "period",
+                        "unavailabilityReason",
                         "detailLines",
                         "columnDefs"),
                 getDeclaredFieldNames(CellDetailsDTO.class));
