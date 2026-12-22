@@ -1,10 +1,10 @@
 package com.opsfactor.community.capability.transactionaldata.inventory.stock.repository;
 
-import com.opsfactor.community.capability.transactionaldata.inventory.stock.domain.Estoque;
-import com.opsfactor.community.capability.transactionaldata.inventory.stock.domain.Estoque.EstoqueCompositeKey;
+import com.opsfactor.community.capability.transactionaldata.inventory.stock.domain.Stock;
+import com.opsfactor.community.capability.transactionaldata.inventory.stock.domain.Stock.EstoqueCompositeKey;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
 import com.opsfactor.community.capability.masterdata.network.location.domain.LocationAbstract;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.transactionaldata.common.aggregation.projection.AggregatedByLocationMaterialUOM;
 import com.opsfactor.community.capability.transactionaldata.common.aggregation.projection.AggregatedByLocationMaterialUOMDate;
 import com.opsfactor.community.capability.transactionaldata.common.aggregation.projection.AggregatedByMaterialUOM;
@@ -30,23 +30,23 @@ import java.util.Optional;
  * para carregar apenas o envelope minimo do arquivo recebido.</p>
  */
 @Repository
-public interface EstoqueRepository extends JpaRepository<Estoque,EstoqueCompositeKey> {
+public interface EstoqueRepository extends JpaRepository<Stock,EstoqueCompositeKey> {
 
-    Collection<Estoque> findAllByEstoqueCompositeKeyDataReferencia(LocalDateTime dataReferencia);
-    Collection<Estoque> findByEstoqueCompositeKeyDataReferenciaAndEstoqueCompositeKeyLocation(
+    Collection<Stock> findAllByEstoqueCompositeKeyDataReferencia(LocalDateTime dataReferencia);
+    Collection<Stock> findByEstoqueCompositeKeyDataReferenciaAndEstoqueCompositeKeyLocation(
             LocalDateTime dataReferencia, Location location);
-    Collection<Estoque> findByEstoqueCompositeKeyDataReferenciaBetweenAndEstoqueCompositeKeyLocationAndEstoqueCompositeKeyProdutoIn(
-            LocalDateTime dataInicial, LocalDateTime dataFinal, Location location, Collection<Produto> produtos);
-    Collection<Estoque> findByEstoqueCompositeKeyDataReferenciaAndEstoqueCompositeKeyLocationAndEstoqueCompositeKeyProdutoIn(
-            LocalDateTime dataEstoque, Location location, Collection<Produto> produtos);
-    Collection<Estoque> findByEstoqueCompositeKeyDataReferenciaAndEstoqueCompositeKeyLocationInAndEstoqueCompositeKeyProdutoIn(
-            LocalDateTime dataEstoque, Collection<Location> locations, Collection<Produto> produtos);
-    Collection<Estoque> findByEstoqueCompositeKeyDataReferenciaAndEstoqueCompositeKeyLocationIn(
+    Collection<Stock> findByEstoqueCompositeKeyDataReferenciaBetweenAndEstoqueCompositeKeyLocationAndEstoqueCompositeKeyProdutoIn(
+            LocalDateTime dataInicial, LocalDateTime dataFinal, Location location, Collection<Material> produtos);
+    Collection<Stock> findByEstoqueCompositeKeyDataReferenciaAndEstoqueCompositeKeyLocationAndEstoqueCompositeKeyProdutoIn(
+            LocalDateTime dataEstoque, Location location, Collection<Material> produtos);
+    Collection<Stock> findByEstoqueCompositeKeyDataReferenciaAndEstoqueCompositeKeyLocationInAndEstoqueCompositeKeyProdutoIn(
+            LocalDateTime dataEstoque, Collection<Location> locations, Collection<Material> produtos);
+    Collection<Stock> findByEstoqueCompositeKeyDataReferenciaAndEstoqueCompositeKeyLocationIn(
             LocalDateTime dataEstoque, Collection<Location> locations);
 
-    Collection<Estoque> findByEstoqueCompositeKeyDataReferenciaBetweenAndEstoqueCompositeKeyLocation(LocalDateTime dataInicial, LocalDateTime dataFinal, Location location);
-    List<Estoque> findByEstoqueCompositeKeyDataReferenciaBetween(LocalDateTime dataInicial, LocalDateTime dataFinal);
-    List<Estoque> findByEstoqueCompositeKeyDataReferenciaBetweenAndEstoqueCompositeKeyLocationTipoLocationIn(LocalDateTime dataInicial, LocalDateTime dataFinal, Collection<LocationAbstract.TipoLocation> tiposLocation);
+    Collection<Stock> findByEstoqueCompositeKeyDataReferenciaBetweenAndEstoqueCompositeKeyLocation(LocalDateTime dataInicial, LocalDateTime dataFinal, Location location);
+    List<Stock> findByEstoqueCompositeKeyDataReferenciaBetween(LocalDateTime dataInicial, LocalDateTime dataFinal);
+    List<Stock> findByEstoqueCompositeKeyDataReferenciaBetweenAndEstoqueCompositeKeyLocationTipoLocationIn(LocalDateTime dataInicial, LocalDateTime dataFinal, Collection<LocationAbstract.TipoLocation> tiposLocation);
 
     /**
      * Busca somente o envelope necessario para reconciliar um batch de upload.
@@ -58,25 +58,25 @@ public interface EstoqueRepository extends JpaRepository<Estoque,EstoqueComposit
      * memoria. Isso evita o antigo {@code findAll()} sem transformar o upload
      * em uma consulta por linha.</p>
      */
-    @Query("SELECT est FROM Estoque est "
+    @Query("SELECT est FROM Stock est "
             + "LEFT JOIN FETCH est.unidadeMedida um "
             + "LEFT JOIN FETCH est.estoqueCompositeKey.location locationEntity "
             + "LEFT JOIN FETCH est.estoqueCompositeKey.produto materialEntity "
             + "WHERE est.estoqueCompositeKey.dataReferencia BETWEEN :dataInicial AND :dataFinal "
             + "AND locationEntity.id IN :locationIds "
             + "AND materialEntity.id IN :materialIds")
-    List<Estoque> customFindUploadBatchEnvelope(
+    List<Stock> customFindUploadBatchEnvelope(
             @Param("dataInicial") LocalDateTime dataInicial,
             @Param("dataFinal") LocalDateTime dataFinal,
             @Param("locationIds") Collection<String> locationIds,
             @Param("materialIds") Collection<String> materialIds);
 
-    @Query("select e from Estoque e where e.estoqueCompositeKey.produto.id = :materialId " +
-            "and e.estoqueCompositeKey.dataReferencia = (select Max(e2.estoqueCompositeKey.dataReferencia) from Estoque e2 where e2.estoqueCompositeKey.produto.id = :materialId)")
-    Collection<Estoque> findByLastMaterial(@Param("materialId") String materialId);
+    @Query("select e from Stock e where e.estoqueCompositeKey.produto.id = :materialId " +
+            "and e.estoqueCompositeKey.dataReferencia = (select Max(e2.estoqueCompositeKey.dataReferencia) from Stock e2 where e2.estoqueCompositeKey.produto.id = :materialId)")
+    Collection<Stock> findByLastMaterial(@Param("materialId") String materialId);
 
     @Query("SELECT MAX(est.estoqueCompositeKey.dataReferencia) "
-            + "FROM Estoque est "
+            + "FROM Stock est "
             + "WHERE est.estoqueCompositeKey.dataReferencia <= :dataHorarioReferencia")
     Optional<LocalDateTime> getUltimaDataHorarioIgualOuMenorDataHorarioReferencia(
             @Param("dataHorarioReferencia") LocalDateTime dataHorarioReferencia);
@@ -84,7 +84,7 @@ public interface EstoqueRepository extends JpaRepository<Estoque,EstoqueComposit
     @Query("SELECT est.estoqueCompositeKey.produto AS material, est.estoqueCompositeKey.location AS location, "
             + "um AS uom, "
             + "SUM(est.quantidade) AS totalQuantity "
-            + "FROM Estoque est "
+            + "FROM Stock est "
             + "LEFT JOIN est.unidadeMedida um "
             + "WHERE est.estoqueCompositeKey.dataReferencia = :dataReferencia "
             + "AND est.estoqueCompositeKey.location IN :locations "
@@ -93,13 +93,13 @@ public interface EstoqueRepository extends JpaRepository<Estoque,EstoqueComposit
     List<AggregatedByLocationMaterialUOM> consolidatedStockQuantityByMaterialAndLocation(
             @Param("dataReferencia") LocalDateTime dataReferencia,
             @Param("locations") Collection<Location> locations,
-            @Param("produtos") Collection<Produto> produtos);
+            @Param("produtos") Collection<Material> produtos);
 
     @Query("SELECT est.estoqueCompositeKey.produto AS material, est.estoqueCompositeKey.location AS location, "
             + "um AS uom, "
             + "DATA_SEM_HORARIO(est.estoqueCompositeKey.dataReferencia) AS referenceDate, "
             + "SUM(est.quantidade) AS totalQuantity "
-            + "FROM Estoque est "
+            + "FROM Stock est "
             + "LEFT JOIN est.unidadeMedida um "
             + "WHERE est.estoqueCompositeKey.dataReferencia BETWEEN :dataInicio AND :dataFim "
             + "AND est.estoqueCompositeKey.location IN :locations "
@@ -109,7 +109,7 @@ public interface EstoqueRepository extends JpaRepository<Estoque,EstoqueComposit
             @Param("dataInicio") LocalDateTime dataInicio,
             @Param("dataFim") LocalDateTime dataFim,
             @Param("locations") Collection<Location> locations,
-            @Param("produtos") Collection<Produto> produtos);
+            @Param("produtos") Collection<Material> produtos);
 
     /**
      * Consolida snapshots de estoque somente nas datas de referência pedidas.
@@ -122,7 +122,7 @@ public interface EstoqueRepository extends JpaRepository<Estoque,EstoqueComposit
             + "um AS uom, "
             + "DATA_SEM_HORARIO(est.estoqueCompositeKey.dataReferencia) AS referenceDate, "
             + "SUM(est.quantidade) AS totalQuantity "
-            + "FROM Estoque est "
+            + "FROM Stock est "
             + "LEFT JOIN est.unidadeMedida um "
             + "WHERE DATA_SEM_HORARIO(est.estoqueCompositeKey.dataReferencia) IN :datasReferencia "
             + "AND est.estoqueCompositeKey.location IN :locations "
@@ -132,12 +132,12 @@ public interface EstoqueRepository extends JpaRepository<Estoque,EstoqueComposit
     List<AggregatedByLocationMaterialUOMDate> consolidatedStockQuantityByMaterialAndLocationAndReferenceDates(
             @Param("datasReferencia") Collection<LocalDate> datasReferencia,
             @Param("locations") Collection<Location> locations,
-            @Param("produtos") Collection<Produto> produtos);
+            @Param("produtos") Collection<Material> produtos);
 
     @Query("SELECT est.estoqueCompositeKey.produto AS material, est.estoqueCompositeKey.location AS location, "
             + "um AS uom, "
             + "SUM(est.quantidade) AS totalQuantity "
-            + "FROM Estoque est "
+            + "FROM Stock est "
             + "LEFT JOIN est.unidadeMedida um "
             + "WHERE est.estoqueCompositeKey.dataReferencia = :dataReferencia "
             + "GROUP BY est.estoqueCompositeKey.produto, est.estoqueCompositeKey.location, est.unidadeMedida")
@@ -147,7 +147,7 @@ public interface EstoqueRepository extends JpaRepository<Estoque,EstoqueComposit
     @Query("SELECT est.estoqueCompositeKey.produto AS material, "
             + "um AS uom, "
             + "SUM(est.quantidade) AS totalQuantity "
-            + "FROM Estoque est "
+            + "FROM Stock est "
             + "LEFT JOIN est.unidadeMedida um "
             + "WHERE est.estoqueCompositeKey.dataReferencia = :dataReferencia "
             + "AND est.estoqueCompositeKey.location = :location "
@@ -156,7 +156,7 @@ public interface EstoqueRepository extends JpaRepository<Estoque,EstoqueComposit
     List<AggregatedByMaterialUOM> consolidatedStockQuantityByMaterial(
             @Param("dataReferencia") LocalDateTime dataReferencia,
             @Param("location") Location location,
-            @Param("produtos") Collection<Produto> produtos);
+            @Param("produtos") Collection<Material> produtos);
 
 
     /**

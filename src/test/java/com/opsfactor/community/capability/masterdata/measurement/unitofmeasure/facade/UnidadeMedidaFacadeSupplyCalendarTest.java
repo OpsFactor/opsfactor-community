@@ -1,12 +1,12 @@
 package com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.facade;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.masterdata.calendar.profile.domain.PerfilCalendarioSimples;
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.masterdata.calendar.profile.domain.SimpleCalendarProfile;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.VersaoMalha;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.SupplyNetworkVersion;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlan;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlanItem;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
@@ -62,17 +62,17 @@ class UnidadeMedidaFacadeSupplyCalendarTest {
         LocalDateTime reference = LocalDateTime.of(2035, 1, 1, 0, 0);
         CalendarioSimples calendar = CalendarioSimples.criaCalendarioDeOffsetsPeriodos(
                 Constantes.TamanhoBucket.ANUAL, reference, 0, 0, numberOfPeriods, 0);
-        ParametrosGlobais parameters = new ParametrosGlobais();
+        GlobalParameters parameters = new GlobalParameters();
         Location location = mock(Location.class);
         Location transferDestination = new Location("TARGET_SITE");
-        UnidadeMedida transferLotUnit = new UnidadeMedida("LOT");
-        Produto material = mock(Produto.class);
-        UnidadeMedida origin = new UnidadeMedida("BOX");
-        UnidadeMedida target = new UnidadeMedida("KG");
+        UnitOfMeasure transferLotUnit = new UnitOfMeasure("LOT");
+        Material material = mock(Material.class);
+        UnitOfMeasure origin = new UnitOfMeasure("BOX");
+        UnitOfMeasure target = new UnitOfMeasure("KG");
         DemandPlanItem demandLine = mock(DemandPlanItem.class);
         DemandPlan demandPlan = mock(DemandPlan.class);
-        VersaoMalha networkVersion = mock(VersaoMalha.class);
-        PerfilExecucaoSupplyPlan profile = mock(PerfilExecucaoSupplyPlan.class);
+        SupplyNetworkVersion networkVersion = mock(SupplyNetworkVersion.class);
+        SupplyPlanExecutionProfile profile = mock(SupplyPlanExecutionProfile.class);
         CadastroEParametrosProjection cluster = mock(CadastroEParametrosProjection.class);
         SupplyNetworkProjection network = mock(SupplyNetworkProjection.class);
         DemandPlanningProjection demand = mock(DemandPlanningProjection.class);
@@ -85,7 +85,7 @@ class UnidadeMedidaFacadeSupplyCalendarTest {
         when(location.getId()).thenReturn("SITE");
         when(material.getId()).thenReturn("MATERIAL");
         when(profile.getPerfilCalendario()).thenReturn(
-                new PerfilCalendarioSimples("CALENDAR", Constantes.TamanhoBucket.ANUAL, numberOfPeriods));
+                new SimpleCalendarProfile("CALENDAR", Constantes.TamanhoBucket.ANUAL, numberOfPeriods));
         parameters.setUnidadeMedidaPadraoSNP(target);
         when(cluster.getParametrosGlobais()).thenReturn(parameters);
         when(cluster.getLocationSet()).thenReturn(Set.of(location));
@@ -139,7 +139,7 @@ class UnidadeMedidaFacadeSupplyCalendarTest {
                 any(DemandPlan.class), any(Set.class), any(Set.class), anyBoolean())).thenReturn(demand);
         when(estoqueProjectionFactory.getEstoqueProjectionLocationProduto(
                 any(LocalDateTime.class), any(Set.class), any(Set.class),
-                any(UnidadeMedidaProjection.class), any(CadastroEParametrosProjection.class), any(UnidadeMedida.class)))
+                any(UnidadeMedidaProjection.class), any(CadastroEParametrosProjection.class), any(UnitOfMeasure.class)))
                 .thenReturn(stock);
 
         Set<UnidadeConversaoFaltanteDTO> gaps = service.getUnidadeConversaoFaltanteSNPListDTO(

@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.cluster.facade;
 
 import com.opsfactor.community.capability.cluster.facade.dto.*;
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaProduto;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.MaterialCharacteristic;
 import com.opsfactor.community.capability.masterdata.classification.characteristic.facade.dto.CaracteristicaProdutoDTO;
 import com.opsfactor.community.capability.cluster.facade.dto.allocation.AlocacaoClusterLocationDTO;
 import com.opsfactor.community.capability.cluster.facade.dto.allocation.AlocacaoClusterMaterialDTO;
@@ -10,7 +10,7 @@ import com.opsfactor.community.capability.cluster.facade.mapper.ClusterProdutosM
 import com.opsfactor.community.capability.cluster.domain.location.*;
 import com.opsfactor.community.capability.cluster.domain.produto.*;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.configuration.projection.cluster.ClusterizacaoProjection;
 import com.opsfactor.community.capability.configuration.projection.cluster.ClusterizacaoProjectionFactory;
 import com.opsfactor.community.capability.cluster.repository.location.ClusterLocationsRepository;
@@ -29,7 +29,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.opsfactor.community.capability.configuration.service.cluster.PerfilClusterizacaoService;
-import com.opsfactor.community.capability.configuration.domain.cluster.PerfilClusterizacao;
+import com.opsfactor.community.capability.configuration.domain.cluster.ClusteringProfile;
 import jakarta.persistence.EntityManager;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -103,21 +103,21 @@ public class ClusteringFacade {
     private ClusterizacaoProjectionFactory clusterizacaoProjectionFactory;
 
 
-    public void alocaRegrasAoClusterProdutos(ClusterProdutosDTO clusterProdutosDTO, ClusterProdutos clusterProdutos) {
+    public void alocaRegrasAoClusterProdutos(ClusterProdutosDTO clusterProdutosDTO, MaterialCluster clusterProdutos) {
 
         validaRegrasAlocacaoClusterProdutosCommunity(clusterProdutosDTO);
 
         for (RegraAlocaoClusterProdutosDTO regraAlocacaoClusterDTO : clusterProdutosDTO.getRegraAlocacaoClusterDTOList()) {
-            RegraAlocacaoClusterProdutos regraAlocacaoClusterProdutos;
+            MaterialClusterAssignmentRule regraAlocacaoClusterProdutos;
 
-            Optional<RegraAlocacaoClusterProdutos> optionalRegraAlocacaoClusterProdutos = clusterProdutos.getRegrasAlocacaoClusterProdutos().stream()
+            Optional<MaterialClusterAssignmentRule> optionalRegraAlocacaoClusterProdutos = clusterProdutos.getRegrasAlocacaoClusterProdutos().stream()
                     .filter(regraAlocacaoClusterProdutosExistente ->
                             Objects.equals(
                                     regraAlocacaoClusterProdutosExistente.getId(),
                                     regraAlocacaoClusterDTO.getId()))
                     .findAny();
             if (!optionalRegraAlocacaoClusterProdutos.isPresent()) {
-                regraAlocacaoClusterProdutos = new RegraAlocacaoClusterProdutos();
+                regraAlocacaoClusterProdutos = new MaterialClusterAssignmentRule();
             } else {
                 /*
                  * Regra ja existe no cluster. A UI envia a lista completa, mas
@@ -149,7 +149,7 @@ public class ClusteringFacade {
                             resolveStatusClusterMaterialCommunity(caracteristicaDTO.getDescricao()));
                     break;
                 case CARACTERISTICA:
-                    CaracteristicaProduto caracteristicaProduto = getCaracteristicaProdutoCommunity(
+                    MaterialCharacteristic caracteristicaProduto = getCaracteristicaProdutoCommunity(
                             regraAlocacaoClusterDTO.getCaracteristicaDTO().getCaracteristicaId());
                     for (String atributoCaracteristica : regraAlocacaoClusterDTO.getCaracteristicaDTO().getListaAtributos()) {
                         if (!caracteristicaProduto.getValoresCaracteristica().contains(atributoCaracteristica)) {
@@ -157,9 +157,9 @@ public class ClusteringFacade {
                                     "Material characteristic value is not published by the Community catalog: "
                                             + atributoCaracteristica);
                         }
-                        RegraAlocacaoClusterProdutosCaracteristica regraCaracteristica =
-                                new RegraAlocacaoClusterProdutosCaracteristica(
-                                        new RegraAlocacaoClusterProdutosCaracteristica
+                        MaterialClusterAssignmentRuleCharacteristic regraCaracteristica =
+                                new MaterialClusterAssignmentRuleCharacteristic(
+                                        new MaterialClusterAssignmentRuleCharacteristic
                                                 .RegraAlocacaoClusterProdutosCaracteristicaCompositeKey(
                                                         regraAlocacaoClusterProdutos,
                                                         caracteristicaProduto,
@@ -176,16 +176,16 @@ public class ClusteringFacade {
         validaRegrasAlocacaoClusterLocationsCommunity(clusterLocationsDTO);
 
         for (RegraAlocaoClusterLocationsDTO regraAlocacaoClusterDTO : clusterLocationsDTO.getRegraAlocacaoClusterDTOList()) {
-            RegraAlocacaoClusterLocations regraAlocacaoClusterLocations;
+            LocationClusterAssignmentRule regraAlocacaoClusterLocations;
 
-            Optional<RegraAlocacaoClusterLocations> optionalRegraAlocacaoClusterLocations = clusterLocations.getRegrasAlocacaoClusterLocations().stream()
+            Optional<LocationClusterAssignmentRule> optionalRegraAlocacaoClusterLocations = clusterLocations.getRegrasAlocacaoClusterLocations().stream()
                     .filter(regraAlocacaoClusterLocationsExistente ->
                             Objects.equals(
                                     regraAlocacaoClusterLocationsExistente.getId(),
                                     regraAlocacaoClusterDTO.getId()))
                     .findAny();
             if (!optionalRegraAlocacaoClusterLocations.isPresent()) {
-                regraAlocacaoClusterLocations = new RegraAlocacaoClusterLocations();
+                regraAlocacaoClusterLocations = new LocationClusterAssignmentRule();
             } else {
                 /*
                  * Regra ja existe no cluster. Alteracoes estruturais ficam fora
@@ -211,16 +211,16 @@ public class ClusteringFacade {
             switch (regraAlocacaoClusterDTO.getCriterio()) {
                 case TIPO_LOCATION:
                     Location.TipoLocation tipoLocation = ((RegraAlocaoClusterLocationsTipoLocationDTO) regraAlocacaoClusterDTO).getLocationType();
-                    RegraAlocacaoClusterLocationsTipoLocation regraAlocacaoClusterLocationsTipoLocation = new RegraAlocacaoClusterLocationsTipoLocation(
-                            new RegraAlocacaoClusterLocationsTipoLocation.RegraAlocacaoClusterLocationsTipoLocationCompositeKey(
+                    LocationClusterAssignmentRuleLocationType regraAlocacaoClusterLocationsTipoLocation = new LocationClusterAssignmentRuleLocationType(
+                            new LocationClusterAssignmentRuleLocationType.RegraAlocacaoClusterLocationsTipoLocationCompositeKey(
                                     regraAlocacaoClusterLocations, tipoLocation));
                     regraAlocacaoClusterLocations.addRegraAlocacaoTipoLocation(regraAlocacaoClusterLocationsTipoLocation);
                     break;
                 case PAIS_ESTADO:
                     String pais = ((RegraAlocaoClusterLocationsPaisEstadoDTO) regraAlocacaoClusterDTO).getPais();
                     String estado = ((RegraAlocaoClusterLocationsPaisEstadoDTO) regraAlocacaoClusterDTO).getEstado();
-                    RegraAlocacaoClusterLocationsPaisEstado regraAlocacaoClusterLocationsPaisEstado = new RegraAlocacaoClusterLocationsPaisEstado(
-                            new RegraAlocacaoClusterLocationsPaisEstado.RegraAlocacaoClusterLocationsPaisEstadoCompositeKey(
+                    LocationClusterAssignmentRuleCountryState regraAlocacaoClusterLocationsPaisEstado = new LocationClusterAssignmentRuleCountryState(
+                            new LocationClusterAssignmentRuleCountryState.RegraAlocacaoClusterLocationsPaisEstadoCompositeKey(
                                     regraAlocacaoClusterLocations, pais, estado));
                     regraAlocacaoClusterLocations.addRegraAlocacaoPaisEstado(regraAlocacaoClusterLocationsPaisEstado);
                     break;
@@ -332,7 +332,7 @@ public class ClusteringFacade {
     }
 
     /** Resolves and validates one characteristic against the preloaded Community catalog. */
-    private CaracteristicaProduto getCaracteristicaProdutoCommunity(String caracteristicaId) {
+    private MaterialCharacteristic getCaracteristicaProdutoCommunity(String caracteristicaId) {
 
         return caracteristicaMaterialRepository.findAllWithValues().stream()
                 .filter(caracteristicaProduto -> caracteristicaId.equals(caracteristicaProduto.getId()))
@@ -423,7 +423,7 @@ public class ClusteringFacade {
 
     }
 
-    public ClusterProdutosDTO getClusterProdutosDTO(String id) { return getClusterProdutosDTO(id, PerfilClusterizacao.ID_LEGADO); }
+    public ClusterProdutosDTO getClusterProdutosDTO(String id) { return getClusterProdutosDTO(id, ClusteringProfile.ID_LEGADO); }
 
     @Transactional(readOnly = true)
     public ClusterProdutosDTO getClusterProdutosDTO(String id, String clusteringProfileId) {
@@ -436,7 +436,7 @@ public class ClusteringFacade {
 
     }
 
-    public ClusterLocationsDTO getClusterLocationsDTO(String id) { return getClusterLocationsDTO(id, PerfilClusterizacao.ID_LEGADO); }
+    public ClusterLocationsDTO getClusterLocationsDTO(String id) { return getClusterLocationsDTO(id, ClusteringProfile.ID_LEGADO); }
 
     @Transactional(readOnly = true)
     public ClusterLocationsDTO getClusterLocationsDTO(String id, String clusteringProfileId) {
@@ -475,7 +475,7 @@ public class ClusteringFacade {
 
     }
 
-    public List<ClusterProdutosDTO> getListaTodosClusterProdutosDTOExcetoPadrao() { return getListaTodosClusterProdutosDTOExcetoPadrao(PerfilClusterizacao.ID_LEGADO); }
+    public List<ClusterProdutosDTO> getListaTodosClusterProdutosDTOExcetoPadrao() { return getListaTodosClusterProdutosDTOExcetoPadrao(ClusteringProfile.ID_LEGADO); }
 
     @Transactional(readOnly = true)
     public List<ClusterProdutosDTO> getListaTodosClusterProdutosDTOExcetoPadrao(String clusteringProfileId) {
@@ -488,7 +488,7 @@ public class ClusteringFacade {
 
     }
 
-    public List<ClusterLocationsDTO> getListaTodosClusterLocationsDTOExcetoPadrao() { return getListaTodosClusterLocationsDTOExcetoPadrao(PerfilClusterizacao.ID_LEGADO); }
+    public List<ClusterLocationsDTO> getListaTodosClusterLocationsDTOExcetoPadrao() { return getListaTodosClusterLocationsDTOExcetoPadrao(ClusteringProfile.ID_LEGADO); }
 
     @Transactional(readOnly = true)
     public List<ClusterLocationsDTO> getListaTodosClusterLocationsDTOExcetoPadrao(String clusteringProfileId) {
@@ -503,7 +503,7 @@ public class ClusteringFacade {
 
     public List<ClusterProdutosDTO> getListaClusterMateriaisDTO() {
         List<ClusterProdutosDTO> clusterRuleDTOList = new ArrayList<>();
-        List<ClusterMateriais> clusterMateriaisList =
+        List<MaterialClusterDefinition> clusterMateriaisList =
                 clusterMateriaisDemandPlanningRepository
                         .customFindAllComRegrasAlocacaoEStatusProduto();
         validaClusterMateriaisListCarregadaCommunity(
@@ -523,7 +523,7 @@ public class ClusteringFacade {
      * Enterprise de caracteristicas dinamicas.</p>
      */
     private void validaClusterMateriaisListCarregadaCommunity(
-            List<ClusterMateriais> clusterMateriaisList,
+            List<MaterialClusterDefinition> clusterMateriaisList,
             String contextoListagem) {
 
         if (clusterMateriaisList == null) {
@@ -531,7 +531,7 @@ public class ClusteringFacade {
         }
 
         for (int index = 0; index < clusterMateriaisList.size(); index++) {
-            ClusterMateriais clusterMateriais = clusterMateriaisList.get(index);
+            MaterialClusterDefinition clusterMateriais = clusterMateriaisList.get(index);
 
             if (clusterMateriais == null) {
                 throw new IllegalStateException(
@@ -628,7 +628,7 @@ public class ClusteringFacade {
      * A UI compartilhada remove a linha localmente antes do save; sem esta sincronizacao, o JPA mantem as
      * regras antigas no agregado e a exclusao nunca chega ao banco.
      */
-    private void removeRegrasAlocacaoClusterProdutosAusentes(ClusterProdutos clusterProdutos, ClusterProdutosDTO clusterProdutosDTO) {
+    private void removeRegrasAlocacaoClusterProdutosAusentes(MaterialCluster clusterProdutos, ClusterProdutosDTO clusterProdutosDTO) {
         List<RegraAlocaoClusterProdutosDTO> regraAlocacaoClusterDTOList = Optional.ofNullable(clusterProdutosDTO.getRegraAlocacaoClusterDTOList())
                 .orElseGet(Collections::emptyList);
 
@@ -680,11 +680,11 @@ public class ClusteringFacade {
 
         validaPayloadClusterMateriaisCommunity(clusterProdutosDTO);
 
-        ClusterMateriais clusterMateriais;
+        MaterialClusterDefinition clusterMateriais;
         if (clusterProdutosDTO.getId() == null) {
             clusterProdutosDTO.setId(-1L); // para não gerar erro na linha abaixo ao jogar null
         }
-        Optional<ClusterMateriais> optionalClusterMateriais =
+        Optional<MaterialClusterDefinition> optionalClusterMateriais =
                 clusterMateriaisDemandPlanningRepository.findByPerfilClusterizacaoIdAndId(clusterProdutosDTO.getClusteringProfileId(), clusterProdutosDTO.getId());
         if (clusterProdutosDTO.getId() != null && clusterProdutosDTO.getId() > 0 && optionalClusterMateriais != null && optionalClusterMateriais.isEmpty())
             throw new IllegalArgumentException("Cluster inexistente no perfil informado; recarregue o cadastro.");
@@ -708,10 +708,10 @@ public class ClusteringFacade {
                      * O save inicial materializa o id antes de sincronizar
                      * regras filhas e orphanRemoval.
                      */
-                    ClusterMateriais novoClusterMateriais =
-                            new ClusterMateriais(null, false, null);
-                    novoClusterMateriais.setPerfilClusterizacao(entityManager.getReference(PerfilClusterizacao.class, clusterProdutosDTO.getClusteringProfileId()));
-                    ClusterMateriais clusterMateriaisSalvo =
+                    MaterialClusterDefinition novoClusterMateriais =
+                            new MaterialClusterDefinition(null, false, null);
+                    novoClusterMateriais.setPerfilClusterizacao(entityManager.getReference(ClusteringProfile.class, clusterProdutosDTO.getClusteringProfileId()));
+                    MaterialClusterDefinition clusterMateriaisSalvo =
                             clusterMateriaisDemandPlanningRepository.save(novoClusterMateriais);
                     validaClusterMateriaisSalvoCommunity(clusterMateriaisSalvo);
                     return clusterMateriaisSalvo;
@@ -721,7 +721,7 @@ public class ClusteringFacade {
         clusterMateriais.setDescricao(clusterProdutosDTO.getDescription());
         removeRegrasAlocacaoClusterProdutosAusentes(clusterMateriais, clusterProdutosDTO);
         alocaRegrasAoClusterProdutos(clusterProdutosDTO, clusterMateriais);
-        ClusterMateriais clusterMateriaisSalvo =
+        MaterialClusterDefinition clusterMateriaisSalvo =
                 clusterMateriaisDemandPlanningRepository.save(clusterMateriais);
         validaClusterMateriaisSalvoCommunity(clusterMateriaisSalvo);
 
@@ -770,7 +770,7 @@ public class ClusteringFacade {
                      */
                     ClusterLocations novoClusterLocations = new ClusterLocations();
                     novoClusterLocations.setPadrao(false);
-                    novoClusterLocations.setPerfilClusterizacao(entityManager.getReference(PerfilClusterizacao.class, clusterLocationsDTO.getClusteringProfileId()));
+                    novoClusterLocations.setPerfilClusterizacao(entityManager.getReference(ClusteringProfile.class, clusterLocationsDTO.getClusteringProfileId()));
                     ClusterLocations clusterLocationsSalvo =
                             clusterLocationsRepository.save(novoClusterLocations);
                     validaClusterLocationsSalvoCommunity(clusterLocationsSalvo);
@@ -835,13 +835,13 @@ public class ClusteringFacade {
         clusterDeletionExtensions.forEach(extension -> extension.removeDependencies(profileId, clusterId, location));
         String association = location ? "clusterLocations" : "clusterMateriais";
         String clusterPath = "p.parametrosDemandPlanNivelClusterCompositeKey." + association;
-        entityManager.createQuery("delete from ParametrosDemandPlanNivelCluster p where " + clusterPath
+        entityManager.createQuery("delete from DemandPlanClusterParameters p where " + clusterPath
                         + ".id = :clusterId and " + clusterPath + ".perfilClusterizacao.id = :profileId")
                 .setParameter("clusterId", clusterId).setParameter("profileId", profileId).executeUpdate();
 
     }
 
-    public void mapClusterProdutos(ClusterProdutos clusterProdutos, ClusterProdutosDTO clusterProdutosDTO) {
+    public void mapClusterProdutos(MaterialCluster clusterProdutos, ClusterProdutosDTO clusterProdutosDTO) {
         clusterProdutos.setDescricao(clusterProdutosDTO.getDescription());
         clusterProdutos.setPrioridade(clusterProdutosDTO.getPriority());
     }
@@ -859,7 +859,7 @@ public class ClusteringFacade {
      * id nao pode ser tratado como sucesso de configuracao Community.</p>
      */
     private void validaClusterMateriaisSalvoCommunity(
-            ClusterMateriais clusterMateriaisSalvo) {
+            MaterialClusterDefinition clusterMateriaisSalvo) {
 
         if (clusterMateriaisSalvo == null) {
             throw new IllegalStateException("Saved material cluster snapshot is required.");
@@ -897,7 +897,7 @@ public class ClusteringFacade {
      * salva precisa carregar id proprio e cluster material com id.</p>
      */
     private void validaRegraAlocacaoClusterProdutosSalvaCommunity(
-            RegraAlocacaoClusterProdutos regraAlocacaoClusterProdutosSalva) {
+            MaterialClusterAssignmentRule regraAlocacaoClusterProdutosSalva) {
 
         if (regraAlocacaoClusterProdutosSalva == null) {
             throw new IllegalStateException("Saved material cluster allocation rule snapshot is required.");
@@ -921,7 +921,7 @@ public class ClusteringFacade {
      * nao forma snapshot consistente.</p>
      */
     private void validaRegraAlocacaoClusterLocationsSalvaCommunity(
-            RegraAlocacaoClusterLocations regraAlocacaoClusterLocationsSalva) {
+            LocationClusterAssignmentRule regraAlocacaoClusterLocationsSalva) {
 
         if (regraAlocacaoClusterLocationsSalva == null) {
             throw new IllegalStateException("Saved location cluster allocation rule snapshot is required.");
@@ -994,15 +994,15 @@ public class ClusteringFacade {
      * Falha para textos obrigatorios nulos ou em branco.
      */
     public List<DFUDTO> getDFUsDeClusterProdutosEmClusterLocations(Long clusterProdutosId, Long clusterLocationsId, LocalDateTime dataReferencia) {
-        ClusterizacaoProjection clusterizacaoProjection = clusterizacaoProjectionFactory.getClusterizacaoProjectionDeCache(PerfilClusterizacao.ID_LEGADO);
+        ClusterizacaoProjection clusterizacaoProjection = clusterizacaoProjectionFactory.getClusterizacaoProjectionDeCache(ClusteringProfile.ID_LEGADO);
 
         ClusterLocations clusterLocations = clusterizacaoProjection.getClusterLocationsDeId(clusterLocationsId);
-        ClusterProdutos clusterProdutos = clusterizacaoProjection.getClusterProdutosDeId(clusterProdutosId);
+        MaterialCluster clusterProdutos = clusterizacaoProjection.getClusterProdutosDeId(clusterProdutosId);
 
         List<DFUDTO> listaDFUDTOs = new ArrayList<>();
 
         for (Location location : clusterizacaoProjection.getLocationsAtivasDeClusterLocations(clusterLocations)) {
-            for (Produto produto : clusterizacaoProjection.getMateriaisDeClusterProdutosAtivosNaLocation(clusterProdutos, location)) {
+            for (Material produto : clusterizacaoProjection.getMateriaisDeClusterProdutosAtivosNaLocation(clusterProdutos, location)) {
                 DFUDTO dfuDTO = DFUDTO.builder()
                         .materialId(produto.getId())
                         .locationId(location.getId())
@@ -1022,7 +1022,7 @@ public class ClusteringFacade {
      * durante a migracao, mas a superficie funcional aberta permanece restrita a
      * Demand Planning.</p>
      */
-    public List<AlocacaoClusterMaterialDTO> getAlocacaoMateriaisEmClusters() { return getAlocacaoMateriaisEmClusters(PerfilClusterizacao.ID_LEGADO); }
+    public List<AlocacaoClusterMaterialDTO> getAlocacaoMateriaisEmClusters() { return getAlocacaoMateriaisEmClusters(ClusteringProfile.ID_LEGADO); }
 
     public List<AlocacaoClusterMaterialDTO> getAlocacaoMateriaisEmClusters(String clusteringProfileId) {
 
@@ -1035,7 +1035,7 @@ public class ClusteringFacade {
 
         List<AlocacaoClusterMaterialDTO> alocacaoDemandPlanning = clusterizacaoProjection.getCadastroEParametrosProjection().getMateriaisAtivos().stream()
                 .map(material -> {
-                    ClusterMateriais clusterMateriais = clusterizacaoProjection.getClusterProdutosDemandPlanning(material);
+                    MaterialClusterDefinition clusterMateriais = clusterizacaoProjection.getClusterProdutosDemandPlanning(material);
                     return AlocacaoClusterMaterialDTO.builder()
                             .clusterId(clusterMateriais.getId())
                             .clusterDescription(clusterMateriais.getDescricao())
@@ -1055,7 +1055,7 @@ public class ClusteringFacade {
      * Retorna a alocacao de locations ativas em clusters de location.
      * A alocacao segue regras e prioridades do projection em memoria.
      */
-    public List<AlocacaoClusterLocationDTO> getAlocacaoLocationsEmClusters() { return getAlocacaoLocationsEmClusters(PerfilClusterizacao.ID_LEGADO); }
+    public List<AlocacaoClusterLocationDTO> getAlocacaoLocationsEmClusters() { return getAlocacaoLocationsEmClusters(ClusteringProfile.ID_LEGADO); }
 
     public List<AlocacaoClusterLocationDTO> getAlocacaoLocationsEmClusters(String clusteringProfileId) {
 

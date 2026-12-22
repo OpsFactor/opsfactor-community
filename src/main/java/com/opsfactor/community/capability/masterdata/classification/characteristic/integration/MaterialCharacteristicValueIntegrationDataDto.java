@@ -8,7 +8,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.opsfactor.community.platform.integration.dto.IntegrationDataDtoAbstract;
 import com.opsfactor.community.platform.integration.dto.IntegrationPrimaryKeyDTOAbstract;
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.ValorCaracteristicaProduto;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.MaterialCharacteristicValue;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
@@ -27,7 +27,7 @@ import lombok.experimental.SuperBuilder;
 public class MaterialCharacteristicValueIntegrationDataDto extends IntegrationDataDtoAbstract<
         MaterialCharacteristicValueIntegrationDataDto,
         MaterialCharacteristicValueIntegrationDataDto.MaterialCharacteristicValuePrimaryKeyIntegrationDTO,
-        ValorCaracteristicaProduto> {
+        MaterialCharacteristicValue> {
 
     @IntegrationFileColumn(2)
     public String characteristicValue;
@@ -35,7 +35,7 @@ public class MaterialCharacteristicValueIntegrationDataDto extends IntegrationDa
     @EqualsAndHashCode(callSuper = false)
     public static class MaterialCharacteristicValuePrimaryKeyIntegrationDTO extends IntegrationPrimaryKeyDTOAbstract<
             MaterialCharacteristicValuePrimaryKeyIntegrationDTO,
-            ValorCaracteristicaProduto> {
+            MaterialCharacteristicValue> {
 
         @IntegrationFileColumn(0)
         public String materialId;
@@ -55,7 +55,7 @@ public class MaterialCharacteristicValueIntegrationDataDto extends IntegrationDa
         }
 
         @Override
-        public boolean hasSameKeyAsEntity(ValorCaracteristicaProduto entity) {
+        public boolean hasSameKeyAsEntity(MaterialCharacteristicValue entity) {
 
             return entity.getProduto().getId().equals(materialId)
                     && entity.getCaracteristicaProduto().getId().equals(materialCharacteristicId);

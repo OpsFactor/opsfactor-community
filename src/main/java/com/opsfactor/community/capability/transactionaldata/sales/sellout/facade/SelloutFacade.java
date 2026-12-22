@@ -10,7 +10,7 @@ import com.opsfactor.community.web.dto.template.AgGridDTO;
 import com.opsfactor.community.capability.transactionaldata.sales.sellout.facade.mapper.SelloutReportMapper;
 import com.opsfactor.community.capability.transactionaldata.sales.sellout.domain.Sellout;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjectionFactory;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.LocationProjection;
@@ -228,7 +228,7 @@ public class SelloutFacade {
             return MaterialProjectionFactory.getMaterialProjectionCompleto(cadastroEParametrosProjection);
         }
 
-        Set<Produto> materiais = filtroMaterialLocationDeCombinacaoCaracteristicasDTO
+        Set<Material> materiais = filtroMaterialLocationDeCombinacaoCaracteristicasDTO
                 .materialIds
                 .stream()
                 .map(cadastroEParametrosProjection::getMaterialPersistido)

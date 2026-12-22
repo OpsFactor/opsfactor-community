@@ -1,10 +1,10 @@
 package com.opsfactor.community.capability.cluster.facade.mapper;
 
 import com.opsfactor.community.capability.cluster.facade.dto.ClusterProdutosDTO;
-import com.opsfactor.community.capability.cluster.domain.produto.ClusterMateriais;
-import com.opsfactor.community.capability.cluster.domain.produto.RegraAlocacaoClusterProdutos;
-import com.opsfactor.community.capability.cluster.domain.produto.RegraAlocacaoClusterProdutosCaracteristica;
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaProduto;
+import com.opsfactor.community.capability.cluster.domain.produto.MaterialClusterDefinition;
+import com.opsfactor.community.capability.cluster.domain.produto.MaterialClusterAssignmentRule;
+import com.opsfactor.community.capability.cluster.domain.produto.MaterialClusterAssignmentRuleCharacteristic;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.MaterialCharacteristic;
 import com.opsfactor.community.platform.utility.Constantes;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -21,21 +21,21 @@ public class ClusterProdutosMapperCommunityTest {
     @Test
     public void convertComRegrasAlocacaoDTOShouldExposeCharacteristicRuleCommunity() {
 
-        ClusterMateriais clusterMateriais = new ClusterMateriais(
+        MaterialClusterDefinition clusterMateriais = new MaterialClusterDefinition(
                 "Cluster",
                 false,
                 1);
 
-        RegraAlocacaoClusterProdutos regraAlocacaoClusterProdutos = new RegraAlocacaoClusterProdutos();
+        MaterialClusterAssignmentRule regraAlocacaoClusterProdutos = new MaterialClusterAssignmentRule();
         regraAlocacaoClusterProdutos.setClusterProdutos(clusterMateriais);
         regraAlocacaoClusterProdutos.setRegraAlocacaoTipo(
                 Constantes.RegraAlocacaoClusterProdutosTipo.CARACTERISTICA);
-        CaracteristicaProduto caracteristicaProduto = new CaracteristicaProduto();
+        MaterialCharacteristic caracteristicaProduto = new MaterialCharacteristic();
         caracteristicaProduto.setId("BRAND");
         caracteristicaProduto.setDescricao("Brand");
         regraAlocacaoClusterProdutos.addRegraAlocacaoCaracteristica(
-                new RegraAlocacaoClusterProdutosCaracteristica(
-                        new RegraAlocacaoClusterProdutosCaracteristica
+                new MaterialClusterAssignmentRuleCharacteristic(
+                        new MaterialClusterAssignmentRuleCharacteristic
                                 .RegraAlocacaoClusterProdutosCaracteristicaCompositeKey(
                                         regraAlocacaoClusterProdutos,
                                         caracteristicaProduto,
@@ -61,7 +61,7 @@ public class ClusterProdutosMapperCommunityTest {
     @Test
     public void convertComRegrasAlocacaoDTOShouldHideLegacyNewStatusRuleCommunity() {
 
-        ClusterMateriais clusterMateriais = criaClusterComRegraStatus(
+        MaterialClusterDefinition clusterMateriais = criaClusterComRegraStatus(
                 Constantes.StatusProduto.NOVO);
 
         ClusterProdutosDTO clusterProdutosDTO = ClusterProdutosMapper.convertComRegrasAlocacaoDTO(
@@ -74,7 +74,7 @@ public class ClusterProdutosMapperCommunityTest {
     @Test
     public void convertComRegrasAlocacaoDTOShouldKeepRegularStatusRuleCommunity() {
 
-        ClusterMateriais clusterMateriais = criaClusterComRegraStatus(
+        MaterialClusterDefinition clusterMateriais = criaClusterComRegraStatus(
                 Constantes.StatusProduto.REGULAR);
 
         ClusterProdutosDTO clusterProdutosDTO = ClusterProdutosMapper.convertComRegrasAlocacaoDTO(
@@ -87,14 +87,14 @@ public class ClusterProdutosMapperCommunityTest {
 
     }
 
-    private ClusterMateriais criaClusterComRegraStatus(Constantes.StatusProduto statusProduto) {
+    private MaterialClusterDefinition criaClusterComRegraStatus(Constantes.StatusProduto statusProduto) {
 
-        ClusterMateriais clusterMateriais = new ClusterMateriais(
+        MaterialClusterDefinition clusterMateriais = new MaterialClusterDefinition(
                 "Cluster",
                 false,
                 1);
 
-        RegraAlocacaoClusterProdutos regraAlocacaoClusterProdutos = new RegraAlocacaoClusterProdutos();
+        MaterialClusterAssignmentRule regraAlocacaoClusterProdutos = new MaterialClusterAssignmentRule();
         regraAlocacaoClusterProdutos.setClusterProdutos(clusterMateriais);
         regraAlocacaoClusterProdutos.setRegraAlocacaoTipo(Constantes.RegraAlocacaoClusterProdutosTipo.STATUS_PRODUTO);
         regraAlocacaoClusterProdutos.addStatusProduto(statusProduto);

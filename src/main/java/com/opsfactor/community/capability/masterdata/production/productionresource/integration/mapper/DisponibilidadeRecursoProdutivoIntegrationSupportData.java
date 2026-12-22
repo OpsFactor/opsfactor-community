@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.masterdata.production.productionresource.integration.mapper;
 
-import com.opsfactor.community.capability.masterdata.production.productionresource.domain.RecursoProdutivo;
+import com.opsfactor.community.capability.masterdata.production.productionresource.domain.ProductionResource;
 
 import java.util.Map;
 
@@ -14,6 +14,6 @@ import java.util.Map;
  */
 public class DisponibilidadeRecursoProdutivoIntegrationSupportData {
 
-    public Map<String, RecursoProdutivo> mapaRecursoProdutivoPorId;
+    public Map<String, ProductionResource> mapaRecursoProdutivoPorId;
 
 }

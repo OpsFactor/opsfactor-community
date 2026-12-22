@@ -3,7 +3,7 @@ package com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.
 import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.integration.dto.PoliticaEstoquesIntegrationDataDto;
 import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.integration.mapper.PoliticaEstoquesIntegrationMapper;
 import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.integration.mapper.PoliticaEstoquesIntegrationSupportData;
-import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.PoliticaEstoques;
+import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.InventoryPolicy;
 import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.repository.PoliticaEstoquesRepository;
 import com.opsfactor.community.platform.integration.service.EmptyIntegrationDataFilter;
 import com.opsfactor.community.platform.integration.service.IntegrationServiceInterface;
@@ -25,7 +25,7 @@ import java.util.stream.Collectors;
  * material/location.</p>
  */
 @Component
-public class PoliticaEstoquesIntegrationService implements IntegrationServiceInterface<PoliticaEstoquesIntegrationDataDto, PoliticaEstoquesIntegrationDataDto.PoliticaEstoquesPrimaryKeyIntegrationDTO, PoliticaEstoques, PoliticaEstoquesIntegrationSupportData, PoliticaEstoquesIntegrationMapper, EmptyIntegrationDataFilter> {
+public class PoliticaEstoquesIntegrationService implements IntegrationServiceInterface<PoliticaEstoquesIntegrationDataDto, PoliticaEstoquesIntegrationDataDto.PoliticaEstoquesPrimaryKeyIntegrationDTO, InventoryPolicy, PoliticaEstoquesIntegrationSupportData, PoliticaEstoquesIntegrationMapper, EmptyIntegrationDataFilter> {
 
     /**
      * Repository do cabecalho de politica de estoque.
@@ -50,7 +50,7 @@ public class PoliticaEstoquesIntegrationService implements IntegrationServiceInt
      * Salva o lote de cabecalhos em uma unica chamada ao repository.
      */
     @Override
-    public List<PoliticaEstoques> saveEntityList(Collection<PoliticaEstoques> entityList) {
+    public List<InventoryPolicy> saveEntityList(Collection<InventoryPolicy> entityList) {
 
         InventoryPolicyIntegrationValidation.validaPoliticaEstoquesEntityCollection(
                 entityList,
@@ -70,7 +70,7 @@ public class PoliticaEstoquesIntegrationService implements IntegrationServiceInt
      * Remove cabecalhos selecionados pela infraestrutura generica de upload.
      */
     @Override
-    public void removeEntityList(Collection<PoliticaEstoques> entityList) {
+    public void removeEntityList(Collection<InventoryPolicy> entityList) {
 
         InventoryPolicyIntegrationValidation.validaPoliticaEstoquesEntityCollection(
                 entityList,
@@ -106,7 +106,7 @@ public class PoliticaEstoquesIntegrationService implements IntegrationServiceInt
      * Busca somente os cabecalhos citados no batch atual.
      */
     @Override
-    public Collection<PoliticaEstoques> getPersistedEntityCollectionFromPrimaryKeyDtoCollection(
+    public Collection<InventoryPolicy> getPersistedEntityCollectionFromPrimaryKeyDtoCollection(
             Collection<PoliticaEstoquesIntegrationDataDto.PoliticaEstoquesPrimaryKeyIntegrationDTO> dtoBatchList) {
 
         Collection<PoliticaEstoquesIntegrationDataDto.PoliticaEstoquesPrimaryKeyIntegrationDTO> primaryKeyCollection =
@@ -130,7 +130,7 @@ public class PoliticaEstoquesIntegrationService implements IntegrationServiceInt
      * Retorna todos os cabecalhos para export/DTO completo.
      */
     @Override
-    public Collection<PoliticaEstoques> getAllPersistedEntities() {
+    public Collection<InventoryPolicy> getAllPersistedEntities() {
 
         return InventoryPolicyIntegrationValidation.validaPoliticaEstoquesEntityCollection(
                 politicaEstoquesRepository.findAll(),

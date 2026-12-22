@@ -4,11 +4,11 @@ import com.opsfactor.community.capability.masterdata.network.location.integratio
 import com.opsfactor.community.capability.masterdata.network.location.integration.dto.LocationIntegrationFiltroDto;
 import com.opsfactor.community.capability.masterdata.network.location.integration.mapper.LocationIntegrationMapper;
 import com.opsfactor.community.capability.masterdata.network.location.integration.mapper.LocationIntegrationSupportData;
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaLocation;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.LocationCharacteristic;
 import com.opsfactor.community.capability.masterdata.classification.characteristic.repository.CaracteristicaLocationRepository;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
 import com.opsfactor.community.capability.masterdata.organization.economicgroup.domain.EconomicGroup;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.masterdata.organization.economicgroup.repository.EconomicGroupRepository;
 import com.opsfactor.community.capability.masterdata.network.location.repository.LocationRepository;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.repository.UnidadeMedidaRepository;
@@ -107,7 +107,7 @@ public class LocationIntegrationService implements IntegrationServiceInterface<L
                  */
                 .unidadeMedidaMap(getMapaPorIdObrigatorio(
                         unidadeMedidaRepository.findAll(),
-                        UnidadeMedida::getId,
+                        UnitOfMeasure::getId,
                         "Unit of Measure snapshot"))
                 .economicGroupMap(getMapaPorIdObrigatorio(
                         economicGroupRepository.findAll(),
@@ -119,10 +119,10 @@ public class LocationIntegrationService implements IntegrationServiceInterface<L
                         "Location reference snapshot"))
                 .caracteristicaLocationList(getMapaPorIdObrigatorio(
                         caracteristicaLocationRepository.findAll(),
-                        CaracteristicaLocation::getId,
+                        LocationCharacteristic::getId,
                         "Location Characteristic snapshot")
                         .values().stream()
-                        .sorted(Comparator.comparing(CaracteristicaLocation::getId))
+                        .sorted(Comparator.comparing(LocationCharacteristic::getId))
                         .toList())
                 .build();
     }

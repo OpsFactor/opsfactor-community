@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.cluster.service;
 
-import com.opsfactor.community.capability.cluster.domain.produto.ClusterMateriais;
+import com.opsfactor.community.capability.cluster.domain.produto.MaterialClusterDefinition;
 import com.opsfactor.community.capability.cluster.repository.material.ClusterMateriaisRepository;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -23,13 +23,13 @@ public class ClusteringServiceCommunityContractTest {
     @Test
     public void getClusterProdutosDemandPlanningDefaultShouldReturnExistingDefaultCluster() throws Exception {
 
-        ClusterMateriais clusterMateriais =
+        MaterialClusterDefinition clusterMateriais =
                 getClusterProdutosDemandPlanningDefault(1L);
         RepositoryState repositoryState =
                 new RepositoryState(Optional.of(clusterMateriais), null);
         ClusteringService clusteringService = getClusteringService(repositoryState);
 
-        ClusterMateriais clusterMateriaisRetornado =
+        MaterialClusterDefinition clusterMateriaisRetornado =
                 clusteringService.getClusterProdutosDemandPlanningDefault();
 
         Assertions.assertSame(clusterMateriais,
@@ -41,14 +41,14 @@ public class ClusteringServiceCommunityContractTest {
     @Test
     public void getClusterProdutosDemandPlanningDefaultShouldCreateMissingDefaultCluster() throws Exception {
 
-        ClusterMateriais clusterMateriaisSalvo =
+        MaterialClusterDefinition clusterMateriaisSalvo =
                 getClusterProdutosDemandPlanningDefault(1L);
         RepositoryState repositoryState =
                 new RepositoryState(Optional.empty(),
                         clusterMateriaisSalvo);
         ClusteringService clusteringService = getClusteringService(repositoryState);
 
-        ClusterMateriais clusterMateriaisRetornado =
+        MaterialClusterDefinition clusterMateriaisRetornado =
                 clusteringService.getClusterProdutosDemandPlanningDefault();
 
         Assertions.assertSame(clusterMateriaisSalvo,
@@ -82,7 +82,7 @@ public class ClusteringServiceCommunityContractTest {
     @Test
     public void getClusterProdutosDemandPlanningDefaultShouldRejectExistingClusterWithoutId() throws Exception {
 
-        ClusterMateriais clusterMateriais =
+        MaterialClusterDefinition clusterMateriais =
                 getClusterProdutosDemandPlanningDefault(null);
         RepositoryState repositoryState =
                 new RepositoryState(Optional.of(clusterMateriais), null);
@@ -117,7 +117,7 @@ public class ClusteringServiceCommunityContractTest {
     @Test
     public void getClusterProdutosDemandPlanningDefaultShouldRejectSavedClusterWithWrongDescription() throws Exception {
 
-        ClusterMateriais clusterMateriais =
+        MaterialClusterDefinition clusterMateriais =
                 getClusterProdutosDemandPlanningDefault(1L);
         clusterMateriais.setDescricao("Broken Cluster");
         RepositoryState repositoryState =
@@ -159,7 +159,7 @@ public class ClusteringServiceCommunityContractTest {
                     }
                     if ("save".equals(method.getName())) {
                         repositoryState.saveCalled = true;
-                        repositoryState.savedEntity = (ClusterMateriais) args[0];
+                        repositoryState.savedEntity = (MaterialClusterDefinition) args[0];
                         return repositoryState.saveResult;
                     }
                     if ("toString".equals(method.getName())) {
@@ -178,11 +178,11 @@ public class ClusteringServiceCommunityContractTest {
 
     }
 
-    private static ClusterMateriais getClusterProdutosDemandPlanningDefault(
+    private static MaterialClusterDefinition getClusterProdutosDemandPlanningDefault(
             Long id) {
 
-        ClusterMateriais clusterMateriais =
-                new ClusterMateriais(
+        MaterialClusterDefinition clusterMateriais =
+                new MaterialClusterDefinition(
                         CLUSTER_PADRAO_HASH_DEMAND_PLANNING,
                         true,
                         9999999);
@@ -204,17 +204,17 @@ public class ClusteringServiceCommunityContractTest {
 
     private static class RepositoryState {
 
-        private final Optional<ClusterMateriais> findByDescricaoResult;
+        private final Optional<MaterialClusterDefinition> findByDescricaoResult;
 
-        private final ClusterMateriais saveResult;
+        private final MaterialClusterDefinition saveResult;
 
         private boolean saveCalled;
 
-        private ClusterMateriais savedEntity;
+        private MaterialClusterDefinition savedEntity;
 
         private RepositoryState(
-                Optional<ClusterMateriais> findByDescricaoResult,
-                ClusterMateriais saveResult) {
+                Optional<MaterialClusterDefinition> findByDescricaoResult,
+                MaterialClusterDefinition saveResult) {
 
             this.findByDescricaoResult = findByDescricaoResult;
             this.saveResult = saveResult;

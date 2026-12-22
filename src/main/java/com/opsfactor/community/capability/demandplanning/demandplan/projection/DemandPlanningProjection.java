@@ -1,16 +1,16 @@
 package com.opsfactor.community.capability.demandplanning.demandplan.projection;
 
 import com.opsfactor.community.capability.cluster.domain.location.ClusterLocations;
-import com.opsfactor.community.capability.cluster.domain.produto.ClusterMateriais;
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
+import com.opsfactor.community.capability.cluster.domain.produto.MaterialClusterDefinition;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.VersaoMalha;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.SupplyNetworkVersion;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlan;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlanItem;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlanItem.DemandPlanItemKey;
-import com.opsfactor.community.capability.demandplanning.demandplan.domain.HistoricoDemandPlanItem;
+import com.opsfactor.community.capability.demandplanning.demandplan.domain.HistoricalDemandPlanItem;
 import com.opsfactor.community.platform.exception.UnitOfMeasureConversionException;
 import com.opsfactor.community.capability.configuration.projection.cluster.ClusterizacaoProjection;
 import com.opsfactor.community.capability.demandplanning.configuration.projection.ParametrosDemandPlanProjection;
@@ -121,11 +121,11 @@ public class DemandPlanningProjection {
     @Getter
     @Setter
     @Nullable
-    private PerfilExecucaoSupplyPlan.ModoPropagacaoDemanda modoConsolidacaoDemandaClientesFinais;
+    private SupplyPlanExecutionProfile.ModoPropagacaoDemanda modoConsolidacaoDemandaClientesFinais;
     @Getter
     @Setter
     @Nullable
-    VersaoMalha versaoMalhaParaConsolidacaoDemandaClientesFinaisEmLocationsInternas;
+    SupplyNetworkVersion versaoMalhaParaConsolidacaoDemandaClientesFinaisEmLocationsInternas;
 
     /**
      * Define qual unidade de medida deve ser usada em leitura/escrita tecnica.
@@ -139,9 +139,9 @@ public class DemandPlanningProjection {
     }
 
     // Indice principal: apenas um DemandPlanItem por periodo/location/material.
-    private Map<Integer,Map<Location,Map<Produto,DemandPlanItem>>> mapaDemandPlanItems = new ConcurrentHashMap<>();
+    private Map<Integer,Map<Location,Map<Material,DemandPlanItem>>> mapaDemandPlanItems = new ConcurrentHashMap<>();
     // Historico salvo pelo forecast: apenas um HistoricoDemandPlanItem por periodo/location/material.
-    private Map<Integer,Map<Location,Map<Produto,HistoricoDemandPlanItem>>> mapaHistoricoDemandPlanItems = new ConcurrentHashMap<>();
+    private Map<Integer,Map<Location,Map<Material,HistoricalDemandPlanItem>>> mapaHistoricoDemandPlanItems = new ConcurrentHashMap<>();
 
     public DemandPlanningProjection(DemandPlan demandPlan, 
             UnidadeMedidaProjection unidadeMedidaProjection,
@@ -150,8 +150,8 @@ public class DemandPlanningProjection {
             CalendarioSimples calendario,
             FiltroDFUProjection filtroDfuProjection,
             boolean planoClientesFinaisConsolidadoEmLocationsInternasOuRegioesComerciais,
-            @Nullable PerfilExecucaoSupplyPlan.ModoPropagacaoDemanda modoConsolidacaoDemandaClientesFinais,
-            @Nullable VersaoMalha versaoMalhaParaConsolidacaoDemandaClientesFinaisEmLocationsInternas) {
+            @Nullable SupplyPlanExecutionProfile.ModoPropagacaoDemanda modoConsolidacaoDemandaClientesFinais,
+            @Nullable SupplyNetworkVersion versaoMalhaParaConsolidacaoDemandaClientesFinaisEmLocationsInternas) {
         this.demandPlan = demandPlan;
         this.unidadeMedidaProjection = unidadeMedidaProjection;
         this.clusterizacaoProjection = clusterizacaoProjection;
@@ -174,7 +174,7 @@ public class DemandPlanningProjection {
          * material. Sobrescrever a linha faria o Planning Book, a totalizacao
          * e a ponte Demand -> Supply dependerem da ordem de carga do snapshot.
          */
-        Map<Produto, DemandPlanItem> demandPlanItemPorMaterial = mapaDemandPlanItems
+        Map<Material, DemandPlanItem> demandPlanItemPorMaterial = mapaDemandPlanItems
                 .computeIfAbsent(posicaoPeriodo, x -> new ConcurrentHashMap<>())
                 .computeIfAbsent(demandPlanItem.getLocation(), x -> new ConcurrentHashMap<>());
         DemandPlanItem demandPlanItemAnterior = demandPlanItemPorMaterial.putIfAbsent(
@@ -210,7 +210,7 @@ public class DemandPlanningProjection {
      * projection e snapshot quebrado e precisa falhar antes de entrar nos mapas
      * concorrentes.</p>
      */
-    public DemandPlanItem getOrAddDemandPlanItem(Location location, Produto material, int posicaoPeriodo, UnidadeMedida unidadeMedida) {
+    public DemandPlanItem getOrAddDemandPlanItem(Location location, Material material, int posicaoPeriodo, UnitOfMeasure unidadeMedida) {
 
         DemandPlanItem demandPlanItem = getDemandPlanItem(location, material, posicaoPeriodo);
         if (demandPlanItem == null) {
@@ -221,7 +221,7 @@ public class DemandPlanningProjection {
         return demandPlanItem;
 
     }
-    public void addHistoricoDemandPlanItem(HistoricoDemandPlanItem historicoDemandPlanItem) {
+    public void addHistoricoDemandPlanItem(HistoricalDemandPlanItem historicoDemandPlanItem) {
 
 
         Integer posicaoPeriodo = calendario.getPosicaoPeriodo(historicoDemandPlanItem.getDataReferencia());
@@ -231,10 +231,10 @@ public class DemandPlanningProjection {
          * material. Uma segunda linha com a mesma chave misturaria trend,
          * sazonalidade e forecast salvo sem indicar qual origem venceu.
          */
-        Map<Produto, HistoricoDemandPlanItem> historicoDemandPlanItemPorMaterial = mapaHistoricoDemandPlanItems
+        Map<Material, HistoricalDemandPlanItem> historicoDemandPlanItemPorMaterial = mapaHistoricoDemandPlanItems
                 .computeIfAbsent(posicaoPeriodo, x -> new ConcurrentHashMap<>())
                 .computeIfAbsent(historicoDemandPlanItem.getLocation(), x -> new ConcurrentHashMap<>());
-        HistoricoDemandPlanItem historicoDemandPlanItemAnterior = historicoDemandPlanItemPorMaterial.putIfAbsent(
+        HistoricalDemandPlanItem historicoDemandPlanItemAnterior = historicoDemandPlanItemPorMaterial.putIfAbsent(
                 historicoDemandPlanItem.getProduto(),
                 historicoDemandPlanItem);
         if (historicoDemandPlanItemAnterior != null
@@ -256,14 +256,14 @@ public class DemandPlanningProjection {
      * periodo/location/material. Linha ausente aqui e ausencia operacional, nao
      * snapshot quebrado, por isso os getters superiores podem retornar zero.
      */
-    public DemandPlanItem getDemandPlanItem(Location location, Produto material, int posicaoPeriodo) {
+    public DemandPlanItem getDemandPlanItem(Location location, Material material, int posicaoPeriodo) {
 
         return mapaDemandPlanItems
                 .getOrDefault(posicaoPeriodo, new ConcurrentHashMap<>())
                 .getOrDefault(location, new ConcurrentHashMap<>())
                 .get(material);
     }
-    public HistoricoDemandPlanItem getHistoricoDemandPlanItem(Location location, Produto material, int posicaoPeriodo) {
+    public HistoricalDemandPlanItem getHistoricoDemandPlanItem(Location location, Material material, int posicaoPeriodo) {
 
         return mapaHistoricoDemandPlanItems
                 .getOrDefault(posicaoPeriodo, new ConcurrentHashMap<>())
@@ -307,7 +307,7 @@ public class DemandPlanningProjection {
      * @param posicaoPeriodo
      * @return 
      */
-    public Set<DemandPlanItem> getDemandPlanItems(Produto material, int posicaoPeriodo) {
+    public Set<DemandPlanItem> getDemandPlanItems(Material material, int posicaoPeriodo) {
         
         return mapaDemandPlanItems
                 .getOrDefault(posicaoPeriodo, new ConcurrentHashMap<>())
@@ -331,9 +331,9 @@ public class DemandPlanningProjection {
     public double getValorDemandPlanItemNoCalendarioTargetSplitTemporal(
             SplitTemporalProjectionPorDfu splitTemporalProjectionPorDfu,
             int posicaoPeriodoCalendarioTarget, 
-            Location location, Produto material,
+            Location location, Material material,
             Constantes.TipoDemanda tipoDemanda, Constantes.TipoPlano tipoPlano, 
-            UnidadeMedida unidadeMedida) {
+            UnitOfMeasure unidadeMedida) {
         
         return splitTemporalProjectionPorDfu.getValorNoCalendarioTargetSplitTemporal(
                 location, material,
@@ -360,9 +360,9 @@ public class DemandPlanningProjection {
     public double getValorDemandPlanItemNoCalendarioTargetSplitTemporal(
             SplitTemporalProjectionPorDfu splitTemporalProjectionPorDfu,
             int posicaoPeriodoCalendarioTarget, 
-            Location location, Produto material,
+            Location location, Material material,
             Constantes.TrendSeasonal trendSeasonal, 
-            UnidadeMedida unidadeMedida) throws IncompatibleCalendarException, UnitOfMeasureConversionException {
+            UnitOfMeasure unidadeMedida) throws IncompatibleCalendarException, UnitOfMeasureConversionException {
 
         return splitTemporalProjectionPorDfu.getValorNoCalendarioTargetSplitTemporal(
                 location, material,
@@ -381,9 +381,9 @@ public class DemandPlanningProjection {
             double modificacaoNoCalendarioTarget,
             SplitTemporalProjectionPorDfu splitTemporalProjectionPorDfu,
             int posicaoPeriodoCalendarioTarget, 
-            Location location, Produto material,
+            Location location, Material material,
             Constantes.TipoPlano tipoPlano, 
-            UnidadeMedida unidadeMedidaValor,
+            UnitOfMeasure unidadeMedidaValor,
             ModificacaoAgregadaPlano modificacaoAgregadaPlano) throws IncompatibleCalendarException, UnitOfMeasureConversionException {
                 
         // Mapa posicaoPeriodoCalendarioDP -> 
@@ -482,7 +482,7 @@ public class DemandPlanningProjection {
     public double getValorDemandPlanItem( 
             DemandPlanItem demandPlanItem,
             Constantes.TipoDemanda tipoDemanda, Constantes.TipoPlano tipoPlano,
-            UnidadeMedida unidadeMedida) throws UnitOfMeasureConversionException {
+            UnitOfMeasure unidadeMedida) throws UnitOfMeasureConversionException {
         
         if (demandPlanItem == null) return 0;
         
@@ -495,9 +495,9 @@ public class DemandPlanningProjection {
         
     }
     
-    public double getValorDemandPlanItem(int posicaoPeriodo, Location location, Produto material, 
+    public double getValorDemandPlanItem(int posicaoPeriodo, Location location, Material material,
             Constantes.TipoDemanda tipoDemanda, Constantes.TipoPlano tipoPlano,
-            UnidadeMedida unidadeMedida) throws UnitOfMeasureConversionException {
+            UnitOfMeasure unidadeMedida) throws UnitOfMeasureConversionException {
         
         DemandPlanItem demandPlanItem = getDemandPlanItem(location, material, posicaoPeriodo);
         
@@ -507,9 +507,9 @@ public class DemandPlanningProjection {
 
     public double getValorDemandPlanItem(
             int posicaoPeriodoInicial, int posicaoPeriodoFinal,
-            Location location, Produto material,
+            Location location, Material material,
             Constantes.TipoDemanda tipoDemanda, Constantes.TipoPlano tipoPlano,
-            UnidadeMedida unidadeMedida) throws UnitOfMeasureConversionException {
+            UnitOfMeasure unidadeMedida) throws UnitOfMeasureConversionException {
 
         return IntStream.rangeClosed(posicaoPeriodoInicial, posicaoPeriodoFinal)
                 .mapToDouble(posicao -> getValorDemandPlanItem(
@@ -520,11 +520,11 @@ public class DemandPlanningProjection {
 
     }
 
-    public double getValorHistoricoDemandPlanItem(int posicaoPeriodo, Location location, Produto material, 
+    public double getValorHistoricoDemandPlanItem(int posicaoPeriodo, Location location, Material material,
             Constantes.TrendSeasonal trendSeasonal,
-            UnidadeMedida unidadeMedida) throws UnitOfMeasureConversionException {
+            UnitOfMeasure unidadeMedida) throws UnitOfMeasureConversionException {
         
-        HistoricoDemandPlanItem historicoDemandPlanItem = getHistoricoDemandPlanItem(location, material, posicaoPeriodo);
+        HistoricalDemandPlanItem historicoDemandPlanItem = getHistoricoDemandPlanItem(location, material, posicaoPeriodo);
         if (historicoDemandPlanItem == null) return 0;
         
         double quantidadeRetorno = 0f;
@@ -551,9 +551,9 @@ public class DemandPlanningProjection {
         
     }
     
-    public double getValorDemandPlanItem(int posicaoPeriodo, Location location, Produto material, 
+    public double getValorDemandPlanItem(int posicaoPeriodo, Location location, Material material,
             Constantes.TrendSeasonal trendSeasonal,
-            UnidadeMedida unidadeMedida) throws UnitOfMeasureConversionException {
+            UnitOfMeasure unidadeMedida) throws UnitOfMeasureConversionException {
         
         DemandPlanItem demandPlanItem = getDemandPlanItem(location, material, posicaoPeriodo);
         if (demandPlanItem == null) return 0;
@@ -562,7 +562,7 @@ public class DemandPlanningProjection {
         
     }
     
-    public UnidadeMedida getUnidadeMedidaConsiderada(Location location, Produto material, Integer posicaoPeriodo, TipoUnidadeMedidaConsiderada tipoUnidadeMedidaConsiderada) {
+    public UnitOfMeasure getUnidadeMedidaConsiderada(Location location, Material material, Integer posicaoPeriodo, TipoUnidadeMedidaConsiderada tipoUnidadeMedidaConsiderada) {
         switch (tipoUnidadeMedidaConsiderada) {
             case DP:
                 DemandPlanItem demandPlanItemReferencia = getDemandPlanItem(location, material, posicaoPeriodo);
@@ -570,7 +570,7 @@ public class DemandPlanningProjection {
                     return demandPlanItemReferencia.getUnidadeMedida(clusterizacaoProjection.getCadastroEParametrosProjection().getParametrosGlobais());
                 } else {
                     ClusterLocations clusterLocations = clusterizacaoProjection.getClusterLocationsDeLocation(location);
-                    ClusterMateriais clusterMateriaisDemandPlanning =
+                    MaterialClusterDefinition clusterMateriaisDemandPlanning =
                             clusterizacaoProjection.getClusterMateriaisDemandPlanning(material, location);
                     return parametrosDemandPlanProjection
                             .getParametrosDemandPlanNivelClusterProjection(clusterLocations, clusterMateriaisDemandPlanning)
@@ -589,21 +589,21 @@ public class DemandPlanningProjection {
             double valor,
             Constantes.TipoDemanda tipoDemanda,
             Constantes.TipoPlano tipoPlano,
-            UnidadeMedida unidadeMedidaInput) {
+            UnitOfMeasure unidadeMedidaInput) {
 
         validaTipoDemandaEscritaDemandPlanItem(tipoDemanda);
         validaTipoPlanoEscritaDemandPlanItem(tipoPlano);
         demandPlanItem = demandPlanItem;
                 
         Location location = demandPlanItem.getLocation();
-        Produto material = demandPlanItem.getProduto();
+        Material material = demandPlanItem.getProduto();
         Integer posicaoPeriodo = calendario.getPosicaoPeriodo(demandPlanItem.getDataReferencia());
         
         if (Math.abs(valor) < 0.00005) valor = 0f;
         
         // arredonda para múltiplo de vendas
         if (clusterizacaoProjection.getCadastroEParametrosProjection().getParametrosGlobais().getDpArredondaParaUnidadeVenda() && valor > 0) {
-            UnidadeMedida unidadeMedidaVendas = clusterizacaoProjection.getCadastroEParametrosProjection().getDPUnidadeVendas(
+            UnitOfMeasure unidadeMedidaVendas = clusterizacaoProjection.getCadastroEParametrosProjection().getDPUnidadeVendas(
                     demandPlanItem.getProduto());
 
             double quantidadeNaUnidadeMedidaVendas = unidadeMedidaProjection.getConversaoParaUnidadeDestino(
@@ -620,7 +620,7 @@ public class DemandPlanningProjection {
             throw new IncompatibleCalendarException("Calendar time bucket different from demand plan time bucket");
         }
         
-        UnidadeMedida unidadeMedidaDP = getUnidadeMedidaConsiderada(location, material, posicaoPeriodo, TipoUnidadeMedidaConsiderada.DP);
+        UnitOfMeasure unidadeMedidaDP = getUnidadeMedidaConsiderada(location, material, posicaoPeriodo, TipoUnidadeMedidaConsiderada.DP);
         
         Double conversaoParaUnidadeMedidaDP;
         try {
@@ -680,9 +680,9 @@ public class DemandPlanningProjection {
     }
 
     public Quartet<DemandPlanItem,Constantes.TipoDemanda,Double,Double> modificaValorDemandPlanItem(
-            int posicaoPeriodo, Location location, Produto material,
+            int posicaoPeriodo, Location location, Material material,
             double variacao, Constantes.TipoDemanda tipoDemanda, Constantes.TipoPlano tipoPlano,
-            UnidadeMedida unidadeMedidaInput) {
+            UnitOfMeasure unidadeMedidaInput) {
 
         double valorAtualDemandPlanItem = getValorDemandPlanItem(
                 posicaoPeriodo, location, material,
@@ -710,10 +710,10 @@ public class DemandPlanningProjection {
      */
     public Quartet<DemandPlanItem,Constantes.TipoDemanda,Double,Double> setValorDemandPlanItemEmKeyFigureStandardDp(
             int posicaoPeriodo,
-            Location location, Produto material,
+            Location location, Material material,
             double valor,
             Constantes.TipoDemanda tipoDemanda, Constantes.TipoPlano tipoPlano,
-            UnidadeMedida unidadeMedidaInput) {
+            UnitOfMeasure unidadeMedidaInput) {
 
         validaTipoDemandaEscritaDemandPlanItem(tipoDemanda);
         validaTipoPlanoEscritaDemandPlanItem(tipoPlano);
@@ -726,7 +726,7 @@ public class DemandPlanningProjection {
         
         // arredonda para múltiplo de vendas
         if (clusterizacaoProjection.getCadastroEParametrosProjection().getParametrosGlobais().getDpArredondaParaUnidadeVenda() && valor > 0) {
-            UnidadeMedida unidadeMedidaVendas = clusterizacaoProjection.getCadastroEParametrosProjection().getDPUnidadeVendas(material);
+            UnitOfMeasure unidadeMedidaVendas = clusterizacaoProjection.getCadastroEParametrosProjection().getDPUnidadeVendas(material);
 
             double quantidadeNaUnidadeMedidaVendas = unidadeMedidaProjection.getConversaoParaUnidadeDestino(
                     material, 
@@ -738,7 +738,7 @@ public class DemandPlanningProjection {
 
         }
         
-        UnidadeMedida unidadeMedidaDP = getUnidadeMedidaConsiderada(location, material, posicaoPeriodo, TipoUnidadeMedidaConsiderada.DP);
+        UnitOfMeasure unidadeMedidaDP = getUnidadeMedidaConsiderada(location, material, posicaoPeriodo, TipoUnidadeMedidaConsiderada.DP);
         
         DemandPlanItem demandPlanItem = getDemandPlanItem(location, material, posicaoPeriodo);
         if (demandPlanItem == null) {
@@ -813,21 +813,21 @@ public class DemandPlanningProjection {
     }
     
     public double getValorDemandPlanItem(int posicaoPeriodo, 
-            Collection<Location> locationsTarget, Collection<Produto> materiaisTarget, 
+            Collection<Location> locationsTarget, Collection<Material> materiaisTarget,
             Constantes.TipoDemanda tipoDemanda, com.opsfactor.community.platform.utility.Constantes.TipoPlano tipoPlano,
-            UnidadeMedida unidadeMedidaTarget) {
+            UnitOfMeasure unidadeMedidaTarget) {
         
-        Map<Location,Map<Produto,DemandPlanItem>> subMapaParaPosicaoPeriodo = mapaDemandPlanItems
+        Map<Location,Map<Material,DemandPlanItem>> subMapaParaPosicaoPeriodo = mapaDemandPlanItems
                 .getOrDefault(posicaoPeriodo, new HashMap<>());
         
         double valorAcumulado = 0f;
         
         for (Location location : locationsTarget) {
             
-            Map<Produto,DemandPlanItem> subMapaParaPosicaoPeriodoELocation = subMapaParaPosicaoPeriodo.getOrDefault(location, new HashMap<>());
+            Map<Material,DemandPlanItem> subMapaParaPosicaoPeriodoELocation = subMapaParaPosicaoPeriodo.getOrDefault(location, new HashMap<>());
             if (subMapaParaPosicaoPeriodoELocation.isEmpty()) continue;
             
-            for (Produto material : materiaisTarget) {
+            for (Material material : materiaisTarget) {
                 
                 DemandPlanItem demandPlanItem = subMapaParaPosicaoPeriodoELocation.get(material);
                 
@@ -851,7 +851,7 @@ public class DemandPlanningProjection {
             int posicaoPeriodo, 
             Collection<DFU> dfusTarget, 
             Constantes.TipoDemanda tipoDemanda, Constantes.TipoPlano tipoPlano,
-            UnidadeMedida unidadeMedidaTarget) {
+            UnitOfMeasure unidadeMedidaTarget) {
         
         FiltroDFUProjection dfuProjection = new FiltroDFUProjection(dfusTarget, clusterizacaoProjection.getCadastroEParametrosProjection());
                 
@@ -863,16 +863,16 @@ public class DemandPlanningProjection {
             int posicaoPeriodo, 
             FiltroDFUProjection filtroDfuProjection,
             Constantes.TipoDemanda tipoDemanda, Constantes.TipoPlano tipoPlano,
-            UnidadeMedida unidadeMedidaTarget) {
+            UnitOfMeasure unidadeMedidaTarget) {
                 
-        Map<Location,Map<Produto,DemandPlanItem>> subMapaParaPosicaoPeriodo = mapaDemandPlanItems
+        Map<Location,Map<Material,DemandPlanItem>> subMapaParaPosicaoPeriodo = mapaDemandPlanItems
                 .getOrDefault(posicaoPeriodo, new ConcurrentHashMap<>());
                 
         return filtroDfuProjection.getStreamMateriaisPorLocation().mapToDouble(parLocationEMateriais -> {
             
             Location location = parLocationEMateriais.getValue0();
             
-            Map<Produto,DemandPlanItem> subMapaParaPosicaoPeriodoELocation = subMapaParaPosicaoPeriodo.getOrDefault(location, new ConcurrentHashMap<>());
+            Map<Material,DemandPlanItem> subMapaParaPosicaoPeriodoELocation = subMapaParaPosicaoPeriodo.getOrDefault(location, new ConcurrentHashMap<>());
             if (subMapaParaPosicaoPeriodoELocation.isEmpty()) return 0f;
             
             return parLocationEMateriais.getValue1().stream()
@@ -899,7 +899,7 @@ public class DemandPlanningProjection {
             int posicaoPeriodo,
             FiltroDFUProjection filtroDfuProjection,
             Collection<KeyFigureInterface> keyFiguresTotalizacao,
-            UnidadeMedida unidadeMedidaTarget) {
+            UnitOfMeasure unidadeMedidaTarget) {
 
         keyFiguresTotalizacao.forEach(this::validaKeyFigureTotalizacaoDemandPlanningCommunity);
 
@@ -908,13 +908,13 @@ public class DemandPlanningProjection {
                 .map(keyFigureInterface -> (KeyFigureStandard) keyFigureInterface)
                 .collect(Collectors.toSet());
 
-        Map<Location,Map<Produto,DemandPlanItem>> subMapaParaPosicaoPeriodo = mapaDemandPlanItems
+        Map<Location,Map<Material,DemandPlanItem>> subMapaParaPosicaoPeriodo = mapaDemandPlanItems
                 .getOrDefault(posicaoPeriodo, new ConcurrentHashMap<>());
         return filtroDfuProjection.getStreamMateriaisPorLocation().parallel().mapToDouble(parLocationEMateriais -> {
 
             Location location = parLocationEMateriais.getValue0();
 
-            Map<Produto,DemandPlanItem> subMapaParaPosicaoPeriodoELocation = subMapaParaPosicaoPeriodo.getOrDefault(location, new ConcurrentHashMap<>());
+            Map<Material,DemandPlanItem> subMapaParaPosicaoPeriodoELocation = subMapaParaPosicaoPeriodo.getOrDefault(location, new ConcurrentHashMap<>());
             if (subMapaParaPosicaoPeriodoELocation.isEmpty()) return 0f;
 
             return parLocationEMateriais.getValue1().stream()
@@ -942,8 +942,8 @@ public class DemandPlanningProjection {
     public double getValorKeyFigureStandardDpNaoTotalizadora(
             KeyFigureStandard keyFigureStandard,
             int posicaoPeriodo,
-            Location location, Produto material,
-            UnidadeMedida unidadeMedidaTarget) {
+            Location location, Material material,
+            UnitOfMeasure unidadeMedidaTarget) {
         /*
          * Metodo tecnico compartilhado por projections e rotinas internas. A
          * borda Community bloqueia Uplift/New Materials antes de expor ou editar
@@ -961,7 +961,7 @@ public class DemandPlanningProjection {
     public double getValorKeyFigureStandardDpNaoTotalizadora(
             DemandPlanItem demandPlanItem,
             KeyFigureStandard keyFigureStandard,
-            UnidadeMedida unidadeMedidaTarget) {
+            UnitOfMeasure unidadeMedidaTarget) {
         /*
          * Mesmo contrato do overload por periodo/location/material: Uplift e
          * Itens Novos sao campos Enterprise/transicionais e nao uma superficie
@@ -993,16 +993,16 @@ public class DemandPlanningProjection {
             FiltroDFUProjection filtroDfuProjection,
             KeyFigureStandard keyFigureStandard,
             Constantes.TipoPlano tipoPlano,
-            UnidadeMedida unidadeMedidaTarget) {
+            UnitOfMeasure unidadeMedidaTarget) {
 
-        Map<Location,Map<Produto,DemandPlanItem>> subMapaParaPosicaoPeriodo = mapaDemandPlanItems
+        Map<Location,Map<Material,DemandPlanItem>> subMapaParaPosicaoPeriodo = mapaDemandPlanItems
                 .getOrDefault(posicaoPeriodo, new ConcurrentHashMap<>());
 
         return filtroDfuProjection.getStreamMateriaisPorLocation().mapToDouble(parLocationEMateriais -> {
 
                     Location location = parLocationEMateriais.getValue0();
 
-                    Map<Produto,DemandPlanItem> subMapaParaPosicaoPeriodoELocation = subMapaParaPosicaoPeriodo.getOrDefault(location, new ConcurrentHashMap<>());
+                    Map<Material,DemandPlanItem> subMapaParaPosicaoPeriodoELocation = subMapaParaPosicaoPeriodo.getOrDefault(location, new ConcurrentHashMap<>());
                     if (subMapaParaPosicaoPeriodoELocation.isEmpty()) return 0f;
 
                     return parLocationEMateriais.getValue1().stream()
@@ -1100,7 +1100,7 @@ public class DemandPlanningProjection {
             KeyFigureInterface keyFigure,
             int posicaoPeriodo,
             FiltroDFUProjection filtroDfuProjection,
-            UnidadeMedida unidadeMedidaTarget) {
+            UnitOfMeasure unidadeMedidaTarget) {
 
         if (keyFigure instanceof KeyFigureStandard) {
             validaKeyFigureTotalizacaoDemandPlanningCommunity(keyFigure);
@@ -1119,8 +1119,8 @@ public class DemandPlanningProjection {
     public double getValorTotalKeyFigure(
             KeyFigureInterface keyFigure,
             int posicaoPeriodo,
-            Location location, Produto material,
-            UnidadeMedida unidadeMedidaTarget) {
+            Location location, Material material,
+            UnitOfMeasure unidadeMedidaTarget) {
 
         if (keyFigure instanceof KeyFigureStandard) {
             validaKeyFigureTotalizacaoDemandPlanningCommunity(keyFigure);
@@ -1139,7 +1139,7 @@ public class DemandPlanningProjection {
             Collection<KeyFigureInterface> keyFiguresATotalizar,
             int posicaoPeriodo,
             FiltroDFUProjection filtroDfuProjection,
-            UnidadeMedida unidadeMedidaTarget) {
+            UnitOfMeasure unidadeMedidaTarget) {
 
         return keyFiguresATotalizar.stream()
                 .mapToDouble(keyFigure -> getValorTotalKeyFigure(
@@ -1154,8 +1154,8 @@ public class DemandPlanningProjection {
     public double getValorTotalKeyFigures(
             Collection<KeyFigureInterface> keyFiguresATotalizar,
             int posicaoPeriodo,
-            Location location, Produto material,
-            UnidadeMedida unidadeMedidaTarget) {
+            Location location, Material material,
+            UnitOfMeasure unidadeMedidaTarget) {
 
         return keyFiguresATotalizar.stream()
                 .mapToDouble(keyFigure -> getValorTotalKeyFigure(
@@ -1178,7 +1178,7 @@ public class DemandPlanningProjection {
             FiltroDFUProjection filtroDfuProjection,
             Constantes.TipoDemanda tipoDemanda, Constantes.TipoPlano tipoPlano,
             Collection<KeyFigureInterface> keyFiguresReferenciaSplitEntreDfus, // usado para se gerar um total de referência para o split entre os DFUs
-            double valor, UnidadeMedida unidadeMedidaValor) {
+            double valor, UnitOfMeasure unidadeMedidaValor) {
                 
         Queue<Quartet<DemandPlanItem,Constantes.TipoDemanda,Double,Double>> queueDemandPlanItemsAjustados = new ConcurrentLinkedQueue<>();
         
@@ -1204,10 +1204,10 @@ public class DemandPlanningProjection {
 
             filtroDfuProjection.getStreamMateriaisPorLocation().parallel().forEach(parLocationEMateriais -> {
                 Location location = parLocationEMateriais.getValue0();
-                Set<Produto> materiais = parLocationEMateriais.getValue1();
+                Set<Material> materiais = parLocationEMateriais.getValue1();
 
-                for (Produto material : materiais) {
-                    UnidadeMedida unidadeMedidaDPDFU = getUnidadeMedidaConsiderada(location, material, posicaoPeriodo, TipoUnidadeMedidaConsiderada.DP);
+                for (Material material : materiais) {
+                    UnitOfMeasure unidadeMedidaDPDFU = getUnidadeMedidaConsiderada(location, material, posicaoPeriodo, TipoUnidadeMedidaConsiderada.DP);
 
                     double valorKfsTotalizacaoDemandaMaterialLocation = getValorTotalKeyFigures(
                             keyFiguresReferenciaSplitEntreDfus,
@@ -1250,7 +1250,7 @@ public class DemandPlanningProjection {
 
                 Location location = parLocationEMateriais.getValue0();
 
-                for (Produto material : parLocationEMateriais.getValue1()) {
+                for (Material material : parLocationEMateriais.getValue1()) {
 
                     DemandPlanItem demandPlanItem = getOrAddDemandPlanItem(
                             location, material, posicaoPeriodo, unidadeMedidaValor);
@@ -1412,9 +1412,9 @@ public class DemandPlanningProjection {
         
         HashSet<DFU> dfuSet = new HashSet<>();
         
-        for(Map<Location,Map<Produto,DemandPlanItem>> subMapa1 : mapaDemandPlanItems.values()) {            
-            for(Entry<Location, Map<Produto,DemandPlanItem>> entry : subMapa1.entrySet()) {
-                for(Produto material : entry.getValue().keySet()) {
+        for(Map<Location,Map<Material,DemandPlanItem>> subMapa1 : mapaDemandPlanItems.values()) {
+            for(Entry<Location, Map<Material,DemandPlanItem>> entry : subMapa1.entrySet()) {
+                for(Material material : entry.getValue().keySet()) {
                     DFU dfu = new DFU(material, entry.getKey());
                     dfuSet.add(dfu);
                 }
@@ -1435,8 +1435,8 @@ public class DemandPlanningProjection {
                 .collect(Collectors.toSet());
         return locationsComDemandPlanItem;
     }
-    public Set<Produto> getMateriaisComPlanoNaLocation(Location location) {
-        Set<Produto> materiaisComDemandPlanItem = mapaDemandPlanItems
+    public Set<Material> getMateriaisComPlanoNaLocation(Location location) {
+        Set<Material> materiaisComDemandPlanItem = mapaDemandPlanItems
                 .values()
                 .stream()
                 .flatMap(subMapa -> subMapa.getOrDefault(location, new HashMap<>()).keySet().stream())
@@ -1445,8 +1445,8 @@ public class DemandPlanningProjection {
                 .collect(Collectors.toSet());
         return materiaisComDemandPlanItem;
     }
-    public Set<Produto> getMateriaisComPlano() {
-        Set<Produto> materiaisComDemandPlanItem = mapaDemandPlanItems
+    public Set<Material> getMateriaisComPlano() {
+        Set<Material> materiaisComDemandPlanItem = mapaDemandPlanItems
                 .values()
                 .stream()
                 .flatMap(subMapa -> subMapa.values().stream())

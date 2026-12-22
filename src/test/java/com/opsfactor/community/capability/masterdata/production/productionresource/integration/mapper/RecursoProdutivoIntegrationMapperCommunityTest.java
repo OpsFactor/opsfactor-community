@@ -2,8 +2,8 @@ package com.opsfactor.community.capability.masterdata.production.productionresou
 
 import com.opsfactor.community.capability.masterdata.production.productionresource.integration.dto.RecursoProdutivoIntegrationDataDto;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.production.productionresource.domain.RecursoProdutivo;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.production.productionresource.domain.ProductionResource;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.platform.exception.RequiresEnterpriseVersionException;
 import com.opsfactor.community.platform.utility.fileprocessing.ProcessedFileRow;
 import org.junit.jupiter.api.Assertions;
@@ -33,7 +33,7 @@ public class RecursoProdutivoIntegrationMapperCommunityTest {
 
         RecursoProdutivoIntegrationMapper recursoProdutivoIntegrationMapper =
                 new RecursoProdutivoIntegrationMapper();
-        RecursoProdutivo recursoProdutivo = new RecursoProdutivo();
+        ProductionResource recursoProdutivo = new ProductionResource();
         RecursoProdutivoIntegrationDataDto recursoProdutivoIntegrationDataDto =
                 RecursoProdutivoIntegrationDataDto.builder()
                         .description("Resource")
@@ -82,7 +82,7 @@ public class RecursoProdutivoIntegrationMapperCommunityTest {
             Assertions.assertThrows(
                     RequiresEnterpriseVersionException.class,
                     () -> recursoProdutivoIntegrationMapper.updateEntityNonPrimaryFieldsFromDTO(
-                            new RecursoProdutivo(),
+                            new ProductionResource(),
                             recursoProdutivoIntegrationDataDto,
                             getSupportData(),
                             null));
@@ -95,12 +95,12 @@ public class RecursoProdutivoIntegrationMapperCommunityTest {
 
         RecursoProdutivoIntegrationMapper recursoProdutivoIntegrationMapper =
                 new RecursoProdutivoIntegrationMapper();
-        RecursoProdutivo recursoProdutivo = new RecursoProdutivo();
+        ProductionResource recursoProdutivo = new ProductionResource();
         recursoProdutivo.setId("RES_01");
         recursoProdutivo.setDescricao("Resource");
         recursoProdutivo.setLocation(new Location("LOC_01"));
         recursoProdutivo.setEficiencia(1f);
-        recursoProdutivo.setUnidadeMedidaCapacidadeEmUom(new UnidadeMedida("KG"));
+        recursoProdutivo.setUnidadeMedidaCapacidadeEmUom(new UnitOfMeasure("KG"));
         recursoProdutivo.setAtivo(true);
 
         RecursoProdutivoIntegrationDataDto recursoProdutivoIntegrationDataDto =
@@ -151,7 +151,7 @@ public class RecursoProdutivoIntegrationMapperCommunityTest {
                 new Location("LOC_01"));
         recursoProdutivoIntegrationSupportData.mapaUnidadeMedidaPorId = Map.of(
                 "KG",
-                new UnidadeMedida("KG"));
+                new UnitOfMeasure("KG"));
 
         return recursoProdutivoIntegrationSupportData;
 

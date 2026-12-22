@@ -1,20 +1,20 @@
 package com.opsfactor.community.capability.demandplanning.facade;
 
 import com.opsfactor.community.capability.cluster.domain.location.ClusterLocations;
-import com.opsfactor.community.capability.cluster.domain.location.RegraAlocacaoClusterLocations;
-import com.opsfactor.community.capability.cluster.domain.location.RegraAlocacaoClusterLocationsPaisEstado;
-import com.opsfactor.community.capability.cluster.domain.location.RegraAlocacaoClusterLocationsTipoLocation;
-import com.opsfactor.community.capability.cluster.domain.produto.ClusterMateriais;
-import com.opsfactor.community.capability.cluster.domain.produto.RegraAlocacaoClusterProdutos;
-import com.opsfactor.community.capability.cluster.domain.produto.RegraAlocacaoClusterProdutosCaracteristica;
+import com.opsfactor.community.capability.cluster.domain.location.LocationClusterAssignmentRule;
+import com.opsfactor.community.capability.cluster.domain.location.LocationClusterAssignmentRuleCountryState;
+import com.opsfactor.community.capability.cluster.domain.location.LocationClusterAssignmentRuleLocationType;
+import com.opsfactor.community.capability.cluster.domain.produto.MaterialClusterDefinition;
+import com.opsfactor.community.capability.cluster.domain.produto.MaterialClusterAssignmentRule;
+import com.opsfactor.community.capability.cluster.domain.produto.MaterialClusterAssignmentRuleCharacteristic;
 import com.opsfactor.community.capability.cluster.facade.mapper.ClusterLocationsMapper;
 import com.opsfactor.community.capability.cluster.facade.mapper.ClusterProdutosMapper;
 import com.opsfactor.community.capability.cluster.repository.location.ClusterLocationsRepository;
 import com.opsfactor.community.capability.cluster.repository.material.ClusterMateriaisRepository;
 import com.opsfactor.community.capability.cluster.repository.material.ClusterProdutosRepository;
-import com.opsfactor.community.capability.configuration.domain.cluster.PerfilClusterizacao;
+import com.opsfactor.community.capability.configuration.domain.cluster.ClusteringProfile;
 import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.Caracteristica;
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaProduto;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.MaterialCharacteristic;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
 import com.opsfactor.community.platform.database.CommunityJpaConfiguration;
 import com.opsfactor.community.platform.utility.Constantes;
@@ -40,46 +40,46 @@ class DemandSimulationClusterFetchJpaTest {
     @Test
     void selectedClusterRulesAreMappedAfterDetachmentForEachProfile() {
 
-        PerfilClusterizacao perfil = new PerfilClusterizacao("PREVIEW_TEST", "Preview test");
+        ClusteringProfile perfil = new ClusteringProfile("PREVIEW_TEST", "Preview test");
         entityManager.persist(perfil);
-        CaracteristicaProduto caracteristica = new CaracteristicaProduto();
+        MaterialCharacteristic caracteristica = new MaterialCharacteristic();
         caracteristica.setId("PREVIEW_FAMILY");
         caracteristica.setDescricao("Preview family");
         caracteristica.setTipoCaracteristica(Caracteristica.TipoCaracteristica.CATEGORICO);
         entityManager.persist(caracteristica);
 
-        ClusterMateriais materiais = new ClusterMateriais("Materiais", false, 10);
+        MaterialClusterDefinition materiais = new MaterialClusterDefinition("Materiais", false, 10);
         materiais.setPerfilClusterizacao(perfil);
-        RegraAlocacaoClusterProdutos status = new RegraAlocacaoClusterProdutos();
+        MaterialClusterAssignmentRule status = new MaterialClusterAssignmentRule();
         status.setClusterProdutos(materiais);
         status.setRegraAlocacaoTipo(Constantes.RegraAlocacaoClusterProdutosTipo.STATUS_PRODUTO);
         status.addStatusProduto(Constantes.StatusProduto.REGULAR);
         materiais.getRegrasAlocacaoClusterProdutos().add(status);
         materiais = clusterMateriaisRepository.saveAndFlush(materiais);
-        RegraAlocacaoClusterProdutos regraCaracteristica = new RegraAlocacaoClusterProdutos();
+        MaterialClusterAssignmentRule regraCaracteristica = new MaterialClusterAssignmentRule();
         regraCaracteristica.setClusterProdutos(materiais);
         regraCaracteristica.setRegraAlocacaoTipo(Constantes.RegraAlocacaoClusterProdutosTipo.CARACTERISTICA);
-        regraCaracteristica.addRegraAlocacaoCaracteristica(new RegraAlocacaoClusterProdutosCaracteristica(
-                new RegraAlocacaoClusterProdutosCaracteristica.RegraAlocacaoClusterProdutosCaracteristicaCompositeKey(
+        regraCaracteristica.addRegraAlocacaoCaracteristica(new MaterialClusterAssignmentRuleCharacteristic(
+                new MaterialClusterAssignmentRuleCharacteristic.RegraAlocacaoClusterProdutosCaracteristicaCompositeKey(
                         regraCaracteristica, caracteristica, "Papel")));
         materiais.getRegrasAlocacaoClusterProdutos().add(regraCaracteristica);
         materiais = clusterMateriaisRepository.saveAndFlush(materiais);
 
         ClusterLocations locations = new ClusterLocations("Locations", false, 20);
         locations.setPerfilClusterizacao(perfil);
-        RegraAlocacaoClusterLocations estado = new RegraAlocacaoClusterLocations();
+        LocationClusterAssignmentRule estado = new LocationClusterAssignmentRule();
         estado.setClusterLocations(locations);
         estado.setRegraAlocacaoTipo(Constantes.RegraAlocacaoClusterLocationsTipo.PAIS_ESTADO);
-        estado.addRegraAlocacaoPaisEstado(new RegraAlocacaoClusterLocationsPaisEstado(
-                new RegraAlocacaoClusterLocationsPaisEstado.RegraAlocacaoClusterLocationsPaisEstadoCompositeKey(
+        estado.addRegraAlocacaoPaisEstado(new LocationClusterAssignmentRuleCountryState(
+                new LocationClusterAssignmentRuleCountryState.RegraAlocacaoClusterLocationsPaisEstadoCompositeKey(
                         estado, "BR", "SP")));
         locations.getRegrasAlocacaoClusterLocations().add(estado);
         locations = clusterLocationsRepository.saveAndFlush(locations);
-        RegraAlocacaoClusterLocations tipo = new RegraAlocacaoClusterLocations();
+        LocationClusterAssignmentRule tipo = new LocationClusterAssignmentRule();
         tipo.setClusterLocations(locations);
         tipo.setRegraAlocacaoTipo(Constantes.RegraAlocacaoClusterLocationsTipo.TIPO_LOCATION);
-        tipo.addRegraAlocacaoTipoLocation(new RegraAlocacaoClusterLocationsTipoLocation(
-                new RegraAlocacaoClusterLocationsTipoLocation.RegraAlocacaoClusterLocationsTipoLocationCompositeKey(
+        tipo.addRegraAlocacaoTipoLocation(new LocationClusterAssignmentRuleLocationType(
+                new LocationClusterAssignmentRuleLocationType.RegraAlocacaoClusterLocationsTipoLocationCompositeKey(
                         tipo, Location.TipoLocation.INTERNA)));
         locations.getRegrasAlocacaoClusterLocations().add(tipo);
         locations = clusterLocationsRepository.saveAndFlush(locations);
@@ -87,7 +87,7 @@ class DemandSimulationClusterFetchJpaTest {
         Long materialId = materiais.getId();
         Long locationId = locations.getId();
         entityManager.clear();
-        ClusterMateriais materialCarregado = clusterMateriaisRepository.findForSimulation(materialId, perfil.getId()).orElseThrow();
+        MaterialClusterDefinition materialCarregado = clusterMateriaisRepository.findForSimulation(materialId, perfil.getId()).orElseThrow();
         ClusterLocations locationCarregado = clusterLocationsRepository.findForSimulation(locationId, perfil.getId()).orElseThrow();
         entityManager.clear();
 

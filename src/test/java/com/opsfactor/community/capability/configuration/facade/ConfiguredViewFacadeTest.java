@@ -2,9 +2,9 @@ package com.opsfactor.community.capability.configuration.facade;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
 import com.opsfactor.community.capability.configuration.user.domain.ConfiguredView;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.planningbook.keyfigure.domain.KeyFigureStandardEnum;
 import com.opsfactor.community.capability.configuration.user.repository.ConfiguredViewRepository;
 import com.opsfactor.community.capability.configuration.user.repository.ConfiguredViewKeyFigureRepository;
@@ -924,12 +924,12 @@ public class ConfiguredViewFacadeTest {
 
     private static UnidadeMedidaRepository unidadeMedidaRepository() {
 
-        return unidadeMedidaRepositoryRetornando(Optional.of(new UnidadeMedida("UN")));
+        return unidadeMedidaRepositoryRetornando(Optional.of(new UnitOfMeasure("UN")));
 
     }
 
     private static UnidadeMedidaRepository unidadeMedidaRepositoryRetornando(
-            Optional<UnidadeMedida> unidadeMedidaOptional) {
+            Optional<UnitOfMeasure> unidadeMedidaOptional) {
 
         return (UnidadeMedidaRepository) Proxy.newProxyInstance(
                 UnidadeMedidaRepository.class.getClassLoader(),
@@ -1022,9 +1022,9 @@ public class ConfiguredViewFacadeTest {
 
     private static class UnidadeMedidaRepositoryStub implements InvocationHandler {
 
-        private final Optional<UnidadeMedida> unidadeMedidaOptional;
+        private final Optional<UnitOfMeasure> unidadeMedidaOptional;
 
-        private UnidadeMedidaRepositoryStub(Optional<UnidadeMedida> unidadeMedidaOptional) {
+        private UnidadeMedidaRepositoryStub(Optional<UnitOfMeasure> unidadeMedidaOptional) {
 
             this.unidadeMedidaOptional = unidadeMedidaOptional;
 
@@ -1075,9 +1075,9 @@ public class ConfiguredViewFacadeTest {
     private static class TestParametrosGlobaisService extends ParametrosGlobaisService {
 
         @Override
-        public ParametrosGlobais getParametrosGlobais() {
+        public GlobalParameters getParametrosGlobais() {
 
-            return new ParametrosGlobais();
+            return new GlobalParameters();
 
         }
 

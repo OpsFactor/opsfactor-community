@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.masterdata.network.location.integration.mapper;
 
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaLocation;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.LocationCharacteristic;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -14,7 +14,7 @@ class LocationLocalizedHeaderTest {
     void localizedHeadersKeepTheCommunityLayoutAndDynamicColumns() {
 
         LocationIntegrationMapper mapper = new LocationIntegrationMapper();
-        CaracteristicaLocation characteristic = new CaracteristicaLocation();
+        LocationCharacteristic characteristic = new LocationCharacteristic();
         characteristic.setDescricao("Região cadastrada");
         LocationIntegrationSupportData support = LocationIntegrationSupportData.builder()
                 .caracteristicaLocationList(List.of(characteristic)).build();

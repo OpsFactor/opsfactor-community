@@ -1,18 +1,18 @@
 package com.opsfactor.community.capability.masterdata.network.location.domain;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.configuration.domain.ParametrosProdutoLocation;
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaLocation;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.configuration.domain.MaterialLocationParameters;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.LocationCharacteristic;
 import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaLocationInterface;
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.ValorCaracteristicaLocation;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.LocationCharacteristicValue;
 import com.opsfactor.community.capability.masterdata.organization.economicgroup.domain.EconomicGroup;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.LinhaTransporte;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.LinhaTransporte.LinhaTransporteCompositeKey;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.LinhaTransporteProduto;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.VersaoMalha;
-import com.opsfactor.community.capability.masterdata.production.productionresource.domain.RecursoProdutivo;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.TransportationLane;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.TransportationLane.LinhaTransporteCompositeKey;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.TransportationLaneMaterial;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.SupplyNetworkVersion;
+import com.opsfactor.community.capability.masterdata.production.productionresource.domain.ProductionResource;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.platform.calendar.Calendario;
 import com.opsfactor.community.platform.calendar.CalendarioSimples;
 import com.opsfactor.community.platform.utility.Constantes;
@@ -77,7 +77,7 @@ public class Location extends LocationAbstract implements Serializable, Comparab
     // usado para inputs de dados em nível agregado, planning book SNP
     @Getter(AccessLevel.NONE)
     @ManyToOne
-    private UnidadeMedida unidadeMedidaSnp;
+    private UnitOfMeasure unidadeMedidaSnp;
 
     /**
      * Unidade cadastrada para expedicao da location.
@@ -90,18 +90,18 @@ public class Location extends LocationAbstract implements Serializable, Comparab
      */
     @Getter(AccessLevel.NONE)
     @ManyToOne
-    private UnidadeMedida expeditionUom;
+    private UnitOfMeasure expeditionUom;
 
     /** Defaults estáticos de capacidade logística da própria location. */
     @Getter(AccessLevel.NONE)
     @ManyToOne(fetch = FetchType.LAZY)
-    private UnidadeMedida unidadeMedidaCapacidadeArmazenagem;
+    private UnitOfMeasure unidadeMedidaCapacidadeArmazenagem;
     private Double capacidadeArmazenagemPadrao;
     private Boolean capacidadeArmazenagemFinita;
 
     @Getter(AccessLevel.NONE)
     @ManyToOne(fetch = FetchType.LAZY)
-    private UnidadeMedida unidadeMedidaCapacidadeInbound;
+    private UnitOfMeasure unidadeMedidaCapacidadeInbound;
     @Enumerated(EnumType.STRING)
     private Constantes.TamanhoBucket periodoIncidenciaCapacidadeInboundPadrao;
     private Double capacidadeInboundPadrao;
@@ -109,7 +109,7 @@ public class Location extends LocationAbstract implements Serializable, Comparab
 
     @Getter(AccessLevel.NONE)
     @ManyToOne(fetch = FetchType.LAZY)
-    private UnidadeMedida unidadeMedidaCapacidadeOutbound;
+    private UnitOfMeasure unidadeMedidaCapacidadeOutbound;
     @Enumerated(EnumType.STRING)
     private Constantes.TamanhoBucket periodoIncidenciaCapacidadeOutboundPadrao;
     private Double capacidadeOutboundPadrao;
@@ -131,17 +131,17 @@ public class Location extends LocationAbstract implements Serializable, Comparab
 
     @Getter(AccessLevel.PRIVATE) // pois depende de versão
     @OneToMany(mappedBy = "linhaTransporteCompositeKey.locationDestino", orphanRemoval = true, fetch = FetchType.LAZY)
-    private List<LinhaTransporte> linhasTransporteOndeDestino = new ArrayList<>();
+    private List<TransportationLane> linhasTransporteOndeDestino = new ArrayList<>();
     @Getter(AccessLevel.PRIVATE) // pois depende de versão
     @OneToMany(mappedBy = "linhaTransporteCompositeKey.locationOrigem", orphanRemoval = true, fetch = FetchType.LAZY)
-    private List<LinhaTransporte> linhasTransporteOndeOrigem = new ArrayList<>();
+    private List<TransportationLane> linhasTransporteOndeOrigem = new ArrayList<>();
 
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "location", orphanRemoval = true, fetch = FetchType.LAZY)
-    private List<RecursoProdutivo> recursosProdutivos = new ArrayList<>();
+    private List<ProductionResource> recursosProdutivos = new ArrayList<>();
     
     @OneToMany(mappedBy = "parametrosProdutoLocationCompositeKey.location", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @MapKeyJoinColumn(name = "produto_id")
-    private Map<Produto, ParametrosProdutoLocation> mapaParametrosProdutoLocation = new HashMap<>();
+    private Map<Material, MaterialLocationParameters> mapaParametrosProdutoLocation = new HashMap<>();
 
     /**
      * Valores das caracteristicas dinamicas cadastradas para esta location.
@@ -154,7 +154,7 @@ public class Location extends LocationAbstract implements Serializable, Comparab
             orphanRemoval = true,
             fetch = FetchType.LAZY)
     @MapKeyJoinColumn(name = "caracteristica_location_id")
-    private Map<CaracteristicaLocation, ValorCaracteristicaLocation> mapaLocationAtributo = new HashMap<>();
+    private Map<LocationCharacteristic, LocationCharacteristicValue> mapaLocationAtributo = new HashMap<>();
 
     /**
      * Cabeçalho do grupo econômico ao qual a location pertence.
@@ -190,20 +190,20 @@ public class Location extends LocationAbstract implements Serializable, Comparab
      * @return
      */
     public Optional<Location> getLocationOrigemLinhaTransportePrioritaria(
-            Produto material, LocalDateTime dataReferencia, ParametrosGlobais parametrosGlobais) {
+            Material material, LocalDateTime dataReferencia, GlobalParameters parametrosGlobais) {
         
-        Optional<LinhaTransporteProduto> linhaTransporteProduto = getLinhaTransporteProdutoPrioritariaOndeDestino(
+        Optional<TransportationLaneMaterial> linhaTransporteProduto = getLinhaTransporteProdutoPrioritariaOndeDestino(
                 material, dataReferencia, parametrosGlobais);
-        return linhaTransporteProduto.map(LinhaTransporteProduto::getLocationOrigem);
+        return linhaTransporteProduto.map(TransportationLaneMaterial::getLocationOrigem);
         
     }
 
-    public Optional<LinhaTransporte> getLinhaTransportePrioritariaOndeDestino(
-            Produto material, LocalDateTime dataReferencia, ParametrosGlobais parametrosGlobais) {
+    public Optional<TransportationLane> getLinhaTransportePrioritariaOndeDestino(
+            Material material, LocalDateTime dataReferencia, GlobalParameters parametrosGlobais) {
         // extrai linha de transporte com maior prioridade em linhaTransporteProduto
         // prioridade 0 = máxima
         // nesta etapa só se consideram materiais que tenham prioridade na linhaTransporteProduto
-        Optional<LinhaTransporte> linhaTransportePrioritariaOptional = getLinhasTransporteOndeDestino().stream()
+        Optional<TransportationLane> linhaTransportePrioritariaOptional = getLinhasTransporteOndeDestino().stream()
                 .filter(x -> x.verificaSeMaterialPodeSerTransferidoNaLinhaTransporte(material, dataReferencia, parametrosGlobais))
                         //&& x.getLinhaTransporteProduto(material).getPrioridade() != null)
                 .sorted((lt1, lt2) -> Integer.compare(
@@ -218,12 +218,12 @@ public class Location extends LocationAbstract implements Serializable, Comparab
      * Cria linha transporte produto se não existe
      * @return
      */
-    public Optional<LinhaTransporteProduto> getLinhaTransporteProdutoPrioritariaOndeDestinoDentroLeadTime(
-            VersaoMalha versaoMalha, Produto material, Calendario calendario, int posicaoPeriodoReferencia,
-            ParametrosGlobais parametrosGlobais) {
+    public Optional<TransportationLaneMaterial> getLinhaTransporteProdutoPrioritariaOndeDestinoDentroLeadTime(
+            SupplyNetworkVersion versaoMalha, Material material, Calendario calendario, int posicaoPeriodoReferencia,
+            GlobalParameters parametrosGlobais) {
 
         // extrai lista linha transporte produto já ordenada por prioridade
-        List<LinhaTransporteProduto> linhasTransporteProduto = getLinhasTransporteProdutoInboundParaMaterialDentroLeadTime(versaoMalha, material,
+        List<TransportationLaneMaterial> linhasTransporteProduto = getLinhasTransporteProdutoInboundParaMaterialDentroLeadTime(versaoMalha, material,
                 calendario, posicaoPeriodoReferencia, parametrosGlobais);
         
         if (linhasTransporteProduto.isEmpty()) return Optional.empty();
@@ -244,7 +244,7 @@ public class Location extends LocationAbstract implements Serializable, Comparab
         return consideraRestricaoProducao;
     }
     
-    public Constantes.SNPTipoEstoque getTipoEstoque(ParametrosGlobais parametrosGlobais) {
+    public Constantes.SNPTipoEstoque getTipoEstoque(GlobalParameters parametrosGlobais) {
         return (tipoEstoque == null) ? parametrosGlobais.getTipoEstoque() : tipoEstoque;
     }    
     
@@ -277,7 +277,7 @@ public class Location extends LocationAbstract implements Serializable, Comparab
     }
 
     /** Resolve a UOM estática de armazenagem com fallback ao parâmetro global. */
-    public UnidadeMedida getUnidadeMedidaCapacidadeArmazenagem(ParametrosGlobais parametrosGlobais) {
+    public UnitOfMeasure getUnidadeMedidaCapacidadeArmazenagem(GlobalParameters parametrosGlobais) {
 
         return unidadeMedidaCapacidadeArmazenagem == null
                 ? parametrosGlobais.getUnidadeMedidaPadraoSNP()
@@ -285,7 +285,7 @@ public class Location extends LocationAbstract implements Serializable, Comparab
 
     }
 
-    public UnidadeMedida getUnidadeMedidaCapacidadeArmazenagemCadastrado() {
+    public UnitOfMeasure getUnidadeMedidaCapacidadeArmazenagemCadastrado() {
 
         return unidadeMedidaCapacidadeArmazenagem;
 
@@ -315,7 +315,7 @@ public class Location extends LocationAbstract implements Serializable, Comparab
 
     }
 
-    public UnidadeMedida getUnidadeMedidaCapacidadeInbound(ParametrosGlobais parametrosGlobais) {
+    public UnitOfMeasure getUnidadeMedidaCapacidadeInbound(GlobalParameters parametrosGlobais) {
 
         return unidadeMedidaCapacidadeInbound == null
                 ? parametrosGlobais.getUnidadeMedidaPadraoSNP()
@@ -323,7 +323,7 @@ public class Location extends LocationAbstract implements Serializable, Comparab
 
     }
 
-    public UnidadeMedida getUnidadeMedidaCapacidadeInboundCadastrado() {
+    public UnitOfMeasure getUnidadeMedidaCapacidadeInboundCadastrado() {
 
         return unidadeMedidaCapacidadeInbound;
 
@@ -367,7 +367,7 @@ public class Location extends LocationAbstract implements Serializable, Comparab
 
     }
 
-    public UnidadeMedida getUnidadeMedidaCapacidadeOutbound(ParametrosGlobais parametrosGlobais) {
+    public UnitOfMeasure getUnidadeMedidaCapacidadeOutbound(GlobalParameters parametrosGlobais) {
 
         return unidadeMedidaCapacidadeOutbound == null
                 ? parametrosGlobais.getUnidadeMedidaPadraoSNP()
@@ -375,7 +375,7 @@ public class Location extends LocationAbstract implements Serializable, Comparab
 
     }
 
-    public UnidadeMedida getUnidadeMedidaCapacidadeOutboundCadastrado() {
+    public UnitOfMeasure getUnidadeMedidaCapacidadeOutboundCadastrado() {
 
         return unidadeMedidaCapacidadeOutbound;
 
@@ -449,30 +449,30 @@ public class Location extends LocationAbstract implements Serializable, Comparab
 
     }
     
-    public ParametrosProdutoLocation getParametrosProdutoLocation(Produto material) {
+    public MaterialLocationParameters getParametrosProdutoLocation(Material material) {
         if (mapaParametrosProdutoLocation.containsKey(material)) {
             return mapaParametrosProdutoLocation.get(material);
             // caso não haja parâmetros configurados retorna configuração padrão
         } else {
-            return new ParametrosProdutoLocation(new ParametrosProdutoLocation.ParametrosProdutoLocationCompositeKey(material, this));
+            return new MaterialLocationParameters(new MaterialLocationParameters.ParametrosProdutoLocationCompositeKey(material, this));
         }
     }
     
-    public Optional<LinhaTransporteProduto> getLinhaTransporteProdutoPrioritariaOndeDestino(
-            Produto material, LocalDateTime dataReferencia, ParametrosGlobais parametrosGlobais) {
+    public Optional<TransportationLaneMaterial> getLinhaTransporteProdutoPrioritariaOndeDestino(
+            Material material, LocalDateTime dataReferencia, GlobalParameters parametrosGlobais) {
         // criar nova linha transporte onde origem = nulo e destino = esta location (this)
         // criar nova linha transporte produto usando essa LT
         if (material == null || linhasTransporteOndeDestino.isEmpty()) return Optional.empty();
-        Optional<LinhaTransporte> optionalLinhaTransportePrioritaria = getLinhaTransportePrioritariaOndeDestino(material, dataReferencia, parametrosGlobais);
+        Optional<TransportationLane> optionalLinhaTransportePrioritaria = getLinhaTransportePrioritariaOndeDestino(material, dataReferencia, parametrosGlobais);
         if (!optionalLinhaTransportePrioritaria.isPresent()) return Optional.empty();
         return optionalLinhaTransportePrioritaria.map(linhaTransporte ->
                 linhaTransporte.getLinhaTransporteProduto(material));
     }
     
     public List<Location> getLocationsDestinoOndeOrigemPrioritaria(
-            VersaoMalha versaoMalha,
-            Produto material, LocalDateTime dataReferencia, 
-            ParametrosGlobais parametrosGlobais) {
+            SupplyNetworkVersion versaoMalha,
+            Material material, LocalDateTime dataReferencia,
+            GlobalParameters parametrosGlobais) {
         // extrai linha de transporte com maior prioridade em linhaTransporteProduto
         // prioridade 0 = máxima
         // nesta etapa só se consideram materiais que tenham prioridade na linhaTransporteProduto
@@ -492,9 +492,9 @@ public class Location extends LocationAbstract implements Serializable, Comparab
      * @param parametrosGlobais
      * @return 
      */
-    public List<LinhaTransporteProduto> getLinhasTransporteProdutoOutboundParaMaterial(
-            VersaoMalha versaoMalha, Produto material, LocalDateTime dataReferencia, 
-            ParametrosGlobais parametrosGlobais) {
+    public List<TransportationLaneMaterial> getLinhasTransporteProdutoOutboundParaMaterial(
+            SupplyNetworkVersion versaoMalha, Material material, LocalDateTime dataReferencia,
+            GlobalParameters parametrosGlobais) {
         
         return getLinhasTransporteOndeOrigem().stream()
                 .filter(x -> x.getVersaoMalha().equals(versaoMalha))
@@ -512,9 +512,9 @@ public class Location extends LocationAbstract implements Serializable, Comparab
      * @param parametrosGlobais
      * @return 
      */
-    public List<LinhaTransporteProduto> getLinhasTransporteProdutoInboundParaMaterial(
-            VersaoMalha versaoMalha, Produto material, LocalDateTime dataReferencia, 
-            ParametrosGlobais parametrosGlobais) {
+    public List<TransportationLaneMaterial> getLinhasTransporteProdutoInboundParaMaterial(
+            SupplyNetworkVersion versaoMalha, Material material, LocalDateTime dataReferencia,
+            GlobalParameters parametrosGlobais) {
         
         return getLinhasTransporteOndeDestino().stream()
                 .filter(x -> x.getVersaoMalha().equals(versaoMalha))
@@ -525,10 +525,10 @@ public class Location extends LocationAbstract implements Serializable, Comparab
         
     }
     
-    public List<LinhaTransporteProduto> getLinhasTransporteProdutoInboundParaMaterialDentroLeadTime(
-            VersaoMalha versaoMalha,
-            Produto material, Calendario calendario,
-            int posicaoPeriodoReferencia, ParametrosGlobais parametrosGlobais) {
+    public List<TransportationLaneMaterial> getLinhasTransporteProdutoInboundParaMaterialDentroLeadTime(
+            SupplyNetworkVersion versaoMalha,
+            Material material, Calendario calendario,
+            int posicaoPeriodoReferencia, GlobalParameters parametrosGlobais) {
         
         return getLinhasTransporteProdutoInboundParaMaterial(versaoMalha, material, calendario.getDataHorarioInicial(), parametrosGlobais).stream()
                 .filter(x -> x.getVersaoMalha().equals(versaoMalha))
@@ -539,41 +539,41 @@ public class Location extends LocationAbstract implements Serializable, Comparab
         
     }
     
-    public Optional<LinhaTransporte> getLinhaTransporteParaDestino(VersaoMalha versaoMalha, Location locationDestino) {
+    public Optional<TransportationLane> getLinhaTransporteParaDestino(SupplyNetworkVersion versaoMalha, Location locationDestino) {
         return getLinhasTransporteOndeOrigem().stream()
                 .filter(x -> x.getVersaoMalha().equals(versaoMalha))
                 .filter(x -> x.getLocationDestino().equals(locationDestino))
                 .findFirst();
     }
     
-    public Optional<LinhaTransporte> getLinhaTransporteDeOrigem(VersaoMalha versaoMalha, Location locationOrigem) {
+    public Optional<TransportationLane> getLinhaTransporteDeOrigem(SupplyNetworkVersion versaoMalha, Location locationOrigem) {
         return getLinhasTransporteOndeDestino().stream()
                 .filter(x -> x.getVersaoMalha().equals(versaoMalha))
                 .filter(x -> x.getLocationOrigem().equals(locationOrigem))
                 .findFirst();
     }
     
-    public LinhaTransporteProduto getLinhaTransporteProdutoParaDestino(VersaoMalha versaoMalha, Location locationDestino, Produto produto) {
-        LinhaTransporte linhaTransporte = getLinhasTransporteOndeOrigem().stream()
+    public TransportationLaneMaterial getLinhaTransporteProdutoParaDestino(SupplyNetworkVersion versaoMalha, Location locationDestino, Material produto) {
+        TransportationLane linhaTransporte = getLinhasTransporteOndeOrigem().stream()
                 .filter(x -> x.getVersaoMalha().equals(versaoMalha))
                 .filter(x -> x.getLocationDestino().equals(locationDestino))
-                .findAny().orElse(new LinhaTransporte(new LinhaTransporteCompositeKey(versaoMalha, this, locationDestino)));
+                .findAny().orElse(new TransportationLane(new LinhaTransporteCompositeKey(versaoMalha, this, locationDestino)));
         
         return linhaTransporte.getLinhaTransporteProduto(produto);
     }
 
-    public List<LinhaTransporte> getLinhasTransporteOndeDestino(VersaoMalha versaoMalha) {
+    public List<TransportationLane> getLinhasTransporteOndeDestino(SupplyNetworkVersion versaoMalha) {
         return getLinhasTransporteOndeDestino().stream()
                 .filter(x -> x.getVersaoMalha().equals(versaoMalha))
                 .collect(Collectors.toList());
     }
-    public List<LinhaTransporte> getLinhasTransporteOndeOrigem(VersaoMalha versaoMalha) {
+    public List<TransportationLane> getLinhasTransporteOndeOrigem(SupplyNetworkVersion versaoMalha) {
         return getLinhasTransporteOndeOrigem().stream()
                 .filter(x -> x.getVersaoMalha().equals(versaoMalha))
                 .collect(Collectors.toList());
     }
     
-    public void addLinhaTransporte(LinhaTransporte linhaTransporte) {
+    public void addLinhaTransporte(TransportationLane linhaTransporte) {
         if (linhaTransporte.getLocationDestino().equals(this)) {
             if (getLinhasTransporteOndeDestino().contains(linhaTransporte)) {
                 linhasTransporteOndeDestino.remove(linhaTransporte);
@@ -599,13 +599,13 @@ public class Location extends LocationAbstract implements Serializable, Comparab
      * location, reproduzindo o comportamento usado pelo Data Upload legado.
      */
     public void setValorCaracteristica(
-            CaracteristicaLocation caracteristicaLocation,
+            LocationCharacteristic caracteristicaLocation,
             String valorCaracteristica) {
 
-        ValorCaracteristicaLocation valorCaracteristicaLocation = mapaLocationAtributo.get(caracteristicaLocation);
+        LocationCharacteristicValue valorCaracteristicaLocation = mapaLocationAtributo.get(caracteristicaLocation);
         if (valorCaracteristicaLocation == null) {
-            valorCaracteristicaLocation = new ValorCaracteristicaLocation(
-                    new ValorCaracteristicaLocation.ValorCaracteristicaLocationCompositeKey(
+            valorCaracteristicaLocation = new LocationCharacteristicValue(
+                    new LocationCharacteristicValue.ValorCaracteristicaLocationCompositeKey(
                             this,
                             caracteristicaLocation),
                     valorCaracteristica);
@@ -617,24 +617,24 @@ public class Location extends LocationAbstract implements Serializable, Comparab
     }
     
     // Métodos ligados ao planejamento de produção ----------------------
-    public Set<Produto> getMateriaisOutputEmRoteirosAtivos() {
+    public Set<Material> getMateriaisOutputEmRoteirosAtivos() {
         return getRecursosProdutivosAtivos().stream()
                 .filter(x -> x.getAtivo())
-                .map(ThrowingFunction.unchecked(RecursoProdutivo::getMateriaisOutputRoteirosAtivos))
+                .map(ThrowingFunction.unchecked(ProductionResource::getMateriaisOutputRoteirosAtivos))
                 .flatMap(x -> x.stream())
                 .collect(Collectors.toSet());
     }
                 
-    public List<RecursoProdutivo> getRecursosProdutivosAtivos() {
+    public List<ProductionResource> getRecursosProdutivosAtivos() {
         return recursosProdutivos.stream()
                 .filter(x -> x.getAtivo())
                 .collect(Collectors.toList());
     }
 
-    public UnidadeMedida getUnidadeMedidaSnp(ParametrosGlobais parametrosGlobais) {
+    public UnitOfMeasure getUnidadeMedidaSnp(GlobalParameters parametrosGlobais) {
         return (unidadeMedidaSnp == null) ? parametrosGlobais.getUnidadeMedidaPadraoSNP() : unidadeMedidaSnp;
     }
-    public UnidadeMedida getUnidadeMedidaSnpCadastrado() {
+    public UnitOfMeasure getUnidadeMedidaSnpCadastrado() {
         return unidadeMedidaSnp;
     }
 
@@ -642,20 +642,20 @@ public class Location extends LocationAbstract implements Serializable, Comparab
      * Retorna somente o override cadastrado para expedicao, sem aplicar
      * fallback de Deployment que permanece fora do Community e deste recorte.
      */
-    public UnidadeMedida getExpeditionUomRegistered() {
+    public UnitOfMeasure getExpeditionUomRegistered() {
 
         return expeditionUom;
 
     }
 
-    public boolean getIncluiDemandaIndiretaNoSafetyStock(ParametrosGlobais parametrosGlobais) {
+    public boolean getIncluiDemandaIndiretaNoSafetyStock(GlobalParameters parametrosGlobais) {
         return (incluiDemandaIndiretaNoSafetyStock == null) ? parametrosGlobais.getIncluiDemandaIndiretaNoSafetyStock() : incluiDemandaIndiretaNoSafetyStock;
     }
     public Boolean getIncluiDemandaIndiretaNoSafetyStockCadastrado() {
         return incluiDemandaIndiretaNoSafetyStock;
     }
 
-    public Constantes.StatusProduto getStatusLocation(LocalDate dataReferencia, ParametrosGlobais parametrosGlobais) {
+    public Constantes.StatusProduto getStatusLocation(LocalDate dataReferencia, GlobalParameters parametrosGlobais) {
         if (dataDescontinuacao != null) {
             if (dataReferencia.isAfter(dataDescontinuacao) || dataReferencia.equals(dataDescontinuacao)) {
                 return Constantes.StatusProduto.DESCONTINUADO;

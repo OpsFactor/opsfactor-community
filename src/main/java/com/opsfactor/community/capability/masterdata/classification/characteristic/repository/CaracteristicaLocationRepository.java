@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.masterdata.classification.characteristic.repository;
 
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaLocation;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.LocationCharacteristic;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -11,16 +11,16 @@ import java.util.Set;
 
 /** Shared repository for the public location-characteristic catalog. */
 @Repository
-public interface CaracteristicaLocationRepository extends JpaRepository<CaracteristicaLocation, String> {
+public interface CaracteristicaLocationRepository extends JpaRepository<LocationCharacteristic, String> {
 
     /** Loads catalog and values in one round-trip so UI lookup never causes N+1 queries. */
     @Query("""
             SELECT DISTINCT locationCharacteristic
-            FROM CaracteristicaLocation locationCharacteristic
+            FROM LocationCharacteristic locationCharacteristic
             LEFT JOIN FETCH locationCharacteristic.listaValorCaracteristicaLocation characteristicValue
             LEFT JOIN FETCH characteristicValue.valorCaracteristicaLocationCompositeKey.location
             """)
-    List<CaracteristicaLocation> findAllWithValues();
+    List<LocationCharacteristic> findAllWithValues();
 
     /**
      * Loads only the requested location characteristics and their assigned values in one query.
@@ -31,11 +31,11 @@ public interface CaracteristicaLocationRepository extends JpaRepository<Caracter
      */
     @Query("""
             SELECT DISTINCT locationCharacteristic
-            FROM CaracteristicaLocation locationCharacteristic
+            FROM LocationCharacteristic locationCharacteristic
             LEFT JOIN FETCH locationCharacteristic.listaValorCaracteristicaLocation characteristicValue
             LEFT JOIN FETCH characteristicValue.valorCaracteristicaLocationCompositeKey.location
             WHERE locationCharacteristic.id IN :characteristicIds
             """)
-    List<CaracteristicaLocation> findByIdInWithValues(@Param("characteristicIds") Set<String> characteristicIds);
+    List<LocationCharacteristic> findByIdInWithValues(@Param("characteristicIds") Set<String> characteristicIds);
 
 }

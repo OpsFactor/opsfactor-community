@@ -1,11 +1,11 @@
 package com.opsfactor.community.capability.transactionaldata.sales.saleshistory.projection;
 
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
 import com.opsfactor.community.capability.masterdata.network.location.domain.LocationAbstract;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.VersaoMalha;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.SupplyNetworkVersion;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.LocationProjection;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.MaterialProjection;
@@ -95,10 +95,10 @@ public class SalesProjectionFactory {
      */
     public SalesProjectionMaterialData getSalesProjectionMaterialData(
             Constantes.TipoDocumentoVenda tipoDocumentoVenda,
-            CalendarioSimples calendario, Set<Location> locations, Set<Produto> produtos,
+            CalendarioSimples calendario, Set<Location> locations, Set<Material> produtos,
             UnidadeMedidaProjection unidadeMedidaProjection,
             CadastroEParametrosProjection cadastroEParametrosProjection,
-            UnidadeMedida unidadePadrao) {
+            UnitOfMeasure unidadePadrao) {
 
         HistoricalSalesSource historicalSalesSource = getHistoricalSalesSource(tipoDocumentoVenda);
 
@@ -115,7 +115,7 @@ public class SalesProjectionFactory {
         if (locations.isEmpty() || produtos.isEmpty()) return salesProjection;
 
         Set<String> locationIds = locations.stream().map(Location::getId).collect(Collectors.toSet());
-        Set<String> materialIds = produtos.stream().map(Produto::getId).collect(Collectors.toSet());
+        Set<String> materialIds = produtos.stream().map(Material::getId).collect(Collectors.toSet());
 
         Collection<AggregatedByMaterialUOMDate> listaSelloutAgregado =
                 historicalSalesSource.getAggregatedByMaterialUomDate(
@@ -124,7 +124,7 @@ public class SalesProjectionFactory {
                         materialIds);
 
         for (AggregatedByMaterialUOMDate aggregatedByMaterialUOMDate : listaSelloutAgregado) {
-            UnidadeMedida unidadeMedida = aggregatedByMaterialUOMDate.getUom();
+            UnitOfMeasure unidadeMedida = aggregatedByMaterialUOMDate.getUom();
             if (unidadeMedida == null) {
                 // Hibernate 6 não aceita mais coalesce de entidade; o fallback da UOM
                 // precisa acontecer depois da leitura do agregado.
@@ -151,7 +151,7 @@ public class SalesProjectionFactory {
     }
 
     public SalesProjectionLocationMaterialData getSalesProjectionLocationMaterialDataVazio(
-            Calendario calendario, Set<Location> locations, Set<Produto> produtos,
+            Calendario calendario, Set<Location> locations, Set<Material> produtos,
             UnidadeMedidaProjection unidadeMedidaProjection,
             CadastroEParametrosProjection cadastroEParametrosProjection) {
 
@@ -172,10 +172,10 @@ public class SalesProjectionFactory {
             Constantes.TipoDocumentoVenda tipoDocumentoVenda,
             Calendario calendario,
             @Nullable Set<Location> locations,
-            @Nullable Set<Produto> produtos,
+            @Nullable Set<Material> produtos,
             UnidadeMedidaProjection unidadeMedidaProjection,
             CadastroEParametrosProjection cadastroEParametrosProjection,
-            UnidadeMedida unidadePadrao) {
+            UnitOfMeasure unidadePadrao) {
 
         HistoricalSalesSource historicalSalesSource = getHistoricalSalesSource(tipoDocumentoVenda);
 
@@ -193,7 +193,7 @@ public class SalesProjectionFactory {
                 : locations.stream().map(Location::getId).collect(Collectors.toSet());
         Set<String> materialIds = (produtos == null) ?
                 null
-                : produtos.stream().map(Produto::getId).collect(Collectors.toSet());
+                : produtos.stream().map(Material::getId).collect(Collectors.toSet());
 
         // Uma chamada por item configurado, sem extrair diariamente para
         // corrigir semanas técnicas. A fronteira exata deve chegar ao WHERE.
@@ -212,7 +212,7 @@ public class SalesProjectionFactory {
             // Quando material/location sao informados, a consulta usa ids para evitar
             // problemas de identidade de entidade em execucao paralela.
             for (AggregatedByLocationMaterialUOMDate aggregatedByLocationMaterialUOMDate : listaSelloutAgregado) {
-                UnidadeMedida unidadeMedida = aggregatedByLocationMaterialUOMDate.getUom();
+                UnitOfMeasure unidadeMedida = aggregatedByLocationMaterialUOMDate.getUom();
                 if (unidadeMedida == null) {
                     // Hibernate 6 não aceita mais coalesce de entidade; o fallback da UOM
                     // precisa acontecer depois da leitura do agregado.
@@ -265,7 +265,7 @@ public class SalesProjectionFactory {
             LocationMaterialCorrelationScope locationMaterialCorrelationScope,
             UnidadeMedidaProjection unidadeMedidaProjection,
             CadastroEParametrosProjection cadastroEParametrosProjection,
-            UnidadeMedida unidadePadrao) {
+            UnitOfMeasure unidadePadrao) {
 
         SalesProjectionLocationMaterialData envelopeSalesProjection =
                 getSalesProjectionLocationMaterialData(
@@ -307,19 +307,19 @@ public class SalesProjectionFactory {
     public SalesProjectionLocationMaterialData getSalesProjectionLocationMaterialDataConsolidandoComModoPropagacaoDemanda(
             Constantes.TipoDocumentoVenda tipoDocumentoVenda,
             CalendarioSimples calendario,
-            VersaoMalha versaoMalha,
-            PerfilExecucaoSupplyPlan.ModoPropagacaoDemanda modoPropagacaoDemanda,
+            SupplyNetworkVersion versaoMalha,
+            SupplyPlanExecutionProfile.ModoPropagacaoDemanda modoPropagacaoDemanda,
             LocationProjection locationProjection,
             MaterialProjection materialProjection,
             UnidadeMedidaProjection unidadeMedidaProjection,
             CadastroEParametrosProjection cadastroEParametrosProjection,
             SupplyNetworkProjection supplyNetworkProjection,
-            UnidadeMedida unidadePadrao) {
+            UnitOfMeasure unidadePadrao) {
 
         HistoricalSalesSource historicalSalesSource = getHistoricalSalesSource(tipoDocumentoVenda);
 
         Set<Location> locationsQueReceberaoConsolidcaoDemanda = locationProjection.getLocationsAtivasSetComTipoLocation(modoPropagacaoDemanda.getTipoLocationDestinoPropagacao());
-        Set<Produto> materiaisNoProjection = materialProjection.getMateriaisAtivos();
+        Set<Material> materiaisNoProjection = materialProjection.getMateriaisAtivos();
 
         // traz o sellout diretamente amarrado às locations internas
         SalesProjectionLocationMaterialData salesProjection = getSalesProjectionLocationMaterialData(
@@ -341,7 +341,7 @@ public class SalesProjectionFactory {
         // varre os dados de sellout. se material estiver na lista, location destino = cliente e location origem = interna (e na lista),
         // criar novo selloutAgregado (com location = location interna) e adicionar ao BI
         for (AggregatedByLocationMaterialUOMDate selloutAgregadoBruto : listaSelloutAgregado) {
-            UnidadeMedida unidadeMedida = selloutAgregadoBruto.getUom();
+            UnitOfMeasure unidadeMedida = selloutAgregadoBruto.getUom();
             if (unidadeMedida == null) {
                 // Hibernate 6 não aceita mais coalesce de entidade; o fallback da UOM
                 // precisa acontecer depois da leitura do agregado.
@@ -358,7 +358,7 @@ public class SalesProjectionFactory {
                     .totalQuantity(selloutAgregadoBruto.getTotalQuantity())
                     .build();
             Location location = selloutAgregado.getLocation();
-            Produto material = selloutAgregado.getMaterial();
+            Material material = selloutAgregado.getMaterial();
             if (modoPropagacaoDemanda.verificaSeRealizaPropagacao(location) && materiaisNoProjection.contains(material)) {
                 Optional<Location> optionalLocationOrigem = supplyNetworkProjection.getLocationOrigemPrioritaria(
                         versaoMalha,
@@ -395,10 +395,10 @@ public class SalesProjectionFactory {
      */
     public SalesProjectionMaterialData getSalesProjectionMaterialData(
             Constantes.TipoDocumentoVenda tipoDocumentoVenda,
-            CalendarioSimples calendario, Location location, Set<Produto> produtos,
+            CalendarioSimples calendario, Location location, Set<Material> produtos,
             UnidadeMedidaProjection conversaoUnidadeMedidaProjection,
             CadastroEParametrosProjection cadastroEParametrosProjection,
-            UnidadeMedida unidadePadrao) {
+            UnitOfMeasure unidadePadrao) {
 
         getHistoricalSalesSource(tipoDocumentoVenda);
 
@@ -413,10 +413,10 @@ public class SalesProjectionFactory {
 
     public SalesProjectionMaterial getSalesProjectionMaterial(
             Constantes.TipoDocumentoVenda tipoDocumentoVenda,
-            CalendarioSimples calendario, Set<Location> locations, Set<Produto> produtos,
+            CalendarioSimples calendario, Set<Location> locations, Set<Material> produtos,
             UnidadeMedidaProjection conversaoUnidadeMedidaProjection,
             CadastroEParametrosProjection cadastroEParametrosProjection,
-            UnidadeMedida unidadePadrao) {
+            UnitOfMeasure unidadePadrao) {
 
         HistoricalSalesSource historicalSalesSource = getHistoricalSalesSource(tipoDocumentoVenda);
 
@@ -433,7 +433,7 @@ public class SalesProjectionFactory {
         if (locations.isEmpty() || produtos.isEmpty()) return salesProjection;
 
         Set<String> locationIds = locations.stream().map(Location::getId).collect(Collectors.toSet());
-        Set<String> materialIds = produtos.stream().map(Produto::getId).collect(Collectors.toSet());
+        Set<String> materialIds = produtos.stream().map(Material::getId).collect(Collectors.toSet());
         Collection<AggregatedByMaterialUOM> selloutAgregadoPorMaterialUOMCollection =
                 historicalSalesSource.getAggregatedByMaterialUom(
                         calendario,
@@ -441,7 +441,7 @@ public class SalesProjectionFactory {
                         materialIds);
 
         for (AggregatedByMaterialUOM aggregatedByMaterialUOM : selloutAgregadoPorMaterialUOMCollection) {
-            UnidadeMedida unidadeMedida = aggregatedByMaterialUOM.getUom();
+            UnitOfMeasure unidadeMedida = aggregatedByMaterialUOM.getUom();
             if (unidadeMedida == null) {
                 // Hibernate 6 não aceita mais coalesce de entidade; o fallback da UOM
                 // precisa acontecer depois da leitura do agregado.
@@ -462,10 +462,10 @@ public class SalesProjectionFactory {
 
     public SalesProjectionLocationMaterial getSalesProjectionMaterialLocation(
             Constantes.TipoDocumentoVenda tipoDocumentoVenda,
-            CalendarioSimples calendario, Set<Location> locations, Set<Produto> produtos,
+            CalendarioSimples calendario, Set<Location> locations, Set<Material> produtos,
             UnidadeMedidaProjection conversaoUnidadeMedidaProjection,
             CadastroEParametrosProjection cadastroEParametrosProjection,
-            UnidadeMedida unidadePadrao) {
+            UnitOfMeasure unidadePadrao) {
 
         HistoricalSalesSource historicalSalesSource = getHistoricalSalesSource(tipoDocumentoVenda);
 
@@ -482,7 +482,7 @@ public class SalesProjectionFactory {
         if (locations.isEmpty() || produtos.isEmpty()) return salesProjection;
 
         Set<String> locationIds = locations.stream().map(Location::getId).collect(Collectors.toSet());
-        Set<String> materialIds = produtos.stream().map(Produto::getId).collect(Collectors.toSet());
+        Set<String> materialIds = produtos.stream().map(Material::getId).collect(Collectors.toSet());
         Collection<AggregatedByLocationMaterialUOM> selloutAgregadoPorLocationMaterialUOMCollection =
                 historicalSalesSource.getAggregatedByLocationMaterialUom(
                         calendario,
@@ -491,7 +491,7 @@ public class SalesProjectionFactory {
 
         for (AggregatedByLocationMaterialUOM aggregatedByLocationMaterialUOM :
                 selloutAgregadoPorLocationMaterialUOMCollection) {
-            UnidadeMedida unidadeMedida = aggregatedByLocationMaterialUOM.getUom();
+            UnitOfMeasure unidadeMedida = aggregatedByLocationMaterialUOM.getUom();
             if (unidadeMedida == null) {
                 // Hibernate 6 não aceita mais coalesce de entidade; o fallback da UOM
                 // precisa acontecer depois da leitura do agregado.

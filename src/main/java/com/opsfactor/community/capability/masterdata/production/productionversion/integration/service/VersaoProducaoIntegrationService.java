@@ -3,7 +3,7 @@ package com.opsfactor.community.capability.masterdata.production.productionversi
 import com.opsfactor.community.capability.masterdata.production.productionversion.integration.dto.VersaoProducaoIntegrationDataDto;
 import com.opsfactor.community.capability.masterdata.production.productionversion.integration.mapper.VersaoProducaoIntegrationMapper;
 import com.opsfactor.community.capability.masterdata.production.productionversion.integration.mapper.VersaoProducaoIntegrationSupportData;
-import com.opsfactor.community.capability.masterdata.production.productionversion.domain.VersaoProducao;
+import com.opsfactor.community.capability.masterdata.production.productionversion.domain.ProductionVersion;
 import com.opsfactor.community.capability.masterdata.production.billofmaterials.repository.ListaTecnicaRepository;
 import com.opsfactor.community.capability.masterdata.production.billofmaterials.repository.ListaTecnicaMultiploRepository;
 import com.opsfactor.community.capability.masterdata.production.routing.repository.RoteiroRepository;
@@ -29,12 +29,12 @@ import static com.opsfactor.community.platform.integration.service.IntegrationSu
 /**
  * Service de integração da entidade única de versão de produção.
  *
- * <p>O contrato referencia {@link VersaoProducao}, {@code Roteiro} e
- * {@code ListaTecnica} pelas abstrações gerais. O Community limita os subtipos
+ * <p>O contrato referencia {@link ProductionVersion}, {@code Routing} e
+ * {@code BillOfMaterials} pelas abstrações gerais. O Community limita os subtipos
  * disponíveis dos mestres; o service não precisa conhecer essa especialização.</p>
  */
 @Service
-public class VersaoProducaoIntegrationService implements IntegrationServiceInterface<VersaoProducaoIntegrationDataDto, VersaoProducaoIntegrationDataDto.VersaoProducaoPrimaryKeyIntegrationDTO, VersaoProducao, VersaoProducaoIntegrationSupportData, VersaoProducaoIntegrationMapper, EmptyIntegrationDataFilter> {
+public class VersaoProducaoIntegrationService implements IntegrationServiceInterface<VersaoProducaoIntegrationDataDto, VersaoProducaoIntegrationDataDto.VersaoProducaoPrimaryKeyIntegrationDTO, ProductionVersion, VersaoProducaoIntegrationSupportData, VersaoProducaoIntegrationMapper, EmptyIntegrationDataFilter> {
 
     /**
      * Service de locations usado para resolver a location da versão.
@@ -101,7 +101,7 @@ public class VersaoProducaoIntegrationService implements IntegrationServiceInter
      * Persiste versões de produção em lote.
      */
     @Override
-    public List<VersaoProducao> saveEntityList(Collection<VersaoProducao> entityList) {
+    public List<ProductionVersion> saveEntityList(Collection<ProductionVersion> entityList) {
 
         if (!entityList.isEmpty()) {
             validaSavedEntityCollection(
@@ -117,7 +117,7 @@ public class VersaoProducaoIntegrationService implements IntegrationServiceInter
      * Remove versões de produção em lote usando delete batch.
      */
     @Override
-    public void removeEntityList(Collection<VersaoProducao> entityList) {
+    public void removeEntityList(Collection<ProductionVersion> entityList) {
 
         if (!entityList.isEmpty()) {
             versaoProducaoRepository.deleteInBatch(entityList);
@@ -200,7 +200,7 @@ public class VersaoProducaoIntegrationService implements IntegrationServiceInter
      * Busca as versões presentes no lote recebido.
      */
     @Override
-    public Collection<VersaoProducao> getPersistedEntityCollectionFromPrimaryKeyDtoCollection(Collection<VersaoProducaoIntegrationDataDto.VersaoProducaoPrimaryKeyIntegrationDTO> dtoBatchList) {
+    public Collection<ProductionVersion> getPersistedEntityCollectionFromPrimaryKeyDtoCollection(Collection<VersaoProducaoIntegrationDataDto.VersaoProducaoPrimaryKeyIntegrationDTO> dtoBatchList) {
 
         validaVersaoProducaoPrimaryKeyCollection(dtoBatchList);
 
@@ -257,7 +257,7 @@ public class VersaoProducaoIntegrationService implements IntegrationServiceInter
      * Exporta todas as versões persistidas.
      */
     @Override
-    public Collection<VersaoProducao> getAllPersistedEntities() {
+    public Collection<ProductionVersion> getAllPersistedEntities() {
 
         return versaoProducaoRepository.customFindAllForIntegrationExport();
 

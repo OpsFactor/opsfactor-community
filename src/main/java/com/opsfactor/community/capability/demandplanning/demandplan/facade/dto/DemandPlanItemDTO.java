@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
  *
  * <p>O Community nao expõe colaboracao agregada nesta estrutura: cada linha
  * representa exatamente um material, uma location, uma data e uma unidade de
- * medida. A entidade JPA ainda usa `Produto` como nome fisico do material, mas
+ * medida. A entidade JPA ainda usa `Material` como nome fisico do material, mas
  * o contrato publico do DTO deve permanecer em material/location.</p>
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)

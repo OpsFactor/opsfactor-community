@@ -3,13 +3,13 @@ package com.opsfactor.community.capability.masterdata.network.supplynetwork.inte
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.integration.dto.LinhaTransporteProdutoIntegrationDataDto;
 import com.opsfactor.community.platform.integration.mapper.IntegrationMapperInterface;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.LinhaTransporte;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.LinhaTransporte.LinhaTransporteCompositeKey;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.LinhaTransporteProduto;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.LinhaTransporteProduto.LinhaTransporteProdutoCompositeKey;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.VersaoMalha;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.TransportationLane;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.TransportationLane.LinhaTransporteCompositeKey;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.TransportationLaneMaterial;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.TransportationLaneMaterial.LinhaTransporteProdutoCompositeKey;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.SupplyNetworkVersion;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.platform.exception.RequiresEnterpriseVersionException;
 import com.opsfactor.community.platform.utility.fileprocessing.ProcessedFileRow;
 import org.springframework.stereotype.Component;
@@ -30,7 +30,7 @@ import java.util.Map;
  * exports Community.</p>
  */
 @Component
-public class LinhaTransporteProdutoIntegrationMapper implements IntegrationMapperInterface<LinhaTransporteProdutoIntegrationDataDto, LinhaTransporteProdutoIntegrationDataDto.LinhaTransporteProdutoPrimaryKeyIntegrationDTO,LinhaTransporteProduto, LinhaTransporteProdutoIntegrationSupportData> {
+public class LinhaTransporteProdutoIntegrationMapper implements IntegrationMapperInterface<LinhaTransporteProdutoIntegrationDataDto, LinhaTransporteProdutoIntegrationDataDto.LinhaTransporteProdutoPrimaryKeyIntegrationDTO,TransportationLaneMaterial, LinhaTransporteProdutoIntegrationSupportData> {
 
     /**
      * Headers publicos do template Community de transportation lane/material.
@@ -73,7 +73,7 @@ public class LinhaTransporteProdutoIntegrationMapper implements IntegrationMappe
      * Converte a entidade para DTO omitindo a chave composta da lane/material.
      */
     @Override
-    public LinhaTransporteProdutoIntegrationDataDto getDtoWithoutPrimaryKeyFromEntity(LinhaTransporteProduto entity) {
+    public LinhaTransporteProdutoIntegrationDataDto getDtoWithoutPrimaryKeyFromEntity(TransportationLaneMaterial entity) {
 
         /*
          * Nao transportar `distanceKm` da entidade para o DTO Community. A
@@ -92,7 +92,7 @@ public class LinhaTransporteProdutoIntegrationMapper implements IntegrationMappe
 
     @Override
     public LinhaTransporteProdutoIntegrationDataDto.LinhaTransporteProdutoPrimaryKeyIntegrationDTO getPrimaryKeyDtoFromEntity(
-            LinhaTransporteProduto linhaTransporteProduto) {
+            TransportationLaneMaterial linhaTransporteProduto) {
 
         return new LinhaTransporteProdutoIntegrationDataDto.LinhaTransporteProdutoPrimaryKeyIntegrationDTO(
                 linhaTransporteProduto.getLinhaTransporte().getLinhaTransporteCompositeKey().getVersaoMalha().getId(),
@@ -107,22 +107,22 @@ public class LinhaTransporteProdutoIntegrationMapper implements IntegrationMappe
      * do batch.
      */
     @Override
-    public LinhaTransporteProduto createNewEntityWithPrimaryKeyFromPrimaryKeyDTO(
+    public TransportationLaneMaterial createNewEntityWithPrimaryKeyFromPrimaryKeyDTO(
             LinhaTransporteProdutoIntegrationDataDto.LinhaTransporteProdutoPrimaryKeyIntegrationDTO dto, LinhaTransporteProdutoIntegrationSupportData supportData) {
         
-        VersaoMalha versaoMalha = resolveReference(supportData.mapaVersaoMalhaPorId, dto, "supplyNetworkVersionId", false);
+        SupplyNetworkVersion versaoMalha = resolveReference(supportData.mapaVersaoMalhaPorId, dto, "supplyNetworkVersionId", false);
         
         Location locationOrigem = resolveReference(supportData.mapaLocationOrigemPorId, dto, "originLocationId", false);
         
         Location locationDestino = resolveReference(supportData.mapaLocationDestinoPorId, dto, "destinationLocationId", false);
         
-        LinhaTransporteCompositeKey linhaTransporteCompositeKey = new LinhaTransporte.LinhaTransporteCompositeKey(versaoMalha, locationOrigem, locationDestino);
-        LinhaTransporte linhaTransporte = new LinhaTransporte(linhaTransporteCompositeKey);
+        LinhaTransporteCompositeKey linhaTransporteCompositeKey = new TransportationLane.LinhaTransporteCompositeKey(versaoMalha, locationOrigem, locationDestino);
+        TransportationLane linhaTransporte = new TransportationLane(linhaTransporteCompositeKey);
         
-        Produto produto = resolveReference(supportData.mapaProdutoPorId, dto, "materialId", false);
+        Material produto = resolveReference(supportData.mapaProdutoPorId, dto, "materialId", false);
         
-        LinhaTransporteProdutoCompositeKey linhaTransporteProdutoCompositeKey = new LinhaTransporteProduto.LinhaTransporteProdutoCompositeKey(linhaTransporte, produto);
-        LinhaTransporteProduto linhaTransporteProduto = new LinhaTransporteProduto(linhaTransporteProdutoCompositeKey);
+        LinhaTransporteProdutoCompositeKey linhaTransporteProdutoCompositeKey = new TransportationLaneMaterial.LinhaTransporteProdutoCompositeKey(linhaTransporte, produto);
+        TransportationLaneMaterial linhaTransporteProduto = new TransportationLaneMaterial(linhaTransporteProdutoCompositeKey);
         
         return linhaTransporteProduto;
         
@@ -133,7 +133,7 @@ public class LinhaTransporteProdutoIntegrationMapper implements IntegrationMappe
      */
     @Override
     public void updateEntityNonPrimaryFieldsFromDTO(
-            LinhaTransporteProduto entity, 
+            TransportationLaneMaterial entity,
             LinhaTransporteProdutoIntegrationDataDto dto,
             LinhaTransporteProdutoIntegrationSupportData supportData,
             @Nullable Map<String,MetodoAtualizacaoCampo> camposASobrecrever) {
@@ -154,7 +154,7 @@ public class LinhaTransporteProdutoIntegrationMapper implements IntegrationMappe
                 dto.multipleMinimumTransferLotSizeUomId = null;
             }
         }
-        UnidadeMedida unidadeMedidaLoteMinimoMultiploTransporte = resolveReference(supportData.mapaUomLoteMinimoMultiploTransportePorId, dto, "multipleMinimumTransferLotSizeUomId", false);
+        UnitOfMeasure unidadeMedidaLoteMinimoMultiploTransporte = resolveReference(supportData.mapaUomLoteMinimoMultiploTransportePorId, dto, "multipleMinimumTransferLotSizeUomId", false);
         entity.setUnidadeMedidaLoteMinimoMultiploTransporte(unidadeMedidaLoteMinimoMultiploTransporte);
         
         entity.setLoteMinimoTransporte(dto.minimumTransferLotSize);
@@ -168,7 +168,7 @@ public class LinhaTransporteProdutoIntegrationMapper implements IntegrationMappe
      * Exporta a lane/material para o template Community.
      */
     @Override
-    public ProcessedFileRow convertEntityToProcessedFileRow(LinhaTransporteProduto entity, LinhaTransporteProdutoIntegrationSupportData supportData) {
+    public ProcessedFileRow convertEntityToProcessedFileRow(TransportationLaneMaterial entity, LinhaTransporteProdutoIntegrationSupportData supportData) {
         
         ProcessedFileRow linhaArquivo = new ProcessedFileRow();
         linhaArquivo.addContent(entity.getVersaoMalha().getId());

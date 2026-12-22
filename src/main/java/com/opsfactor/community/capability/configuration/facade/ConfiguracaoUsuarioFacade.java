@@ -2,7 +2,7 @@ package com.opsfactor.community.capability.configuration.facade;
 
 import com.opsfactor.community.capability.configuration.user.facade.dto.ConfiguracaoUsuarioDTO;
 import com.opsfactor.community.capability.configuration.user.facade.mapper.ConfiguracaoUsuarioAutoMapper;
-import com.opsfactor.community.capability.configuration.user.domain.ConfiguracaoUsuario;
+import com.opsfactor.community.capability.configuration.user.domain.UserConfiguration;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -43,7 +43,7 @@ public class ConfiguracaoUsuarioFacade {
     public List<ConfiguracaoUsuarioDTO> getConfiguredViewDTOList(String userId, String tema) {
 
         validaChaveConsultaConfiguracaoUsuarioCommunity(userId, tema);
-        List<ConfiguracaoUsuario> configuracaoUsuarioList =
+        List<UserConfiguration> configuracaoUsuarioList =
                 configuracaoUsuarioRepository.findByConfiguracaoUsuarioCompositeKeyUserIdAndConfiguracaoUsuarioCompositeKeyTema(
                         userId,
                         tema);
@@ -96,9 +96,9 @@ public class ConfiguracaoUsuarioFacade {
                     configuracaoUsuarioDTO);
         }
 
-        List<ConfiguracaoUsuario> configuracoesUsuario =
+        List<UserConfiguration> configuracoesUsuario =
                 configuracaoUsuarioAutoMapper.converteListDTOs(configuracoesCanonicasPorChave.values());
-        List<ConfiguracaoUsuario> configuracoesUsuarioSalvas =
+        List<UserConfiguration> configuracoesUsuarioSalvas =
                 configuracaoUsuarioRepository.saveAll(configuracoesUsuario);
         validaConfiguracoesUsuarioSalvasCommunity(
                 configuracoesUsuarioSalvas,
@@ -128,7 +128,7 @@ public class ConfiguracaoUsuarioFacade {
      * depois da query.</p>
      */
     private void validaConfiguracaoUsuarioListCarregadaCommunity(
-            List<ConfiguracaoUsuario> configuracaoUsuarioList,
+            List<UserConfiguration> configuracaoUsuarioList,
             String userId,
             String tema) {
 
@@ -142,7 +142,7 @@ public class ConfiguracaoUsuarioFacade {
         }
 
         for (int indiceConfiguracao = 0; indiceConfiguracao < configuracaoUsuarioList.size(); indiceConfiguracao++) {
-            ConfiguracaoUsuario configuracaoUsuario = configuracaoUsuarioList.get(indiceConfiguracao);
+            UserConfiguration configuracaoUsuario = configuracaoUsuarioList.get(indiceConfiguracao);
             if (configuracaoUsuario == null) {
                 throw new IllegalStateException(
                         "User configuration entry at index "
@@ -307,7 +307,7 @@ public class ConfiguracaoUsuarioFacade {
      * SPA.</p>
      */
     private void validaConfiguracoesUsuarioSalvasCommunity(
-            List<ConfiguracaoUsuario> configuracoesUsuarioSalvas,
+            List<UserConfiguration> configuracoesUsuarioSalvas,
             int numeroConfiguracoesUsuarioEsperado) {
 
         if (configuracoesUsuarioSalvas == null) {
@@ -322,7 +322,7 @@ public class ConfiguracaoUsuarioFacade {
                             + ".");
         }
         int indiceConfiguracao = 0;
-        for (ConfiguracaoUsuario configuracaoUsuario : configuracoesUsuarioSalvas) {
+        for (UserConfiguration configuracaoUsuario : configuracoesUsuarioSalvas) {
             if (configuracaoUsuario == null) {
                 throw new IllegalArgumentException(
                         "Saved user configuration entry at index "

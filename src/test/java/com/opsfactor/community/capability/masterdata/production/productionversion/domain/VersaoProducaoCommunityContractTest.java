@@ -1,9 +1,9 @@
 package com.opsfactor.community.capability.masterdata.production.productionversion.domain;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.ListaTecnica;
-import com.opsfactor.community.capability.masterdata.production.routing.domain.Roteiro;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.BillOfMaterials;
+import com.opsfactor.community.capability.masterdata.production.routing.domain.Routing;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -14,12 +14,12 @@ class VersaoProducaoCommunityContractTest {
     void shouldRejectRoutingAndBillOfMaterialsWithDifferentOutputs() {
 
         Location location = new Location("LOC");
-        Roteiro roteiro = criaRoteiro(location, new Produto("MAT-ROUTING"));
-        ListaTecnica listaTecnica = criaListaTecnica(location, new Produto("MAT-BOM"));
+        Routing roteiro = criaRoteiro(location, new Material("MAT-ROUTING"));
+        BillOfMaterials listaTecnica = criaListaTecnica(location, new Material("MAT-BOM"));
 
         IllegalStateException illegalStateException = Assertions.assertThrows(
                 IllegalStateException.class,
-                () -> new VersaoProducao("PV", location, 1, roteiro, listaTecnica));
+                () -> new ProductionVersion("PV", location, 1, roteiro, listaTecnica));
 
         Assertions.assertEquals(
                 "Routing and BOM output materials differ",
@@ -32,7 +32,7 @@ class VersaoProducaoCommunityContractTest {
 
         IllegalStateException illegalStateException = Assertions.assertThrows(
                 IllegalStateException.class,
-                () -> new VersaoProducao(
+                () -> new ProductionVersion(
                         "PV",
                         new Location("LOC"),
                         1,
@@ -48,8 +48,8 @@ class VersaoProducaoCommunityContractTest {
     @Test
     void sentinelShouldFailExplicitlyWhenConsumedAsAProductiveVersion() {
 
-        VersaoProducao sentinela = new VersaoProducao();
-        sentinela.setId(VersaoProducao.ID_VERSAO_PRODUCAO_VAZIA);
+        ProductionVersion sentinela = new ProductionVersion();
+        sentinela.setId(ProductionVersion.ID_VERSAO_PRODUCAO_VAZIA);
 
         IllegalStateException illegalStateException = Assertions.assertThrows(
                 IllegalStateException.class,
@@ -61,18 +61,18 @@ class VersaoProducaoCommunityContractTest {
 
     }
 
-    private static Roteiro criaRoteiro(Location location, Produto materialOutput) {
+    private static Routing criaRoteiro(Location location, Material materialOutput) {
 
-        Roteiro roteiro = new Roteiro();
+        Routing roteiro = new Routing();
         roteiro.setLocation(location);
         roteiro.setMaterialOutput(materialOutput);
         return roteiro;
 
     }
 
-    private static ListaTecnica criaListaTecnica(Location location, Produto materialOutput) {
+    private static BillOfMaterials criaListaTecnica(Location location, Material materialOutput) {
 
-        ListaTecnica listaTecnica = new ListaTecnica();
+        BillOfMaterials listaTecnica = new BillOfMaterials();
         listaTecnica.setLocation(location);
         listaTecnica.setMaterialOutput(materialOutput);
         return listaTecnica;

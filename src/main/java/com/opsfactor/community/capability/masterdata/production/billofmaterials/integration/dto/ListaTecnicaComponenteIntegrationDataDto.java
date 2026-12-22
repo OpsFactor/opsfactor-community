@@ -8,7 +8,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.opsfactor.community.platform.integration.dto.IntegrationDataDtoAbstract;
 import com.opsfactor.community.platform.integration.dto.IntegrationPrimaryKeyDTOAbstract;
-import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.ListaTecnicaComponente;
+import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.BillOfMaterialsComponent;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
@@ -28,7 +28,7 @@ import lombok.experimental.SuperBuilder;
 @ToString 
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class ListaTecnicaComponenteIntegrationDataDto extends IntegrationDataDtoAbstract<ListaTecnicaComponenteIntegrationDataDto, ListaTecnicaComponenteIntegrationDataDto.ListaTecnicaComponentePrimaryKeyIntegrationDTO, ListaTecnicaComponente> {
+public class ListaTecnicaComponenteIntegrationDataDto extends IntegrationDataDtoAbstract<ListaTecnicaComponenteIntegrationDataDto, ListaTecnicaComponenteIntegrationDataDto.ListaTecnicaComponentePrimaryKeyIntegrationDTO, BillOfMaterialsComponent> {
 
     @IntegrationFileColumn(2)
     public String componentMaterialQuantityUomId;
@@ -36,7 +36,7 @@ public class ListaTecnicaComponenteIntegrationDataDto extends IntegrationDataDto
     public Double componentMaterialQuantity;
 
     @EqualsAndHashCode
-    public static class ListaTecnicaComponentePrimaryKeyIntegrationDTO extends IntegrationPrimaryKeyDTOAbstract<ListaTecnicaComponentePrimaryKeyIntegrationDTO, ListaTecnicaComponente> {
+    public static class ListaTecnicaComponentePrimaryKeyIntegrationDTO extends IntegrationPrimaryKeyDTOAbstract<ListaTecnicaComponentePrimaryKeyIntegrationDTO, BillOfMaterialsComponent> {
 
         @IntegrationFileColumn(0)
         public String bomId;
@@ -52,7 +52,7 @@ public class ListaTecnicaComponenteIntegrationDataDto extends IntegrationDataDto
         }
 
         @Override
-        public boolean hasSameKeyAsEntity(ListaTecnicaComponente entity) {
+        public boolean hasSameKeyAsEntity(BillOfMaterialsComponent entity) {
             return entity.getListaTecnica().getId().equals(bomId)
                     && entity.getMaterialComponente().getId().equals(componentMaterialId);
         }

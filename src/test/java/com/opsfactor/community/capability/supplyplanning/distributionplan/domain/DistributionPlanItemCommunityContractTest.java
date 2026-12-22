@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.supplyplanning.distributionplan.domain;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -78,7 +78,7 @@ class DistributionPlanItemCommunityContractTest {
     private static DistributionPlanItem criaDistributionPlanItem() {
 
         SupplyPlan supplyPlan = new SupplyPlan();
-        Produto material = new Produto("FG_LINE");
+        Material material = new Material("FG_LINE");
         Location locationOrigem = new Location("ORIGIN");
         Location locationDestino = new Location("DESTINATION");
 

@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.demandplanning.demandplan.facade.mapper;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlan;
 import com.opsfactor.community.capability.demandplanning.demandplan.facade.dto.DemandPlanDTO;
 import org.mapstruct.Context;
@@ -36,7 +36,7 @@ public interface DemandPlanAutoMapper {
     @Mapping(source = "linhasDemandPlan", target = "demandPlanDetail")
     public DemandPlanDTO converte(
             DemandPlan demandPlan,
-            @Context ParametrosGlobais parametrosGlobais);
+            @Context GlobalParameters parametrosGlobais);
 
     /**
      * Converte metadados do plano sem linhas, para listagens de versoes.

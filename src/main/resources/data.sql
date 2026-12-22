@@ -8,37 +8,37 @@ INSERT INTO user (id, active, password) VALUES ('demo', 1, '$2a$10$9znylVk1UK1v4
 INSERT INTO user_role (user_role_type, user_id) VALUES ('ROLE_ADMIN', 'demo');
 
 -- INSERE PARAMETROS GLOBAIS
-INSERT INTO parametros_globais (id) VALUES ('0');
+INSERT INTO global_parameters (id) VALUES ('0');
 
 -- INSERE MATERIAIS
-INSERT INTO produto (id, descricao) VALUES ('FG100','Finished Good 100');
-INSERT INTO produto (id, descricao) VALUES ('FG101','Finished Good 101');
-INSERT INTO produto (id, descricao) VALUES ('FG102','Finished Good 102');
-INSERT INTO produto (id, descricao) VALUES ('FG103','Finished Good 103');
-INSERT INTO produto (id, descricao) VALUES ('FG104','Finished Good 104');
-INSERT INTO produto (id, descricao) VALUES ('FG105','Finished Good 105');
-INSERT INTO produto (id, descricao) VALUES ('FG106','Finished Good 106');
-INSERT INTO produto (id, descricao) VALUES ('FG107','Finished Good 107');
-INSERT INTO produto (id, descricao) VALUES ('FG108','Finished Good 108');
-INSERT INTO produto (id, descricao) VALUES ('FG109','Finished Good 109');
-INSERT INTO produto (id, descricao) VALUES ('FG110','Finished Good 110');
-INSERT INTO produto (id, descricao) VALUES ('FG111','Finished Good 111');
-INSERT INTO produto (id, descricao) VALUES ('FG112','Finished Good 112');
-INSERT INTO produto (id, descricao) VALUES ('FG113','Finished Good 113');
-INSERT INTO produto (id, descricao) VALUES ('FG114','Finished Good 114');
-INSERT INTO produto (id, descricao) VALUES ('FG115','Finished Good 115');
-INSERT INTO produto (id, descricao) VALUES ('FG116','Finished Good 116');
-INSERT INTO produto (id, descricao) VALUES ('FG117','Finished Good 117');
-INSERT INTO produto (id, descricao) VALUES ('FG118','Finished Good 118');
-INSERT INTO produto (id, descricao) VALUES ('FG119','Finished Good 119');
-INSERT INTO produto (id, descricao) VALUES ('FG120','Finished Good 120');
-INSERT INTO produto (id, descricao) VALUES ('WP200','Work in Process 200');
-INSERT INTO produto (id, descricao) VALUES ('WP201','Work in Process 201');
-INSERT INTO produto (id, descricao) VALUES ('WP202','Work in Process 202');
-INSERT INTO produto (id, descricao) VALUES ('RM300','Raw Material 300');
-INSERT INTO produto (id, descricao) VALUES ('RM301','Raw Material 301');
-INSERT INTO produto (id, descricao) VALUES ('RM302','Raw Material 302');
-INSERT INTO produto (id, descricao) VALUES ('RM303','Raw Material 303');
+INSERT INTO material (id, descricao) VALUES ('FG100','Finished Good 100');
+INSERT INTO material (id, descricao) VALUES ('FG101','Finished Good 101');
+INSERT INTO material (id, descricao) VALUES ('FG102','Finished Good 102');
+INSERT INTO material (id, descricao) VALUES ('FG103','Finished Good 103');
+INSERT INTO material (id, descricao) VALUES ('FG104','Finished Good 104');
+INSERT INTO material (id, descricao) VALUES ('FG105','Finished Good 105');
+INSERT INTO material (id, descricao) VALUES ('FG106','Finished Good 106');
+INSERT INTO material (id, descricao) VALUES ('FG107','Finished Good 107');
+INSERT INTO material (id, descricao) VALUES ('FG108','Finished Good 108');
+INSERT INTO material (id, descricao) VALUES ('FG109','Finished Good 109');
+INSERT INTO material (id, descricao) VALUES ('FG110','Finished Good 110');
+INSERT INTO material (id, descricao) VALUES ('FG111','Finished Good 111');
+INSERT INTO material (id, descricao) VALUES ('FG112','Finished Good 112');
+INSERT INTO material (id, descricao) VALUES ('FG113','Finished Good 113');
+INSERT INTO material (id, descricao) VALUES ('FG114','Finished Good 114');
+INSERT INTO material (id, descricao) VALUES ('FG115','Finished Good 115');
+INSERT INTO material (id, descricao) VALUES ('FG116','Finished Good 116');
+INSERT INTO material (id, descricao) VALUES ('FG117','Finished Good 117');
+INSERT INTO material (id, descricao) VALUES ('FG118','Finished Good 118');
+INSERT INTO material (id, descricao) VALUES ('FG119','Finished Good 119');
+INSERT INTO material (id, descricao) VALUES ('FG120','Finished Good 120');
+INSERT INTO material (id, descricao) VALUES ('WP200','Work in Process 200');
+INSERT INTO material (id, descricao) VALUES ('WP201','Work in Process 201');
+INSERT INTO material (id, descricao) VALUES ('WP202','Work in Process 202');
+INSERT INTO material (id, descricao) VALUES ('RM300','Raw Material 300');
+INSERT INTO material (id, descricao) VALUES ('RM301','Raw Material 301');
+INSERT INTO material (id, descricao) VALUES ('RM302','Raw Material 302');
+INSERT INTO material (id, descricao) VALUES ('RM303','Raw Material 303');
 
 -- ATUALIZAÇÃO CLUSTERS LOCATIONS
 
@@ -49,8 +49,8 @@ INSERT INTO cluster_locations (id, descricao) VALUES ('4','Supplier Cluster');
 
 -- ATUALIZAÇÃO CLUSTERS PRODUTOS
 
-INSERT INTO cluster_produtos(tipo_cluster, id, descricao, padrao, prioridade) VALUES ('demandplanning', '4', 'Default DP Cluster', 'FALSE', '999999');
--- INSERT INTO cluster_produtos(tipo_cluster, id, descricao, padrao, prioridade) VALUES ('supplyplanning', 2, 'Default SNP Cluster', 1, 1000);
+INSERT INTO material_cluster(tipo_cluster, id, descricao, padrao, prioridade) VALUES ('demandplanning', '4', 'Default DP Cluster', 'FALSE', '999999');
+-- INSERT INTO material_cluster(tipo_cluster, id, descricao, padrao, prioridade) VALUES ('supplyplanning', 2, 'Default SNP Cluster', 1, 1000);
 
 -- ATUALIZAÇÃO LOCATIONS
 
@@ -4692,231 +4692,231 @@ INSERT INTO sellout (id, produto_id, location_origem_id, data_venda,quantidade) 
 
 
 -- ATUALIZAÇÃO DA VERSAO DE MALHA E DAS LINHAS DE TRANSPORTE
-INSERT INTO versao_malha(id, descricao) VALUES ('DEFAULT_SUPPLY_NETWORK', 'Default Supply Network Version');
+INSERT INTO supply_network_version(id, descricao) VALUES ('DEFAULT_SUPPLY_NETWORK', 'Default Supply Network Version');
 
-INSERT INTO linha_transporte (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade) VALUES ('DEFAULT_SUPPLY_NETWORK', 'DC01','STO01','1','1');
-INSERT INTO linha_transporte (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade) VALUES ('DEFAULT_SUPPLY_NETWORK', 'DC01','STO02','2','1');
-INSERT INTO linha_transporte (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade) VALUES ('DEFAULT_SUPPLY_NETWORK', 'DC01','STO03','2','1');
-INSERT INTO linha_transporte (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade) VALUES ('DEFAULT_SUPPLY_NETWORK', 'DC01','STO04','1','1');
-INSERT INTO linha_transporte (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade) VALUES ('DEFAULT_SUPPLY_NETWORK', 'DC02','STO01','2','1');
-INSERT INTO linha_transporte (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade) VALUES ('DEFAULT_SUPPLY_NETWORK', 'DC02','STO02','3','1');
-INSERT INTO linha_transporte (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade) VALUES ('DEFAULT_SUPPLY_NETWORK', 'DC02','STO03','3','1');
-INSERT INTO linha_transporte (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade) VALUES ('DEFAULT_SUPPLY_NETWORK', 'DC02','STO04','7','2');
-INSERT INTO linha_transporte (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade) VALUES ('DEFAULT_SUPPLY_NETWORK', 'DC03','STO04','1','1');
-INSERT INTO linha_transporte (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade) VALUES ('DEFAULT_SUPPLY_NETWORK', 'FAC01','DC01','4','1');
-INSERT INTO linha_transporte (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade) VALUES ('DEFAULT_SUPPLY_NETWORK', 'FAC02','DC02','10','1');
-INSERT INTO linha_transporte (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade) VALUES ('DEFAULT_SUPPLY_NETWORK', 'FAC03','DC03','7','1');
-INSERT INTO linha_transporte (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade, habilitado_produtos_nao_cadastrados_linha_transporte) VALUES ('DEFAULT_SUPPLY_NETWORK', 'SUP01','FAC01','35','1','FALSE');
-INSERT INTO linha_transporte (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade, habilitado_produtos_nao_cadastrados_linha_transporte) VALUES ('DEFAULT_SUPPLY_NETWORK', 'SUP01','FAC02','35','1','FALSE');
-INSERT INTO linha_transporte (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade, habilitado_produtos_nao_cadastrados_linha_transporte) VALUES ('DEFAULT_SUPPLY_NETWORK', 'SUP01','FAC03','35','1','FALSE');
+INSERT INTO transportation_lane (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade) VALUES ('DEFAULT_SUPPLY_NETWORK', 'DC01','STO01','1','1');
+INSERT INTO transportation_lane (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade) VALUES ('DEFAULT_SUPPLY_NETWORK', 'DC01','STO02','2','1');
+INSERT INTO transportation_lane (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade) VALUES ('DEFAULT_SUPPLY_NETWORK', 'DC01','STO03','2','1');
+INSERT INTO transportation_lane (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade) VALUES ('DEFAULT_SUPPLY_NETWORK', 'DC01','STO04','1','1');
+INSERT INTO transportation_lane (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade) VALUES ('DEFAULT_SUPPLY_NETWORK', 'DC02','STO01','2','1');
+INSERT INTO transportation_lane (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade) VALUES ('DEFAULT_SUPPLY_NETWORK', 'DC02','STO02','3','1');
+INSERT INTO transportation_lane (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade) VALUES ('DEFAULT_SUPPLY_NETWORK', 'DC02','STO03','3','1');
+INSERT INTO transportation_lane (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade) VALUES ('DEFAULT_SUPPLY_NETWORK', 'DC02','STO04','7','2');
+INSERT INTO transportation_lane (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade) VALUES ('DEFAULT_SUPPLY_NETWORK', 'DC03','STO04','1','1');
+INSERT INTO transportation_lane (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade) VALUES ('DEFAULT_SUPPLY_NETWORK', 'FAC01','DC01','4','1');
+INSERT INTO transportation_lane (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade) VALUES ('DEFAULT_SUPPLY_NETWORK', 'FAC02','DC02','10','1');
+INSERT INTO transportation_lane (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade) VALUES ('DEFAULT_SUPPLY_NETWORK', 'FAC03','DC03','7','1');
+INSERT INTO transportation_lane (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade, habilitado_produtos_nao_cadastrados_linha_transporte) VALUES ('DEFAULT_SUPPLY_NETWORK', 'SUP01','FAC01','35','1','FALSE');
+INSERT INTO transportation_lane (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade, habilitado_produtos_nao_cadastrados_linha_transporte) VALUES ('DEFAULT_SUPPLY_NETWORK', 'SUP01','FAC02','35','1','FALSE');
+INSERT INTO transportation_lane (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade, habilitado_produtos_nao_cadastrados_linha_transporte) VALUES ('DEFAULT_SUPPLY_NETWORK', 'SUP01','FAC03','35','1','FALSE');
 
-INSERT INTO linha_transporte_produto(linha_transporte_versao_malha_id, linha_transporte_location_origem_id, linha_transporte_location_destino_id, produto_id) VALUES ('DEFAULT_SUPPLY_NETWORK','SUP01','FAC01','RM301');
-INSERT INTO linha_transporte_produto(linha_transporte_versao_malha_id, linha_transporte_location_origem_id, linha_transporte_location_destino_id, produto_id) VALUES ('DEFAULT_SUPPLY_NETWORK','SUP01','FAC01','RM302');
-INSERT INTO linha_transporte_produto(linha_transporte_versao_malha_id, linha_transporte_location_origem_id, linha_transporte_location_destino_id, produto_id) VALUES ('DEFAULT_SUPPLY_NETWORK','SUP01','FAC01','RM303');
-INSERT INTO linha_transporte_produto(linha_transporte_versao_malha_id, linha_transporte_location_origem_id, linha_transporte_location_destino_id, produto_id) VALUES ('DEFAULT_SUPPLY_NETWORK','SUP01','FAC02','RM301');
-INSERT INTO linha_transporte_produto(linha_transporte_versao_malha_id, linha_transporte_location_origem_id, linha_transporte_location_destino_id, produto_id) VALUES ('DEFAULT_SUPPLY_NETWORK','SUP01','FAC02','RM302');
-INSERT INTO linha_transporte_produto(linha_transporte_versao_malha_id, linha_transporte_location_origem_id, linha_transporte_location_destino_id, produto_id) VALUES ('DEFAULT_SUPPLY_NETWORK','SUP01','FAC02','RM303');
-INSERT INTO linha_transporte_produto(linha_transporte_versao_malha_id, linha_transporte_location_origem_id, linha_transporte_location_destino_id, produto_id) VALUES ('DEFAULT_SUPPLY_NETWORK','SUP01','FAC03','RM301');
-INSERT INTO linha_transporte_produto(linha_transporte_versao_malha_id, linha_transporte_location_origem_id, linha_transporte_location_destino_id, produto_id) VALUES ('DEFAULT_SUPPLY_NETWORK','SUP01','FAC03','RM302');
-INSERT INTO linha_transporte_produto(linha_transporte_versao_malha_id, linha_transporte_location_origem_id, linha_transporte_location_destino_id, produto_id) VALUES ('DEFAULT_SUPPLY_NETWORK','SUP01','FAC03','RM303');
+INSERT INTO transportation_lane_material(linha_transporte_versao_malha_id, linha_transporte_location_origem_id, linha_transporte_location_destino_id, produto_id) VALUES ('DEFAULT_SUPPLY_NETWORK','SUP01','FAC01','RM301');
+INSERT INTO transportation_lane_material(linha_transporte_versao_malha_id, linha_transporte_location_origem_id, linha_transporte_location_destino_id, produto_id) VALUES ('DEFAULT_SUPPLY_NETWORK','SUP01','FAC01','RM302');
+INSERT INTO transportation_lane_material(linha_transporte_versao_malha_id, linha_transporte_location_origem_id, linha_transporte_location_destino_id, produto_id) VALUES ('DEFAULT_SUPPLY_NETWORK','SUP01','FAC01','RM303');
+INSERT INTO transportation_lane_material(linha_transporte_versao_malha_id, linha_transporte_location_origem_id, linha_transporte_location_destino_id, produto_id) VALUES ('DEFAULT_SUPPLY_NETWORK','SUP01','FAC02','RM301');
+INSERT INTO transportation_lane_material(linha_transporte_versao_malha_id, linha_transporte_location_origem_id, linha_transporte_location_destino_id, produto_id) VALUES ('DEFAULT_SUPPLY_NETWORK','SUP01','FAC02','RM302');
+INSERT INTO transportation_lane_material(linha_transporte_versao_malha_id, linha_transporte_location_origem_id, linha_transporte_location_destino_id, produto_id) VALUES ('DEFAULT_SUPPLY_NETWORK','SUP01','FAC02','RM303');
+INSERT INTO transportation_lane_material(linha_transporte_versao_malha_id, linha_transporte_location_origem_id, linha_transporte_location_destino_id, produto_id) VALUES ('DEFAULT_SUPPLY_NETWORK','SUP01','FAC03','RM301');
+INSERT INTO transportation_lane_material(linha_transporte_versao_malha_id, linha_transporte_location_origem_id, linha_transporte_location_destino_id, produto_id) VALUES ('DEFAULT_SUPPLY_NETWORK','SUP01','FAC03','RM302');
+INSERT INTO transportation_lane_material(linha_transporte_versao_malha_id, linha_transporte_location_origem_id, linha_transporte_location_destino_id, produto_id) VALUES ('DEFAULT_SUPPLY_NETWORK','SUP01','FAC03','RM303');
 
 -- ATUALIZAÇÃO DO DEMAND PLAN
 
 -- INSERT INTO demand_plan (id, descricao,data_inicio_plano,tamanho_bucket) VALUES ('1','Demand Plan 01','2020-1-1','2');
 -- 
--- INSERT INTO demand_plan_linha (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO01','FG100','2020-1-31','5');
--- INSERT INTO demand_plan_linha (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO01','FG101','2020-1-31','5');
--- INSERT INTO demand_plan_linha (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO01','FG102','2020-1-31','5');
--- INSERT INTO demand_plan_linha (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO01','FG103','2020-1-31','5');
--- INSERT INTO demand_plan_linha (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO01','FG100','2020-2-29','5');
--- INSERT INTO demand_plan_linha (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO01','FG101','2020-2-29','5');
--- INSERT INTO demand_plan_linha (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO01','FG102','2020-2-29','5');
--- INSERT INTO demand_plan_linha (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO01','FG103','2020-2-29','5');
--- INSERT INTO demand_plan_linha (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO01','FG100','2020-3-31','5');
--- INSERT INTO demand_plan_linha (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO01','FG101','2020-3-31','5');
--- INSERT INTO demand_plan_linha (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO01','FG102','2020-3-31','5');
--- INSERT INTO demand_plan_linha (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO01','FG103','2020-3-31','5');
--- INSERT INTO demand_plan_linha (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO02','FG100','2020-1-31','10');
--- INSERT INTO demand_plan_linha (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO02','FG101','2020-1-31','10');
--- INSERT INTO demand_plan_linha (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO02','FG102','2020-1-31','10');
--- INSERT INTO demand_plan_linha (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO02','FG103','2020-1-31','10');
--- INSERT INTO demand_plan_linha (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO02','FG100','2020-2-29','10');
--- INSERT INTO demand_plan_linha (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO02','FG101','2020-2-29','10');
--- INSERT INTO demand_plan_linha (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO02','FG102','2020-2-29','10');
--- INSERT INTO demand_plan_linha (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO02','FG103','2020-2-29','10');
--- INSERT INTO demand_plan_linha (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO02','FG100','2020-3-31','10');
--- INSERT INTO demand_plan_linha (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO02','FG101','2020-3-31','10');
--- INSERT INTO demand_plan_linha (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO02','FG102','2020-3-31','10');
--- INSERT INTO demand_plan_linha (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO02','FG103','2020-3-31','10');
--- INSERT INTO demand_plan_linha (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO03','FG100','2020-1-31','15');
--- INSERT INTO demand_plan_linha (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO03','FG101','2020-1-31','15');
--- INSERT INTO demand_plan_linha (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO03','FG102','2020-1-31','15');
--- INSERT INTO demand_plan_linha (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO03','FG103','2020-1-31','15');
--- INSERT INTO demand_plan_linha (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO03','FG100','2020-2-29','15');
--- INSERT INTO demand_plan_linha (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO03','FG101','2020-2-29','15');
--- INSERT INTO demand_plan_linha (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO03','FG102','2020-2-29','15');
--- INSERT INTO demand_plan_linha (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO03','FG103','2020-2-29','15');
--- INSERT INTO demand_plan_linha (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO03','FG100','2020-3-31','15');
--- INSERT INTO demand_plan_linha (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO03','FG101','2020-3-31','15');
--- INSERT INTO demand_plan_linha (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO03','FG102','2020-3-31','15');
--- INSERT INTO demand_plan_linha (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO03','FG103','2020-3-31','15');
--- INSERT INTO demand_plan_linha (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO04','FG100','2020-1-31','20');
--- INSERT INTO demand_plan_linha (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO04','FG101','2020-1-31','20');
--- INSERT INTO demand_plan_linha (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO04','FG102','2020-1-31','20');
--- INSERT INTO demand_plan_linha (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO04','FG103','2020-1-31','20');
--- INSERT INTO demand_plan_linha (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO04','FG100','2020-2-29','20');
--- INSERT INTO demand_plan_linha (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO04','FG101','2020-2-29','20');
--- INSERT INTO demand_plan_linha (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO04','FG102','2020-2-29','20');
--- INSERT INTO demand_plan_linha (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO04','FG103','2020-2-29','20');
--- INSERT INTO demand_plan_linha (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO04','FG100','2020-3-31','20');
--- INSERT INTO demand_plan_linha (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO04','FG101','2020-3-31','20');
--- INSERT INTO demand_plan_linha (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO04','FG102','2020-3-31','20');
--- INSERT INTO demand_plan_linha (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO04','FG103','2020-3-31','20');
+-- INSERT INTO demand_plan_item (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO01','FG100','2020-1-31','5');
+-- INSERT INTO demand_plan_item (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO01','FG101','2020-1-31','5');
+-- INSERT INTO demand_plan_item (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO01','FG102','2020-1-31','5');
+-- INSERT INTO demand_plan_item (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO01','FG103','2020-1-31','5');
+-- INSERT INTO demand_plan_item (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO01','FG100','2020-2-29','5');
+-- INSERT INTO demand_plan_item (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO01','FG101','2020-2-29','5');
+-- INSERT INTO demand_plan_item (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO01','FG102','2020-2-29','5');
+-- INSERT INTO demand_plan_item (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO01','FG103','2020-2-29','5');
+-- INSERT INTO demand_plan_item (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO01','FG100','2020-3-31','5');
+-- INSERT INTO demand_plan_item (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO01','FG101','2020-3-31','5');
+-- INSERT INTO demand_plan_item (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO01','FG102','2020-3-31','5');
+-- INSERT INTO demand_plan_item (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO01','FG103','2020-3-31','5');
+-- INSERT INTO demand_plan_item (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO02','FG100','2020-1-31','10');
+-- INSERT INTO demand_plan_item (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO02','FG101','2020-1-31','10');
+-- INSERT INTO demand_plan_item (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO02','FG102','2020-1-31','10');
+-- INSERT INTO demand_plan_item (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO02','FG103','2020-1-31','10');
+-- INSERT INTO demand_plan_item (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO02','FG100','2020-2-29','10');
+-- INSERT INTO demand_plan_item (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO02','FG101','2020-2-29','10');
+-- INSERT INTO demand_plan_item (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO02','FG102','2020-2-29','10');
+-- INSERT INTO demand_plan_item (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO02','FG103','2020-2-29','10');
+-- INSERT INTO demand_plan_item (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO02','FG100','2020-3-31','10');
+-- INSERT INTO demand_plan_item (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO02','FG101','2020-3-31','10');
+-- INSERT INTO demand_plan_item (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO02','FG102','2020-3-31','10');
+-- INSERT INTO demand_plan_item (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO02','FG103','2020-3-31','10');
+-- INSERT INTO demand_plan_item (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO03','FG100','2020-1-31','15');
+-- INSERT INTO demand_plan_item (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO03','FG101','2020-1-31','15');
+-- INSERT INTO demand_plan_item (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO03','FG102','2020-1-31','15');
+-- INSERT INTO demand_plan_item (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO03','FG103','2020-1-31','15');
+-- INSERT INTO demand_plan_item (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO03','FG100','2020-2-29','15');
+-- INSERT INTO demand_plan_item (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO03','FG101','2020-2-29','15');
+-- INSERT INTO demand_plan_item (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO03','FG102','2020-2-29','15');
+-- INSERT INTO demand_plan_item (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO03','FG103','2020-2-29','15');
+-- INSERT INTO demand_plan_item (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO03','FG100','2020-3-31','15');
+-- INSERT INTO demand_plan_item (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO03','FG101','2020-3-31','15');
+-- INSERT INTO demand_plan_item (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO03','FG102','2020-3-31','15');
+-- INSERT INTO demand_plan_item (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO03','FG103','2020-3-31','15');
+-- INSERT INTO demand_plan_item (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO04','FG100','2020-1-31','20');
+-- INSERT INTO demand_plan_item (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO04','FG101','2020-1-31','20');
+-- INSERT INTO demand_plan_item (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO04','FG102','2020-1-31','20');
+-- INSERT INTO demand_plan_item (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO04','FG103','2020-1-31','20');
+-- INSERT INTO demand_plan_item (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO04','FG100','2020-2-29','20');
+-- INSERT INTO demand_plan_item (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO04','FG101','2020-2-29','20');
+-- INSERT INTO demand_plan_item (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO04','FG102','2020-2-29','20');
+-- INSERT INTO demand_plan_item (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO04','FG103','2020-2-29','20');
+-- INSERT INTO demand_plan_item (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO04','FG100','2020-3-31','20');
+-- INSERT INTO demand_plan_item (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO04','FG101','2020-3-31','20');
+-- INSERT INTO demand_plan_item (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO04','FG102','2020-3-31','20');
+-- INSERT INTO demand_plan_item (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO04','FG103','2020-3-31','20');
 
 -- ATUALIZAÇÃO DO ESTOQUE
 
-INSERT INTO estoque (location_id,produto_id, data_referencia,quantidade) VALUES ('FAC01','FG100','2020-01-31','54000');
-INSERT INTO estoque (location_id,produto_id, data_referencia,quantidade) VALUES ('STO01','FG100','2019-12-31','3');
-INSERT INTO estoque (location_id,produto_id, data_referencia,quantidade) VALUES ('STO01','FG101','2019-12-31','3');
-INSERT INTO estoque (location_id,produto_id, data_referencia,quantidade) VALUES ('STO01','FG102','2019-12-31','3');
-INSERT INTO estoque (location_id,produto_id, data_referencia,quantidade) VALUES ('STO01','FG103','2019-12-31','3');
-INSERT INTO estoque (location_id,produto_id, data_referencia,quantidade) VALUES ('STO02','FG100','2019-12-31','7');
-INSERT INTO estoque (location_id,produto_id, data_referencia,quantidade) VALUES ('STO02','FG101','2019-12-31','7');
-INSERT INTO estoque (location_id,produto_id, data_referencia,quantidade) VALUES ('STO02','FG102','2019-12-31','7');
-INSERT INTO estoque (location_id,produto_id, data_referencia,quantidade) VALUES ('STO02','FG103','2019-12-31','7');
-INSERT INTO estoque (location_id,produto_id, data_referencia,quantidade) VALUES ('STO03','FG100','2019-12-31','9');
-INSERT INTO estoque (location_id,produto_id, data_referencia,quantidade) VALUES ('STO03','FG101','2019-12-31','9');
-INSERT INTO estoque (location_id,produto_id, data_referencia,quantidade) VALUES ('STO03','FG102','2019-12-31','9');
-INSERT INTO estoque (location_id,produto_id, data_referencia,quantidade) VALUES ('STO03','FG103','2019-12-31','9');
-INSERT INTO estoque (location_id,produto_id, data_referencia,quantidade) VALUES ('STO04','FG100','2019-12-31','12');
-INSERT INTO estoque (location_id,produto_id, data_referencia,quantidade) VALUES ('STO04','FG101','2019-12-31','12');
-INSERT INTO estoque (location_id,produto_id, data_referencia,quantidade) VALUES ('STO04','FG102','2019-12-31','12');
-INSERT INTO estoque (location_id,produto_id, data_referencia,quantidade) VALUES ('STO04','FG103','2019-12-31','12');
-INSERT INTO estoque (location_id,produto_id, data_referencia,quantidade) VALUES ('DC01','FG100','2019-12-31','4');
-INSERT INTO estoque (location_id,produto_id, data_referencia,quantidade) VALUES ('DC01','FG101','2019-12-31','4');
-INSERT INTO estoque (location_id,produto_id, data_referencia,quantidade) VALUES ('DC02','FG102','2019-12-31','5');
-INSERT INTO estoque (location_id,produto_id, data_referencia,quantidade) VALUES ('DC02','FG103','2019-12-31','5');
-INSERT INTO estoque (location_id,produto_id, data_referencia,quantidade) VALUES ('DC03','FG100','2019-12-31','6');
-INSERT INTO estoque (location_id,produto_id, data_referencia,quantidade) VALUES ('DC03','FG101','2019-12-31','6');
+INSERT INTO stock (location_id,produto_id, data_referencia,quantidade) VALUES ('FAC01','FG100','2020-01-31','54000');
+INSERT INTO stock (location_id,produto_id, data_referencia,quantidade) VALUES ('STO01','FG100','2019-12-31','3');
+INSERT INTO stock (location_id,produto_id, data_referencia,quantidade) VALUES ('STO01','FG101','2019-12-31','3');
+INSERT INTO stock (location_id,produto_id, data_referencia,quantidade) VALUES ('STO01','FG102','2019-12-31','3');
+INSERT INTO stock (location_id,produto_id, data_referencia,quantidade) VALUES ('STO01','FG103','2019-12-31','3');
+INSERT INTO stock (location_id,produto_id, data_referencia,quantidade) VALUES ('STO02','FG100','2019-12-31','7');
+INSERT INTO stock (location_id,produto_id, data_referencia,quantidade) VALUES ('STO02','FG101','2019-12-31','7');
+INSERT INTO stock (location_id,produto_id, data_referencia,quantidade) VALUES ('STO02','FG102','2019-12-31','7');
+INSERT INTO stock (location_id,produto_id, data_referencia,quantidade) VALUES ('STO02','FG103','2019-12-31','7');
+INSERT INTO stock (location_id,produto_id, data_referencia,quantidade) VALUES ('STO03','FG100','2019-12-31','9');
+INSERT INTO stock (location_id,produto_id, data_referencia,quantidade) VALUES ('STO03','FG101','2019-12-31','9');
+INSERT INTO stock (location_id,produto_id, data_referencia,quantidade) VALUES ('STO03','FG102','2019-12-31','9');
+INSERT INTO stock (location_id,produto_id, data_referencia,quantidade) VALUES ('STO03','FG103','2019-12-31','9');
+INSERT INTO stock (location_id,produto_id, data_referencia,quantidade) VALUES ('STO04','FG100','2019-12-31','12');
+INSERT INTO stock (location_id,produto_id, data_referencia,quantidade) VALUES ('STO04','FG101','2019-12-31','12');
+INSERT INTO stock (location_id,produto_id, data_referencia,quantidade) VALUES ('STO04','FG102','2019-12-31','12');
+INSERT INTO stock (location_id,produto_id, data_referencia,quantidade) VALUES ('STO04','FG103','2019-12-31','12');
+INSERT INTO stock (location_id,produto_id, data_referencia,quantidade) VALUES ('DC01','FG100','2019-12-31','4');
+INSERT INTO stock (location_id,produto_id, data_referencia,quantidade) VALUES ('DC01','FG101','2019-12-31','4');
+INSERT INTO stock (location_id,produto_id, data_referencia,quantidade) VALUES ('DC02','FG102','2019-12-31','5');
+INSERT INTO stock (location_id,produto_id, data_referencia,quantidade) VALUES ('DC02','FG103','2019-12-31','5');
+INSERT INTO stock (location_id,produto_id, data_referencia,quantidade) VALUES ('DC03','FG100','2019-12-31','6');
+INSERT INTO stock (location_id,produto_id, data_referencia,quantidade) VALUES ('DC03','FG101','2019-12-31','6');
 
 -- ATUALIZAÇÃO DAS LISTAS TÉCNICAS
 
-INSERT INTO lista_tecnica (id, material_output_id,descricao,location_id) VALUES ('LT100FAC01','FG100','LT FG100','FAC01');
-INSERT INTO lista_tecnica (id, material_output_id,descricao,location_id) VALUES ('LT100FAC03','FG100','LT FG100','FAC03');
-INSERT INTO lista_tecnica (id, material_output_id,descricao,location_id) VALUES ('LT101FAC01','FG101','LT FG101','FAC01');
-INSERT INTO lista_tecnica (id, material_output_id,descricao,location_id) VALUES ('LT101FAC03','FG101','LT FG101','FAC03');
-INSERT INTO lista_tecnica (id, material_output_id,descricao,location_id) VALUES ('LT102','FG102','LT FG102','FAC02');
-INSERT INTO lista_tecnica (id, material_output_id,descricao,location_id) VALUES ('LT103','FG103','LT FG103','FAC02');
-INSERT INTO lista_tecnica (id, material_output_id,descricao,location_id) VALUES ('LT200','WP200','LT WP200','FAC01');
-INSERT INTO lista_tecnica (id, material_output_id,descricao,location_id) VALUES ('LT201','WP201','LT WP201','FAC01');
-INSERT INTO lista_tecnica (id, material_output_id,descricao,location_id) VALUES ('LT202','WP202','LT WP202','FAC01');
-INSERT INTO lista_tecnica (id, material_output_id,descricao,location_id) VALUES ('LT303','RM303','LT RM303','FAC02');
-INSERT INTO lista_tecnica (id, material_output_id,descricao,location_id) VALUES ('LT301','RM301','LT RM301 : sem componentes','SUP01');
-INSERT INTO lista_tecnica (id, material_output_id,descricao,location_id) VALUES ('LT302','RM302','LT RM302 : sem componentes','SUP01');
+INSERT INTO bill_of_materials (id, material_output_id,descricao,location_id) VALUES ('LT100FAC01','FG100','LT FG100','FAC01');
+INSERT INTO bill_of_materials (id, material_output_id,descricao,location_id) VALUES ('LT100FAC03','FG100','LT FG100','FAC03');
+INSERT INTO bill_of_materials (id, material_output_id,descricao,location_id) VALUES ('LT101FAC01','FG101','LT FG101','FAC01');
+INSERT INTO bill_of_materials (id, material_output_id,descricao,location_id) VALUES ('LT101FAC03','FG101','LT FG101','FAC03');
+INSERT INTO bill_of_materials (id, material_output_id,descricao,location_id) VALUES ('LT102','FG102','LT FG102','FAC02');
+INSERT INTO bill_of_materials (id, material_output_id,descricao,location_id) VALUES ('LT103','FG103','LT FG103','FAC02');
+INSERT INTO bill_of_materials (id, material_output_id,descricao,location_id) VALUES ('LT200','WP200','LT WP200','FAC01');
+INSERT INTO bill_of_materials (id, material_output_id,descricao,location_id) VALUES ('LT201','WP201','LT WP201','FAC01');
+INSERT INTO bill_of_materials (id, material_output_id,descricao,location_id) VALUES ('LT202','WP202','LT WP202','FAC01');
+INSERT INTO bill_of_materials (id, material_output_id,descricao,location_id) VALUES ('LT303','RM303','LT RM303','FAC02');
+INSERT INTO bill_of_materials (id, material_output_id,descricao,location_id) VALUES ('LT301','RM301','LT RM301 : sem componentes','SUP01');
+INSERT INTO bill_of_materials (id, material_output_id,descricao,location_id) VALUES ('LT302','RM302','LT RM302 : sem componentes','SUP01');
 
-INSERT INTO lista_tecnica_componente (lista_tecnica_id, material_componente_id,quantidade) VALUES ('LT100FAC01','WP200','2');
-INSERT INTO lista_tecnica_componente (lista_tecnica_id, material_componente_id,quantidade) VALUES ('LT100FAC03','WP200','2');
-INSERT INTO lista_tecnica_componente (lista_tecnica_id, material_componente_id,quantidade) VALUES ('LT101FAC01','WP200','2');
-INSERT INTO lista_tecnica_componente (lista_tecnica_id, material_componente_id,quantidade) VALUES ('LT101FAC03','WP200','2');
-INSERT INTO lista_tecnica_componente (lista_tecnica_id, material_componente_id,quantidade) VALUES ('LT102','WP201','3');
-INSERT INTO lista_tecnica_componente (lista_tecnica_id, material_componente_id,quantidade) VALUES ('LT103','WP202','1.2');
-INSERT INTO lista_tecnica_componente (lista_tecnica_id, material_componente_id,quantidade) VALUES ('LT200','RM301','1');
-INSERT INTO lista_tecnica_componente (lista_tecnica_id, material_componente_id,quantidade) VALUES ('LT201','RM302','1');
-INSERT INTO lista_tecnica_componente (lista_tecnica_id, material_componente_id,quantidade) VALUES ('LT202','RM303','2');
-INSERT INTO lista_tecnica_componente (lista_tecnica_id, material_componente_id,quantidade) VALUES ('LT303','RM302','1');
-INSERT INTO lista_tecnica_componente (lista_tecnica_id, material_componente_id,quantidade) VALUES ('LT303','RM301','0.5');
+INSERT INTO bill_of_materials_component (lista_tecnica_id, material_componente_id,quantidade) VALUES ('LT100FAC01','WP200','2');
+INSERT INTO bill_of_materials_component (lista_tecnica_id, material_componente_id,quantidade) VALUES ('LT100FAC03','WP200','2');
+INSERT INTO bill_of_materials_component (lista_tecnica_id, material_componente_id,quantidade) VALUES ('LT101FAC01','WP200','2');
+INSERT INTO bill_of_materials_component (lista_tecnica_id, material_componente_id,quantidade) VALUES ('LT101FAC03','WP200','2');
+INSERT INTO bill_of_materials_component (lista_tecnica_id, material_componente_id,quantidade) VALUES ('LT102','WP201','3');
+INSERT INTO bill_of_materials_component (lista_tecnica_id, material_componente_id,quantidade) VALUES ('LT103','WP202','1.2');
+INSERT INTO bill_of_materials_component (lista_tecnica_id, material_componente_id,quantidade) VALUES ('LT200','RM301','1');
+INSERT INTO bill_of_materials_component (lista_tecnica_id, material_componente_id,quantidade) VALUES ('LT201','RM302','1');
+INSERT INTO bill_of_materials_component (lista_tecnica_id, material_componente_id,quantidade) VALUES ('LT202','RM303','2');
+INSERT INTO bill_of_materials_component (lista_tecnica_id, material_componente_id,quantidade) VALUES ('LT303','RM302','1');
+INSERT INTO bill_of_materials_component (lista_tecnica_id, material_componente_id,quantidade) VALUES ('LT303','RM301','0.5');
 
 
 -- ATUALIZAÇÃO DOS RECURSOS PRODUTIVOS E DISPONIBILIDADE EM HORAS/MES
 
-INSERT INTO recurso_produtivo (id, location_id,descricao) VALUES ('RP001','FAC01','Resource 01 - FAC01');
-INSERT INTO recurso_produtivo (id, location_id,descricao) VALUES ('RP002','FAC01','Resource 02 - FAC01');
-INSERT INTO recurso_produtivo (id, location_id,descricao) VALUES ('RP003','FAC02','Resource 01 - FAC02');
-INSERT INTO recurso_produtivo (id, location_id,descricao) VALUES ('RP004','FAC03','Resource 01 - FAC03');
-INSERT INTO recurso_produtivo (id, location_id,descricao) VALUES ('RP005','SUP01','Resource 01 - SUP001');
+INSERT INTO production_resource (id, location_id,descricao) VALUES ('RP001','FAC01','Resource 01 - FAC01');
+INSERT INTO production_resource (id, location_id,descricao) VALUES ('RP002','FAC01','Resource 02 - FAC01');
+INSERT INTO production_resource (id, location_id,descricao) VALUES ('RP003','FAC02','Resource 01 - FAC02');
+INSERT INTO production_resource (id, location_id,descricao) VALUES ('RP004','FAC03','Resource 01 - FAC03');
+INSERT INTO production_resource (id, location_id,descricao) VALUES ('RP005','SUP01','Resource 01 - SUP001');
 
-INSERT INTO disponibilidade_recurso_produtivo (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-1-1','2755','RP001');
-INSERT INTO disponibilidade_recurso_produtivo (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-2-1','2755','RP001');
-INSERT INTO disponibilidade_recurso_produtivo (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-3-1','2755','RP001');
-INSERT INTO disponibilidade_recurso_produtivo (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-4-1','2755','RP001');
-INSERT INTO disponibilidade_recurso_produtivo (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-5-1','2755','RP001');
-INSERT INTO disponibilidade_recurso_produtivo (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-6-1','2755','RP001');
-INSERT INTO disponibilidade_recurso_produtivo (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-1-1','8266','RP002');
-INSERT INTO disponibilidade_recurso_produtivo (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-2-1','8266','RP002');
-INSERT INTO disponibilidade_recurso_produtivo (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-3-1','8266','RP002');
-INSERT INTO disponibilidade_recurso_produtivo (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-4-1','8266','RP002');
-INSERT INTO disponibilidade_recurso_produtivo (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-5-1','8266','RP002');
-INSERT INTO disponibilidade_recurso_produtivo (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-6-1','8266','RP002');
-INSERT INTO disponibilidade_recurso_produtivo (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-1-1','4133','RP003');
-INSERT INTO disponibilidade_recurso_produtivo (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-2-1','4133','RP003');
-INSERT INTO disponibilidade_recurso_produtivo (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-3-1','20000','RP003');
-INSERT INTO disponibilidade_recurso_produtivo (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-4-1','20000','RP003');
-INSERT INTO disponibilidade_recurso_produtivo (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-5-1','20000','RP003');
-INSERT INTO disponibilidade_recurso_produtivo (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-6-1','20000','RP003');
-INSERT INTO disponibilidade_recurso_produtivo (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-1-1','20000','RP004');
-INSERT INTO disponibilidade_recurso_produtivo (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-2-1','20000','RP004');
-INSERT INTO disponibilidade_recurso_produtivo (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-3-1','20000','RP004');
-INSERT INTO disponibilidade_recurso_produtivo (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-4-1','20000','RP004');
-INSERT INTO disponibilidade_recurso_produtivo (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-5-1','20000','RP004');
-INSERT INTO disponibilidade_recurso_produtivo (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-6-1','20000','RP004');
-INSERT INTO disponibilidade_recurso_produtivo (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-1-1','20000','RP005');
-INSERT INTO disponibilidade_recurso_produtivo (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-2-1','20000','RP005');
-INSERT INTO disponibilidade_recurso_produtivo (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-3-1','20000','RP005');
-INSERT INTO disponibilidade_recurso_produtivo (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-4-1','20000','RP005');
-INSERT INTO disponibilidade_recurso_produtivo (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-5-1','20000','RP005');
-INSERT INTO disponibilidade_recurso_produtivo (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-6-1','20000','RP005');
+INSERT INTO production_resource_availability (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-1-1','2755','RP001');
+INSERT INTO production_resource_availability (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-2-1','2755','RP001');
+INSERT INTO production_resource_availability (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-3-1','2755','RP001');
+INSERT INTO production_resource_availability (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-4-1','2755','RP001');
+INSERT INTO production_resource_availability (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-5-1','2755','RP001');
+INSERT INTO production_resource_availability (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-6-1','2755','RP001');
+INSERT INTO production_resource_availability (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-1-1','8266','RP002');
+INSERT INTO production_resource_availability (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-2-1','8266','RP002');
+INSERT INTO production_resource_availability (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-3-1','8266','RP002');
+INSERT INTO production_resource_availability (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-4-1','8266','RP002');
+INSERT INTO production_resource_availability (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-5-1','8266','RP002');
+INSERT INTO production_resource_availability (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-6-1','8266','RP002');
+INSERT INTO production_resource_availability (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-1-1','4133','RP003');
+INSERT INTO production_resource_availability (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-2-1','4133','RP003');
+INSERT INTO production_resource_availability (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-3-1','20000','RP003');
+INSERT INTO production_resource_availability (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-4-1','20000','RP003');
+INSERT INTO production_resource_availability (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-5-1','20000','RP003');
+INSERT INTO production_resource_availability (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-6-1','20000','RP003');
+INSERT INTO production_resource_availability (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-1-1','20000','RP004');
+INSERT INTO production_resource_availability (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-2-1','20000','RP004');
+INSERT INTO production_resource_availability (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-3-1','20000','RP004');
+INSERT INTO production_resource_availability (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-4-1','20000','RP004');
+INSERT INTO production_resource_availability (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-5-1','20000','RP004');
+INSERT INTO production_resource_availability (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-6-1','20000','RP004');
+INSERT INTO production_resource_availability (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-1-1','20000','RP005');
+INSERT INTO production_resource_availability (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-2-1','20000','RP005');
+INSERT INTO production_resource_availability (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-3-1','20000','RP005');
+INSERT INTO production_resource_availability (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-4-1','20000','RP005');
+INSERT INTO production_resource_availability (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-5-1','20000','RP005');
+INSERT INTO production_resource_availability (data_referencia, horas_disponiveis,recurso_produtivo_id) VALUES ('2020-6-1','20000','RP005');
 
 -- ATUALIZAÇÃO DAS RECEITAS DE PRODUÇÃO
 
-INSERT INTO roteiro (id, descricao,prioridade,location_id,material_output_id) VALUES ('1','FG100 - FAC01 - Recurso 1','1','FAC01','FG100');
-INSERT INTO roteiro (id, descricao,prioridade,location_id,material_output_id) VALUES ('2','FG100 - FAC01 - Recurso 2','2','FAC01','FG101');
-INSERT INTO roteiro (id, descricao,prioridade,location_id,material_output_id) VALUES ('3','FG100 - FAC03 - Recurso 1','1','FAC03','FG100');
-INSERT INTO roteiro (id, descricao,prioridade,location_id,material_output_id) VALUES ('4','FG101 - FAC01 - Recurso 1','1','FAC01','FG100');
-INSERT INTO roteiro (id, descricao,prioridade,location_id,material_output_id) VALUES ('5','FG101 - FAC03 - Recurso 1','1','FAC03','FG100');
-INSERT INTO roteiro (id, descricao,prioridade,location_id,material_output_id) VALUES ('6','FG102 - FAC02 - Recurso1','1','FAC02','FG100');
-INSERT INTO roteiro (id, descricao,prioridade,location_id,material_output_id) VALUES ('7','FG103 - FAC02 - Recurso1','1','FAC02','FG100');
-INSERT INTO roteiro (id, descricao,prioridade,location_id,material_output_id) VALUES ('8','RM301 - SUP01 - Recurso 1','1','SUP01','FG100');
-INSERT INTO roteiro (id, descricao,prioridade,location_id,material_output_id) VALUES ('9','RM302 - SUP01 - Recurso 1','1','SUP01','FG100');
-INSERT INTO roteiro (id, descricao,prioridade,location_id,material_output_id) VALUES ('10','RM303 - FAC02 - Recurso 1','1','FAC02','FG100');
-INSERT INTO roteiro (id, descricao,prioridade,location_id,material_output_id) VALUES ('11','WP200 - FAC01 - Recurso 2','1','FAC01','WP200');
-INSERT INTO roteiro (id, descricao,prioridade,location_id,material_output_id) VALUES ('12','WP201 - FAC01 - Recurso 1','1','FAC01','WP201');
-INSERT INTO roteiro (id, descricao,prioridade,location_id,material_output_id) VALUES ('13','WP201 - FAC02 - Recurso 3','1','FAC02','WP201');
-INSERT INTO roteiro (id, descricao,prioridade,location_id,material_output_id) VALUES ('14','WP202 - FAC02 - Recurso 3','1','FAC02','WP202');
+INSERT INTO routing (id, descricao,prioridade,location_id,material_output_id) VALUES ('1','FG100 - FAC01 - Recurso 1','1','FAC01','FG100');
+INSERT INTO routing (id, descricao,prioridade,location_id,material_output_id) VALUES ('2','FG100 - FAC01 - Recurso 2','2','FAC01','FG101');
+INSERT INTO routing (id, descricao,prioridade,location_id,material_output_id) VALUES ('3','FG100 - FAC03 - Recurso 1','1','FAC03','FG100');
+INSERT INTO routing (id, descricao,prioridade,location_id,material_output_id) VALUES ('4','FG101 - FAC01 - Recurso 1','1','FAC01','FG100');
+INSERT INTO routing (id, descricao,prioridade,location_id,material_output_id) VALUES ('5','FG101 - FAC03 - Recurso 1','1','FAC03','FG100');
+INSERT INTO routing (id, descricao,prioridade,location_id,material_output_id) VALUES ('6','FG102 - FAC02 - Recurso1','1','FAC02','FG100');
+INSERT INTO routing (id, descricao,prioridade,location_id,material_output_id) VALUES ('7','FG103 - FAC02 - Recurso1','1','FAC02','FG100');
+INSERT INTO routing (id, descricao,prioridade,location_id,material_output_id) VALUES ('8','RM301 - SUP01 - Recurso 1','1','SUP01','FG100');
+INSERT INTO routing (id, descricao,prioridade,location_id,material_output_id) VALUES ('9','RM302 - SUP01 - Recurso 1','1','SUP01','FG100');
+INSERT INTO routing (id, descricao,prioridade,location_id,material_output_id) VALUES ('10','RM303 - FAC02 - Recurso 1','1','FAC02','FG100');
+INSERT INTO routing (id, descricao,prioridade,location_id,material_output_id) VALUES ('11','WP200 - FAC01 - Recurso 2','1','FAC01','WP200');
+INSERT INTO routing (id, descricao,prioridade,location_id,material_output_id) VALUES ('12','WP201 - FAC01 - Recurso 1','1','FAC01','WP201');
+INSERT INTO routing (id, descricao,prioridade,location_id,material_output_id) VALUES ('13','WP201 - FAC02 - Recurso 3','1','FAC02','WP201');
+INSERT INTO routing (id, descricao,prioridade,location_id,material_output_id) VALUES ('14','WP202 - FAC02 - Recurso 3','1','FAC02','WP202');
 
-INSERT INTO operacao_roteiro (posicao,roteiro_id, recurso_produtivo_id, quantidade_base,horas_por_quantidade_base) VALUES ('3','1','RP001','300','18');
-INSERT INTO operacao_roteiro (posicao,roteiro_id, recurso_produtivo_id, quantidade_base,horas_por_quantidade_base) VALUES ('3','2','RP002','200','18');
-INSERT INTO operacao_roteiro (posicao,roteiro_id, recurso_produtivo_id, quantidade_base,horas_por_quantidade_base) VALUES ('3','3','RP004','300','18');
-INSERT INTO operacao_roteiro (posicao,roteiro_id, recurso_produtivo_id, quantidade_base,horas_por_quantidade_base) VALUES ('3','4','RP001','300','18');
-INSERT INTO operacao_roteiro (posicao,roteiro_id, recurso_produtivo_id, quantidade_base,horas_por_quantidade_base) VALUES ('3','5','RP004','300','18');
-INSERT INTO operacao_roteiro (posicao,roteiro_id, recurso_produtivo_id, quantidade_base,horas_por_quantidade_base) VALUES ('1','6','RP003','200','18');
-INSERT INTO operacao_roteiro (posicao,roteiro_id, recurso_produtivo_id, quantidade_base,horas_por_quantidade_base) VALUES ('1','7','RP003','200','18');
-INSERT INTO operacao_roteiro (posicao,roteiro_id, recurso_produtivo_id, quantidade_base,horas_por_quantidade_base) VALUES ('1','1','RP002','200','18');
-INSERT INTO operacao_roteiro (posicao,roteiro_id, recurso_produtivo_id, quantidade_base,horas_por_quantidade_base) VALUES ('1','2','RP002','200','18');
-INSERT INTO operacao_roteiro (posicao,roteiro_id, recurso_produtivo_id, quantidade_base,horas_por_quantidade_base) VALUES ('1','3','RP004','200','18');
-INSERT INTO operacao_roteiro (posicao,roteiro_id, recurso_produtivo_id, quantidade_base,horas_por_quantidade_base) VALUES ('2','4','RP002','200','18');
-INSERT INTO operacao_roteiro (posicao,roteiro_id, recurso_produtivo_id, quantidade_base,horas_por_quantidade_base) VALUES ('2','5','RP004','200','18');
-INSERT INTO operacao_roteiro (posicao,roteiro_id, recurso_produtivo_id, quantidade_base,horas_por_quantidade_base) VALUES ('1','8','RP005','200','18');
-INSERT INTO operacao_roteiro (posicao,roteiro_id, recurso_produtivo_id, quantidade_base,horas_por_quantidade_base) VALUES ('1','9','RP005','200','18');
-INSERT INTO operacao_roteiro (posicao,roteiro_id, recurso_produtivo_id, quantidade_base,horas_por_quantidade_base) VALUES ('1','10','RP003','200','18');
-INSERT INTO operacao_roteiro (posicao,roteiro_id, recurso_produtivo_id, quantidade_base,horas_por_quantidade_base) VALUES ('1','11','RP002','200','18');
-INSERT INTO operacao_roteiro (posicao,roteiro_id, recurso_produtivo_id, quantidade_base,horas_por_quantidade_base) VALUES ('1','12','RP001','200','18');
-INSERT INTO operacao_roteiro (posicao,roteiro_id, recurso_produtivo_id, quantidade_base,horas_por_quantidade_base) VALUES ('1','13','RP003','200','18');
-INSERT INTO operacao_roteiro (posicao,roteiro_id, recurso_produtivo_id, quantidade_base,horas_por_quantidade_base) VALUES ('1','14','RP003','200','18');
+INSERT INTO routing_operation (posicao,roteiro_id, recurso_produtivo_id, quantidade_base,horas_por_quantidade_base) VALUES ('3','1','RP001','300','18');
+INSERT INTO routing_operation (posicao,roteiro_id, recurso_produtivo_id, quantidade_base,horas_por_quantidade_base) VALUES ('3','2','RP002','200','18');
+INSERT INTO routing_operation (posicao,roteiro_id, recurso_produtivo_id, quantidade_base,horas_por_quantidade_base) VALUES ('3','3','RP004','300','18');
+INSERT INTO routing_operation (posicao,roteiro_id, recurso_produtivo_id, quantidade_base,horas_por_quantidade_base) VALUES ('3','4','RP001','300','18');
+INSERT INTO routing_operation (posicao,roteiro_id, recurso_produtivo_id, quantidade_base,horas_por_quantidade_base) VALUES ('3','5','RP004','300','18');
+INSERT INTO routing_operation (posicao,roteiro_id, recurso_produtivo_id, quantidade_base,horas_por_quantidade_base) VALUES ('1','6','RP003','200','18');
+INSERT INTO routing_operation (posicao,roteiro_id, recurso_produtivo_id, quantidade_base,horas_por_quantidade_base) VALUES ('1','7','RP003','200','18');
+INSERT INTO routing_operation (posicao,roteiro_id, recurso_produtivo_id, quantidade_base,horas_por_quantidade_base) VALUES ('1','1','RP002','200','18');
+INSERT INTO routing_operation (posicao,roteiro_id, recurso_produtivo_id, quantidade_base,horas_por_quantidade_base) VALUES ('1','2','RP002','200','18');
+INSERT INTO routing_operation (posicao,roteiro_id, recurso_produtivo_id, quantidade_base,horas_por_quantidade_base) VALUES ('1','3','RP004','200','18');
+INSERT INTO routing_operation (posicao,roteiro_id, recurso_produtivo_id, quantidade_base,horas_por_quantidade_base) VALUES ('2','4','RP002','200','18');
+INSERT INTO routing_operation (posicao,roteiro_id, recurso_produtivo_id, quantidade_base,horas_por_quantidade_base) VALUES ('2','5','RP004','200','18');
+INSERT INTO routing_operation (posicao,roteiro_id, recurso_produtivo_id, quantidade_base,horas_por_quantidade_base) VALUES ('1','8','RP005','200','18');
+INSERT INTO routing_operation (posicao,roteiro_id, recurso_produtivo_id, quantidade_base,horas_por_quantidade_base) VALUES ('1','9','RP005','200','18');
+INSERT INTO routing_operation (posicao,roteiro_id, recurso_produtivo_id, quantidade_base,horas_por_quantidade_base) VALUES ('1','10','RP003','200','18');
+INSERT INTO routing_operation (posicao,roteiro_id, recurso_produtivo_id, quantidade_base,horas_por_quantidade_base) VALUES ('1','11','RP002','200','18');
+INSERT INTO routing_operation (posicao,roteiro_id, recurso_produtivo_id, quantidade_base,horas_por_quantidade_base) VALUES ('1','12','RP001','200','18');
+INSERT INTO routing_operation (posicao,roteiro_id, recurso_produtivo_id, quantidade_base,horas_por_quantidade_base) VALUES ('1','13','RP003','200','18');
+INSERT INTO routing_operation (posicao,roteiro_id, recurso_produtivo_id, quantidade_base,horas_por_quantidade_base) VALUES ('1','14','RP003','200','18');
 
 -- ATUALIZAÇÃO DAS VISÕES DE USUÁRIO
 INSERT INTO configured_view (user_id, nome_view, tipo_view, exibe_materiais, exibe_locations) VALUES ('demo', 'visao_teste_snp', 'SUPPLYPLANNINGBOOK', 'TRUE', 'TRUE');
 INSERT INTO configured_view (user_id, nome_view, tipo_view, exibe_materiais, exibe_locations) VALUES ('demo', 'visao_teste_dp', 'DEMANDPLANNINGBOOK', 'TRUE', 'TRUE');
 
 -- CRIAÇÃO DAS UNIDADES DE MEDIDA
-INSERT INTO unidade_medida (id, descricao) VALUES ('KG', '');
-INSERT INTO unidade_medida (id, descricao) VALUES ('UN', '');
+INSERT INTO unit_of_measure (id, descricao) VALUES ('KG', '');
+INSERT INTO unit_of_measure (id, descricao) VALUES ('UN', '');
 
 -- PARAMETRIZAÇÃO DO MODELO DE FORECAST
-INSERT INTO perfil_execucao_demand_plan (id, descricao, tamanho_bucket, tipo_documento_venda, numero_periodos_horizonte_planejamento, unidade_medida_padraodp_id) VALUES ('DEFAULT DP', 'Default DP Profile', '2', '0', '12', 'UN');
-INSERT INTO parametros_demand_plan_nivel_cluster (dias_media_movel_dp, dp_modelo_estatistico, dp_modelo_split, material_aggregation_type, location_aggregation_type, executa_dp, numero_dias_split_top_down, cluster_produtos_demand_planning_id, cluster_locations_id, perfil_execucao_demand_plan_id, unidade_medida_padraodp_id) VALUES ('120', '0', '0', '1', '1', 'TRUE', '121', '4', '1', 'DEFAULT DP', 'UN');
+INSERT INTO demand_planning_execution_profile (id, descricao, tamanho_bucket, tipo_documento_venda, numero_periodos_horizonte_planejamento, unidade_medida_padraodp_id) VALUES ('DEFAULT DP', 'Default DP Profile', '2', '0', '12', 'UN');
+INSERT INTO demand_plan_cluster_parameters (dias_media_movel_dp, dp_modelo_estatistico, dp_modelo_split, material_aggregation_type, location_aggregation_type, executa_dp, numero_dias_split_top_down, cluster_produtos_demand_planning_id, cluster_locations_id, perfil_execucao_demand_plan_id, unidade_medida_padraodp_id) VALUES ('120', '0', '0', '1', '1', 'TRUE', '121', '4', '1', 'DEFAULT DP', 'UN');
 
 -- POLÍTICA DE ESTOQUE PARA FG100 EM FAC01
-INSERT INTO parametros_produto_location (produto_id, location_id, modelo_reposicao, calculo_safety_stock, estoque_seguranca) VALUES ('FG100', 'FAC01', 0, 0, 40);
+INSERT INTO material_location_parameters (produto_id, location_id, modelo_reposicao, calculo_safety_stock, estoque_seguranca) VALUES ('FG100', 'FAC01', 0, 0, 40);
 
 -- PERFIL DE EXECUÇÃO DO SUPPLY PLAN
-INSERT INTO perfil_execucao_supply_plan (id, descricao, modo_execucao) VALUES ('DEFAULT SNP', 'Default SNP Profile', '0');
+INSERT INTO supply_plan_execution_profile (id, descricao, modo_execucao) VALUES ('DEFAULT SNP', 'Default SNP Profile', '0');

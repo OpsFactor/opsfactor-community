@@ -1,8 +1,8 @@
 package com.opsfactor.community.capability.supplyplanning.service.spi;
 
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlan;
 import com.opsfactor.community.capability.demandplanning.demandplan.projection.DemandPlanningProjection;
 import com.opsfactor.community.capability.demandplanning.demandplan.projection.DemandPlanProjectionFactory;
@@ -30,10 +30,10 @@ public class CommunitySupplyPlanDemandCatchUpProjectionSpi
 
     @Override
     public DemandPlanningProjection getDemandPlanningProjectionParaDemandaDireta(
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             DemandPlan demandPlan,
             Set<Location> locations,
-            Set<Produto> materiais) {
+            Set<Material> materiais) {
 
         validaCatchUpDesabilitadoNoCommunity(perfilExecucaoSupplyPlan);
         DemandPlanningProjection demandPlanningProjection =
@@ -50,10 +50,10 @@ public class CommunitySupplyPlanDemandCatchUpProjectionSpi
 
     @Override
     public DemandPlanningProjection getDemandPlanningProjectionCompletaParaEstoqueInicial(
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             DemandPlan demandPlan,
             Location location,
-            Set<Produto> materiais) {
+            Set<Material> materiais) {
 
         validaCatchUpDesabilitadoNoCommunity(perfilExecucaoSupplyPlan);
         return demandPlanProjectionFactory.getDemandPlanningProjectionCompleto(
@@ -69,7 +69,7 @@ public class CommunitySupplyPlanDemandCatchUpProjectionSpi
      * Community apenas porque compartilha a mesma linha JPA.
      */
     protected void validaCatchUpDesabilitadoNoCommunity(
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan) {
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan) {
 
         if (perfilExecucaoSupplyPlan != null
                 && perfilExecucaoSupplyPlan.getEnableDemandCatchUpFromPastSellout()) {

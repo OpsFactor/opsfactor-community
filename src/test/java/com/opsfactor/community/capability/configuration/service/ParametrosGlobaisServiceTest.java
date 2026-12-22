@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.configuration.service;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
 import com.opsfactor.community.capability.configuration.repository.ParametrosGlobaisRepository;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -75,7 +75,7 @@ class ParametrosGlobaisServiceTest {
 
         IllegalStateException illegalStateException = Assertions.assertThrows(
                 IllegalStateException.class,
-                () -> parametrosGlobaisService.saveParametrosGlobais(new ParametrosGlobais()));
+                () -> parametrosGlobaisService.saveParametrosGlobais(new GlobalParameters()));
 
         Assertions.assertEquals(
                 "Global parameters repository returned null after save.",

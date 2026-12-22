@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.demandplanning.demandplan.domain;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.planningbook.keyfigure.domain.KeyFigureStandard;
 import com.opsfactor.community.capability.planningbook.keyfigure.domain.KeyFigureStandardEnum;
 import com.opsfactor.community.platform.utility.Constantes;
@@ -192,7 +192,7 @@ class DemandPlanItemCommunityContractTest {
                 new DemandPlanItem.DemandPlanItemKey(
                         new DemandPlan(),
                         new Location("PLANT"),
-                        new Produto("MAT"),
+                        new Material("MAT"),
                         LocalDateTime.of(2026, 1, 1, 0, 0)));
 
     }

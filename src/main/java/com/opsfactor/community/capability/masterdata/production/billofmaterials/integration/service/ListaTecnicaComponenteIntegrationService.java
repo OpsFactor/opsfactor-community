@@ -3,7 +3,7 @@ package com.opsfactor.community.capability.masterdata.production.billofmaterials
 import com.opsfactor.community.capability.masterdata.production.billofmaterials.integration.dto.ListaTecnicaComponenteIntegrationDataDto;
 import com.opsfactor.community.capability.masterdata.production.billofmaterials.integration.mapper.ListaTecnicaComponenteIntegrationMapper;
 import com.opsfactor.community.capability.masterdata.production.billofmaterials.integration.mapper.ListaTecnicaComponenteIntegrationSupportData;
-import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.ListaTecnicaComponente;
+import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.BillOfMaterialsComponent;
 import com.opsfactor.community.capability.masterdata.production.billofmaterials.repository.ListaTecnicaComponenteRepository;
 import com.opsfactor.community.capability.masterdata.production.billofmaterials.repository.ListaTecnicaRepository;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.repository.UnidadeMedidaRepository;
@@ -33,7 +33,7 @@ import static com.opsfactor.community.platform.integration.service.IntegrationSu
  * paralelos, custos e politicas avancadas de producao nao entram neste fluxo.</p>
  */
 @Component
-public class ListaTecnicaComponenteIntegrationService implements IntegrationServiceInterface<ListaTecnicaComponenteIntegrationDataDto, ListaTecnicaComponenteIntegrationDataDto.ListaTecnicaComponentePrimaryKeyIntegrationDTO, ListaTecnicaComponente,ListaTecnicaComponenteIntegrationSupportData,ListaTecnicaComponenteIntegrationMapper,EmptyIntegrationDataFilter> {
+public class ListaTecnicaComponenteIntegrationService implements IntegrationServiceInterface<ListaTecnicaComponenteIntegrationDataDto, ListaTecnicaComponenteIntegrationDataDto.ListaTecnicaComponentePrimaryKeyIntegrationDTO, BillOfMaterialsComponent,ListaTecnicaComponenteIntegrationSupportData,ListaTecnicaComponenteIntegrationMapper,EmptyIntegrationDataFilter> {
 
     /**
      * Service de materiais usado para resolver componentes da BOM.
@@ -80,7 +80,7 @@ public class ListaTecnicaComponenteIntegrationService implements IntegrationServ
      * corrente trabalhar com valores atualizados.
      */
     @Override
-    public List<ListaTecnicaComponente> saveEntityList(Collection<ListaTecnicaComponente> entityList) {
+    public List<BillOfMaterialsComponent> saveEntityList(Collection<BillOfMaterialsComponent> entityList) {
 
         if (!entityList.isEmpty()) {
             validaSavedEntityCollection(
@@ -97,7 +97,7 @@ public class ListaTecnicaComponenteIntegrationService implements IntegrationServ
      * Remove componentes de BOM em lote quando marcados para exclusao.
      */
     @Override
-    public void removeEntityList(Collection<ListaTecnicaComponente> entityList) {
+    public void removeEntityList(Collection<BillOfMaterialsComponent> entityList) {
 
         if (!entityList.isEmpty()) {
             listaTecnicaComponenteRepository.deleteAll(entityList);
@@ -161,7 +161,7 @@ public class ListaTecnicaComponenteIntegrationService implements IntegrationServ
      * por lista tecnica.
      */
     @Override
-    public Collection<ListaTecnicaComponente> getPersistedEntityCollectionFromPrimaryKeyDtoCollection(Collection<ListaTecnicaComponenteIntegrationDataDto.ListaTecnicaComponentePrimaryKeyIntegrationDTO> dtoBatchList) {
+    public Collection<BillOfMaterialsComponent> getPersistedEntityCollectionFromPrimaryKeyDtoCollection(Collection<ListaTecnicaComponenteIntegrationDataDto.ListaTecnicaComponentePrimaryKeyIntegrationDTO> dtoBatchList) {
 
         validaListaTecnicaComponentePrimaryKeyCollection(dtoBatchList);
 
@@ -232,7 +232,7 @@ public class ListaTecnicaComponenteIntegrationService implements IntegrationServ
      * Exporta todos os componentes de BOM persistidos.
      */
     @Override
-    public Collection<ListaTecnicaComponente> getAllPersistedEntities() {
+    public Collection<BillOfMaterialsComponent> getAllPersistedEntities() {
 
         return listaTecnicaComponenteRepository.findAll();
 

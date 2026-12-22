@@ -13,7 +13,7 @@ class DisponibilidadeRecursoProdutivoCommunityContractTest {
     @Test
     void availableHoursShouldTreatNullAsOperationalAbsence() {
 
-        DisponibilidadeRecursoProdutivo disponibilidadeRecursoProdutivo =
+        ProductionResourceAvailability disponibilidadeRecursoProdutivo =
                 criaDisponibilidadeRecursoProdutivo();
 
         Assertions.assertEquals(
@@ -25,7 +25,7 @@ class DisponibilidadeRecursoProdutivoCommunityContractTest {
     @Test
     void availableHoursShouldRejectNegativeValue() {
 
-        DisponibilidadeRecursoProdutivo disponibilidadeRecursoProdutivo =
+        ProductionResourceAvailability disponibilidadeRecursoProdutivo =
                 criaDisponibilidadeRecursoProdutivo();
         disponibilidadeRecursoProdutivo.setHorasDisponiveis(-1.0f);
 
@@ -42,7 +42,7 @@ class DisponibilidadeRecursoProdutivoCommunityContractTest {
     @Test
     void quantityCapacityShouldRejectNonFiniteValue() {
 
-        DisponibilidadeRecursoProdutivo disponibilidadeRecursoProdutivo =
+        ProductionResourceAvailability disponibilidadeRecursoProdutivo =
                 criaDisponibilidadeRecursoProdutivo();
         disponibilidadeRecursoProdutivo.setCapacidadeEmQuantidade(Float.NaN);
 
@@ -56,14 +56,14 @@ class DisponibilidadeRecursoProdutivoCommunityContractTest {
 
     }
 
-    private static DisponibilidadeRecursoProdutivo criaDisponibilidadeRecursoProdutivo() {
+    private static ProductionResourceAvailability criaDisponibilidadeRecursoProdutivo() {
 
-        RecursoProdutivo recursoProdutivo =
-                new RecursoProdutivo();
+        ProductionResource recursoProdutivo =
+                new ProductionResource();
         recursoProdutivo.setId("RES");
 
-        return new DisponibilidadeRecursoProdutivo(
-                new DisponibilidadeRecursoProdutivo.DisponibilidadeRecursoProdutivoCompositeKey(
+        return new ProductionResourceAvailability(
+                new ProductionResourceAvailability.DisponibilidadeRecursoProdutivoCompositeKey(
                         recursoProdutivo,
                         LocalDate.of(2026, 1, 1)));
 

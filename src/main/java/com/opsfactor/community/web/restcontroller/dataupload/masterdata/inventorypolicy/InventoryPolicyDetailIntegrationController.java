@@ -2,7 +2,7 @@ package com.opsfactor.community.web.restcontroller.dataupload.masterdata.invento
 
 import com.opsfactor.community.platform.integration.dto.IntegrationOptionsDto;
 import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.integration.dto.PoliticaEstoquesMaterialLocationIntegrationDataDto;
-import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.PoliticaEstoquesMaterialLocation;
+import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.MaterialLocationInventoryPolicy;
 import com.opsfactor.community.platform.integration.service.EmptyIntegrationDataFilter;
 import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.integration.service.PoliticaEstoquesMaterialLocationIntegrationService;
 import com.opsfactor.community.web.restcontroller.dataupload.IntegrationControllerAbstract;
@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
         @Tag(name = "Inventory Policy")
 })
 @RestController
-public class InventoryPolicyDetailIntegrationController extends IntegrationControllerAbstract<PoliticaEstoquesMaterialLocation, PoliticaEstoquesMaterialLocationIntegrationDataDto, PoliticaEstoquesMaterialLocationIntegrationDataDto.PoliticaEstoquesMaterialLocationPrimaryKeyIntegrationDTO, EmptyIntegrationDataFilter, PoliticaEstoquesMaterialLocationIntegrationService, IntegrationOptionsDto> {
+public class InventoryPolicyDetailIntegrationController extends IntegrationControllerAbstract<MaterialLocationInventoryPolicy, PoliticaEstoquesMaterialLocationIntegrationDataDto, PoliticaEstoquesMaterialLocationIntegrationDataDto.PoliticaEstoquesMaterialLocationPrimaryKeyIntegrationDTO, EmptyIntegrationDataFilter, PoliticaEstoquesMaterialLocationIntegrationService, IntegrationOptionsDto> {
 
     /**
      * Service concreto usado pelos endpoints de detalhe de politica de estoque.

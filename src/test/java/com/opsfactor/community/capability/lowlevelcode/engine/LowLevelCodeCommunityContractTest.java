@@ -1,10 +1,10 @@
 package com.opsfactor.community.capability.lowlevelcode.engine;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.LinhaTransporte;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.VersaoMalha;
-import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.ListaTecnica;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.TransportationLane;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.SupplyNetworkVersion;
+import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.BillOfMaterials;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.DFU;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.LocationProjection;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.MaterialProjection;
@@ -52,13 +52,13 @@ class LowLevelCodeCommunityContractTest {
     void circularDetailShouldReturnEveryTransportationEdgeForThreeNodeCycle() {
 
         SupplyNetworkProjection supplyNetworkProjection = Mockito.mock(SupplyNetworkProjection.class);
-        VersaoMalha supplyNetworkVersion = Mockito.mock(VersaoMalha.class);
+        SupplyNetworkVersion supplyNetworkVersion = Mockito.mock(SupplyNetworkVersion.class);
         MaterialProjection materialProjection = Mockito.mock(MaterialProjection.class);
         LocationProjection locationProjection = Mockito.mock(LocationProjection.class);
         Location locationA = Mockito.mock(Location.class);
         Location locationB = Mockito.mock(Location.class);
         Location locationC = Mockito.mock(Location.class);
-        Produto material = Mockito.mock(Produto.class);
+        Material material = Mockito.mock(Material.class);
         Mockito.when(locationA.getId()).thenReturn("A");
         Mockito.when(locationB.getId()).thenReturn("B");
         Mockito.when(locationC.getId()).thenReturn("C");
@@ -66,9 +66,9 @@ class LowLevelCodeCommunityContractTest {
         Mockito.when(locationProjection.getLocationsAtivasOuNuloSeLocationProjectionCompleto()).thenReturn(null);
         Mockito.when(materialProjection.getMateriaisAtivosOuNuloSeMaterialProjectionCompleto()).thenReturn(null);
 
-        LinhaTransporte lineAB = getTransportationLine(locationA, locationB);
-        LinhaTransporte lineBC = getTransportationLine(locationB, locationC);
-        LinhaTransporte lineCA = getTransportationLine(locationC, locationA);
+        TransportationLane lineAB = getTransportationLine(locationA, locationB);
+        TransportationLane lineBC = getTransportationLine(locationB, locationC);
+        TransportationLane lineCA = getTransportationLine(locationC, locationA);
         Mockito.when(supplyNetworkProjection.getLinhaTransportePrioritariaSetOutbound(
                 Mockito.eq(supplyNetworkVersion), Mockito.eq(locationA), Mockito.eq(material), Mockito.any(), Mockito.isNull()))
                 .thenReturn(Set.of(lineAB));
@@ -112,19 +112,19 @@ class LowLevelCodeCommunityContractTest {
     void circularDetailShouldReturnEveryBillOfMaterialsEdgeForThreeNodeCycle() {
 
         SupplyNetworkProjection supplyNetworkProjection = Mockito.mock(SupplyNetworkProjection.class);
-        VersaoMalha supplyNetworkVersion = Mockito.mock(VersaoMalha.class);
+        SupplyNetworkVersion supplyNetworkVersion = Mockito.mock(SupplyNetworkVersion.class);
         MaterialProjection materialProjection = Mockito.mock(MaterialProjection.class);
         LocationProjection locationProjection = Mockito.mock(LocationProjection.class);
         Location location = Mockito.mock(Location.class);
-        Produto materialA = getMaterial("A");
-        Produto materialB = getMaterial("B");
-        Produto materialC = getMaterial("C");
+        Material materialA = getMaterial("A");
+        Material materialB = getMaterial("B");
+        Material materialC = getMaterial("C");
         Mockito.when(location.getId()).thenReturn("PLANT");
         Mockito.when(locationProjection.getLocationsAtivasOuNuloSeLocationProjectionCompleto()).thenReturn(null);
         Mockito.when(materialProjection.getMateriaisAtivosOuNuloSeMaterialProjectionCompleto()).thenReturn(null);
-        ListaTecnica billOfMaterialsAB = getBillOfMaterials("BOM-A-B", materialB);
-        ListaTecnica billOfMaterialsBC = getBillOfMaterials("BOM-B-C", materialC);
-        ListaTecnica billOfMaterialsCA = getBillOfMaterials("BOM-C-A", materialA);
+        BillOfMaterials billOfMaterialsAB = getBillOfMaterials("BOM-A-B", materialB);
+        BillOfMaterials billOfMaterialsBC = getBillOfMaterials("BOM-B-C", materialC);
+        BillOfMaterials billOfMaterialsCA = getBillOfMaterials("BOM-C-A", materialA);
         Mockito.when(supplyNetworkProjection.getLinhaTransportePrioritariaSetOutbound(
                 Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(), Mockito.isNull())).thenReturn(Set.of());
         Mockito.when(supplyNetworkProjection.getListaTecnicaViavelPrioritariaSetOndeMaterialEInput(
@@ -164,26 +164,26 @@ class LowLevelCodeCommunityContractTest {
 
     }
 
-    private LinhaTransporte getTransportationLine(Location origin, Location destination) {
+    private TransportationLane getTransportationLine(Location origin, Location destination) {
 
-        LinhaTransporte transportationLine = Mockito.mock(LinhaTransporte.class);
+        TransportationLane transportationLine = Mockito.mock(TransportationLane.class);
         Mockito.when(transportationLine.getLocationOrigem()).thenReturn(origin);
         Mockito.when(transportationLine.getLocationDestino()).thenReturn(destination);
         return transportationLine;
 
     }
 
-    private Produto getMaterial(String id) {
+    private Material getMaterial(String id) {
 
-        Produto material = Mockito.mock(Produto.class);
+        Material material = Mockito.mock(Material.class);
         Mockito.when(material.getId()).thenReturn(id);
         return material;
 
     }
 
-    private ListaTecnica getBillOfMaterials(String id, Produto outputMaterial) {
+    private BillOfMaterials getBillOfMaterials(String id, Material outputMaterial) {
 
-        ListaTecnica billOfMaterials = Mockito.mock(ListaTecnica.class);
+        BillOfMaterials billOfMaterials = Mockito.mock(BillOfMaterials.class);
         Mockito.when(billOfMaterials.getId()).thenReturn(id);
         Mockito.when(billOfMaterials.getMaterialOutput()).thenReturn(outputMaterial);
         return billOfMaterials;

@@ -3,7 +3,7 @@ package com.opsfactor.community.capability.transactionaldata.sales.sellout.repos
 import com.opsfactor.community.capability.transactionaldata.sales.sellout.domain.Sellout;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
 import com.opsfactor.community.capability.masterdata.network.location.domain.LocationAbstract;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.transactionaldata.common.aggregation.projection.AggregatedByLocationMaterialUOM;
 import com.opsfactor.community.capability.transactionaldata.common.aggregation.projection.AggregatedByLocationMaterialUOMDate;
 import com.opsfactor.community.capability.transactionaldata.common.aggregation.projection.AggregatedByMaterialUOM;
@@ -61,7 +61,7 @@ public interface SelloutRepository extends JpaRepository<Sellout,String> {
             + "AND so.produto IN :produtos")
     public List<Sellout> customFindByDataVendaBetweenMaterialInAndLocationIn(
             @Param("dataInicio") LocalDateTime dataInicio, @Param("dataFim") LocalDateTime dataFim,
-            @Param("locations") Collection<Location> locations, @Param("produtos") Collection<Produto> produtos);
+            @Param("locations") Collection<Location> locations, @Param("produtos") Collection<Material> produtos);
 
     @Query("SELECT so FROM Sellout so "
             + "LEFT JOIN FETCH so.unidadeMedida um "
@@ -91,7 +91,7 @@ public interface SelloutRepository extends JpaRepository<Sellout,String> {
             @Param("dataInicio") LocalDateTime dataInicio,
             @Param("dataFim") LocalDateTime dataFim,
             @Param("locations") Collection<Location> locations,
-            @Param("produtos") Collection<Produto> produtos);
+            @Param("produtos") Collection<Material> produtos);
 
     @Query("SELECT pl.produto AS material, "
             + "um AS uom, "
@@ -130,7 +130,7 @@ public interface SelloutRepository extends JpaRepository<Sellout,String> {
             @Param("dataInicio") LocalDateTime dataInicio,
             @Param("dataFim") LocalDateTime dataFim,
             @Param("locations") Collection<Location> locations,
-            @Param("produtos") Collection<Produto> produtos);
+            @Param("produtos") Collection<Material> produtos);
 
     @Query("SELECT pl.produto AS material, pl.locationOrigem AS location, "
             + "um AS uom, "
@@ -220,7 +220,7 @@ public interface SelloutRepository extends JpaRepository<Sellout,String> {
             @Param("dataInicio") LocalDateTime dataInicio,
             @Param("dataFim") LocalDateTime dataFim,
             @Param("locations") Collection<Location> locations,
-            @Param("produtos") Collection<Produto> produtos);
+            @Param("produtos") Collection<Material> produtos);
 
     @Query("SELECT pl.produto AS material, "
             + "um AS uom, "
@@ -253,7 +253,7 @@ public interface SelloutRepository extends JpaRepository<Sellout,String> {
             @Param("dataInicio") LocalDateTime dataInicio,
             @Param("dataFim") LocalDateTime dataFim,
             @Param("locations") Collection<Location> locations,
-            @Param("produtos") Collection<Produto> produtos);
+            @Param("produtos") Collection<Material> produtos);
 
     @Query("SELECT "
             + "pl.produto AS material, "
@@ -287,7 +287,7 @@ public interface SelloutRepository extends JpaRepository<Sellout,String> {
             @Param("dataInicio") LocalDateTime dataInicio,
             @Param("dataFim") LocalDateTime dataFim,
             @Param("locations") Collection<Location> locations,
-            @Param("produtos") Collection<Produto> produtos);
+            @Param("produtos") Collection<Material> produtos);
 
     @Query("SELECT "
             + "pl.produto AS material, "
@@ -334,7 +334,7 @@ public interface SelloutRepository extends JpaRepository<Sellout,String> {
             @Param("dataInicio") LocalDateTime dataInicio,
             @Param("dataFim") LocalDateTime dataFim,
             @Param("locations") Collection<Location> locations,
-            @Param("produtos") Collection<Produto> produtos);
+            @Param("produtos") Collection<Material> produtos);
 
     @Query("SELECT pl.produto AS material, "
             + "pl.locationOrigem AS location, "
@@ -383,7 +383,7 @@ public interface SelloutRepository extends JpaRepository<Sellout,String> {
             @Param("dataInicio") LocalDateTime dataInicio,
             @Param("dataFim") LocalDateTime dataFim,
             @Param("locations") Collection<Location> locations,
-            @Param("produtos") Collection<Produto> produtos);
+            @Param("produtos") Collection<Material> produtos);
 
     @Query("SELECT "
             + "pl.produto AS material, "
@@ -433,7 +433,7 @@ public interface SelloutRepository extends JpaRepository<Sellout,String> {
             @Param("dataInicio") LocalDateTime dataInicio,
             @Param("dataFim") LocalDateTime dataFim,
             @Param("locations") Collection<Location> locations,
-            @Param("produtos") Collection<Produto> produtos);
+            @Param("produtos") Collection<Material> produtos);
 
     @Query("SELECT "
             + "pl.produto AS material, "

@@ -25,17 +25,17 @@ class RestricaoPredefinidaGrupoCommunityContractTest {
     @Test
     void sharedHeaderShouldPersistOnlyItsIdentityAndDescription() throws Exception {
 
-        Field idField = RestricaoPredefinidaGrupo.class.getDeclaredField("id");
-        Field descriptionField = RestricaoPredefinidaGrupo.class.getDeclaredField("description");
+        Field idField = PresetConstraintGroup.class.getDeclaredField("id");
+        Field descriptionField = PresetConstraintGroup.class.getDeclaredField("description");
 
-        Assertions.assertNotNull(RestricaoPredefinidaGrupo.class.getAnnotation(Entity.class));
+        Assertions.assertNotNull(PresetConstraintGroup.class.getAnnotation(Entity.class));
         Assertions.assertEquals(String.class, idField.getType());
         Assertions.assertNotNull(idField.getAnnotation(Id.class));
         Assertions.assertNull(idField.getAnnotation(Transient.class));
         Assertions.assertEquals(String.class, descriptionField.getType());
         Assertions.assertNull(descriptionField.getAnnotation(Transient.class));
 
-        RestricaoPredefinidaGrupo presetConstraintGroup = new RestricaoPredefinidaGrupo();
+        PresetConstraintGroup presetConstraintGroup = new PresetConstraintGroup();
         presetConstraintGroup.setId("PRESET-GROUP");
         presetConstraintGroup.setDescription("Shared preset constraint group");
 
@@ -49,7 +49,7 @@ class RestricaoPredefinidaGrupoCommunityContractTest {
     @Test
     void sharedHeaderShouldNotExposeEnterpriseChildrenOrReverseSupplyPlans() {
 
-        Assertions.assertFalse(Arrays.stream(RestricaoPredefinidaGrupo.class.getDeclaredFields())
+        Assertions.assertFalse(Arrays.stream(PresetConstraintGroup.class.getDeclaredFields())
                 .anyMatch(field -> field.getAnnotation(OneToMany.class) != null
                         || field.getAnnotation(ManyToMany.class) != null
                         || Collection.class.isAssignableFrom(field.getType())

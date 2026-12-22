@@ -1,12 +1,12 @@
 package com.opsfactor.community.capability.supplyplanning.productionplan.facade;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.production.productionresource.domain.RecursoProdutivo;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
-import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanLinha;
+import com.opsfactor.community.capability.masterdata.production.productionresource.domain.ProductionResource;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
+import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanItem;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjectionFactory;
@@ -48,7 +48,7 @@ import java.util.Set;
  * <p>The facade reads a single {@link SupplyPlanningProjection} assembled by
  * the existing factory and persists manual changes through
  * {@link SupplyPlanningModificacoesService}. It never creates a parallel
- * production snapshot or writes {@code ProductionPlanLinha} directly.</p>
+ * production snapshot or writes {@code ProductionPlanItem} directly.</p>
  */
 @Service
 public class ProductionPlanningBookFacade {
@@ -121,7 +121,7 @@ public class ProductionPlanningBookFacade {
 
         Location location = getRequiredLocation(productionPlanningBookUpdateDTO.locationId());
         SupplyPlan supplyPlan = getRequiredSupplyPlan(productionPlanningBookUpdateDTO.supplyPlanId());
-        Produto material = produtoRepository.findById(productionPlanningBookUpdateDTO.materialId())
+        Material material = produtoRepository.findById(productionPlanningBookUpdateDTO.materialId())
                 .orElseThrow(() -> new NoResultException(
                         "Product " + productionPlanningBookUpdateDTO.materialId() + " not found"));
         ProductionPlanningBookUpdateContext productionPlanningBookUpdateContext =
@@ -141,7 +141,7 @@ public class ProductionPlanningBookFacade {
 
         CadastroEParametrosProjection clusterAndParametersProjection =
                 productionPlanningBookUpdateContext.clusterAndParametersProjection();
-        UnidadeMedida standardUnitOfMeasure = clusterAndParametersProjection
+        UnitOfMeasure standardUnitOfMeasure = clusterAndParametersProjection
                 .getSNPUnidadeMedidaPadrao(material, location);
 
         supplyPlanningModificacoesService.modificaProductionPlanParaRecursoProdutivo(
@@ -165,7 +165,7 @@ public class ProductionPlanningBookFacade {
             Location location,
             SupplyPlan supplyPlan) {
 
-        PerfilExecucaoSupplyPlan executionProfile = supplyPlan.getPerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile executionProfile = supplyPlan.getPerfilExecucaoSupplyPlan();
         if (executionProfile == null) {
             throw new IllegalStateException(
                     "Supply Plan " + supplyPlan.getId() + " has no execution profile for Community Production Planning Book.");
@@ -173,7 +173,7 @@ public class ProductionPlanningBookFacade {
 
         CadastroEParametrosProjection clusterAndParametersProjection =
                 cadastroEParametrosProjectionFactory.getParametrosProjectionCompletoDeCache();
-        ParametrosGlobais globalParameters = clusterAndParametersProjection.getParametrosGlobais();
+        GlobalParameters globalParameters = clusterAndParametersProjection.getParametrosGlobais();
         if (globalParameters == null) {
             throw new IllegalStateException(
                     "Global parameters are required for Community Production Planning Book.");
@@ -187,7 +187,7 @@ public class ProductionPlanningBookFacade {
         SupplyNetworkProjection supplyNetworkProjection =
                 supplyNetworkProjectionFactory.getSupplyNetworkProjectionCompletoDeCache();
 
-        Set<Produto> producedMaterials = getProducedMaterials(
+        Set<Material> producedMaterials = getProducedMaterials(
                 supplyPlan,
                 location,
                 supplyNetworkProjection);
@@ -232,10 +232,10 @@ public class ProductionPlanningBookFacade {
     private ProductionPlanningBookUpdateContext createProductionPlanningBookUpdateContext(
             Location location,
             SupplyPlan supplyPlan,
-            Produto material,
+            Material material,
             String productionResourceId) {
 
-        PerfilExecucaoSupplyPlan executionProfile = supplyPlan.getPerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile executionProfile = supplyPlan.getPerfilExecucaoSupplyPlan();
         if (executionProfile == null) {
             throw new IllegalStateException(
                     "Supply Plan " + supplyPlan.getId() + " has no execution profile for Community Production Planning Book update.");
@@ -243,7 +243,7 @@ public class ProductionPlanningBookFacade {
 
         CadastroEParametrosProjection clusterAndParametersProjection =
                 cadastroEParametrosProjectionFactory.getParametrosProjectionCompletoDeCache();
-        ParametrosGlobais globalParameters = clusterAndParametersProjection.getParametrosGlobais();
+        GlobalParameters globalParameters = clusterAndParametersProjection.getParametrosGlobais();
         if (globalParameters == null) {
             throw new IllegalStateException(
                     "Global parameters are required for Community Production Planning Book update.");
@@ -256,7 +256,7 @@ public class ProductionPlanningBookFacade {
                         executionProfile);
         SupplyNetworkProjection supplyNetworkProjection =
                 supplyNetworkProjectionFactory.getSupplyNetworkProjectionCompletoDeCache();
-        RecursoProdutivo productionResource = getRequiredProductionResource(
+        ProductionResource productionResource = getRequiredProductionResource(
                 supplyNetworkProjection,
                 location,
                 productionResourceId);
@@ -310,15 +310,15 @@ public class ProductionPlanningBookFacade {
      * with currently producible materials from the already loaded network
      * projection. No material is loaded cell by cell.
      */
-    private Set<Produto> getProducedMaterials(
+    private Set<Material> getProducedMaterials(
             SupplyPlan supplyPlan,
             Location location,
             SupplyNetworkProjection supplyNetworkProjection) {
 
-        Set<Produto> producedMaterials = productionPlanLinhaRepository
+        Set<Material> producedMaterials = productionPlanLinhaRepository
                 .findProductionPlanMaterialsForPlanningBook(supplyPlan, location)
                 .stream()
-                .map(ProductionPlanLinha::getMaterialOutput)
+                .map(ProductionPlanItem::getMaterialOutput)
                 .collect(LinkedHashSet::new, Set::add, Set::addAll);
         producedMaterials.addAll(supplyNetworkProjection.getMateriaisProduzidosLocation(location));
 
@@ -344,7 +344,7 @@ public class ProductionPlanningBookFacade {
                 .supplyNetworkProjection()
                 .getRecursoProdutivoAtivoSet(supplyPlanningProjection.getLocation())
                 .stream()
-                .sorted(Comparator.comparing(RecursoProdutivo::getId))
+                .sorted(Comparator.comparing(ProductionResource::getId))
                 .map(productionResource -> createProductionPlanningResourceDTO(
                         productionPlanningBookContext,
                         productionResource,
@@ -364,7 +364,7 @@ public class ProductionPlanningBookFacade {
      */
     private ProductionPlanningResourceDTO createProductionPlanningResourceDTO(
             SupplyPlanningBookContext productionPlanningBookContext,
-            RecursoProdutivo productionResource,
+            ProductionResource productionResource,
             List<Integer> periodPositions) {
 
         SupplyPlanningProjection supplyPlanningProjection =
@@ -381,7 +381,7 @@ public class ProductionPlanningBookFacade {
                 .supplyNetworkProjection()
                 .getMaterialSetProduzidoEmRecursoProdutivo(productionResource)
                 .stream()
-                .sorted(Comparator.comparing(Produto::getId))
+                .sorted(Comparator.comparing(Material::getId))
                 .map(material -> createProductionPlanningMaterialDTO(
                         supplyPlanningProjection,
                         productionResource,
@@ -403,11 +403,11 @@ public class ProductionPlanningBookFacade {
      */
     private ProductionPlanningMaterialDTO createProductionPlanningMaterialDTO(
             SupplyPlanningProjection supplyPlanningProjection,
-            RecursoProdutivo productionResource,
-            Produto material,
+            ProductionResource productionResource,
+            Material material,
             List<Integer> periodPositions) {
 
-        UnidadeMedida standardUnitOfMeasure = supplyPlanningProjection
+        UnitOfMeasure standardUnitOfMeasure = supplyPlanningProjection
                 .getCadastroEParametrosProjection()
                 .getSNPUnidadeMedidaPadrao(material, supplyPlanningProjection.getLocation());
         List<Double> plannedQuantityByPeriod = periodPositions.stream()
@@ -519,7 +519,7 @@ public class ProductionPlanningBookFacade {
      * Resolves an active resource from the network projection instead of from
      * a lazily traversed location collection.
      */
-    private RecursoProdutivo getRequiredProductionResource(
+    private ProductionResource getRequiredProductionResource(
             SupplyNetworkProjection supplyNetworkProjection,
             Location location,
             String productionResourceId) {
@@ -542,8 +542,8 @@ public class ProductionPlanningBookFacade {
      */
     private void validateMaterialProducedByResource(
             SupplyNetworkProjection supplyNetworkProjection,
-            Produto material,
-            RecursoProdutivo productionResource,
+            Material material,
+            ProductionResource productionResource,
             Location location) {
 
         if (!supplyNetworkProjection
@@ -602,7 +602,7 @@ public class ProductionPlanningBookFacade {
             SupplyPlanningProjection supplyPlanningProjection,
             PoliticaEstoquesProjection inventoryPolicyProjection,
             CadastroEParametrosProjection clusterAndParametersProjection,
-            RecursoProdutivo productionResource) {
+            ProductionResource productionResource) {
 
     }
 }

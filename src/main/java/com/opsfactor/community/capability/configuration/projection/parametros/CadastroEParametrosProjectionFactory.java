@@ -1,10 +1,10 @@
 package com.opsfactor.community.capability.configuration.projection.parametros;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosProdutoLocation;
+import com.opsfactor.community.capability.configuration.domain.MaterialLocationParameters;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaLocation;
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaProduto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.LocationCharacteristic;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.MaterialCharacteristic;
 import com.opsfactor.community.capability.masterdata.classification.characteristic.repository.CaracteristicaLocationRepository;
 import com.opsfactor.community.capability.masterdata.classification.characteristic.repository.CaracteristicaMaterialRepository;
 import com.opsfactor.community.capability.configuration.repository.ParametrosProdutoLocationRepository;
@@ -106,7 +106,7 @@ public class CadastroEParametrosProjectionFactory {
 
     /** Materializa cadastros sem introduzir qualquer identidade de classificação. */
     public CadastroEParametrosProjection getParametrosProjectionBase(
-            Collection<Location> locationCollection, Collection<Produto> materialCollection) {
+            Collection<Location> locationCollection, Collection<Material> materialCollection) {
 
         return getParametrosProjectionBase(locationCollection, materialCollection, false);
 
@@ -114,12 +114,12 @@ public class CadastroEParametrosProjectionFactory {
 
     /** Mantém a referência entre locations e carrega parâmetros somente para os materiais informados. */
     public CadastroEParametrosProjection getParametrosProjectionBase(
-            Collection<Location> locationCollection, Collection<Produto> materialCollection,
+            Collection<Location> locationCollection, Collection<Material> materialCollection,
             boolean filtraParametrosPorMaterial) {
 
         validaSnapshotComId(
                 materialCollection,
-                Produto::getId,
+                Material::getId,
                 "material");
         validaSnapshotComId(
                 locationCollection,
@@ -131,7 +131,7 @@ public class CadastroEParametrosProjectionFactory {
          * cardinalidade real recebida do repository/service e permite acusar
          * ids duplicados em vez de deixar a collection deduplicar silenciosamente.
          */
-        Set<Produto> materialSet = new LinkedHashSet<>(materialCollection);
+        Set<Material> materialSet = new LinkedHashSet<>(materialCollection);
         Set<Location> locationSet = new LinkedHashSet<>(locationCollection);
 
         CadastroEParametrosProjection cadastroEParametrosProjection = new CadastroEParametrosProjection();
@@ -154,12 +154,12 @@ public class CadastroEParametrosProjectionFactory {
         cadastroEParametrosProjection.caracteristicaProdutoMap = Collections.unmodifiableMap(
                 caracteristicaMaterialRepository.findAllWithValues().stream()
                         .collect(Collectors.toMap(
-                                CaracteristicaProduto::getId,
+                                MaterialCharacteristic::getId,
                                 Function.identity())));
         cadastroEParametrosProjection.caracteristicaLocationMap = Collections.unmodifiableMap(
                 caracteristicaLocationRepository.findAllWithValues().stream()
                         .collect(Collectors.toMap(
-                                CaracteristicaLocation::getId,
+                                LocationCharacteristic::getId,
                                 Function.identity())));
         cadastroEParametrosProjection.locationForProductLocationParametersMap =
                 getLocationForProductLocationParametersMap(
@@ -170,19 +170,19 @@ public class CadastroEParametrosProjectionFactory {
         cadastroEParametrosProjection.parametrosGlobais = parametrosGlobaisService.getParametrosGlobais();
 
         cadastroEParametrosProjection.mapaParametrosProdutoLocation = new HashMap<>();
-        List<ParametrosProdutoLocation> parametrosProdutoLocationList;
+        List<MaterialLocationParameters> parametrosProdutoLocationList;
         if (filtraParametrosPorMaterial) {
             parametrosProdutoLocationList = materialSet.isEmpty() ? List.of()
                     : parametrosProdutoLocationRepository.findForMaterialIds(
-                            materialSet.stream().map(Produto::getId).toList());
+                            materialSet.stream().map(Material::getId).toList());
         } else {
             parametrosProdutoLocationList = parametrosProdutoLocationRepository.customFindAllComFetchAtributosManyToOne();
         }
         validaParametrosProdutoLocation(parametrosProdutoLocationList);
         cadastroEParametrosProjection.mapaParametrosProdutoLocation = parametrosProdutoLocationList
                 .stream()
-                .collect(Collectors.groupingBy(ParametrosProdutoLocation::getLocation,
-                        Collectors.toMap(ParametrosProdutoLocation::getProduto, Function.identity())));
+                .collect(Collectors.groupingBy(MaterialLocationParameters::getLocation,
+                        Collectors.toMap(MaterialLocationParameters::getProduto, Function.identity())));
         FuncoesMap.convertToNestedUnmodifiableMap(cadastroEParametrosProjection.mapaParametrosProdutoLocation);
 
         return cadastroEParametrosProjection;
@@ -328,13 +328,13 @@ public class CadastroEParametrosProjectionFactory {
      * configuracao vence.</p>
      */
     private void validaParametrosProdutoLocation(
-            Collection<ParametrosProdutoLocation> parametrosProdutoLocationCollection) {
+            Collection<MaterialLocationParameters> parametrosProdutoLocationCollection) {
 
-        Set<ParametrosProdutoLocation.ParametrosProdutoLocationCompositeKey>
+        Set<MaterialLocationParameters.ParametrosProdutoLocationCompositeKey>
                 chavesParametrosProdutoLocation =
                 new HashSet<>();
         int indice = 0;
-        for (ParametrosProdutoLocation parametrosProdutoLocation : parametrosProdutoLocationCollection) {
+        for (MaterialLocationParameters parametrosProdutoLocation : parametrosProdutoLocationCollection) {
             if (parametrosProdutoLocation.getParametrosProdutoLocationCompositeKey() == null
                     || parametrosProdutoLocation.getProduto() == null
                     || parametrosProdutoLocation.getLocation() == null) {
@@ -358,7 +358,7 @@ public class CadastroEParametrosProjectionFactory {
                                 + " requires location id for Cluster and parameters projection.");
             }
 
-            ParametrosProdutoLocation.ParametrosProdutoLocationCompositeKey
+            MaterialLocationParameters.ParametrosProdutoLocationCompositeKey
                     chaveParametrosProdutoLocation =
                     parametrosProdutoLocation.getParametrosProdutoLocationCompositeKey();
             if (!chavesParametrosProdutoLocation.add(chaveParametrosProdutoLocation)) {

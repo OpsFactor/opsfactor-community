@@ -311,7 +311,7 @@ public class BIProjectionAnotacoes<T> extends BIEmMemoria<T> {
      * Normaliza valores de dimensão para uma representação barata e estável.
      * <p>
      * Entidades de domínio costumam ter {@code getId()}; usar esse identificador
-     * evita acionar comparadores caros como {@code VersaoProducao.compareTo} no
+     * evita acionar comparadores caros como {@code ProductionVersion.compareTo} no
      * caminho quente de lookup. Quando não há id disponível, caímos para uma
      * representação baseada em classe e hashCode, que continua determinística
      * para o mesmo valor lógico dentro da execução.

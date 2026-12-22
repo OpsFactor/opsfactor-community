@@ -1,8 +1,8 @@
 package com.opsfactor.community.capability.demandplanning.configuration.projection;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.demandplanning.configuration.domain.ParametrosDemandPlanNivelCluster;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.demandplanning.configuration.domain.DemandPlanClusterParameters;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.demandplanning.configuration.projection.forecast.ParametrosAgregacaoForecast;
 import com.opsfactor.community.capability.demandplanning.configuration.projection.forecast.ForecastInternalRegressorParameters;
 import com.opsfactor.community.platform.utility.Constantes;
@@ -25,7 +25,7 @@ public class ParametrosGeraisDemandPlanningProjection {
 
     }
 
-    public UnidadeMedida unidadeMedidaDP;
+    public UnitOfMeasure unidadeMedidaDP;
     public boolean arredondaParaUnidadeVenda;
 
     public ParametrosAgregacaoForecast parametrosAgregacaoForecast;
@@ -84,9 +84,9 @@ public class ParametrosGeraisDemandPlanningProjection {
             Boolean dpUsaHistoricoDemandaInativos,
             Boolean dpGeraForecastParaDescontinuados,
             Integer numeroDiasProdutoNovo,
-            UnidadeMedida unidadeMedidaDP,
+            UnitOfMeasure unidadeMedidaDP,
             Boolean arredondaParaUnidadeVenda,
-            ParametrosGlobais parametrosGlobais) {
+            GlobalParameters parametrosGlobais) {
 
         this.executaPlanoDemanda = (executaPlanoDemanda == null) ? true : executaPlanoDemanda;
         this.parametrosAgregacaoForecast = parametrosAgregacaoForecast;
@@ -107,8 +107,8 @@ public class ParametrosGeraisDemandPlanningProjection {
 
 
     public ParametrosGeraisDemandPlanningProjection(
-            ParametrosDemandPlanNivelCluster parametrosDemandPlanNivelCluster,
-            ParametrosGlobais parametrosGlobais,
+            DemandPlanClusterParameters parametrosDemandPlanNivelCluster,
+            GlobalParameters parametrosGlobais,
             boolean forcarNivelAgregacaoGeracaoForecastNoCluster) {
     
         this(
@@ -135,7 +135,7 @@ public class ParametrosGeraisDemandPlanningProjection {
 
     private int getDiasHistoricosForecastEstatistico(
             Integer diasHistoricosForecastEstatistico,
-            ParametrosGlobais parametrosGlobais) {
+            GlobalParameters parametrosGlobais) {
 
         int diasHistoricosForecastEstatisticoResolvido =
                 diasHistoricosForecastEstatistico == null
@@ -159,7 +159,7 @@ public class ParametrosGeraisDemandPlanningProjection {
      */
     private int normalizaNumeroDiasProdutoNovoCommunity(
             Integer numeroDiasProdutoNovo,
-            ParametrosGlobais parametrosGlobais) {
+            GlobalParameters parametrosGlobais) {
 
         return 0;
 

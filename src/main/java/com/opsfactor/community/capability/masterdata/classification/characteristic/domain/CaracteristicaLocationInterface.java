@@ -8,7 +8,7 @@ import java.util.stream.Collectors;
 /**
  * Contrato Community para características públicas de location.
  *
- * <p>{@link CaracteristicaLocation} representa o catálogo dinâmico e
+ * <p>{@link LocationCharacteristic} representa o catálogo dinâmico e
  * {@link CaracteristicaLocationId} preserva a dimensão técnica do ID.</p>
  */
 public interface CaracteristicaLocationInterface extends CaracteristicaInterface {

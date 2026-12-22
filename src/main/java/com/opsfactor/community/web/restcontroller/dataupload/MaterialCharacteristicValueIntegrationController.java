@@ -4,7 +4,7 @@ import com.opsfactor.community.platform.integration.dto.IntegrationOptionsDto;
 import com.opsfactor.community.platform.integration.service.EmptyIntegrationDataFilter;
 import com.opsfactor.community.capability.masterdata.classification.characteristic.integration.MaterialCharacteristicValueIntegrationDataDto;
 import com.opsfactor.community.capability.masterdata.classification.characteristic.integration.MaterialCharacteristicValueIntegrationService;
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.ValorCaracteristicaProduto;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.MaterialCharacteristicValue;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.tags.Tags;
 import org.springframework.web.bind.annotation.RestController;
@@ -21,7 +21,7 @@ import java.util.List;
 })
 @RestController
 public class MaterialCharacteristicValueIntegrationController extends IntegrationControllerAbstract<
-        ValorCaracteristicaProduto,
+        MaterialCharacteristicValue,
         MaterialCharacteristicValueIntegrationDataDto,
         MaterialCharacteristicValueIntegrationDataDto.MaterialCharacteristicValuePrimaryKeyIntegrationDTO,
         EmptyIntegrationDataFilter,

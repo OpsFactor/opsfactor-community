@@ -2,9 +2,9 @@ package com.opsfactor.community.capability.masterdata.production.productionresou
 
 import com.opsfactor.community.capability.masterdata.production.productionresource.integration.dto.DisponibilidadeRecursoProdutivoIntegrationDataDto;
 import com.opsfactor.community.platform.integration.mapper.IntegrationMapperInterface;
-import com.opsfactor.community.capability.masterdata.production.productionresource.domain.DisponibilidadeRecursoProdutivo;
-import com.opsfactor.community.capability.masterdata.production.productionresource.domain.DisponibilidadeRecursoProdutivo.DisponibilidadeRecursoProdutivoCompositeKey;
-import com.opsfactor.community.capability.masterdata.production.productionresource.domain.RecursoProdutivo;
+import com.opsfactor.community.capability.masterdata.production.productionresource.domain.ProductionResourceAvailability;
+import com.opsfactor.community.capability.masterdata.production.productionresource.domain.ProductionResourceAvailability.DisponibilidadeRecursoProdutivoCompositeKey;
+import com.opsfactor.community.capability.masterdata.production.productionresource.domain.ProductionResource;
 import com.opsfactor.community.platform.exception.MissingDependencyDataUploadException;
 import com.opsfactor.community.platform.exception.RequiresEnterpriseVersionException;
 import com.opsfactor.community.platform.utility.fileprocessing.ProcessedFileRow;
@@ -23,7 +23,7 @@ import java.util.Map;
  * capacidade produtiva depende do perfil Supply Enterprise.</p>
  */
 @Component
-public class DisponibilidadeRecursoProdutivoIntegrationMapper implements IntegrationMapperInterface<DisponibilidadeRecursoProdutivoIntegrationDataDto, DisponibilidadeRecursoProdutivoIntegrationDataDto.DisponibilidadeRecursoProdutivoPrimaryKeyIntegrationDTO, DisponibilidadeRecursoProdutivo, DisponibilidadeRecursoProdutivoIntegrationSupportData> {
+public class DisponibilidadeRecursoProdutivoIntegrationMapper implements IntegrationMapperInterface<DisponibilidadeRecursoProdutivoIntegrationDataDto, DisponibilidadeRecursoProdutivoIntegrationDataDto.DisponibilidadeRecursoProdutivoPrimaryKeyIntegrationDTO, ProductionResourceAvailability, DisponibilidadeRecursoProdutivoIntegrationSupportData> {
 
     /**
      * Headers publicados para upload/download Community.
@@ -56,7 +56,7 @@ public class DisponibilidadeRecursoProdutivoIntegrationMapper implements Integra
 
     @Override
     public DisponibilidadeRecursoProdutivoIntegrationDataDto getDtoWithoutPrimaryKeyFromEntity(
-            DisponibilidadeRecursoProdutivo entity) {
+            ProductionResourceAvailability entity) {
 
         return DisponibilidadeRecursoProdutivoIntegrationDataDto.builder()
                 .availableHours(entity.getHorasDisponiveisCadastrado())
@@ -68,7 +68,7 @@ public class DisponibilidadeRecursoProdutivoIntegrationMapper implements Integra
 
     @Override
     public DisponibilidadeRecursoProdutivoIntegrationDataDto.DisponibilidadeRecursoProdutivoPrimaryKeyIntegrationDTO getPrimaryKeyDtoFromEntity(
-            DisponibilidadeRecursoProdutivo disponibilidadeRecursoProdutivo) {
+            ProductionResourceAvailability disponibilidadeRecursoProdutivo) {
 
         return new DisponibilidadeRecursoProdutivoIntegrationDataDto.DisponibilidadeRecursoProdutivoPrimaryKeyIntegrationDTO(
                 disponibilidadeRecursoProdutivo.getRecursoProdutivo().getId(),
@@ -77,16 +77,16 @@ public class DisponibilidadeRecursoProdutivoIntegrationMapper implements Integra
     }
 
     @Override
-    public DisponibilidadeRecursoProdutivo createNewEntityWithPrimaryKeyFromPrimaryKeyDTO(
+    public ProductionResourceAvailability createNewEntityWithPrimaryKeyFromPrimaryKeyDTO(
             DisponibilidadeRecursoProdutivoIntegrationDataDto.DisponibilidadeRecursoProdutivoPrimaryKeyIntegrationDTO dto,
             DisponibilidadeRecursoProdutivoIntegrationSupportData supportData) {
 
-        RecursoProdutivo recursoProdutivo = supportData.mapaRecursoProdutivoPorId.get(dto.productionResourceId);
+        ProductionResource recursoProdutivo = supportData.mapaRecursoProdutivoPorId.get(dto.productionResourceId);
         if (recursoProdutivo == null) {
             throw new MissingDependencyDataUploadException("Production resource " + dto.productionResourceId + " not found", dto);
         }
 
-        return new DisponibilidadeRecursoProdutivo(
+        return new ProductionResourceAvailability(
                 new DisponibilidadeRecursoProdutivoCompositeKey(
                         recursoProdutivo,
                         dto.referenceDate));
@@ -95,7 +95,7 @@ public class DisponibilidadeRecursoProdutivoIntegrationMapper implements Integra
 
     @Override
     public void updateEntityNonPrimaryFieldsFromDTO(
-            DisponibilidadeRecursoProdutivo entity,
+            ProductionResourceAvailability entity,
             DisponibilidadeRecursoProdutivoIntegrationDataDto dto,
             DisponibilidadeRecursoProdutivoIntegrationSupportData supportData,
             @Nullable Map<String, MetodoAtualizacaoCampo> camposASobrecrever) {
@@ -114,7 +114,7 @@ public class DisponibilidadeRecursoProdutivoIntegrationMapper implements Integra
 
     @Override
     public ProcessedFileRow convertEntityToProcessedFileRow(
-            DisponibilidadeRecursoProdutivo entity,
+            ProductionResourceAvailability entity,
             DisponibilidadeRecursoProdutivoIntegrationSupportData supportData) {
 
         ProcessedFileRow linhaArquivo = new ProcessedFileRow();

@@ -113,7 +113,7 @@ class ProductionPlanLinhaRepositoryQueryContractTest {
 
         String query = method.getAnnotation(Query.class).value();
         Assertions.assertTrue(
-                query.contains("SELECT DISTINCT ppl FROM ProductionPlanLinha ppl"),
+                query.contains("SELECT DISTINCT ppl FROM ProductionPlanItem ppl"),
                 method.getName() + " deve usar SELECT DISTINCT no fetch join de BOM/componentes.");
 
     }

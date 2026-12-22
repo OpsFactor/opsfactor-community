@@ -9,7 +9,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.opsfactor.community.platform.integration.dto.IntegrationDataDtoAbstract;
 import com.opsfactor.community.platform.integration.dto.IntegrationPrimaryKeyDTOAbstract;
 import com.opsfactor.community.capability.masterdata.network.location.domain.LocationAbstract;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.LinhaTransporteProduto;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.TransportationLaneMaterial;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
@@ -31,7 +31,7 @@ import java.util.List;
 @ToString 
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class LinhaTransporteProdutoIntegrationDataDto extends IntegrationDataDtoAbstract<LinhaTransporteProdutoIntegrationDataDto, LinhaTransporteProdutoIntegrationDataDto.LinhaTransporteProdutoPrimaryKeyIntegrationDTO, LinhaTransporteProduto> {
+public class LinhaTransporteProdutoIntegrationDataDto extends IntegrationDataDtoAbstract<LinhaTransporteProdutoIntegrationDataDto, LinhaTransporteProdutoIntegrationDataDto.LinhaTransporteProdutoPrimaryKeyIntegrationDTO, TransportationLaneMaterial> {
  
     @IntegrationFileColumn(4)
     public Integer priority;
@@ -55,7 +55,7 @@ public class LinhaTransporteProdutoIntegrationDataDto extends IntegrationDataDto
     public Boolean active;
 
     @EqualsAndHashCode
-    public static class LinhaTransporteProdutoPrimaryKeyIntegrationDTO extends IntegrationPrimaryKeyDTOAbstract<LinhaTransporteProdutoPrimaryKeyIntegrationDTO, LinhaTransporteProduto> {
+    public static class LinhaTransporteProdutoPrimaryKeyIntegrationDTO extends IntegrationPrimaryKeyDTOAbstract<LinhaTransporteProdutoPrimaryKeyIntegrationDTO, TransportationLaneMaterial> {
 
         @IntegrationFileColumn(0)
         public String supplyNetworkVersionId;
@@ -79,7 +79,7 @@ public class LinhaTransporteProdutoIntegrationDataDto extends IntegrationDataDto
         }
 
         @Override
-        public boolean hasSameKeyAsEntity(LinhaTransporteProduto entity) {
+        public boolean hasSameKeyAsEntity(TransportationLaneMaterial entity) {
             return (entity.getVersaoMalha().getId().equals(this.supplyNetworkVersionId)
                     && entity.getLocationOrigem().getId().equals(this.originLocationId)
                     && entity.getLocationDestino().getId().equals(this.destinationLocationId)

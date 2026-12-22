@@ -1,12 +1,12 @@
 package com.opsfactor.community.capability.demandplanning.demandplan.projection;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlan;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlanItem;
-import com.opsfactor.community.capability.demandplanning.demandplan.domain.HistoricoDemandPlanItem;
+import com.opsfactor.community.capability.demandplanning.demandplan.domain.HistoricalDemandPlanItem;
 import com.opsfactor.community.platform.exception.UnitOfMeasureConversionException;
 import com.opsfactor.community.capability.configuration.projection.cluster.ClusterizacaoProjection;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
@@ -64,7 +64,7 @@ class DemandPlanningProjectionCommunityContractTest {
     void directLineSetterShouldPreserveUnitConversionCause() {
 
         Fixture fixture = getFixture();
-        UnidadeMedida unidadeMedidaEntrada = new UnidadeMedida("KG");
+        UnitOfMeasure unidadeMedidaEntrada = new UnitOfMeasure("KG");
 
         UnitOfMeasureConversionException unitOfMeasureConversionException = Assertions.assertThrows(
                 UnitOfMeasureConversionException.class,
@@ -83,7 +83,7 @@ class DemandPlanningProjectionCommunityContractTest {
     void periodSetterShouldPreserveUnitConversionCause() {
 
         Fixture fixture = getFixture();
-        UnidadeMedida unidadeMedidaEntrada = new UnidadeMedida("KG");
+        UnitOfMeasure unidadeMedidaEntrada = new UnitOfMeasure("KG");
 
         UnitOfMeasureConversionException unitOfMeasureConversionException = Assertions.assertThrows(
                 UnitOfMeasureConversionException.class,
@@ -147,8 +147,8 @@ class DemandPlanningProjectionCommunityContractTest {
     void indexingShouldRejectDuplicatedHistoricalDemandPlanItemKeyBeforeOverwrite() {
 
         Fixture fixture = getFixture();
-        HistoricoDemandPlanItem historicoDemandPlanItemDuplicada = new HistoricoDemandPlanItem(
-                new HistoricoDemandPlanItem.HistoricoDemandPlanItemKey(
+        HistoricalDemandPlanItem historicoDemandPlanItemDuplicada = new HistoricalDemandPlanItem(
+                new HistoricalDemandPlanItem.HistoricoDemandPlanItemKey(
                         fixture.demandPlanItem.getDemandPlan(),
                         fixture.location,
                         fixture.material,
@@ -596,9 +596,9 @@ class DemandPlanningProjectionCommunityContractTest {
                 0,
                 1,
                 0);
-        UnidadeMedida unidadeMedida = new UnidadeMedida("UN");
+        UnitOfMeasure unidadeMedida = new UnitOfMeasure("UN");
         Location location = new Location("LOCATION");
-        Produto material = new Produto("MATERIAL");
+        Material material = new Material("MATERIAL");
 
         DemandPlan demandPlan = new DemandPlan();
         demandPlan.setTamanhoBucket(Constantes.TamanhoBucket.DIARIO);
@@ -624,8 +624,8 @@ class DemandPlanningProjectionCommunityContractTest {
         demandPlanItem.setUnidadeMedida(unidadeMedida);
         demandPlanningProjection.addDemandPlanItem(demandPlanItem);
 
-        HistoricoDemandPlanItem historicoDemandPlanItem = new HistoricoDemandPlanItem(
-                new HistoricoDemandPlanItem.HistoricoDemandPlanItemKey(
+        HistoricalDemandPlanItem historicoDemandPlanItem = new HistoricalDemandPlanItem(
+                new HistoricalDemandPlanItem.HistoricoDemandPlanItemKey(
                         demandPlan,
                         location,
                         material,
@@ -669,7 +669,7 @@ class DemandPlanningProjectionCommunityContractTest {
 
         private TestCadastroEParametrosProjection() {
 
-            this.parametrosGlobais = new ParametrosGlobais();
+            this.parametrosGlobais = new GlobalParameters();
 
         }
 
@@ -679,8 +679,8 @@ class DemandPlanningProjectionCommunityContractTest {
             DemandPlanningProjection demandPlanningProjection,
             DemandPlanItem demandPlanItem,
             Location location,
-            Produto material,
-            UnidadeMedida unidadeMedida) {
+            Material material,
+            UnitOfMeasure unidadeMedida) {
     }
 
 }

@@ -1,13 +1,13 @@
 package com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.projection;
 
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoPoliticaEstoques;
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoPoliticaEstoques.PerfilExecucaoPoliticaEstoquesCompositeKey;
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
-import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.PoliticaEstoques;
-import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.PoliticaEstoquesMaterialLocation;
-import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.PoliticaEstoquesMaterialLocation.PoliticaEstoquesMaterialLocationCompositeKey;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfileInventoryPolicy;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfileInventoryPolicy.PerfilExecucaoPoliticaEstoquesCompositeKey;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
+import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.InventoryPolicy;
+import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.MaterialLocationInventoryPolicy;
+import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.MaterialLocationInventoryPolicy.PoliticaEstoquesMaterialLocationCompositeKey;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.supplyplanning.configuration.repository.PerfilExecucaoPoliticaEstoquesRepository;
 import com.opsfactor.community.platform.calendar.CalendarioSimples;
@@ -48,15 +48,15 @@ class PoliticaEstoquesProjectionFactoryCommunityContractTest {
     }
 
     private static ProjectionFactoryFixture criaProjectionFactoryFixture(
-            List<PerfilExecucaoPoliticaEstoques> perfilExecucaoPoliticaEstoquesList) throws Exception {
+            List<SupplyPlanExecutionProfileInventoryPolicy> perfilExecucaoPoliticaEstoquesList) throws Exception {
 
         return criaProjectionFactoryFixture(criaPerfilExecucaoSupplyPlan(), perfilExecucaoPoliticaEstoquesList);
 
     }
 
     private static ProjectionFactoryFixture criaProjectionFactoryFixture(
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
-            List<PerfilExecucaoPoliticaEstoques> perfilExecucaoPoliticaEstoquesList) throws Exception {
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
+            List<SupplyPlanExecutionProfileInventoryPolicy> perfilExecucaoPoliticaEstoquesList) throws Exception {
 
         PoliticaEstoquesProjectionFactory politicaEstoquesProjectionFactory =
                 new PoliticaEstoquesProjectionFactory();
@@ -76,44 +76,44 @@ class PoliticaEstoquesProjectionFactoryCommunityContractTest {
 
     }
 
-    private static PerfilExecucaoSupplyPlan criaPerfilExecucaoSupplyPlan() {
+    private static SupplyPlanExecutionProfile criaPerfilExecucaoSupplyPlan() {
 
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
         perfilExecucaoSupplyPlan.setId("PROFILE");
 
         return perfilExecucaoSupplyPlan;
 
     }
 
-    private static PoliticaEstoques criaPoliticaEstoques(String id) {
+    private static InventoryPolicy criaPoliticaEstoques(String id) {
 
-        PoliticaEstoques politicaEstoques = new PoliticaEstoques();
+        InventoryPolicy politicaEstoques = new InventoryPolicy();
         politicaEstoques.setId(id);
 
         return politicaEstoques;
 
     }
 
-    private static PerfilExecucaoPoliticaEstoques criaPerfilExecucaoPoliticaEstoques(
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
-            PoliticaEstoques politicaEstoques) {
+    private static SupplyPlanExecutionProfileInventoryPolicy criaPerfilExecucaoPoliticaEstoques(
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
+            InventoryPolicy politicaEstoques) {
 
-        return new PerfilExecucaoPoliticaEstoques(
+        return new SupplyPlanExecutionProfileInventoryPolicy(
                 new PerfilExecucaoPoliticaEstoquesCompositeKey(
                         perfilExecucaoSupplyPlan,
                         politicaEstoques));
 
     }
 
-    private static PoliticaEstoquesMaterialLocation criaPoliticaEstoquesMaterialLocation(
-            PoliticaEstoques politicaEstoques) {
+    private static MaterialLocationInventoryPolicy criaPoliticaEstoquesMaterialLocation(
+            InventoryPolicy politicaEstoques) {
 
-        Produto material = new Produto();
+        Material material = new Material();
         material.setId("MAT");
         Location location = new Location();
         location.setId("LOC");
 
-        return new PoliticaEstoquesMaterialLocation(
+        return new MaterialLocationInventoryPolicy(
                 new PoliticaEstoquesMaterialLocationCompositeKey(
                         politicaEstoques,
                         material,
@@ -143,7 +143,7 @@ class PoliticaEstoquesProjectionFactoryCommunityContractTest {
 
     private record ProjectionFactoryFixture(
             PoliticaEstoquesProjectionFactory politicaEstoquesProjectionFactory,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan) {
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan) {
     }
 
 }

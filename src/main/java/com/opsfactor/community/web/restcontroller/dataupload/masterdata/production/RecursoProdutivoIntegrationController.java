@@ -2,7 +2,7 @@ package com.opsfactor.community.web.restcontroller.dataupload.masterdata.product
 
 import com.opsfactor.community.platform.integration.dto.IntegrationOptionsDto;
 import com.opsfactor.community.capability.masterdata.production.productionresource.integration.dto.RecursoProdutivoIntegrationDataDto;
-import com.opsfactor.community.capability.masterdata.production.productionresource.domain.RecursoProdutivo;
+import com.opsfactor.community.capability.masterdata.production.productionresource.domain.ProductionResource;
 import com.opsfactor.community.platform.integration.service.EmptyIntegrationDataFilter;
 import com.opsfactor.community.capability.masterdata.production.productionresource.integration.service.RecursoProdutivoIntegrationService;
 import com.opsfactor.community.web.restcontroller.dataupload.IntegrationControllerAbstract;
@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
         @Tag(name = "Production")
 })
 @RestController
-public class RecursoProdutivoIntegrationController extends IntegrationControllerAbstract<RecursoProdutivo, RecursoProdutivoIntegrationDataDto, RecursoProdutivoIntegrationDataDto.RecursoProdutivoPrimaryKeyIntegrationDTO, EmptyIntegrationDataFilter, RecursoProdutivoIntegrationService, IntegrationOptionsDto> {
+public class RecursoProdutivoIntegrationController extends IntegrationControllerAbstract<ProductionResource, RecursoProdutivoIntegrationDataDto, RecursoProdutivoIntegrationDataDto.RecursoProdutivoPrimaryKeyIntegrationDTO, EmptyIntegrationDataFilter, RecursoProdutivoIntegrationService, IntegrationOptionsDto> {
 
     @Override
     protected String getSubPath() {

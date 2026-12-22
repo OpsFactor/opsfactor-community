@@ -1,9 +1,9 @@
 package com.opsfactor.community.capability.configuration.integration.service;
 
 import com.opsfactor.community.capability.configuration.integration.dto.ParametrosMaterialLocationIntegrationDataDto;
-import com.opsfactor.community.capability.configuration.domain.ParametrosProdutoLocation;
+import com.opsfactor.community.capability.configuration.domain.MaterialLocationParameters;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.masterdata.network.location.service.LocationService;
 import com.opsfactor.community.platform.exception.DataUploadException;
 import org.junit.jupiter.api.Assertions;
@@ -214,13 +214,13 @@ class ParametrosMaterialLocationIntegrationServiceCommunityContractTest {
 
     }
 
-    private static ParametrosProdutoLocation criaParametrosProdutoLocation(
+    private static MaterialLocationParameters criaParametrosProdutoLocation(
             String locationId,
             String materialId) {
 
-        return new ParametrosProdutoLocation(
-                new ParametrosProdutoLocation.ParametrosProdutoLocationCompositeKey(
-                        new Produto(materialId),
+        return new MaterialLocationParameters(
+                new MaterialLocationParameters.ParametrosProdutoLocationCompositeKey(
+                        new Material(materialId),
                         new Location(locationId)));
 
     }

@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.supplyplanning.productionplan.repository;
 
-import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanLinha;
+import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanItem;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -47,7 +47,7 @@ class ProductionPlanLinhaDAOMultiOutputTest {
                 .setType(EmbeddedDatabaseType.H2).build();
         jdbcTemplate = new JdbcTemplate(database);
         jdbcTemplate.execute("""
-                CREATE TABLE production_plan_linha (
+                CREATE TABLE production_plan_item (
                     data_referencia TIMESTAMP NOT NULL,
                     quantidade_ordem_firme_producao_irrestrita DOUBLE,
                     quantidade_ordem_firme_producao_restrita DOUBLE,
@@ -110,7 +110,7 @@ class ProductionPlanLinhaDAOMultiOutputTest {
                 .replaceAll("\\s", "").toUpperCase().split(",")));
         Set<String> primaryKeyColumns = jdbcTemplate.execute((Connection connection) -> {
             Set<String> columns = new HashSet<>();
-            try (var keys = connection.getMetaData().getPrimaryKeys(null, null, "PRODUCTION_PLAN_LINHA")) {
+            try (var keys = connection.getMetaData().getPrimaryKeys(null, null, "PRODUCTION_PLAN_ITEM")) {
                 while (keys.next()) {
                     columns.add(keys.getString("COLUMN_NAME"));
                 }
@@ -131,7 +131,7 @@ class ProductionPlanLinhaDAOMultiOutputTest {
         productionPlanLinhaDAO.saveInBatch(List.of(line("OUTPUT_A", 12.0), line("OUTPUT_B", 5.0)));
         productionPlanLinhaDAO.saveInBatch(List.of(line("OUTPUT_A", 18.0)));
 
-        assertEquals(2, jdbcTemplate.queryForObject("SELECT COUNT(*) FROM production_plan_linha", Integer.class));
+        assertEquals(2, jdbcTemplate.queryForObject("SELECT COUNT(*) FROM production_plan_item", Integer.class));
         assertEquals(18.0, plannedQuantity("OUTPUT_A"));
         assertEquals(5.0, plannedQuantity("OUTPUT_B"));
 
@@ -144,7 +144,7 @@ class ProductionPlanLinhaDAOMultiOutputTest {
         productionPlanLinhaDAO.deleteInBatch(List.of(line("OUTPUT_A", 0.0)));
 
         assertEquals(List.of("OUTPUT_B"), jdbcTemplate.queryForList(
-                "SELECT material_output_id FROM production_plan_linha", String.class));
+                "SELECT material_output_id FROM production_plan_item", String.class));
         assertEquals(5.0, plannedQuantity("OUTPUT_B"));
 
     }
@@ -163,15 +163,15 @@ class ProductionPlanLinhaDAOMultiOutputTest {
 
         return jdbcTemplate.queryForObject("""
                 SELECT quantidade_ordem_planejada_producao_irrestrita
-                FROM production_plan_linha WHERE material_output_id = ?
+                FROM production_plan_item WHERE material_output_id = ?
                 """, Double.class, materialOutputId);
 
     }
 
     /** Referências de domínio sem JPA; toda gravação e exclusão usa JDBC real. */
-    private ProductionPlanLinha line(String materialOutputId, double quantity) {
+    private ProductionPlanItem line(String materialOutputId, double quantity) {
 
-        ProductionPlanLinha line = mock(ProductionPlanLinha.class, RETURNS_DEEP_STUBS);
+        ProductionPlanItem line = mock(ProductionPlanItem.class, RETURNS_DEEP_STUBS);
         when(line.getDataReferencia()).thenReturn(LocalDateTime.of(2027, 1, 31, 23, 59, 59));
         when(line.getSupplyPlan().getId()).thenReturn(1L);
         when(line.getLocation().getId()).thenReturn("PLANT");

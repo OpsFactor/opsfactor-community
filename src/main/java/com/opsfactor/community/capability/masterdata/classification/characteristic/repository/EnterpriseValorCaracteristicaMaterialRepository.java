@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.masterdata.classification.characteristic.repository;
 
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.ValorCaracteristicaProduto;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.MaterialCharacteristicValue;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.repository.query.Param;
@@ -15,8 +15,8 @@ import java.util.Set;
  */
 @Repository
 public interface EnterpriseValorCaracteristicaMaterialRepository extends JpaRepository<
-        ValorCaracteristicaProduto,
-        ValorCaracteristicaProduto.ValorCaracteristicaProdutoCompositeKey> {
+        MaterialCharacteristicValue,
+        MaterialCharacteristicValue.ValorCaracteristicaProdutoCompositeKey> {
 
     /**
      * Carrega o snapshot completo de valores por material com material e
@@ -25,11 +25,11 @@ public interface EnterpriseValorCaracteristicaMaterialRepository extends JpaRepo
      */
     @Query("""
             SELECT valorCaracteristicaProduto
-            FROM ValorCaracteristicaProduto valorCaracteristicaProduto
+            FROM MaterialCharacteristicValue valorCaracteristicaProduto
             LEFT JOIN FETCH valorCaracteristicaProduto.valorCaracteristicaProdutoCompositeKey.produto
             LEFT JOIN FETCH valorCaracteristicaProduto.valorCaracteristicaProdutoCompositeKey.caracteristicaProduto
             """)
-    List<ValorCaracteristicaProduto> customFindAllComCaracteristicaEMaterial();
+    List<MaterialCharacteristicValue> customFindAllComCaracteristicaEMaterial();
 
     /**
      * Carrega todos os atributos de um conjunto de materiais com os dois
@@ -37,12 +37,12 @@ public interface EnterpriseValorCaracteristicaMaterialRepository extends JpaRepo
      */
     @Query("""
             SELECT valorCaracteristicaProduto
-            FROM ValorCaracteristicaProduto valorCaracteristicaProduto
+            FROM MaterialCharacteristicValue valorCaracteristicaProduto
             LEFT JOIN FETCH valorCaracteristicaProduto.valorCaracteristicaProdutoCompositeKey.produto
             LEFT JOIN FETCH valorCaracteristicaProduto.valorCaracteristicaProdutoCompositeKey.caracteristicaProduto
             WHERE valorCaracteristicaProduto.valorCaracteristicaProdutoCompositeKey.produto.id IN :materialIds
             """)
-    List<ValorCaracteristicaProduto> findAllWithCharacteristicAndMaterialByMaterialIds(
+    List<MaterialCharacteristicValue> findAllWithCharacteristicAndMaterialByMaterialIds(
             @Param("materialIds") Set<String> materialIds);
 
     /**
@@ -52,13 +52,13 @@ public interface EnterpriseValorCaracteristicaMaterialRepository extends JpaRepo
      */
     @Query("""
             SELECT valorCaracteristicaProduto
-            FROM ValorCaracteristicaProduto valorCaracteristicaProduto
+            FROM MaterialCharacteristicValue valorCaracteristicaProduto
             LEFT JOIN FETCH valorCaracteristicaProduto.valorCaracteristicaProdutoCompositeKey.produto
             LEFT JOIN FETCH valorCaracteristicaProduto.valorCaracteristicaProdutoCompositeKey.caracteristicaProduto
             WHERE valorCaracteristicaProduto.valorCaracteristicaProdutoCompositeKey.produto.id IN :materialIds
               AND valorCaracteristicaProduto.valorCaracteristicaProdutoCompositeKey.caracteristicaProduto.id IN :characteristicIds
             """)
-    List<ValorCaracteristicaProduto> findAllWithCharacteristicAndMaterialByMaterialIdsAndCharacteristicIds(
+    List<MaterialCharacteristicValue> findAllWithCharacteristicAndMaterialByMaterialIdsAndCharacteristicIds(
             @Param("materialIds") Set<String> materialIds,
             @Param("characteristicIds") Set<String> characteristicIds);
 
@@ -67,13 +67,13 @@ public interface EnterpriseValorCaracteristicaMaterialRepository extends JpaRepo
      */
     @Override
     @CacheEvict(value = {"cadastroEParametrosProjection", "clusterizacaoProjection", "supplyNetworkProjection"}, allEntries = true)
-    <S extends ValorCaracteristicaProduto> List<S> saveAll(Iterable<S> entities);
+    <S extends MaterialCharacteristicValue> List<S> saveAll(Iterable<S> entities);
 
     /**
      * Remove valores de caracteristica de material e invalida projections compartilhadas.
      */
     @Override
     @CacheEvict(value = {"cadastroEParametrosProjection", "clusterizacaoProjection", "supplyNetworkProjection"}, allEntries = true)
-    void deleteAll(Iterable<? extends ValorCaracteristicaProduto> entities);
+    void deleteAll(Iterable<? extends MaterialCharacteristicValue> entities);
 
 }

@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.demandplanning.configuration.projection;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.demandplanning.configuration.projection.forecast.ParametrosAgregacaoForecast;
 import com.opsfactor.community.platform.utility.Constantes;
 import org.junit.jupiter.api.Assertions;
@@ -16,7 +16,7 @@ class ParametrosGeraisDemandPlanningProjectionTest {
     @Test
     void constructorShouldUseGlobalDefaultWhenHistoricalForecastWindowIsNull() {
 
-        ParametrosGlobais parametrosGlobais = new ParametrosGlobais();
+        GlobalParameters parametrosGlobais = new GlobalParameters();
         parametrosGlobais.setDiasHistoricosForecastEstatistico(540);
 
         ParametrosGeraisDemandPlanningProjection parametrosGeraisDemandPlanningProjection =
@@ -29,7 +29,7 @@ class ParametrosGeraisDemandPlanningProjectionTest {
                         true,
                         true,
                         0,
-                        new UnidadeMedida("UN"),
+                        new UnitOfMeasure("UN"),
                         false,
                         parametrosGlobais);
 
@@ -54,9 +54,9 @@ class ParametrosGeraisDemandPlanningProjectionTest {
                                 true,
                                 true,
                                 0,
-                                new UnidadeMedida("UN"),
+                                new UnitOfMeasure("UN"),
                                 false,
-                                new ParametrosGlobais()));
+                                new GlobalParameters()));
 
         Assertions.assertEquals(
                 "Dias historicos de forecast estatistico devem ser positivos.",
@@ -77,9 +77,9 @@ class ParametrosGeraisDemandPlanningProjectionTest {
                         true,
                         true,
                         45,
-                        new UnidadeMedida("UN"),
+                        new UnitOfMeasure("UN"),
                         false,
-                        new ParametrosGlobais());
+                        new GlobalParameters());
 
         /*
          * New Materials e uma capacidade Enterprise. Mesmo que banco legado ou

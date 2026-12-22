@@ -4,7 +4,7 @@ import com.opsfactor.community.capability.configuration.integration.dto.Parametr
 import com.opsfactor.community.capability.masterdata.network.location.integration.dto.LocationIntegrationFiltroDto;
 import com.opsfactor.community.capability.configuration.integration.mapper.ParametrosMaterialLocationIntegrationMapper;
 import com.opsfactor.community.capability.configuration.integration.mapper.ParametrosMaterialLocationIntegrationSupportData;
-import com.opsfactor.community.capability.configuration.domain.ParametrosProdutoLocation;
+import com.opsfactor.community.capability.configuration.domain.MaterialLocationParameters;
 import com.opsfactor.community.capability.configuration.repository.ParametrosProdutoLocationRepository;
 import com.opsfactor.community.capability.masterdata.product.material.repository.ProdutoRepository;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.repository.UnidadeMedidaRepository;
@@ -39,7 +39,7 @@ import static com.opsfactor.community.platform.integration.service.IntegrationSu
  * ou estruturas de agregacao Enterprise.</p>
  */
 @Component
-public class ParametrosMaterialLocationIntegrationService implements IntegrationServiceInterface<ParametrosMaterialLocationIntegrationDataDto, ParametrosMaterialLocationIntegrationDataDto.ParametrosMaterialLocationPrimaryKeyIntegrationDTO, ParametrosProdutoLocation, ParametrosMaterialLocationIntegrationSupportData, ParametrosMaterialLocationIntegrationMapper, LocationIntegrationFiltroDto> {
+public class ParametrosMaterialLocationIntegrationService implements IntegrationServiceInterface<ParametrosMaterialLocationIntegrationDataDto, ParametrosMaterialLocationIntegrationDataDto.ParametrosMaterialLocationPrimaryKeyIntegrationDTO, MaterialLocationParameters, ParametrosMaterialLocationIntegrationSupportData, ParametrosMaterialLocationIntegrationMapper, LocationIntegrationFiltroDto> {
 
     /**
      * Service de locations usado para carregar apenas locations reais, sem a
@@ -91,7 +91,7 @@ public class ParametrosMaterialLocationIntegrationService implements Integration
      * repository. Lista vazia representa batch sem efeito.
      */
     @Override
-    public List<ParametrosProdutoLocation> saveEntityList(Collection<ParametrosProdutoLocation> entityList) {
+    public List<MaterialLocationParameters> saveEntityList(Collection<MaterialLocationParameters> entityList) {
 
         if (!entityList.isEmpty()) {
             validaSavedEntityCollection(
@@ -108,7 +108,7 @@ public class ParametrosMaterialLocationIntegrationService implements Integration
      * integracao.
      */
     @Override
-    public void removeEntityList(Collection<ParametrosProdutoLocation> entityList) {
+    public void removeEntityList(Collection<MaterialLocationParameters> entityList) {
 
         if (!entityList.isEmpty()) {
             parametrosProdutoLocationRepository.deleteAll(entityList);
@@ -176,7 +176,7 @@ public class ParametrosMaterialLocationIntegrationService implements Integration
      * tabela inteira sem necessidade.</p>
      */
     @Override
-    public Collection<ParametrosProdutoLocation> getPersistedEntityCollectionFromPrimaryKeyDtoCollection(
+    public Collection<MaterialLocationParameters> getPersistedEntityCollectionFromPrimaryKeyDtoCollection(
             Collection<ParametrosMaterialLocationIntegrationDataDto.ParametrosMaterialLocationPrimaryKeyIntegrationDTO> dtoBatchList) {
 
         Collection<ParametrosMaterialLocationIntegrationDataDto.ParametrosMaterialLocationPrimaryKeyIntegrationDTO> parametrosMaterialLocationPrimaryKeyCollection =
@@ -193,7 +193,7 @@ public class ParametrosMaterialLocationIntegrationService implements Integration
                 .map(x -> x.locationId)
                 .collect(Collectors.toSet());
 
-        Collection<ParametrosProdutoLocation> parametrosProdutoLocationCollection =
+        Collection<MaterialLocationParameters> parametrosProdutoLocationCollection =
                 parametrosProdutoLocationRepository.customFindAllComFetchAtributosManyToOne();
 
         return parametrosProdutoLocationCollection.stream()
@@ -209,7 +209,7 @@ public class ParametrosMaterialLocationIntegrationService implements Integration
      * usados por DTOs e mappers.
      */
     @Override
-    public Collection<ParametrosProdutoLocation> getAllPersistedEntities() {
+    public Collection<MaterialLocationParameters> getAllPersistedEntities() {
 
         return parametrosProdutoLocationRepository.customFindAllComFetchAtributosManyToOne();
 
@@ -242,7 +242,7 @@ public class ParametrosMaterialLocationIntegrationService implements Integration
          * persisted data em NPE ou em sucesso falso de desativacao.
          */
         if (filtroLocationsADesativar != null && filtroLocationsADesativar.id != null && !filtroLocationsADesativar.id.isEmpty()) {
-            List<ParametrosProdutoLocation> parametrosProdutoLocationList =
+            List<MaterialLocationParameters> parametrosProdutoLocationList =
                     parametrosProdutoLocationRepository.customFindAllComFetchAtributosManyToOne().stream()
                             .filter(parametrosProdutoLocation ->
                                     filtroLocationsADesativar.id.contains(parametrosProdutoLocation.getLocation().getId()))
@@ -256,7 +256,7 @@ public class ParametrosMaterialLocationIntegrationService implements Integration
                     "Material Location Parameters deactivation saved collection",
                     parametrosProdutoLocationList.size());
         } else if (filtroLocationsADesativar != null && filtroLocationsADesativar.locationType != null && !filtroLocationsADesativar.locationType.isEmpty()) {
-            List<ParametrosProdutoLocation> parametrosProdutoLocationList =
+            List<MaterialLocationParameters> parametrosProdutoLocationList =
                     parametrosProdutoLocationRepository.customFindAllComFetchAtributosManyToOne().stream()
                             .filter(parametrosProdutoLocation ->
                                     filtroLocationsADesativar.locationType.contains(parametrosProdutoLocation.getLocation().getTipoLocation()))
@@ -270,7 +270,7 @@ public class ParametrosMaterialLocationIntegrationService implements Integration
                     "Material Location Parameters deactivation saved collection",
                     parametrosProdutoLocationList.size());
         } else {
-            Collection<ParametrosProdutoLocation> parametrosProdutoLocationList =
+            Collection<MaterialLocationParameters> parametrosProdutoLocationList =
                     parametrosProdutoLocationRepository.findAll();
             parametrosProdutoLocationList.forEach(parametrosProdutoLocation -> parametrosProdutoLocation.setAtivo(false));
             validaSavedEntityCollection(

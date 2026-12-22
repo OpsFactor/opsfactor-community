@@ -1,11 +1,11 @@
 package com.opsfactor.community.capability.transactionaldata.sales.sellout.facade.mapper;
 
 import com.opsfactor.community.capability.transactionaldata.sales.sellout.facade.dto.SelloutReportDTO;
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
 import com.opsfactor.community.capability.transactionaldata.sales.sellout.domain.Sellout;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.projection.UnidadeMedidaProjection;
 
@@ -23,14 +23,14 @@ public class SelloutReportMapper {
             CadastroEParametrosProjection cadastroEParametrosProjection,
             UnidadeMedidaProjection unidadeMedidaProjection) {    
         
-        ParametrosGlobais parametrosGlobais = cadastroEParametrosProjection.getParametrosGlobais();
+        GlobalParameters parametrosGlobais = cadastroEParametrosProjection.getParametrosGlobais();
         
-        Produto material = entity.getProduto();
+        Material material = entity.getProduto();
         Location locationOrigem = entity.getLocationOrigem();
 
-        UnidadeMedida unidadeMedidaSellout = entity.getUnidadeMedida(parametrosGlobais);
-        UnidadeMedida unidadeMedidaPadraoDP = parametrosGlobais.getUnidadeMedidaPadraoDP();
-        UnidadeMedida unidadeMedidaPadraoSNP = cadastroEParametrosProjection.getSNPUnidadeMedidaPadrao(material, locationOrigem);
+        UnitOfMeasure unidadeMedidaSellout = entity.getUnidadeMedida(parametrosGlobais);
+        UnitOfMeasure unidadeMedidaPadraoDP = parametrosGlobais.getUnidadeMedidaPadraoDP();
+        UnitOfMeasure unidadeMedidaPadraoSNP = cadastroEParametrosProjection.getSNPUnidadeMedidaPadrao(material, locationOrigem);
         
         double quantidadeUnidadeSellout = entity.getQuantidade();
 

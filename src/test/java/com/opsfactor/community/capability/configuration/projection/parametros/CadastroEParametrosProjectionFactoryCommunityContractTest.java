@@ -5,10 +5,10 @@ import com.opsfactor.community.capability.configuration.projection.cluster.Clust
 
 import com.opsfactor.community.capability.cluster.domain.location.ClusterLocations;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.cluster.domain.produto.ClusterMateriais;
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.configuration.domain.ParametrosProdutoLocation;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.cluster.domain.produto.MaterialClusterDefinition;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.configuration.domain.MaterialLocationParameters;
 import com.opsfactor.community.capability.cluster.repository.location.ClusterLocationsRepository;
 import com.opsfactor.community.capability.cluster.repository.material.ClusterMateriaisRepository;
 import com.opsfactor.community.capability.configuration.repository.ParametrosProdutoLocationRepository;
@@ -18,7 +18,7 @@ import com.opsfactor.community.capability.configuration.repository.cluster.produ
 import com.opsfactor.community.capability.configuration.repository.cluster.produto.RegraAlocacaoClusterProdutosCaracteristicaRepository;
 import com.opsfactor.community.capability.masterdata.classification.characteristic.repository.CaracteristicaLocationRepository;
 import com.opsfactor.community.capability.masterdata.classification.characteristic.repository.CaracteristicaMaterialRepository;
-import com.opsfactor.community.capability.configuration.domain.cluster.PerfilClusterizacao;
+import com.opsfactor.community.capability.configuration.domain.cluster.ClusteringProfile;
 import com.opsfactor.community.capability.configuration.service.ParametrosGlobaisService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -60,7 +60,7 @@ class CadastroEParametrosProjectionFactoryCommunityContractTest {
         assertIllegalArgumentMessage(
                 () -> cadastroEParametrosProjectionFactory.getParametrosProjectionBase(
                         Set.of(new Location("LOC")),
-                        Set.of(new Produto())),
+                        Set.of(new Material())),
                 "Cluster and parameters projection material snapshot item at index 0 must have id.");
         assertIllegalArgumentMessage(
                 () -> cadastroEParametrosProjectionFactory.getParametrosProjectionBase(
@@ -79,22 +79,22 @@ class CadastroEParametrosProjectionFactoryCommunityContractTest {
         assertIllegalArgumentMessage(
                 () -> cadastroEParametrosProjectionFactory.getParametrosProjectionBase(
                         null,
-                        Set.of(new Produto("MAT"))),
+                        Set.of(new Material("MAT"))),
                 "Cluster and parameters projection requires location snapshot collection.");
         assertIllegalArgumentMessage(
                 () -> cadastroEParametrosProjectionFactory.getParametrosProjectionBase(
                         getSnapshotComItemNulo(),
-                        Set.of(new Produto("MAT"))),
+                        Set.of(new Material("MAT"))),
                 "Cluster and parameters projection location snapshot item at index 0 is required.");
         assertIllegalArgumentMessage(
                 () -> cadastroEParametrosProjectionFactory.getParametrosProjectionBase(
                         Set.of(new Location()),
-                        Set.of(new Produto("MAT"))),
+                        Set.of(new Material("MAT"))),
                 "Cluster and parameters projection location snapshot item at index 0 must have id.");
         assertIllegalArgumentMessage(
                 () -> cadastroEParametrosProjectionFactory.getParametrosProjectionBase(
                         getLocationsComIdDuplicado(),
-                        Set.of(new Produto("MAT"))),
+                        Set.of(new Material("MAT"))),
                 "Cluster and parameters projection location snapshot has duplicated id LOC.");
 
     }
@@ -132,20 +132,20 @@ class CadastroEParametrosProjectionFactoryCommunityContractTest {
     @Test
     void getParametrosProjectionBaseShouldRejectDuplicatedMaterialLocationParameterBeforeNestedMapIndexing() throws Exception {
 
-        Produto material = new Produto("MAT");
+        Material material = new Material("MAT");
         Location location = new Location("LOC");
         CadastroEParametrosProjectionFactory cadastroEParametrosProjectionFactory =
                 getFactoryComSnapshotsDeRepositories(
                         List.of(),
                         List.of(),
                         List.of(
-                                new ParametrosProdutoLocation(
-                                        new ParametrosProdutoLocation.ParametrosProdutoLocationCompositeKey(
+                                new MaterialLocationParameters(
+                                        new MaterialLocationParameters.ParametrosProdutoLocationCompositeKey(
                                                 material,
                                                 location)),
-                                new ParametrosProdutoLocation(
-                                        new ParametrosProdutoLocation.ParametrosProdutoLocationCompositeKey(
-                                                new Produto("MAT"),
+                                new MaterialLocationParameters(
+                                        new MaterialLocationParameters.ParametrosProdutoLocationCompositeKey(
+                                                new Material("MAT"),
                                                 new Location("LOC")))));
 
         assertIllegalStateMessage(
@@ -157,9 +157,9 @@ class CadastroEParametrosProjectionFactoryCommunityContractTest {
     }
 
     private static CadastroEParametrosProjectionFactory getFactoryComSnapshotsDeRepositories(
-            List<ClusterMateriais> clusterMateriaisList,
+            List<MaterialClusterDefinition> clusterMateriaisList,
             List<ClusterLocations> clusterLocationsList,
-            List<ParametrosProdutoLocation> parametrosProdutoLocationList)
+            List<MaterialLocationParameters> parametrosProdutoLocationList)
             throws Exception {
 
         CadastroEParametrosProjectionFactory cadastroEParametrosProjectionFactory =
@@ -186,7 +186,7 @@ class CadastroEParametrosProjectionFactoryCommunityContractTest {
                 Mockito.mock(CaracteristicaLocationRepository.class);
 
         if (clusterMateriaisList.isEmpty()) {
-            ClusterMateriais materialDefault = getClusterProdutosDemandPlanning(90L);
+            MaterialClusterDefinition materialDefault = getClusterProdutosDemandPlanning(90L);
             materialDefault.setPadrao(true);
             clusterMateriaisList = List.of(materialDefault);
         }
@@ -209,7 +209,7 @@ class CadastroEParametrosProjectionFactoryCommunityContractTest {
         Mockito.when(regraAlocacaoClusterLocationsTipoLocationRepository.findAllForClusteringProfile(Mockito.anyString()))
                 .thenReturn(List.of());
         Mockito.when(parametrosGlobaisService.getParametrosGlobais())
-                .thenReturn(Mockito.mock(ParametrosGlobais.class));
+                .thenReturn(Mockito.mock(GlobalParameters.class));
         Mockito.when(parametrosProdutoLocationRepository.customFindAllComFetchAtributosManyToOne())
                 .thenReturn(parametrosProdutoLocationList);
         Mockito.when(caracteristicaMaterialRepository.findAllWithValues())
@@ -238,10 +238,10 @@ class CadastroEParametrosProjectionFactoryCommunityContractTest {
 
     }
 
-    private static ClusterMateriais getClusterProdutosDemandPlanning(Long id) {
+    private static MaterialClusterDefinition getClusterProdutosDemandPlanning(Long id) {
 
-        ClusterMateriais clusterMateriais =
-                new ClusterMateriais("Cluster Material", false, 1);
+        MaterialClusterDefinition clusterMateriais =
+                new MaterialClusterDefinition("Cluster Material", false, 1);
         clusterMateriais.setId(id);
         return clusterMateriais;
 
@@ -272,11 +272,11 @@ class CadastroEParametrosProjectionFactoryCommunityContractTest {
 
     }
 
-    private static List<Produto> getMateriaisComIdDuplicado() {
+    private static List<Material> getMateriaisComIdDuplicado() {
 
         return List.of(
-                new Produto("MAT"),
-                new Produto("MAT"));
+                new Material("MAT"),
+                new Material("MAT"));
 
     }
 
@@ -333,9 +333,9 @@ class CadastroEParametrosProjectionFactoryCommunityContractTest {
     @Test
     void shouldKeepIdenticalLocalIdsInSeparateProfileSnapshots() throws Exception {
 
-        ClusterMateriais materialA = getClusterProdutosDemandPlanning(1L);
+        MaterialClusterDefinition materialA = getClusterProdutosDemandPlanning(1L);
         materialA.setPadrao(true);
-        materialA.setPerfilClusterizacao(new PerfilClusterizacao("A", "Perfil A"));
+        materialA.setPerfilClusterizacao(new ClusteringProfile("A", "Perfil A"));
         ClusterLocations locationA = getClusterLocations(1L);
         locationA.setPadrao(true);
         locationA.setPerfilClusterizacao(materialA.getPerfilClusterizacao());
@@ -343,9 +343,9 @@ class CadastroEParametrosProjectionFactoryCommunityContractTest {
                 List.of(materialA), List.of(locationA));
         ClusterMateriaisRepository materials = (ClusterMateriaisRepository) getPrivateField(factory, "clusterMateriaisDemandPlanningRepository");
         ClusterLocationsRepository locations = (ClusterLocationsRepository) getPrivateField(factory, "clusterLocationsRepository");
-        ClusterMateriais materialB = getClusterProdutosDemandPlanning(1L);
+        MaterialClusterDefinition materialB = getClusterProdutosDemandPlanning(1L);
         materialB.setPadrao(true);
-        materialB.setPerfilClusterizacao(new PerfilClusterizacao("B", "Perfil B"));
+        materialB.setPerfilClusterizacao(new ClusteringProfile("B", "Perfil B"));
         ClusterLocations locationB = getClusterLocations(1L);
         locationB.setPadrao(true);
         locationB.setPerfilClusterizacao(materialB.getPerfilClusterizacao());
@@ -368,7 +368,7 @@ class CadastroEParametrosProjectionFactoryCommunityContractTest {
     @Test
     void shouldRejectProfileWithoutItsOwnMaterialDefault() throws Exception {
 
-        ClusterMateriais nonDefault = getClusterProdutosDemandPlanning(1L);
+        MaterialClusterDefinition nonDefault = getClusterProdutosDemandPlanning(1L);
         ClusterizacaoProjectionFactory factory = getClusteringFactory(
                 List.of(nonDefault), List.of());
         IllegalStateException error = Assertions.assertThrows(IllegalStateException.class,
@@ -382,12 +382,12 @@ class CadastroEParametrosProjectionFactoryCommunityContractTest {
         var masters = new CadastroEParametrosProjection();
         masters.materialSet = Set.of();
         masters.locationSet = Set.of();
-        masters.parametrosGlobais = new ParametrosGlobais();
+        masters.parametrosGlobais = new GlobalParameters();
         return masters;
     }
 
     private static ClusterizacaoProjectionFactory getClusteringFactory(
-            List<ClusterMateriais> materials, List<ClusterLocations> locations) throws Exception {
+            List<MaterialClusterDefinition> materials, List<ClusterLocations> locations) throws Exception {
         var factory = new ClusterizacaoProjectionFactory();
         var materialRepository = Mockito.mock(ClusterMateriaisRepository.class);
         var locationRepository = Mockito.mock(ClusterLocationsRepository.class);

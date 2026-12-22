@@ -23,7 +23,7 @@ class ListaTecnicaRepositoryQueryContractTest {
         Assertions.assertEquals(List.class, method.getReturnType());
 
         String query = method.getAnnotation(Query.class).value();
-        Assertions.assertTrue(query.contains("SELECT DISTINCT lt FROM ListaTecnica lt"));
+        Assertions.assertTrue(query.contains("SELECT DISTINCT lt FROM BillOfMaterials lt"));
         Assertions.assertTrue(query.contains("LEFT JOIN FETCH lt.location"));
         Assertions.assertTrue(query.contains("LEFT JOIN FETCH lt.materialOutput"));
         Assertions.assertTrue(query.contains("LEFT JOIN FETCH lt.unidadeMedidaMaterialOutput"));

@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.masterdata.product.material.facade;
 
-import com.opsfactor.community.capability.cluster.domain.produto.ClusterProdutos;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.cluster.domain.produto.MaterialCluster;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjectionFactory;
 import com.opsfactor.community.capability.cluster.repository.material.ClusterProdutosRepository;
@@ -49,7 +49,7 @@ class MaterialDtoServiceCommunityTest {
 
         ProdutoRepositoryStub produtoRepositoryStub = new ProdutoRepositoryStub();
         produtoRepositoryStub.customFindProdutosAtivosReturn =
-                new ArrayList<>(List.of(new Produto("MAT_01")));
+                new ArrayList<>(List.of(new Material("MAT_01")));
         produtoRepositoryStub.customFindProdutosAtivosReturn.add(null);
         MaterialDtoService materialDtoService =
                 getMaterialDtoServiceComProdutoRepository(produtoRepositoryStub);
@@ -72,8 +72,8 @@ class MaterialDtoServiceCommunityTest {
         ProdutoRepositoryStub produtoRepositoryStub = new ProdutoRepositoryStub();
         produtoRepositoryStub.customFindProdutosAtivosReturn =
                 List.of(
-                        new Produto("MAT_01"),
-                        new Produto("MAT_01"));
+                        new Material("MAT_01"),
+                        new Material("MAT_01"));
         MaterialDtoService materialDtoService =
                 getMaterialDtoServiceComProdutoRepository(produtoRepositoryStub);
 
@@ -90,7 +90,7 @@ class MaterialDtoServiceCommunityTest {
     @Test
     void getMaterialClusterDTOListShouldRejectBrokenClusterSnapshotBeforeMapper() {
 
-        ClusterProdutos clusterMateriaisSemId = new ClusterProdutos();
+        MaterialCluster clusterMateriaisSemId = new MaterialCluster();
         clusterMateriaisSemId.setDescricao("Cluster sem id");
 
         ClusterProdutosRepositoryStub clusterProdutosRepositoryStub =
@@ -184,7 +184,7 @@ class MaterialDtoServiceCommunityTest {
      */
     private static class ProdutoRepositoryStub {
 
-        private List<Produto> customFindProdutosAtivosReturn;
+        private List<Material> customFindProdutosAtivosReturn;
 
         private ProdutoRepository getRepository() {
 
@@ -215,7 +215,7 @@ class MaterialDtoServiceCommunityTest {
      */
     private static class ClusterProdutosRepositoryStub {
 
-        private List<ClusterProdutos> findAllReturn;
+        private List<MaterialCluster> findAllReturn;
 
         private ClusterProdutosRepository getRepository() {
 

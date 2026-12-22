@@ -2,7 +2,7 @@ package com.opsfactor.community.web.restcontroller.dataupload.masterdata.invento
 
 import com.opsfactor.community.platform.integration.dto.IntegrationOptionsDto;
 import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.integration.dto.PoliticaEstoquesIntegrationDataDto;
-import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.PoliticaEstoques;
+import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.InventoryPolicy;
 import com.opsfactor.community.platform.integration.service.EmptyIntegrationDataFilter;
 import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.integration.service.PoliticaEstoquesIntegrationService;
 import com.opsfactor.community.web.restcontroller.dataupload.IntegrationControllerAbstract;
@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
         @Tag(name = "Inventory Policy")
 })
 @RestController
-public class InventoryPolicyIntegrationController extends IntegrationControllerAbstract<PoliticaEstoques, PoliticaEstoquesIntegrationDataDto, PoliticaEstoquesIntegrationDataDto.PoliticaEstoquesPrimaryKeyIntegrationDTO, EmptyIntegrationDataFilter, PoliticaEstoquesIntegrationService, IntegrationOptionsDto> {
+public class InventoryPolicyIntegrationController extends IntegrationControllerAbstract<InventoryPolicy, PoliticaEstoquesIntegrationDataDto, PoliticaEstoquesIntegrationDataDto.PoliticaEstoquesPrimaryKeyIntegrationDTO, EmptyIntegrationDataFilter, PoliticaEstoquesIntegrationService, IntegrationOptionsDto> {
 
     /**
      * Service concreto usado pelos endpoints de cabecalho de politica de estoque.

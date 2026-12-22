@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.transactionaldata.inventory.stock.projection;
 
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.transactionaldata.common.aggregation.projection.AggregatedByMaterialUOM;
 import com.pivovarit.function.ThrowingFunction;
 import lombok.AccessLevel;
@@ -30,7 +30,7 @@ public class EstoqueProjectionProduto extends EstoqueProjectionAbstract {
      */
     @Builder.Default
     @Getter(AccessLevel.NONE)
-    private Map<Produto,Set<AggregatedByMaterialUOM>> mapaEstoquePorMaterialUnidadeMedida = new HashMap<>();
+    private Map<Material,Set<AggregatedByMaterialUOM>> mapaEstoquePorMaterialUnidadeMedida = new HashMap<>();
     
     public void addEstoque(AggregatedByMaterialUOM aggregatedByMaterialUOM) {
         
@@ -47,7 +47,7 @@ public class EstoqueProjectionProduto extends EstoqueProjectionAbstract {
         
     }
     
-    public Set<AggregatedByMaterialUOM> getEstoques(Produto produto) {
+    public Set<AggregatedByMaterialUOM> getEstoques(Material produto) {
         
         if (mapaEstoquePorMaterialUnidadeMedida == null) mapaEstoquePorMaterialUnidadeMedida = new HashMap<>();
         
@@ -63,14 +63,14 @@ public class EstoqueProjectionProduto extends EstoqueProjectionAbstract {
      * @param unidadeMedida
      * @return 
      */
-    public Float getQuantidadeEstoque(Produto produto, UnidadeMedida unidadeMedida) {
+    public Float getQuantidadeEstoque(Material produto, UnitOfMeasure unidadeMedida) {
         return (float) getEstoques(produto).stream()
                 .map(ThrowingFunction.unchecked(x -> x.getTotalQuantity() * conversaoUnidadeMedidaProjection.getConversaoParaUnidadeDestino(produto, x.getUom(), unidadeMedida)))
                 .mapToDouble(x -> x)
                 .sum();
     }
     
-    public Set<Produto> getMateriaisComEstoque() {
+    public Set<Material> getMateriaisComEstoque() {
         return mapaEstoquePorMaterialUnidadeMedida.keySet();
     }
 }

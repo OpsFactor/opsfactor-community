@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.demandplanning.facade;
 
-import com.opsfactor.community.capability.configuration.domain.cluster.PerfilClusterizacao;
+import com.opsfactor.community.capability.configuration.domain.cluster.ClusteringProfile;
 
 import com.opsfactor.community.capability.demandplanning.configuration.facade.dto.DemandPlanningClusterLevelConfigurationDTO;
 import com.opsfactor.community.capability.demandplanning.configuration.facade.dto.DemandPlanningPreviaForecastRequestDTO;
@@ -8,13 +8,13 @@ import com.opsfactor.community.capability.cluster.facade.mapper.ClusterLocations
 import com.opsfactor.community.capability.cluster.facade.mapper.ClusterProdutosMapper;
 import com.opsfactor.community.capability.demandplanning.configuration.facade.mapper.DemandPlanningConfigurationMapper;
 import com.opsfactor.community.capability.cluster.domain.location.ClusterLocations;
-import com.opsfactor.community.capability.cluster.domain.produto.ClusterMateriais;
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.demandplanning.configuration.domain.ParametrosDemandPlanNivelCluster;
-import com.opsfactor.community.capability.demandplanning.configuration.domain.PerfilExecucaoDemandPlan;
+import com.opsfactor.community.capability.cluster.domain.produto.MaterialClusterDefinition;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.demandplanning.configuration.domain.DemandPlanClusterParameters;
+import com.opsfactor.community.capability.demandplanning.configuration.domain.DemandPlanningExecutionProfile;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.configuration.projection.cluster.ClusterizacaoProjection;
 import com.opsfactor.community.capability.demandplanning.configuration.projection.factory.ParametrosDemandPlanningProjectionFactory;
 import com.opsfactor.community.capability.configuration.projection.cluster.ClusterizacaoProjectionFactory;
@@ -148,7 +148,7 @@ public class DemandSimulationFacade {
                 locationClusterId,
                 materialClusterId);
 
-        PerfilExecucaoDemandPlan perfilExecucaoDemandPlan =
+        DemandPlanningExecutionProfile perfilExecucaoDemandPlan =
                 perfilExecucaoDemandPlanRepository.findById(executionProfileId).get();
         /*
          * A entidade fisica ainda se chama ClusterProdutosDemandPlanning, mas a
@@ -157,7 +157,7 @@ public class DemandSimulationFacade {
          */
         ClusterizacaoProjection clusterizacaoProjection = parametrosDemandPlanningProjectionFactory
                 .getParametrosDemandPlanProjection(perfilExecucaoDemandPlan).getClusterizacaoProjection();
-        ClusterMateriais clusterMateriaisDemandPlanning = clusterizacaoProjection
+        MaterialClusterDefinition clusterMateriaisDemandPlanning = clusterizacaoProjection
                 .getClusterMateriaisDemandPlanningDeId(materialClusterId).orElseThrow();
         ClusterLocations clusterLocations = clusterizacaoProjection.getClusterLocationsDeId(locationClusterId);
 
@@ -215,18 +215,18 @@ public class DemandSimulationFacade {
         ClusterizacaoProjection clusterizacaoProjection = parametrosDemandPlanningProjectionFactory
                 .getParametrosDemandPlanProjection(demandPlanningClusterLevelConfigurationDTO.demandPlanExecutionProfileId)
                 .getClusterizacaoProjection();
-        ClusterMateriais clusterMateriaisDemandPlanning = clusterizacaoProjection.getClusterMateriaisDemandPlanningDeId(
+        MaterialClusterDefinition clusterMateriaisDemandPlanning = clusterizacaoProjection.getClusterMateriaisDemandPlanningDeId(
                 demandPlanningClusterLevelConfigurationDTO.materialClusterId).orElseThrow();
         ClusterLocations clusterLocations = clusterizacaoProjection.getClusterLocationsDeId(
                 demandPlanningClusterLevelConfigurationDTO.locationClusterId);
 
         UnidadeMedidaProjection unidadeMedidaProjection = unidadeMedidaProjectionFactory.getUnidadeMedidaProjectionCompletoDeCache();
-        ParametrosGlobais parametrosGlobais = clusterizacaoProjection.getCadastroEParametrosProjection().getParametrosGlobais();
+        GlobalParameters parametrosGlobais = clusterizacaoProjection.getCadastroEParametrosProjection().getParametrosGlobais();
 
         // cria-se um projection de parâmetros do demand planning a partir do DTO
         ParametrosDemandPlanNivelClusterProjection parametrosDemandPlanNivelClusterProjection = demandPlanningConfigurationMapper.getProjectionDeDto(
                 demandPlanningClusterLevelConfigurationDTO);
-        PerfilExecucaoDemandPlan perfilExecucaoDemandPlan = parametrosDemandPlanNivelClusterProjection.getPerfilExecucaoDemandPlan();
+        DemandPlanningExecutionProfile perfilExecucaoDemandPlan = parametrosDemandPlanNivelClusterProjection.getPerfilExecucaoDemandPlan();
 
         // A simulacao Community trabalha com historico em dias porque a projection de vendas compartilhada
         // e diaria. Granularidades menores exigem uma projection de sales especifica.
@@ -239,14 +239,14 @@ public class DemandSimulationFacade {
                 .getParametrosGeraisDemandPlanningProjection()
                 .isDpUsaHistoricoDemandaInativos();
 
-        Set<Produto> materiaisDoCluster = clusterizacaoProjection.getMateriaisDeClusterMateriaisDemandPlanning(
+        Set<Material> materiaisDoCluster = clusterizacaoProjection.getMateriaisDeClusterMateriaisDemandPlanning(
                 clusterMateriaisDemandPlanning,
                 !usaHistoricoDemandaDeDfusInativos);
         Set<Location> locationsCluster = clusterizacaoProjection.getLocationsDeClusterLocations(
                 clusterLocations,
                 !usaHistoricoDemandaDeDfusInativos);
 
-        UnidadeMedida unidadeMedidaDP = parametrosDemandPlanNivelClusterProjection
+        UnitOfMeasure unidadeMedidaDP = parametrosDemandPlanNivelClusterProjection
                 .getParametrosGeraisDemandPlanningProjection()
                 .getUnidadeMedidaDP();
         SalesProjectionLocationMaterialData salesProjection = salesProjectionFactory.getSalesProjectionLocationMaterialData(
@@ -296,7 +296,7 @@ public class DemandSimulationFacade {
          * sem manter uma transacao aberta durante todo o forecast.
          */
         String perfilClusterizacaoId = clusterMateriaisDemandPlanning.getPerfilClusterizacao().getId();
-        ClusterMateriais clusterMateriaisParaResposta = clusterMateriaisDemandPlanningRepository
+        MaterialClusterDefinition clusterMateriaisParaResposta = clusterMateriaisDemandPlanningRepository
                 .findForSimulation(clusterMateriaisDemandPlanning.getId(), perfilClusterizacaoId).orElseThrow();
         ClusterLocations clusterLocationsParaResposta = clusterLocationsRepository
                 .findForSimulation(clusterLocations.getId(), perfilClusterizacaoId).orElseThrow();
@@ -408,12 +408,12 @@ public class DemandSimulationFacade {
         demandPlanningConfigurationMapper.validaIdentidadeDemandPlanningClusterLevelConfigurationDTOCommunity(
                 demandPlanningClusterLevelConfigurationDTO);
 
-        PerfilExecucaoDemandPlan perfilExecucaoDemandPlan =
+        DemandPlanningExecutionProfile perfilExecucaoDemandPlan =
                 perfilExecucaoDemandPlanRepository.findById(
                         demandPlanningClusterLevelConfigurationDTO.demandPlanExecutionProfileId).get();
         ClusterizacaoProjection clusterizacaoProjection = parametrosDemandPlanningProjectionFactory
                 .getParametrosDemandPlanProjection(perfilExecucaoDemandPlan).getClusterizacaoProjection();
-        ClusterMateriais clusterMateriaisDemandPlanning = clusterizacaoProjection.getClusterMateriaisDemandPlanningDeId(
+        MaterialClusterDefinition clusterMateriaisDemandPlanning = clusterizacaoProjection.getClusterMateriaisDemandPlanningDeId(
                         demandPlanningClusterLevelConfigurationDTO.materialClusterId)
                 .orElseThrow(() -> new NoResultException(
                         "Demand Planning Material Cluster "
@@ -423,7 +423,7 @@ public class DemandSimulationFacade {
                 demandPlanningClusterLevelConfigurationDTO.locationClusterId);
 
         // extrai a versão atual dos parâmetros do banco de dados
-        ParametrosDemandPlanNivelCluster parametrosDemandPlanNivelCluster =
+        DemandPlanClusterParameters parametrosDemandPlanNivelCluster =
                 getParametrosDemandPlanNivelClusterExistenteOuNovoCommunity(
                         perfilExecucaoDemandPlan,
                         clusterMateriaisDemandPlanning,
@@ -440,7 +440,7 @@ public class DemandSimulationFacade {
          * chave voltar sem id, o cache/projection de Demand Planning ficaria
          * inconsistente para a proxima simulacao ou rodada.
          */
-        ParametrosDemandPlanNivelCluster parametrosDemandPlanNivelClusterSalvos =
+        DemandPlanClusterParameters parametrosDemandPlanNivelClusterSalvos =
                 parametrosDemandPlanNivelClusterRepository.save(parametrosDemandPlanNivelCluster);
         validaParametrosDemandPlanNivelClusterSalvosCommunity(parametrosDemandPlanNivelClusterSalvos);
         
@@ -461,7 +461,7 @@ public class DemandSimulationFacade {
      * de a tela assumir que a configuracao foi aplicada.</p>
      */
     private void validaParametrosDemandPlanNivelClusterSalvosCommunity(
-            ParametrosDemandPlanNivelCluster parametrosDemandPlanNivelClusterSalvos) {
+            DemandPlanClusterParameters parametrosDemandPlanNivelClusterSalvos) {
 
         if (parametrosDemandPlanNivelClusterSalvos == null) {
             throw new IllegalStateException(
@@ -536,12 +536,12 @@ public class DemandSimulationFacade {
      * nesse fallback, porque esconderia um contrato quebrado como criacao
      * funcional de configuracao.</p>
      */
-    private ParametrosDemandPlanNivelCluster getParametrosDemandPlanNivelClusterExistenteOuNovoCommunity(
-            PerfilExecucaoDemandPlan perfilExecucaoDemandPlan,
-            ClusterMateriais clusterMateriaisDemandPlanning,
+    private DemandPlanClusterParameters getParametrosDemandPlanNivelClusterExistenteOuNovoCommunity(
+            DemandPlanningExecutionProfile perfilExecucaoDemandPlan,
+            MaterialClusterDefinition clusterMateriaisDemandPlanning,
             ClusterLocations clusterLocations) {
 
-        Optional<ParametrosDemandPlanNivelCluster> optionalParametrosDemandPlanNivelCluster =
+        Optional<DemandPlanClusterParameters> optionalParametrosDemandPlanNivelCluster =
                 parametrosDemandPlanNivelClusterRepository
                         .findByParametrosClusterProdutosDemandPlanningClusterLocationsCompositeKeyClusterProdutosDemandPlanningAndParametrosClusterProdutosDemandPlanningClusterLocationsCompositeKeyClusterLocations(
                                 perfilExecucaoDemandPlan,
@@ -559,8 +559,8 @@ public class DemandSimulationFacade {
         }
 
         return optionalParametrosDemandPlanNivelCluster.orElse(
-                new ParametrosDemandPlanNivelCluster(
-                        new ParametrosDemandPlanNivelCluster.ParametrosDemandPlanNivelClusterCompositeKey(
+                new DemandPlanClusterParameters(
+                        new DemandPlanClusterParameters.ParametrosDemandPlanNivelClusterCompositeKey(
                                 perfilExecucaoDemandPlan,
                                 clusterMateriaisDemandPlanning,
                                 clusterLocations)));

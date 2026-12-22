@@ -2,7 +2,7 @@ package com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.
 
 import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.integration.dto.PoliticaEstoquesIntegrationDataDto;
 import com.opsfactor.community.platform.integration.mapper.IntegrationMapperInterface;
-import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.PoliticaEstoques;
+import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.InventoryPolicy;
 import com.opsfactor.community.platform.utility.fileprocessing.ProcessedFileRow;
 import jakarta.annotation.Nullable;
 import org.springframework.stereotype.Component;
@@ -22,7 +22,7 @@ import java.util.Map;
 public class PoliticaEstoquesIntegrationMapper implements IntegrationMapperInterface<
         PoliticaEstoquesIntegrationDataDto,
         PoliticaEstoquesIntegrationDataDto.PoliticaEstoquesPrimaryKeyIntegrationDTO,
-        PoliticaEstoques,
+        InventoryPolicy,
         PoliticaEstoquesIntegrationSupportData> {
 
 
@@ -50,7 +50,7 @@ public class PoliticaEstoquesIntegrationMapper implements IntegrationMapperInter
      * campos publicos Community.
      */
     @Override
-    public PoliticaEstoquesIntegrationDataDto getDtoWithoutPrimaryKeyFromEntity(PoliticaEstoques entity) {
+    public PoliticaEstoquesIntegrationDataDto getDtoWithoutPrimaryKeyFromEntity(InventoryPolicy entity) {
 
         return PoliticaEstoquesIntegrationDataDto.builder()
                 .priority(entity.getPrioridadeCadastrada())
@@ -65,7 +65,7 @@ public class PoliticaEstoquesIntegrationMapper implements IntegrationMapperInter
      */
     @Override
     public PoliticaEstoquesIntegrationDataDto.PoliticaEstoquesPrimaryKeyIntegrationDTO getPrimaryKeyDtoFromEntity(
-            PoliticaEstoques entity) {
+            InventoryPolicy entity) {
 
         return new PoliticaEstoquesIntegrationDataDto.PoliticaEstoquesPrimaryKeyIntegrationDTO(
                 entity.getId());
@@ -76,11 +76,11 @@ public class PoliticaEstoquesIntegrationMapper implements IntegrationMapperInter
      * Cria uma politica nova apenas com sua chave funcional.
      */
     @Override
-    public PoliticaEstoques createNewEntityWithPrimaryKeyFromPrimaryKeyDTO(
+    public InventoryPolicy createNewEntityWithPrimaryKeyFromPrimaryKeyDTO(
             PoliticaEstoquesIntegrationDataDto.PoliticaEstoquesPrimaryKeyIntegrationDTO primaryKeyDto,
             PoliticaEstoquesIntegrationSupportData supportData) {
 
-        PoliticaEstoques politicaEstoques = new PoliticaEstoques();
+        InventoryPolicy politicaEstoques = new InventoryPolicy();
         politicaEstoques.setId(primaryKeyDto.id);
         return politicaEstoques;
 
@@ -91,7 +91,7 @@ public class PoliticaEstoquesIntegrationMapper implements IntegrationMapperInter
      */
     @Override
     public void updateEntityNonPrimaryFieldsFromDTO(
-            PoliticaEstoques entity,
+            InventoryPolicy entity,
             PoliticaEstoquesIntegrationDataDto dto,
             PoliticaEstoquesIntegrationSupportData supportData,
             @Nullable Map<String, MetodoAtualizacaoCampo> camposASobrecrever) {
@@ -107,7 +107,7 @@ public class PoliticaEstoquesIntegrationMapper implements IntegrationMapperInter
      */
     @Override
     public ProcessedFileRow convertEntityToProcessedFileRow(
-            PoliticaEstoques entity,
+            InventoryPolicy entity,
             PoliticaEstoquesIntegrationSupportData supportData) {
 
         ProcessedFileRow linhaArquivo = new ProcessedFileRow();

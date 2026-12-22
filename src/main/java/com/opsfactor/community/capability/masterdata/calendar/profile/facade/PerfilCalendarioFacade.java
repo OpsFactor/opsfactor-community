@@ -2,8 +2,8 @@ package com.opsfactor.community.capability.masterdata.calendar.profile.facade;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.opsfactor.community.capability.masterdata.calendar.profile.domain.PerfilCalendario;
-import com.opsfactor.community.capability.masterdata.calendar.profile.domain.PerfilCalendarioSimples;
+import com.opsfactor.community.capability.masterdata.calendar.profile.domain.CalendarProfile;
+import com.opsfactor.community.capability.masterdata.calendar.profile.domain.SimpleCalendarProfile;
 import com.opsfactor.community.capability.masterdata.calendar.profile.dto.PerfilCalendarioDTO;
 import com.opsfactor.community.capability.masterdata.calendar.profile.repository.PerfilCalendarioRepository;
 import com.opsfactor.community.capability.masterdata.calendar.profile.repository.PerfilCalendarioSimplesRepository;
@@ -44,8 +44,8 @@ public class PerfilCalendarioFacade {
     @Transactional(readOnly = true)
     public List<PerfilCalendarioDTO> listar(boolean simpleOnly) {
 
-        List<? extends PerfilCalendario> perfis = simpleOnly ? simplesRepository.findAll() : repository.findAll();
-        return perfis.stream().sorted(java.util.Comparator.comparing(PerfilCalendario::getId))
+        List<? extends CalendarProfile> perfis = simpleOnly ? simplesRepository.findAll() : repository.findAll();
+        return perfis.stream().sorted(java.util.Comparator.comparing(CalendarProfile::getId))
                 .map(this::converterDTO).toList();
 
     }
@@ -56,12 +56,12 @@ public class PerfilCalendarioFacade {
      * receita integral antes de entregá-la à montagem de uma execução.
      */
     @Transactional(readOnly = true)
-    public PerfilCalendario obterPerfilCompleto(String id) {
+    public CalendarProfile obterPerfilCompleto(String id) {
 
         if (id == null || id.isBlank()) {
             throw new IllegalArgumentException("calendarProfileId é obrigatório.");
         }
-        PerfilCalendario perfil = (PerfilCalendario) Hibernate.unproxy(repository.findById(id)
+        CalendarProfile perfil = (CalendarProfile) Hibernate.unproxy(repository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Perfil calendário não encontrado: " + id)));
         perfil.validarEstrutura();
         return perfil;
@@ -76,10 +76,10 @@ public class PerfilCalendarioFacade {
     public PerfilCalendarioDTO salvar(JsonNode payload) {
 
         PerfilCalendarioDTO dto = lerDTO(payload);
-        PerfilCalendario novaReceita = criarEntidade(dto);
+        CalendarProfile novaReceita = criarEntidade(dto);
         novaReceita.validarEstrutura();
-        PerfilCalendario perfil = repository.customFindByIdForUpdate(dto.getId())
-                .map(entidade -> (PerfilCalendario) Hibernate.unproxy(entidade)).orElse(novaReceita);
+        CalendarProfile perfil = repository.customFindByIdForUpdate(dto.getId())
+                .map(entidade -> (CalendarProfile) Hibernate.unproxy(entidade)).orElse(novaReceita);
         if (!perfil.getClass().equals(novaReceita.getClass())) {
             throw new IllegalArgumentException("O tipo de um perfil calendário existente não pode ser alterado.");
         }
@@ -100,12 +100,12 @@ public class PerfilCalendarioFacade {
 
     }
 
-    protected PerfilCalendario criarEntidade(PerfilCalendarioDTO dto) {
+    protected CalendarProfile criarEntidade(PerfilCalendarioDTO dto) {
 
         if (dto.getNumberOfBasePeriods() == null) {
             throw new IllegalArgumentException("O calendário simples exige numberOfBasePeriods.");
         }
-        PerfilCalendarioSimples perfil = new PerfilCalendarioSimples(dto.getId(),
+        SimpleCalendarProfile perfil = new SimpleCalendarProfile(dto.getId(),
                 dto.getBaseBucketSize(), dto.getNumberOfBasePeriods());
         perfil.setDescricao(dto.getDescription());
         return perfil;
@@ -113,19 +113,19 @@ public class PerfilCalendarioFacade {
     }
 
     /** A edição mantém a entidade referenciada pelos perfis de execução. */
-    protected void atualizarEntidade(PerfilCalendario perfil, PerfilCalendario novaReceita) {
+    protected void atualizarEntidade(CalendarProfile perfil, CalendarProfile novaReceita) {
 
         perfil.setDescricao(novaReceita.getDescricao());
         perfil.setTamanhoBucketBase(novaReceita.getTamanhoBucketBase());
-        ((PerfilCalendarioSimples) perfil).setNumeroPeriodosBucketBase(
-                ((PerfilCalendarioSimples) novaReceita).getNumeroPeriodosBucketBase());
+        ((SimpleCalendarProfile) perfil).setNumeroPeriodosBucketBase(
+                ((SimpleCalendarProfile) novaReceita).getNumeroPeriodosBucketBase());
 
     }
 
-    protected PerfilCalendarioDTO converterDTO(PerfilCalendario perfil) {
+    protected PerfilCalendarioDTO converterDTO(CalendarProfile perfil) {
 
-        perfil = (PerfilCalendario) Hibernate.unproxy(perfil);
-        if (!(perfil instanceof PerfilCalendarioSimples simples)) {
+        perfil = (CalendarProfile) Hibernate.unproxy(perfil);
+        if (!(perfil instanceof SimpleCalendarProfile simples)) {
             throw new RequiresEnterpriseVersionException("Calendar profile extension");
         }
         PerfilCalendarioDTO dto = new PerfilCalendarioDTO();
@@ -136,7 +136,7 @@ public class PerfilCalendarioFacade {
     }
 
     /** Bucket inicial é calculado pela própria receita, sem materializar uma grade datada. */
-    protected void preencherCamposComuns(PerfilCalendarioDTO dto, PerfilCalendario perfil) {
+    protected void preencherCamposComuns(PerfilCalendarioDTO dto, CalendarProfile perfil) {
 
         perfil.validarEstrutura();
         dto.setId(perfil.getId());

@@ -1,8 +1,8 @@
 package com.opsfactor.community.capability.masterdata.production.routing.repository;
 
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.production.routing.domain.Roteiro;
+import com.opsfactor.community.capability.masterdata.production.routing.domain.Routing;
 import java.util.Collection;
 import java.util.List;
 import org.springframework.cache.annotation.CacheEvict;
@@ -16,7 +16,7 @@ import org.springframework.data.repository.query.Param;
  * Repository JPA de RoteiroRepository.
  */
 @Repository
-public interface RoteiroRepository extends JpaRepository<Roteiro,String> {
+public interface RoteiroRepository extends JpaRepository<Routing,String> {
 
     /**
      * Carrega a fotografia administrativa dos roteiros com suas dimensoes
@@ -26,10 +26,10 @@ public interface RoteiroRepository extends JpaRepository<Roteiro,String> {
      * de cada roteiro. Os fetch joins unicos impedem uma consulta lazy adicional
      * por roteiro sem alterar o snapshot usado pelas projections de supply.</p>
      */
-    @Query("SELECT r FROM Roteiro r "
+    @Query("SELECT r FROM Routing r "
             + "LEFT JOIN FETCH r.location "
             + "LEFT JOIN FETCH r.materialOutput")
-    List<Roteiro> customFindAllForFront();
+    List<Routing> customFindAllForFront();
 
     /**
      * Carrega exclusivamente a fotografia usada pelo diagnóstico legado de
@@ -39,12 +39,12 @@ public interface RoteiroRepository extends JpaRepository<Roteiro,String> {
      * cada roteiro. Os dois fetch joins evitam o padrão 1 + 2N sem incluir
      * associações administrativas que não participam da checagem.</p>
      */
-    @Query("SELECT DISTINCT r FROM Roteiro r "
+    @Query("SELECT DISTINCT r FROM Routing r "
             + "LEFT JOIN FETCH r.materialOutput "
             + "LEFT JOIN FETCH r.operacaoRoteiroSet")
-    List<Roteiro> customFindAllForConsistencyDiagnostic();
+    List<Routing> customFindAllForConsistencyDiagnostic();
 
-    @Query("SELECT DISTINCT r FROM Roteiro r "
+    @Query("SELECT DISTINCT r FROM Routing r "
             + "LEFT JOIN FETCH r.location "
             + "LEFT JOIN FETCH r.materialOutput "
             + "LEFT JOIN FETCH r.unidadeMedidaQuantidadeBase "
@@ -52,22 +52,22 @@ public interface RoteiroRepository extends JpaRepository<Roteiro,String> {
             + "LEFT JOIN FETCH opr.recursoProdutivo "
             + "WHERE r.location IN :locations "
             + "AND r.materialOutput IN :materiais")
-    public List<Roteiro> customFindAllByLocationInAndMaterialOutputInFetchOperacaoRoteiroSet(
+    public List<Routing> customFindAllByLocationInAndMaterialOutputInFetchOperacaoRoteiroSet(
             @Param("locations") Collection<Location> locations,
-            @Param("materiais") Collection<Produto> materiais);
+            @Param("materiais") Collection<Material> materiais);
 
     /**
      * Carrega roteiros de qualquer subtipo. O filtro de outputs fica na
      * factory, após o subtipo múltiplo materializar sua coleção filha.
      */
-    @Query("SELECT DISTINCT r FROM Roteiro r "
+    @Query("SELECT DISTINCT r FROM Routing r "
             + "LEFT JOIN FETCH r.location "
             + "LEFT JOIN FETCH r.materialOutput "
             + "LEFT JOIN FETCH r.unidadeMedidaQuantidadeBase "
             + "LEFT JOIN FETCH r.operacaoRoteiroSet opr "
             + "LEFT JOIN FETCH opr.recursoProdutivo "
             + "WHERE r.location IN :locations")
-    List<Roteiro> customFindAllByLocationInFetchOperacaoRoteiroSet(
+    List<Routing> customFindAllByLocationInFetchOperacaoRoteiroSet(
             @Param("locations") Collection<Location> locations);
 
     /**
@@ -75,11 +75,11 @@ public interface RoteiroRepository extends JpaRepository<Roteiro,String> {
      * ainda sao referenciados por roteiros Community.
      *
      * <p>O campo {@code routingClusterId} e escalar para que a tabela de
-     * {@link Roteiro} nao dependa da entidade privada Enterprise. O overlay
+     * {@link Routing} nao dependa da entidade privada Enterprise. O overlay
      * usa esta leitura em lote antes de remover clusters, preservando a
      * integridade funcional sem criar associacao JPA cross-boundary.</p>
      */
-    @Query("SELECT DISTINCT r.routingClusterId FROM Roteiro r "
+    @Query("SELECT DISTINCT r.routingClusterId FROM Routing r "
             + "WHERE r.routingClusterId IN :routingClusterIds")
     List<String> customFindReferencedRoutingClusterIds(
             @Param("routingClusterIds") Collection<String> routingClusterIds);
@@ -91,27 +91,27 @@ public interface RoteiroRepository extends JpaRepository<Roteiro,String> {
      */
     @Override
     @CacheEvict(value = "supplyNetworkProjection", allEntries = true)
-    public <S extends Roteiro> S save(S entity);
+    public <S extends Routing> S save(S entity);
 
     /**
      * Salva roteiros em lote e invalida snapshot da malha de suprimentos.
      */
     @Override
     @CacheEvict(value = "supplyNetworkProjection", allEntries = true)
-    <S extends Roteiro> List<S> saveAll(Iterable<S> entities);
+    <S extends Routing> List<S> saveAll(Iterable<S> entities);
 
     /**
      * Remove roteiro e invalida snapshot da malha de suprimentos.
      */
     @Override
     @CacheEvict(value = "supplyNetworkProjection", allEntries = true)
-    public void delete(Roteiro entity);
+    public void delete(Routing entity);
 
     /**
      * Remove roteiros em lote e invalida snapshot da malha de suprimentos.
      */
     @Override
     @CacheEvict(value = "supplyNetworkProjection", allEntries = true)
-    void deleteAll(Iterable<? extends Roteiro> entities);
+    void deleteAll(Iterable<? extends Routing> entities);
 
 }

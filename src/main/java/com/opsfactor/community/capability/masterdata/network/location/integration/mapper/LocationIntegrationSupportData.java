@@ -1,9 +1,9 @@
 package com.opsfactor.community.capability.masterdata.network.location.integration.mapper;
 
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaLocation;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.LocationCharacteristic;
 import com.opsfactor.community.capability.masterdata.organization.economicgroup.domain.EconomicGroup;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import java.util.Map;
 import java.util.List;
 import lombok.Builder;
@@ -15,9 +15,9 @@ import lombok.Builder;
 @Builder
 public class LocationIntegrationSupportData {
 
-    List<CaracteristicaLocation> caracteristicaLocationList;
+    List<LocationCharacteristic> caracteristicaLocationList;
     
-    Map<String,UnidadeMedida> unidadeMedidaMap;
+    Map<String,UnitOfMeasure> unidadeMedidaMap;
 
     /**
      * Fotografia batch dos grupos econômicos que podem ser referenciados por
@@ -34,7 +34,7 @@ public class LocationIntegrationSupportData {
     Map<String, Location> locationMap;
 
     /** Retorna o catalogo ordenado que define as colunas dinamicas do arquivo. */
-    public List<CaracteristicaLocation> getCaracteristicaLocationList() {
+    public List<LocationCharacteristic> getCaracteristicaLocationList() {
 
         return caracteristicaLocationList;
 
@@ -45,7 +45,7 @@ public class LocationIntegrationSupportData {
      * service. O accessor permite que overlays Enterprise reutilizem a mesma
      * carga sem expor o mapa mutável nem executar nova consulta por linha.
      */
-    public UnidadeMedida getUnidadeMedidaById(String unidadeMedidaId) {
+    public UnitOfMeasure getUnidadeMedidaById(String unidadeMedidaId) {
 
         return unidadeMedidaMap == null ? null : unidadeMedidaMap.get(unidadeMedidaId);
 

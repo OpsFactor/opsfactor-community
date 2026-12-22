@@ -1,8 +1,8 @@
 package com.opsfactor.community.capability.masterdata.classification.characteristic.facade;
 
 import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.Caracteristica;
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaLocation;
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaProduto;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.LocationCharacteristic;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.MaterialCharacteristic;
 import com.opsfactor.community.capability.masterdata.classification.characteristic.facade.dto.CaracteristicaLocationDTO;
 import com.opsfactor.community.capability.masterdata.classification.characteristic.facade.dto.CaracteristicaProdutoDTO;
 import com.opsfactor.community.capability.masterdata.classification.characteristic.facade.dto.TipoCaracteristicaDTO;
@@ -32,7 +32,7 @@ public class CommunityCharacteristicCatalogService implements CharacteristicCata
     public List<CaracteristicaProdutoDTO> getCaracteristicaProdutoDTOList() {
 
         return caracteristicaMaterialRepository.findAllWithValues().stream()
-                .sorted(Comparator.comparing(CaracteristicaProduto::getId))
+                .sorted(Comparator.comparing(MaterialCharacteristic::getId))
                 .map(this::toMaterialDto)
                 .toList();
 
@@ -43,13 +43,13 @@ public class CommunityCharacteristicCatalogService implements CharacteristicCata
     public List<CaracteristicaLocationDTO> getCaracteristicaLocationDTOList() {
 
         return caracteristicaLocationRepository.findAllWithValues().stream()
-                .sorted(Comparator.comparing(CaracteristicaLocation::getId))
+                .sorted(Comparator.comparing(LocationCharacteristic::getId))
                 .map(this::toLocationDto)
                 .toList();
 
     }
 
-    private CaracteristicaProdutoDTO toMaterialDto(CaracteristicaProduto materialCharacteristic) {
+    private CaracteristicaProdutoDTO toMaterialDto(MaterialCharacteristic materialCharacteristic) {
 
         CaracteristicaProdutoDTO dto = new CaracteristicaProdutoDTO();
         dto.caracteristicaId = materialCharacteristic.getId();
@@ -60,7 +60,7 @@ public class CommunityCharacteristicCatalogService implements CharacteristicCata
 
     }
 
-    private CaracteristicaLocationDTO toLocationDto(CaracteristicaLocation locationCharacteristic) {
+    private CaracteristicaLocationDTO toLocationDto(LocationCharacteristic locationCharacteristic) {
 
         CaracteristicaLocationDTO dto = new CaracteristicaLocationDTO();
         dto.caracteristicaId = locationCharacteristic.getId();

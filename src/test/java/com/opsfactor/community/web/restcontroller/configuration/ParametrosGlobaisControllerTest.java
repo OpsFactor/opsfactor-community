@@ -2,8 +2,8 @@ package com.opsfactor.community.web.restcontroller.configuration;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.configuration.facade.ParametrosGlobaisFacade;
 import com.opsfactor.community.platform.exception.RequiresEnterpriseVersionException;
 import com.opsfactor.community.platform.utility.Constantes;
@@ -50,7 +50,7 @@ class ParametrosGlobaisControllerTest {
     @Test
     void communityShouldKeepDemandPlanChangeAuditPrivate() throws Exception {
 
-        ParametrosGlobais parametrosGlobais = new ParametrosGlobais();
+        GlobalParameters parametrosGlobais = new GlobalParameters();
         parametrosGlobais.setGeraLogModificacoesDemandPlanNivelDfu(true);
         ParametrosGlobaisController controller = criaControllerComParametrosGlobais(parametrosGlobais);
         ParametrosGlobaisController.ParametrosGlobaisDTO payload = criaParametrosGlobaisDTOCommunity();
@@ -66,7 +66,7 @@ class ParametrosGlobaisControllerTest {
     @Test
     void updateParametrosGlobaisApiShouldCopySafetyStockIndirectDemandToSharedEntity() throws Exception {
 
-        ParametrosGlobais parametrosGlobais = new ParametrosGlobais();
+        GlobalParameters parametrosGlobais = new GlobalParameters();
         ParametrosGlobaisController parametrosGlobaisController =
                 criaControllerComParametrosGlobais(parametrosGlobais);
         ParametrosGlobaisController.ParametrosGlobaisDTO dto =
@@ -84,7 +84,7 @@ class ParametrosGlobaisControllerTest {
     @Test
     void updateParametrosGlobaisApiShouldRoundTripDemandPlanningHistoricalDisplayPeriods() throws Exception {
 
-        ParametrosGlobais parametrosGlobais = new ParametrosGlobais();
+        GlobalParameters parametrosGlobais = new GlobalParameters();
         ParametrosGlobaisController parametrosGlobaisController =
                 criaControllerComParametrosGlobais(parametrosGlobais);
         ParametrosGlobaisController.ParametrosGlobaisDTO dto =
@@ -102,7 +102,7 @@ class ParametrosGlobaisControllerTest {
     @Test
     void updateParametrosGlobaisApiShouldRoundTripDiscontinuedMaterialForecastDefault() throws Exception {
 
-        ParametrosGlobais parametrosGlobais = new ParametrosGlobais();
+        GlobalParameters parametrosGlobais = new GlobalParameters();
         ParametrosGlobaisController parametrosGlobaisController =
                 criaControllerComParametrosGlobais(parametrosGlobais);
         ParametrosGlobaisController.ParametrosGlobaisDTO dto =
@@ -122,7 +122,7 @@ class ParametrosGlobaisControllerTest {
     @Test
     void updateParametrosGlobaisApiShouldRoundTripLowLevelCodeFinalCustomerLocationVisibility() throws Exception {
 
-        ParametrosGlobais parametrosGlobais = new ParametrosGlobais();
+        GlobalParameters parametrosGlobais = new GlobalParameters();
         ParametrosGlobaisController parametrosGlobaisController =
                 criaControllerComParametrosGlobais(parametrosGlobais);
         ParametrosGlobaisController.ParametrosGlobaisDTO dto =
@@ -142,7 +142,7 @@ class ParametrosGlobaisControllerTest {
     @Test
     void getParametrosGlobaisApiShouldExposeLowLevelCodeFinalCustomerLocationVisibility() throws Exception {
 
-        ParametrosGlobais parametrosGlobais = new ParametrosGlobais();
+        GlobalParameters parametrosGlobais = new GlobalParameters();
         parametrosGlobais.setExibeLocationsClienteFinalLowLevelCode(true);
         ParametrosGlobaisController parametrosGlobaisController =
                 criaControllerComParametrosGlobais(parametrosGlobais);
@@ -159,7 +159,7 @@ class ParametrosGlobaisControllerTest {
     @Test
     void fromCommunityShouldExposeDefaultDemandPlanningHistoricalDisplayPeriods() {
 
-        ParametrosGlobais parametrosGlobais = new ParametrosGlobais();
+        GlobalParameters parametrosGlobais = new GlobalParameters();
 
         Assertions.assertEquals(
                 120,
@@ -171,7 +171,7 @@ class ParametrosGlobaisControllerTest {
     @Test
     void fromCommunityShouldExposeEffectiveDiscontinuedMaterialForecastDefault() {
 
-        ParametrosGlobais parametrosGlobais = new ParametrosGlobais();
+        GlobalParameters parametrosGlobais = new GlobalParameters();
 
         Assertions.assertEquals(
                 Boolean.TRUE,
@@ -190,7 +190,7 @@ class ParametrosGlobaisControllerTest {
     @Test
     void fromCommunityShouldNeutralizeForecastRoundingToSalesUom() {
 
-        ParametrosGlobais parametrosGlobais = new ParametrosGlobais();
+        GlobalParameters parametrosGlobais = new GlobalParameters();
         parametrosGlobais.setDpArredondaParaUnidadeVenda(true);
 
         Assertions.assertEquals(
@@ -203,7 +203,7 @@ class ParametrosGlobaisControllerTest {
     @Test
     void fromCommunityShouldExposeEffectiveSafetyStockIndirectDemandDefault() {
 
-        ParametrosGlobais parametrosGlobais = new ParametrosGlobais();
+        GlobalParameters parametrosGlobais = new GlobalParameters();
 
         Assertions.assertEquals(
                 Boolean.TRUE,
@@ -222,7 +222,7 @@ class ParametrosGlobaisControllerTest {
     @Test
     void fromCommunityShouldExposeEffectiveLowLevelCodeFinalCustomerLocationVisibility() {
 
-        ParametrosGlobais parametrosGlobais = new ParametrosGlobais();
+        GlobalParameters parametrosGlobais = new GlobalParameters();
 
         Assertions.assertEquals(
                 Boolean.FALSE,
@@ -253,7 +253,7 @@ class ParametrosGlobaisControllerTest {
         assertNullableMethod(
                 ParametrosGlobaisController.ParametrosGlobaisDTO.class,
                 "resolveUnidadeMedidaId",
-                UnidadeMedida.class);
+                UnitOfMeasure.class);
 
     }
 
@@ -588,7 +588,7 @@ class ParametrosGlobaisControllerTest {
     @Test
     void aplicaParametrosEnterpriseDesabilitadosCommunityShouldClearTransactionalBacklog() throws Exception {
 
-        ParametrosGlobais parametrosGlobais = new ParametrosGlobais();
+        GlobalParameters parametrosGlobais = new GlobalParameters();
         parametrosGlobais.setTipoDocumentoVenda(Constantes.TipoDocumentoVenda.SELLIN);
         parametrosGlobais.setConsideraPedidosBacklog(true);
 
@@ -623,7 +623,7 @@ class ParametrosGlobaisControllerTest {
     }
 
     private static ParametrosGlobaisController criaControllerComParametrosGlobais(
-            ParametrosGlobais parametrosGlobais) throws ReflectiveOperationException {
+            GlobalParameters parametrosGlobais) throws ReflectiveOperationException {
 
         ParametrosGlobaisController parametrosGlobaisController = new ParametrosGlobaisController();
         CapturingParametrosGlobaisFrontService parametrosGlobaisFrontService =
@@ -667,7 +667,7 @@ class ParametrosGlobaisControllerTest {
     }
 
     private static void invokeAplicaParametrosEnterpriseDesabilitadosCommunity(
-            ParametrosGlobais parametrosGlobais) {
+            GlobalParameters parametrosGlobais) {
 
         new ParametrosGlobaisControllerPolicy().aplicaParametrosEdicao(
                 parametrosGlobais,
@@ -730,23 +730,23 @@ class ParametrosGlobaisControllerTest {
      */
     private static class CapturingParametrosGlobaisFrontService extends ParametrosGlobaisFacade {
 
-        private final ParametrosGlobais parametrosGlobais;
+        private final GlobalParameters parametrosGlobais;
 
-        private CapturingParametrosGlobaisFrontService(ParametrosGlobais parametrosGlobais) {
+        private CapturingParametrosGlobaisFrontService(GlobalParameters parametrosGlobais) {
 
             this.parametrosGlobais = parametrosGlobais;
 
         }
 
         @Override
-        public ParametrosGlobais getParametrosGlobais() {
+        public GlobalParameters getParametrosGlobais() {
 
             return parametrosGlobais;
 
         }
 
         @Override
-        public ParametrosGlobais saveParametrosGlobais(ParametrosGlobais parametrosGlobais) {
+        public GlobalParameters saveParametrosGlobais(GlobalParameters parametrosGlobais) {
 
             Assertions.assertSame(this.parametrosGlobais, parametrosGlobais);
             return parametrosGlobais;

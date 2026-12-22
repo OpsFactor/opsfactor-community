@@ -1,13 +1,13 @@
 package com.opsfactor.community.capability.demandplanning.configuration.projection.factory;
 
 import com.opsfactor.community.capability.cluster.domain.location.ClusterLocations;
-import com.opsfactor.community.capability.cluster.domain.produto.ClusterMateriais;
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.demandplanning.configuration.domain.ParametrosDemandPlanNivelCluster;
-import com.opsfactor.community.capability.demandplanning.configuration.domain.PerfilExecucaoDemandPlan;
+import com.opsfactor.community.capability.cluster.domain.produto.MaterialClusterDefinition;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.demandplanning.configuration.domain.DemandPlanClusterParameters;
+import com.opsfactor.community.capability.demandplanning.configuration.domain.DemandPlanningExecutionProfile;
 import com.opsfactor.community.capability.configuration.projection.cluster.ClusterizacaoProjection;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
-import com.opsfactor.community.capability.configuration.domain.cluster.PerfilClusterizacao;
+import com.opsfactor.community.capability.configuration.domain.cluster.ClusteringProfile;
 import com.opsfactor.community.capability.configuration.projection.cluster.ClusterizacaoProjectionFactory;
 import com.opsfactor.community.capability.demandplanning.configuration.projection.ParametrosDemandPlanProjection;
 import com.opsfactor.community.capability.demandplanning.configuration.projection.aggregation.ParametrosDemandPlanNivelClusterProjection;
@@ -34,10 +34,10 @@ public class ParametrosDemandPlanningProjectionFactoryTest {
     public void circularSuccessionPolicyIsCopiedToGeneralSnapshotIncludingExplicitFalse() throws Exception {
 
         ClusterLocations locations = getClusterLocations(10L);
-        ClusterMateriais materials = getClusterMateriaisDemandPlanning(20L);
+        MaterialClusterDefinition materials = getClusterMateriaisDemandPlanning(20L);
         var factory = getParametrosDemandPlanningProjectionFactory(
                 getClusterizacaoProjection(List.of(locations), List.of(materials)), List.of());
-        PerfilExecucaoDemandPlan profile = new PerfilExecucaoDemandPlan("DP_POLICY");
+        DemandPlanningExecutionProfile profile = new DemandPlanningExecutionProfile("DP_POLICY");
         var defaults = factory.getParametrosDemandPlanProjection(profile)
                 .getParametrosDemandPlanNivelClusterProjection(locations, materials)
                 .getParametrosGeraisDemandPlanningProjection();
@@ -55,9 +55,9 @@ public class ParametrosDemandPlanningProjectionFactoryTest {
     @Test
     public void getParametrosDemandPlanProjectionShouldCreateDefaultProjectionWhenRepositoryIsEmpty() throws Exception {
 
-        PerfilExecucaoDemandPlan perfilExecucaoDemandPlan = new PerfilExecucaoDemandPlan("DP_PROFILE");
+        DemandPlanningExecutionProfile perfilExecucaoDemandPlan = new DemandPlanningExecutionProfile("DP_PROFILE");
         ClusterLocations clusterLocations = getClusterLocations(10L);
-        ClusterMateriais clusterMateriaisDemandPlanning =
+        MaterialClusterDefinition clusterMateriaisDemandPlanning =
                 getClusterMateriaisDemandPlanning(20L);
 
         ParametrosDemandPlanningProjectionFactory parametrosDemandPlanningProjectionFactory =
@@ -94,11 +94,11 @@ public class ParametrosDemandPlanningProjectionFactoryTest {
     public void getParametrosDemandPlanProjectionShouldMaterializeExecutionProfileAutofitOptOut()
             throws Exception {
 
-        PerfilExecucaoDemandPlan perfilExecucaoDemandPlan = new PerfilExecucaoDemandPlan("DP_PROFILE");
+        DemandPlanningExecutionProfile perfilExecucaoDemandPlan = new DemandPlanningExecutionProfile("DP_PROFILE");
         ClusterLocations clusterLocations = getClusterLocations(10L);
-        ClusterMateriais clusterMateriaisDemandPlanning =
+        MaterialClusterDefinition clusterMateriaisDemandPlanning =
                 getClusterMateriaisDemandPlanning(20L);
-        ParametrosDemandPlanNivelCluster persistedParameters = getParametrosDemandPlanNivelCluster(
+        DemandPlanClusterParameters persistedParameters = getParametrosDemandPlanNivelCluster(
                 perfilExecucaoDemandPlan,
                 clusterMateriaisDemandPlanning.getId(),
                 clusterLocations.getId());
@@ -127,8 +127,8 @@ public class ParametrosDemandPlanningProjectionFactoryTest {
     @Test
     public void executionProfileAutofitOptInShouldDefaultToTrueWhenPersistedValueIsNull() {
 
-        ParametrosDemandPlanNivelCluster parametrosDemandPlanNivelCluster =
-                new ParametrosDemandPlanNivelCluster();
+        DemandPlanClusterParameters parametrosDemandPlanNivelCluster =
+                new DemandPlanClusterParameters();
 
         Assertions.assertTrue(
                 parametrosDemandPlanNivelCluster.usesExecutionProfileAutofitModel(),
@@ -148,7 +148,7 @@ public class ParametrosDemandPlanningProjectionFactoryTest {
 
         IllegalArgumentException missingProfileException = Assertions.assertThrows(
                 IllegalArgumentException.class,
-                () -> parametrosDemandPlanningProjectionFactory.getParametrosDemandPlanProjection((PerfilExecucaoDemandPlan) null));
+                () -> parametrosDemandPlanningProjectionFactory.getParametrosDemandPlanProjection((DemandPlanningExecutionProfile) null));
         Assertions.assertEquals(
                 "Demand Planning execution profile is required.",
                 missingProfileException.getMessage());
@@ -156,7 +156,7 @@ public class ParametrosDemandPlanningProjectionFactoryTest {
         IllegalArgumentException missingProfileIdException = Assertions.assertThrows(
                 IllegalArgumentException.class,
                 () -> parametrosDemandPlanningProjectionFactory.getParametrosDemandPlanProjection(
-                        new PerfilExecucaoDemandPlan("")));
+                        new DemandPlanningExecutionProfile("")));
         Assertions.assertEquals(
                 "Demand Planning execution profile id is required.",
                 missingProfileIdException.getMessage());
@@ -166,7 +166,7 @@ public class ParametrosDemandPlanningProjectionFactoryTest {
     @Test
     public void getParametrosDemandPlanProjectionShouldRejectBrokenClusterProjectionBeforeParallelLoop() throws Exception {
 
-        PerfilExecucaoDemandPlan perfilExecucaoDemandPlan = new PerfilExecucaoDemandPlan("DP_PROFILE");
+        DemandPlanningExecutionProfile perfilExecucaoDemandPlan = new DemandPlanningExecutionProfile("DP_PROFILE");
 
         ParametrosDemandPlanningProjectionFactory nullProjectionFactory =
                 getParametrosDemandPlanningProjectionFactory(null, List.of());
@@ -209,7 +209,7 @@ public class ParametrosDemandPlanningProjectionFactoryTest {
         IllegalStateException illegalStateException = Assertions.assertThrows(
                 IllegalStateException.class,
                 () -> parametrosDemandPlanningProjectionFactory.getParametrosDemandPlanProjection(
-                        new PerfilExecucaoDemandPlan("DP_PROFILE")));
+                        new DemandPlanningExecutionProfile("DP_PROFILE")));
 
         Assertions.assertEquals(
                 "Demand Planning cluster-level parameter repository returned null collection for execution profile DP_PROFILE.",
@@ -220,10 +220,10 @@ public class ParametrosDemandPlanningProjectionFactoryTest {
     @Test
     public void getParametrosDemandPlanProjectionShouldRejectBrokenRepositoryItemBeforeMapBuild() throws Exception {
 
-        PerfilExecucaoDemandPlan perfilExecucaoDemandPlan = new PerfilExecucaoDemandPlan("DP_PROFILE");
-        ParametrosDemandPlanNivelCluster parametrosDemandPlanNivelCluster =
-                new ParametrosDemandPlanNivelCluster(
-                        new ParametrosDemandPlanNivelCluster.ParametrosDemandPlanNivelClusterCompositeKey(
+        DemandPlanningExecutionProfile perfilExecucaoDemandPlan = new DemandPlanningExecutionProfile("DP_PROFILE");
+        DemandPlanClusterParameters parametrosDemandPlanNivelCluster =
+                new DemandPlanClusterParameters(
+                        new DemandPlanClusterParameters.ParametrosDemandPlanNivelClusterCompositeKey(
                                 perfilExecucaoDemandPlan,
                                 getClusterMateriaisDemandPlanning(20L),
                                 getClusterLocations(null)));
@@ -250,10 +250,10 @@ public class ParametrosDemandPlanningProjectionFactoryTest {
     public void getParametrosDemandPlanProjectionShouldRejectDuplicatedClusterKeyBeforeMapBuild()
             throws Exception {
 
-        PerfilExecucaoDemandPlan perfilExecucaoDemandPlan = new PerfilExecucaoDemandPlan("DP_PROFILE");
-        ParametrosDemandPlanNivelCluster parametrosDemandPlanNivelClusterUm =
+        DemandPlanningExecutionProfile perfilExecucaoDemandPlan = new DemandPlanningExecutionProfile("DP_PROFILE");
+        DemandPlanClusterParameters parametrosDemandPlanNivelClusterUm =
                 getParametrosDemandPlanNivelCluster(perfilExecucaoDemandPlan, 20L, 10L);
-        ParametrosDemandPlanNivelCluster parametrosDemandPlanNivelClusterDois =
+        DemandPlanClusterParameters parametrosDemandPlanNivelClusterDois =
                 getParametrosDemandPlanNivelCluster(perfilExecucaoDemandPlan, 20L, 10L);
 
         ParametrosDemandPlanningProjectionFactory parametrosDemandPlanningProjectionFactory =
@@ -279,14 +279,14 @@ public class ParametrosDemandPlanningProjectionFactoryTest {
     @Test
     public void effectiveOriginSelectsOverridesBeforeIndexingLocalIdsAndCreatesFreshRuns() throws Exception {
 
-        var profile = new PerfilExecucaoDemandPlan("EXECUTION");
-        profile.setPerfilClusterizacao(new PerfilClusterizacao("A", "Manual"));
+        var profile = new DemandPlanningExecutionProfile("EXECUTION");
+        profile.setPerfilClusterizacao(new ClusteringProfile("A", "Manual"));
         var locationB = getClusterLocations(10L);
         var materialB = getClusterMateriaisDemandPlanning(20L);
-        locationB.setPerfilClusterizacao(new PerfilClusterizacao("B", "Saved origin"));
+        locationB.setPerfilClusterizacao(new ClusteringProfile("B", "Saved origin"));
         materialB.setPerfilClusterizacao(locationB.getPerfilClusterizacao());
         var masters = new CadastroEParametrosProjection();
-        setPrivateField(masters, "parametrosGlobais", new ParametrosGlobais());
+        setPrivateField(masters, "parametrosGlobais", new GlobalParameters());
         var classificationB = new ClusterizacaoProjection("B", masters);
         setPrivateField(classificationB, "clusterLocationsList", List.of(locationB));
         setPrivateField(classificationB, "clusterMateriaisList", List.of(materialB));
@@ -294,8 +294,8 @@ public class ParametrosDemandPlanningProjectionFactoryTest {
         rowA.getClusterLocations().setPerfilClusterizacao(profile.getPerfilClusterizacao());
         rowA.getClusterMateriaisDemandPlanning().setPerfilClusterizacao(profile.getPerfilClusterizacao());
         rowA.setUseExecutionProfileAutofitModel(true);
-        var rowB = new ParametrosDemandPlanNivelCluster(
-                new ParametrosDemandPlanNivelCluster.ParametrosDemandPlanNivelClusterCompositeKey(profile, materialB, locationB));
+        var rowB = new DemandPlanClusterParameters(
+                new DemandPlanClusterParameters.ParametrosDemandPlanNivelClusterCompositeKey(profile, materialB, locationB));
         rowB.setUseExecutionProfileAutofitModel(false);
         var repository = org.mockito.Mockito.mock(ParametrosDemandPlanNivelClusterRepository.class);
         org.mockito.Mockito.when(repository.findByPerfilExecucaoDemandPlanId("EXECUTION", "A")).thenReturn(List.of(rowA));
@@ -308,9 +308,9 @@ public class ParametrosDemandPlanningProjectionFactoryTest {
         Assertions.assertSame(classificationB, runA.getClusterizacaoProjection());
         Assertions.assertFalse(runA.getParametrosDemandPlanNivelClusterProjection(locationB, materialB).isUseExecutionProfileAutofitModel());
         Assertions.assertThrows(IllegalStateException.class,
-                () -> factory.getParametrosDemandPlanProjection(profile, new PerfilClusterizacao("A", "Old plan")));
+                () -> factory.getParametrosDemandPlanProjection(profile, new ClusteringProfile("A", "Old plan")));
         Assertions.assertSame(classificationB, factory.getParametrosDemandPlanProjection(profile,
-                new PerfilClusterizacao("B", "Same origin")).getClusterizacaoProjection());
+                new ClusteringProfile("B", "Same origin")).getClusterizacaoProjection());
         Assertions.assertNotSame(runA, runB);
         Assertions.assertNotSame(runA.getParametrosDemandPlanNivelClusterProjection(locationB, materialB),
                 runB.getParametrosDemandPlanNivelClusterProjection(locationB, materialB));
@@ -322,13 +322,13 @@ public class ParametrosDemandPlanningProjectionFactoryTest {
 
     private static ParametrosDemandPlanningProjectionFactory getParametrosDemandPlanningProjectionFactory(
             ClusterizacaoProjection clusterizacaoProjection,
-            List<ParametrosDemandPlanNivelCluster> parametrosDemandPlanNivelClusterList) throws Exception {
+            List<DemandPlanClusterParameters> parametrosDemandPlanNivelClusterList) throws Exception {
 
         ParametrosDemandPlanningProjectionFactory parametrosDemandPlanningProjectionFactory =
                 new ParametrosDemandPlanningProjectionFactory() {
                     @Override
-                    protected String getPerfilClusterizacaoIdEfetivo(PerfilExecucaoDemandPlan profile) {
-                        return clusterizacaoProjection == null ? PerfilClusterizacao.ID_LEGADO : clusterizacaoProjection.getPerfilClusterizacaoId();
+                    protected String getPerfilClusterizacaoIdEfetivo(DemandPlanningExecutionProfile profile) {
+                        return clusterizacaoProjection == null ? ClusteringProfile.ID_LEGADO : clusterizacaoProjection.getPerfilClusterizacaoId();
                     }
                 };
         setPrivateField(
@@ -345,7 +345,7 @@ public class ParametrosDemandPlanningProjectionFactoryTest {
     }
 
     private static ParametrosDemandPlanNivelClusterRepository getParametrosDemandPlanNivelClusterRepositoryProxy(
-            List<ParametrosDemandPlanNivelCluster> parametrosDemandPlanNivelClusterList) {
+            List<DemandPlanClusterParameters> parametrosDemandPlanNivelClusterList) {
 
         return (ParametrosDemandPlanNivelClusterRepository) Proxy.newProxyInstance(
                 ParametrosDemandPlanNivelClusterRepository.class.getClassLoader(),
@@ -370,13 +370,13 @@ public class ParametrosDemandPlanningProjectionFactoryTest {
 
     }
 
-    private static ParametrosDemandPlanNivelCluster getParametrosDemandPlanNivelCluster(
-            PerfilExecucaoDemandPlan perfilExecucaoDemandPlan,
+    private static DemandPlanClusterParameters getParametrosDemandPlanNivelCluster(
+            DemandPlanningExecutionProfile perfilExecucaoDemandPlan,
             Long clusterMateriaisDemandPlanningId,
             Long clusterLocationsId) {
 
-        return new ParametrosDemandPlanNivelCluster(
-                new ParametrosDemandPlanNivelCluster.ParametrosDemandPlanNivelClusterCompositeKey(
+        return new DemandPlanClusterParameters(
+                new DemandPlanClusterParameters.ParametrosDemandPlanNivelClusterCompositeKey(
                         perfilExecucaoDemandPlan,
                         getClusterMateriaisDemandPlanning(clusterMateriaisDemandPlanningId),
                         getClusterLocations(clusterLocationsId)));
@@ -385,12 +385,12 @@ public class ParametrosDemandPlanningProjectionFactoryTest {
 
     private static ClusterizacaoProjection getClusterizacaoProjection(
             List<ClusterLocations> clusterLocationsList,
-            List<ClusterMateriais> clusterMateriaisDemandPlanningList) throws Exception {
+            List<MaterialClusterDefinition> clusterMateriaisDemandPlanningList) throws Exception {
 
         CadastroEParametrosProjection cadastroEParametrosProjection = new CadastroEParametrosProjection();
-        setPrivateField(cadastroEParametrosProjection, "parametrosGlobais", new ParametrosGlobais());
+        setPrivateField(cadastroEParametrosProjection, "parametrosGlobais", new GlobalParameters());
         ClusterizacaoProjection clusterizacaoProjection = new ClusterizacaoProjection(
-                PerfilClusterizacao.ID_LEGADO, cadastroEParametrosProjection);
+                ClusteringProfile.ID_LEGADO, cadastroEParametrosProjection);
         setPrivateField(clusterizacaoProjection, "clusterLocationsList", clusterLocationsList);
         setPrivateField(
                 clusterizacaoProjection,
@@ -405,17 +405,17 @@ public class ParametrosDemandPlanningProjectionFactoryTest {
 
         ClusterLocations clusterLocations = new ClusterLocations();
         clusterLocations.setId(id);
-        clusterLocations.setPerfilClusterizacao(new PerfilClusterizacao(PerfilClusterizacao.ID_LEGADO, null));
+        clusterLocations.setPerfilClusterizacao(new ClusteringProfile(ClusteringProfile.ID_LEGADO, null));
         return clusterLocations;
 
     }
 
-    private static ClusterMateriais getClusterMateriaisDemandPlanning(Long id) {
+    private static MaterialClusterDefinition getClusterMateriaisDemandPlanning(Long id) {
 
-        ClusterMateriais clusterMateriaisDemandPlanning =
-                new ClusterMateriais();
+        MaterialClusterDefinition clusterMateriaisDemandPlanning =
+                new MaterialClusterDefinition();
         clusterMateriaisDemandPlanning.setId(id);
-        clusterMateriaisDemandPlanning.setPerfilClusterizacao(new PerfilClusterizacao(PerfilClusterizacao.ID_LEGADO, null));
+        clusterMateriaisDemandPlanning.setPerfilClusterizacao(new ClusteringProfile(ClusteringProfile.ID_LEGADO, null));
         return clusterMateriaisDemandPlanning;
 
     }

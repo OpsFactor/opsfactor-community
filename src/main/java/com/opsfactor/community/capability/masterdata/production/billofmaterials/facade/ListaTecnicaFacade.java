@@ -1,8 +1,8 @@
 package com.opsfactor.community.capability.masterdata.production.billofmaterials.facade;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.ListaTecnica;
-import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.ListaTecnicaComponente;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.BillOfMaterials;
+import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.BillOfMaterialsComponent;
 import com.opsfactor.community.capability.masterdata.production.billofmaterials.repository.ListaTecnicaComponenteRepository;
 import com.opsfactor.community.capability.masterdata.production.billofmaterials.repository.ListaTecnicaRepository;
 import com.opsfactor.community.capability.configuration.service.ParametrosGlobaisService;
@@ -64,9 +64,9 @@ public class ListaTecnicaFacade {
      */
     public List<ListaTecnicaDTO> getListaTecnicaDTOList() {
         
-        ParametrosGlobais parametrosGlobais = parametrosGlobaisService.getParametrosGlobais();
+        GlobalParameters parametrosGlobais = parametrosGlobaisService.getParametrosGlobais();
         validaParametrosGlobaisListaTecnicaCommunity(parametrosGlobais);
-        List<ListaTecnica> listaTecnicaList =
+        List<BillOfMaterials> listaTecnicaList =
                 listaTecnicaRepository.customFindAllWithLocationMaterialOutputAndUnidadeMedidaMaterialOutput();
         validaListaTecnicaListCarregadaCommunity(listaTecnicaList, parametrosGlobais);
         
@@ -88,9 +88,9 @@ public class ListaTecnicaFacade {
      */
     public List<ListaTecnicaComponenteDTO> getListaTecnicaComponenteDTOList() {
         
-        ParametrosGlobais parametrosGlobais = parametrosGlobaisService.getParametrosGlobais();
+        GlobalParameters parametrosGlobais = parametrosGlobaisService.getParametrosGlobais();
         validaParametrosGlobaisListaTecnicaCommunity(parametrosGlobais);
-        List<ListaTecnicaComponente> listaTecnicaComponenteList =
+        List<BillOfMaterialsComponent> listaTecnicaComponenteList =
                 listaTecnicaComponenteRepository.customFindAll();
         validaListaTecnicaComponenteListCarregadaCommunity(
                 listaTecnicaComponenteList,
@@ -109,7 +109,7 @@ public class ListaTecnicaFacade {
     /**
      * Valida a existencia dos parametros globais usados pelos mappers de BOM.
      */
-    private void validaParametrosGlobaisListaTecnicaCommunity(ParametrosGlobais parametrosGlobais) {
+    private void validaParametrosGlobaisListaTecnicaCommunity(GlobalParameters parametrosGlobais) {
 
         if (parametrosGlobais == null) {
             throw new IllegalStateException("Global Parameters snapshot is required for Bill of Materials list.");
@@ -125,15 +125,15 @@ public class ListaTecnicaFacade {
      * a base funcional usada pelo Supply Planning heuristico.</p>
      */
     private void validaListaTecnicaListCarregadaCommunity(
-            List<ListaTecnica> listaTecnicaList,
-            ParametrosGlobais parametrosGlobais) {
+            List<BillOfMaterials> listaTecnicaList,
+            GlobalParameters parametrosGlobais) {
 
         if (listaTecnicaList == null) {
             throw new IllegalStateException("Bill of Materials list snapshot is required.");
         }
 
         for (int index = 0; index < listaTecnicaList.size(); index++) {
-            ListaTecnica listaTecnica = listaTecnicaList.get(index);
+            BillOfMaterials listaTecnica = listaTecnicaList.get(index);
 
             if (listaTecnica == null) {
                 throw new IllegalStateException(
@@ -173,15 +173,15 @@ public class ListaTecnicaFacade {
      * globais, mas precisa estar resolvida antes de sair para o front.</p>
      */
     private void validaListaTecnicaComponenteListCarregadaCommunity(
-            List<ListaTecnicaComponente> listaTecnicaComponenteList,
-            ParametrosGlobais parametrosGlobais) {
+            List<BillOfMaterialsComponent> listaTecnicaComponenteList,
+            GlobalParameters parametrosGlobais) {
 
         if (listaTecnicaComponenteList == null) {
             throw new IllegalStateException("Bill of Materials Component list snapshot is required.");
         }
 
         for (int index = 0; index < listaTecnicaComponenteList.size(); index++) {
-            ListaTecnicaComponente listaTecnicaComponente = listaTecnicaComponenteList.get(index);
+            BillOfMaterialsComponent listaTecnicaComponente = listaTecnicaComponenteList.get(index);
 
             if (listaTecnicaComponente == null) {
                 throw new IllegalStateException(

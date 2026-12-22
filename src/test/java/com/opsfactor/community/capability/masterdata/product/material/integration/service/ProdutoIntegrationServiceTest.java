@@ -2,8 +2,8 @@ package com.opsfactor.community.capability.masterdata.product.material.integrati
 
 import com.opsfactor.community.capability.masterdata.network.location.integration.dto.LocationIntegrationDataDto;
 import com.opsfactor.community.capability.masterdata.product.material.integration.dto.ProdutoIntegrationDataDto;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.masterdata.network.location.integration.service.LocationIntegrationService;
 import com.opsfactor.community.capability.masterdata.product.material.repository.ProdutoRepository;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.repository.UnidadeMedidaRepository;
@@ -20,7 +20,7 @@ import java.util.Map;
 /**
  * Contratos publicos pequenos da integracao de materiais.
  *
- * <p>As entidades fisicas ainda usam `Produto`, mas mensagens e bordas
+ * <p>As entidades fisicas ainda usam `Material`, mas mensagens e bordas
  * Community devem falar em material para manter a nomenclatura escolhida para
  * o repositorio novo.</p>
  */
@@ -136,7 +136,7 @@ class ProdutoIntegrationServiceTest {
                 criaRepositoryProxy(
                         UnidadeMedidaRepository.class,
                         "findAll",
-                        List.of(new UnidadeMedida()));
+                        List.of(new UnitOfMeasure()));
         ProdutoIntegrationService produtoIntegrationService =
                 new ProdutoIntegrationService();
 
@@ -158,7 +158,7 @@ class ProdutoIntegrationServiceTest {
     @Test
     void materialFullExportShouldUseTheUnitOfMeasureFetchSnapshot() {
 
-        Produto material = new Produto("MAT-1");
+        Material material = new Material("MAT-1");
         ProdutoRepository produtoRepository = criaRepositoryProxy(
                 ProdutoRepository.class,
                 "findAllWithUnitOfMeasures",

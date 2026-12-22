@@ -2,14 +2,14 @@ package com.opsfactor.community.capability.masterdata.network.supplynetwork.faca
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
 import com.opsfactor.community.capability.masterdata.network.location.domain.LocationAbstract;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.LinhaTransporte;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.VersaoMalha;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.TransportationLane;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.SupplyNetworkVersion;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.facade.dto.*;
-import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.ListaTecnica;
-import com.opsfactor.community.capability.masterdata.production.productionresource.domain.RecursoProdutivo;
-import com.opsfactor.community.capability.masterdata.production.productionversion.domain.VersaoProducao;
-import com.opsfactor.community.capability.masterdata.production.routing.domain.Roteiro;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.BillOfMaterials;
+import com.opsfactor.community.capability.masterdata.production.productionresource.domain.ProductionResource;
+import com.opsfactor.community.capability.masterdata.production.productionversion.domain.ProductionVersion;
+import com.opsfactor.community.capability.masterdata.production.routing.domain.Routing;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.projection.SupplyNetworkProjection;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.projection.SupplyNetworkProjectionFactory;
@@ -133,7 +133,7 @@ class SupplyNetworkDependencyExplorerServiceTest {
         when(fixture.parameters.isDfuAtiva(fixture.material, fixture.location("A"))).thenReturn(false);
         assertEquals("BLOCKED", fixture.root(1).viabilityStatus);
         when(fixture.parameters.isDfuAtiva(fixture.material, fixture.location("A"))).thenReturn(true);
-        RecursoProdutivo resource = mock(RecursoProdutivo.class);
+        ProductionResource resource = mock(ProductionResource.class);
         when(resource.getId()).thenReturn("RESOURCE"); when(resource.getAtivo()).thenReturn(false);
         Location resourceLocation = fixture.location("RESOURCE-LOCATION");
         when(resource.getLocation()).thenReturn(resourceLocation);
@@ -153,7 +153,7 @@ class SupplyNetworkDependencyExplorerServiceTest {
         assertEquals("BLOCKED", fixture.root(5).viabilityStatus);
         fixture.lane("A", "S"); fixture.supplier("S");
         assertEquals("VIABLE", fixture.root(5).viabilityStatus);
-        Produto unavailable = fixture.otherMaterial("MISSING");
+        Material unavailable = fixture.otherMaterial("MISSING");
         fixture.production("A", "AND", Set.of(fixture.material, unavailable), true, Set.of());
         MaterialLocationDependencyDTO root = fixture.root(5);
         assertEquals("VIABLE", root.viabilityStatus);
@@ -183,10 +183,10 @@ class SupplyNetworkDependencyExplorerServiceTest {
     void jointVersionRequiresEveryBranchAndActiveCoProduct() {
 
         Fixture fixture = new Fixture(); fixture.production("A", "JOINT", Set.of(), true, Set.of());
-        VersaoProducao version = fixture.projection.getTodasVersoesProducao(fixture.location("A"), fixture.material, true, null).iterator().next();
+        ProductionVersion version = fixture.projection.getTodasVersoesProducao(fixture.location("A"), fixture.material, true, null).iterator().next();
         var original = version.getCombinacoesRoteiroListaTecnica().getFirst();
-        Produto coProduct = fixture.otherMaterial("CO-PRODUCT");
-        Roteiro otherRouting = mock(Roteiro.class); ListaTecnica otherBom = mock(ListaTecnica.class);
+        Material coProduct = fixture.otherMaterial("CO-PRODUCT");
+        Routing otherRouting = mock(Routing.class); BillOfMaterials otherBom = mock(BillOfMaterials.class);
         when(otherRouting.getId()).thenReturn("OTHER-ROUTE"); when(otherRouting.getAtivo()).thenReturn(false);
         when(otherRouting.getMateriaisOutput()).thenReturn(Set.of(coProduct));
         when(otherBom.getId()).thenReturn("OTHER-BOM"); when(otherBom.getAtivo()).thenReturn(true);
@@ -211,7 +211,7 @@ class SupplyNetworkDependencyExplorerServiceTest {
     void closedCycleRetainsMissingBomRegistrationForRepair() {
 
         Fixture fixture = new Fixture(); fixture.lane("A", "B"); fixture.lane("B", "A");
-        Roteiro routing = mock(Roteiro.class); when(routing.getId()).thenReturn("NO-BOM-ROUTE"); when(routing.getAtivo()).thenReturn(true);
+        Routing routing = mock(Routing.class); when(routing.getId()).thenReturn("NO-BOM-ROUTE"); when(routing.getAtivo()).thenReturn(true);
         when(fixture.projection.getTodosRoteiros(fixture.location("A"), fixture.material)).thenReturn(Set.of(routing));
         when(fixture.projection.getRoteiroFromId(routing.getId())).thenReturn(Optional.of(routing));
         MaterialLocationDependencyDTO root = fixture.root(5);
@@ -236,10 +236,10 @@ class SupplyNetworkDependencyExplorerServiceTest {
         final SupplyNetworkProjectionFactory factory = mock(SupplyNetworkProjectionFactory.class);
         final SupplyNetworkProjection projection = mock(SupplyNetworkProjection.class);
         final CadastroEParametrosProjection parameters = mock(CadastroEParametrosProjection.class);
-        final VersaoMalha network = mock(VersaoMalha.class);
-        final Produto material = mock(Produto.class);
+        final SupplyNetworkVersion network = mock(SupplyNetworkVersion.class);
+        final Material material = mock(Material.class);
         final Map<String, Location> locations = new HashMap<>();
-        final Map<Location, Set<LinhaTransporte>> inbound = new HashMap<>();
+        final Map<Location, Set<TransportationLane>> inbound = new HashMap<>();
         final SupplyNetworkDependencyExplorerService service = new SupplyNetworkDependencyExplorerService(factory);
 
         Fixture() {
@@ -260,7 +260,7 @@ class SupplyNetworkDependencyExplorerServiceTest {
                 when(result.getTipoLocation()).thenReturn(LocationAbstract.TipoLocation.INTERNA);
                 when(parameters.getLocationPersistida(id)).thenReturn(result);
                 when(parameters.isDfuAtiva(material, result)).thenReturn(true);
-                Set<LinhaTransporte> lanes = new LinkedHashSet<>(); inbound.put(result, lanes);
+                Set<TransportationLane> lanes = new LinkedHashSet<>(); inbound.put(result, lanes);
                 when(projection.getLinhasTransporte(network, null, Set.of(result))).thenReturn(lanes);
                 return result;
             });
@@ -276,7 +276,7 @@ class SupplyNetworkDependencyExplorerServiceTest {
         void lane(String destination, String origin) {
 
             Location target = location(destination), source = location(origin);
-            LinhaTransporte lane = mock(LinhaTransporte.class);
+            TransportationLane lane = mock(TransportationLane.class);
             when(lane.getLocationOrigem()).thenReturn(source); when(lane.getLocationDestino()).thenReturn(target);
             when(lane.getAtivo()).thenReturn(true); when(lane.getHabilitadoProdutosNaoCadastradosLinhaTransporte()).thenReturn(true);
             inbound.get(target).add(lane);
@@ -285,19 +285,19 @@ class SupplyNetworkDependencyExplorerServiceTest {
 
         }
 
-        Produto otherMaterial(String id) {
+        Material otherMaterial(String id) {
 
-            Produto result = mock(Produto.class); when(result.getId()).thenReturn(id);
+            Material result = mock(Material.class); when(result.getId()).thenReturn(id);
             when(parameters.getMaterialPersistido(id)).thenReturn(result);
             when(parameters.isDfuAtiva(result, location("A"))).thenReturn(true);
             return result;
 
         }
 
-        void production(String locationId, String id, Set<Produto> inputs, boolean active, Set<RecursoProdutivo> resources) {
+        void production(String locationId, String id, Set<Material> inputs, boolean active, Set<ProductionResource> resources) {
 
             Location site = location(locationId);
-            VersaoProducao version = mock(VersaoProducao.class); Roteiro routing = mock(Roteiro.class); ListaTecnica bom = mock(ListaTecnica.class);
+            ProductionVersion version = mock(ProductionVersion.class); Routing routing = mock(Routing.class); BillOfMaterials bom = mock(BillOfMaterials.class);
             when(version.getId()).thenReturn(id); when(version.getAtivo()).thenReturn(active);
             when(version.getCombinacoesRoteiroListaTecnica()).thenReturn(List.of(Pair.with(routing, bom)));
             when(routing.getId()).thenReturn(id + "-ROUTING"); when(routing.getAtivo()).thenReturn(true);

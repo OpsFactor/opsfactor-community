@@ -19,7 +19,7 @@ class LinhaTransporteCommunityContractTest {
     @Test
     void minimumLotShouldTreatNullAsOperationalAbsence() {
 
-        LinhaTransporte linhaTransporte =
+        TransportationLane linhaTransporte =
                 criaLinhaTransporte();
 
         Assertions.assertEquals(
@@ -31,7 +31,7 @@ class LinhaTransporteCommunityContractTest {
     @Test
     void leadTimeShouldRejectNegativeValueInsteadOfMaskingAsZero() {
 
-        LinhaTransporte linhaTransporte =
+        TransportationLane linhaTransporte =
                 criaLinhaTransporte();
         linhaTransporte.setLeadTimeDias(-1.0d);
 
@@ -48,7 +48,7 @@ class LinhaTransporteCommunityContractTest {
     @Test
     void minimumLotShouldRejectNonFiniteValue() {
 
-        LinhaTransporte linhaTransporte =
+        TransportationLane linhaTransporte =
                 criaLinhaTransporte();
         linhaTransporte.setLoteMinimoTransporte(Double.POSITIVE_INFINITY);
 
@@ -65,7 +65,7 @@ class LinhaTransporteCommunityContractTest {
     @Test
     void multipleShouldTreatNullAsOperationalAbsence() {
 
-        LinhaTransporte linhaTransporte =
+        TransportationLane linhaTransporte =
                 criaLinhaTransporte();
 
         Assertions.assertTrue(linhaTransporte.getMultiploTransporte().isEmpty());
@@ -75,7 +75,7 @@ class LinhaTransporteCommunityContractTest {
     @Test
     void multipleShouldReturnPositiveValueWhenRegistered() {
 
-        LinhaTransporte linhaTransporte =
+        TransportationLane linhaTransporte =
                 criaLinhaTransporte();
         linhaTransporte.setMultiploTransporte(12.5d);
 
@@ -94,7 +94,7 @@ class LinhaTransporteCommunityContractTest {
 
         Path communityWorkspaceDirectory = resolveCommunityWorkspaceDirectory();
         Path linhaTransporteSourcePath = communityWorkspaceDirectory.resolve(
-                "src/main/java/com/opsfactor/community/capability/masterdata/network/supplynetwork/domain/LinhaTransporte.java");
+                "src/main/java/com/opsfactor/community/capability/masterdata/network/supplynetwork/domain/TransportationLane.java");
         String linhaTransporteSource = Files.readString(
                 linhaTransporteSourcePath,
                 StandardCharsets.UTF_8);
@@ -110,11 +110,11 @@ class LinhaTransporteCommunityContractTest {
 
     }
 
-    private static LinhaTransporte criaLinhaTransporte() {
+    private static TransportationLane criaLinhaTransporte() {
 
-        return new LinhaTransporte(
-                new LinhaTransporte.LinhaTransporteCompositeKey(
-                        new VersaoMalha("NETWORK"),
+        return new TransportationLane(
+                new TransportationLane.LinhaTransporteCompositeKey(
+                        new SupplyNetworkVersion("NETWORK"),
                         new Location("ORIGIN"),
                         new Location("DEST")));
 

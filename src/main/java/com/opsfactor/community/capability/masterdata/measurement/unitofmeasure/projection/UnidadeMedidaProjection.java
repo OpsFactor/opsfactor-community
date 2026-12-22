@@ -1,8 +1,8 @@
 package com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.projection;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.platform.exception.UnitOfMeasureConversionException;
 import lombok.Getter;
 import org.javatuples.Pair;
@@ -29,24 +29,24 @@ public class UnidadeMedidaProjection {
      * fisicas nao carregam unidade explicita.
      */
     @Getter
-    protected ParametrosGlobais parametrosGlobais;
+    protected GlobalParameters parametrosGlobais;
 
     /**
      * Catalogo de unidades conhecidas pelo projection.
      */
-    protected Set<UnidadeMedida> unidadeMedidaSet = new HashSet<>();
+    protected Set<UnitOfMeasure> unidadeMedidaSet = new HashSet<>();
 
     /**
      * Conversoes globais por origem/destino. A factory popula ambos os sentidos
      * para cada conversao cadastrada.
      */
-    protected Map<UnidadeMedida,Map<UnidadeMedida,Double>> mapaConversoesPadrao = new ConcurrentHashMap<>();
+    protected Map<UnitOfMeasure,Map<UnitOfMeasure,Double>> mapaConversoesPadrao = new ConcurrentHashMap<>();
 
     /**
      * Conversoes especificas por material. Conversoes indiretas encontradas por
      * recursao tambem sao armazenadas aqui como cache.
      */
-    protected Map<Produto,Map<UnidadeMedida,Map<UnidadeMedida,Double>>> mapaConversoesPorProduto = new ConcurrentHashMap<>();
+    protected Map<Material,Map<UnitOfMeasure,Map<UnitOfMeasure,Double>>> mapaConversoesPorProduto = new ConcurrentHashMap<>();
 
     /**
      * Valida material usado como chave de conversao especifica.
@@ -64,8 +64,8 @@ public class UnidadeMedidaProjection {
      */
     private double getConversaoFinitaEPositiva(
             Double conversao,
-            UnidadeMedida unidadeMedidaOrigem,
-            UnidadeMedida unidadeMedidaTarget) {
+            UnitOfMeasure unidadeMedidaOrigem,
+            UnitOfMeasure unidadeMedidaTarget) {
 
         if (conversao == null
                 || !Double.isFinite(conversao)
@@ -82,9 +82,9 @@ public class UnidadeMedidaProjection {
     }
     
     private OptionalDouble getConversaoUnidadeMedidaRecursivo(
-            UnidadeMedida unidadeMedidaOrigem,
-            UnidadeMedida unidadeMedidaTarget, 
-            Map<UnidadeMedida,Map<UnidadeMedida,Double>> mapaConversoes) {
+            UnitOfMeasure unidadeMedidaOrigem,
+            UnitOfMeasure unidadeMedidaTarget,
+            Map<UnitOfMeasure,Map<UnitOfMeasure,Double>> mapaConversoes) {
         
         if (unidadeMedidaOrigem.equals(unidadeMedidaTarget)) return OptionalDouble.of(1.0);
         
@@ -99,9 +99,9 @@ public class UnidadeMedidaProjection {
         }
         
         else if (mapaConversoes.containsKey(unidadeMedidaOrigem)) {
-            Map<UnidadeMedida,Map<UnidadeMedida,Double>> copiaMapa = new HashMap(mapaConversoes);
+            Map<UnitOfMeasure,Map<UnitOfMeasure,Double>> copiaMapa = new HashMap(mapaConversoes);
             copiaMapa.remove(unidadeMedidaOrigem); // remove a unidade origem para evitar recursão infinita
-            for (UnidadeMedida unidadeMedidaTargetIntermediaria : mapaConversoes.get(unidadeMedidaOrigem).keySet()) {
+            for (UnitOfMeasure unidadeMedidaTargetIntermediaria : mapaConversoes.get(unidadeMedidaOrigem).keySet()) {
                 OptionalDouble conversaoSecundaria = getConversaoUnidadeMedidaRecursivo(unidadeMedidaTargetIntermediaria, unidadeMedidaTarget, copiaMapa);
                 if (conversaoSecundaria.isPresent()) {
                     double conversaoOrigemParaIntermediaria = getConversaoFinitaEPositiva(
@@ -126,9 +126,9 @@ public class UnidadeMedidaProjection {
      * @return 
      */
     private Pair<Double,String> getPassoAPassoConversaoUnidadeMedidaRecursivo(
-            UnidadeMedida unidadeMedidaOrigem,
-            UnidadeMedida unidadeMedidaTarget, 
-            Map<UnidadeMedida,Map<UnidadeMedida,Double>> mapaConversoes,
+            UnitOfMeasure unidadeMedidaOrigem,
+            UnitOfMeasure unidadeMedidaTarget,
+            Map<UnitOfMeasure,Map<UnitOfMeasure,Double>> mapaConversoes,
             String passoAPassoAcumulado) {
         
         List<String> etapasConversao = new ArrayList<>();
@@ -153,12 +153,12 @@ public class UnidadeMedidaProjection {
         }
         
         else if (mapaConversoes.containsKey(unidadeMedidaOrigem)) {
-            Map<UnidadeMedida,Map<UnidadeMedida,Double>> copiaMapa = new HashMap(mapaConversoes);
+            Map<UnitOfMeasure,Map<UnitOfMeasure,Double>> copiaMapa = new HashMap(mapaConversoes);
             copiaMapa.remove(unidadeMedidaOrigem); // remove a unidade origem para evitar recursão infinita
             
             String copiaPassoAPassoAcumulado = new String(passoAPassoAcumulado);
             
-            for (UnidadeMedida unidadeMedidaTargetIntermediaria : mapaConversoes.get(unidadeMedidaOrigem).keySet()) {
+            for (UnitOfMeasure unidadeMedidaTargetIntermediaria : mapaConversoes.get(unidadeMedidaOrigem).keySet()) {
                 Pair<Double,String> conversaoSecundaria = getPassoAPassoConversaoUnidadeMedidaRecursivo(unidadeMedidaTargetIntermediaria, unidadeMedidaTarget, copiaMapa, copiaPassoAPassoAcumulado);
                 if (conversaoSecundaria != null) {     
                     
@@ -184,8 +184,8 @@ public class UnidadeMedidaProjection {
      * @param unidadeMedidaTarget
      * @return 
      */
-    public OptionalDouble getOptionalConversaoParaUnidadeDestino(Produto material, UnidadeMedida unidadeMedidaOrigem,
-            UnidadeMedida unidadeMedidaTarget) {
+    public OptionalDouble getOptionalConversaoParaUnidadeDestino(Material material, UnitOfMeasure unidadeMedidaOrigem,
+            UnitOfMeasure unidadeMedidaTarget) {
         
         if (material == null || unidadeMedidaOrigem == null || unidadeMedidaTarget == null) {
             throw new UnitOfMeasureConversionException(
@@ -208,11 +208,11 @@ public class UnidadeMedidaProjection {
         // 2) armazena nova conversão no nível material (cálculo pesado, então é mantido em memória)
         
         // traz referência ao mapa, que será atualizado com conversões padrão
-        Map<UnidadeMedida,Map<UnidadeMedida,Double>> mapaConversoesMaterial = new HashMap(mapaConversoesPorProduto.getOrDefault(material, new HashMap<>()));
+        Map<UnitOfMeasure,Map<UnitOfMeasure,Double>> mapaConversoesMaterial = new HashMap(mapaConversoesPorProduto.getOrDefault(material, new HashMap<>()));
         
         // adiciona conversões padrão à lista, caso já não tenham sido especificadas no nível material
-        for (UnidadeMedida unidadeOrigemConversaoPadrao : mapaConversoesPadrao.keySet()) {
-            for (UnidadeMedida unidadeTargetConversaoPadrao : mapaConversoesPadrao.get(unidadeOrigemConversaoPadrao).keySet()) {
+        for (UnitOfMeasure unidadeOrigemConversaoPadrao : mapaConversoesPadrao.keySet()) {
+            for (UnitOfMeasure unidadeTargetConversaoPadrao : mapaConversoesPadrao.get(unidadeOrigemConversaoPadrao).keySet()) {
                 if (!mapaConversoesMaterial.containsKey(unidadeOrigemConversaoPadrao)) {
                     mapaConversoesMaterial.put(unidadeOrigemConversaoPadrao, new HashMap());
                 }
@@ -245,8 +245,8 @@ public class UnidadeMedidaProjection {
      * @param unidadeMedidaTarget
      * @return 
      */
-    public Pair<Double,String> getPassoAPassoConversaoParaUnidadeDestino(Produto material, UnidadeMedida unidadeMedidaOrigem,
-            UnidadeMedida unidadeMedidaTarget) {
+    public Pair<Double,String> getPassoAPassoConversaoParaUnidadeDestino(Material material, UnitOfMeasure unidadeMedidaOrigem,
+            UnitOfMeasure unidadeMedidaTarget) {
         
         
         if (unidadeMedidaOrigem.equals(unidadeMedidaTarget)) return Pair.with(1.0, unidadeMedidaOrigem.getId() + " * 1.0 -> " + unidadeMedidaTarget.getId() + ". Total Conversion = 1.0");
@@ -263,11 +263,11 @@ public class UnidadeMedidaProjection {
         // 2) armazena nova conversão no nível material (cálculo pesado, então é mantido em memória)
         
         // traz referência ao mapa, que será atualizado com conversões padrão
-        Map<UnidadeMedida,Map<UnidadeMedida,Double>> mapaConversoesMaterial = new ConcurrentHashMap(mapaConversoesPorProduto.getOrDefault(material, new HashMap<>()));
+        Map<UnitOfMeasure,Map<UnitOfMeasure,Double>> mapaConversoesMaterial = new ConcurrentHashMap(mapaConversoesPorProduto.getOrDefault(material, new HashMap<>()));
         
         // adiciona conversões padrão à lista, caso já não tenham sido especificadas no nível material
-        for (UnidadeMedida unidadeOrigemConversaoPadrao : mapaConversoesPadrao.keySet()) {
-            for (UnidadeMedida unidadeTargetConversaoPadrao : mapaConversoesPadrao.get(unidadeOrigemConversaoPadrao).keySet()) {
+        for (UnitOfMeasure unidadeOrigemConversaoPadrao : mapaConversoesPadrao.keySet()) {
+            for (UnitOfMeasure unidadeTargetConversaoPadrao : mapaConversoesPadrao.get(unidadeOrigemConversaoPadrao).keySet()) {
                 if (!mapaConversoesMaterial.containsKey(unidadeOrigemConversaoPadrao)) {
                     mapaConversoesMaterial.put(unidadeOrigemConversaoPadrao, new ConcurrentHashMap());
                 }
@@ -298,8 +298,8 @@ public class UnidadeMedidaProjection {
      * Qtd na unidade destino = valor * qtd na unidade origem
      * @return
      */
-    public double getConversaoParaUnidadeDestino(Produto material, UnidadeMedida unidadeMedidaOrigem,
-            UnidadeMedida unidadeMedidaTarget) {
+    public double getConversaoParaUnidadeDestino(Material material, UnitOfMeasure unidadeMedidaOrigem,
+            UnitOfMeasure unidadeMedidaTarget) {
         
         OptionalDouble conversao = getOptionalConversaoParaUnidadeDestino(material, unidadeMedidaOrigem, unidadeMedidaTarget);
         if (!conversao.isPresent()) throw new UnitOfMeasureConversionException("No conversion available from " + unidadeMedidaOrigem.getId() + " to " + unidadeMedidaTarget.getId() + " for material " + material.getId(), material, unidadeMedidaOrigem, unidadeMedidaTarget);
@@ -309,8 +309,8 @@ public class UnidadeMedidaProjection {
     }
         
     private OptionalDouble getConversaoDiretaParaUnidadeDestino(
-            Produto material, 
-            UnidadeMedida unidadeMedidaOrigem,UnidadeMedida unidadeMedidaTarget) {
+            Material material,
+            UnitOfMeasure unidadeMedidaOrigem,UnitOfMeasure unidadeMedidaTarget) {
         
         // primeiro tenta buscar conversão específica para material
         Double conversaoDireta = mapaConversoesPorProduto
@@ -336,7 +336,7 @@ public class UnidadeMedidaProjection {
      * @return
      */
     private OptionalDouble getConversaoPadraoDiretaParaUnidadeDestino(
-            UnidadeMedida unidadeMedidaOrigem,UnidadeMedida unidadeMedidaTarget) {
+            UnitOfMeasure unidadeMedidaOrigem,UnitOfMeasure unidadeMedidaTarget) {
 
         // caso não encontre, tenta buscar conversão padrão
         Double conversaoDireta = mapaConversoesPadrao
@@ -353,16 +353,16 @@ public class UnidadeMedidaProjection {
     }
 
     public boolean contemConversaoParaUnidadeDestino(
-            Produto material, 
-            UnidadeMedida unidadeMedidaOrigem,
-            UnidadeMedida unidadeMedidaTarget) {
+            Material material,
+            UnitOfMeasure unidadeMedidaOrigem,
+            UnitOfMeasure unidadeMedidaTarget) {
      
         OptionalDouble conversao = getOptionalConversaoParaUnidadeDestino(material, unidadeMedidaOrigem, unidadeMedidaTarget);
         return (conversao.isPresent()) ? true : false;
         
     }
     
-    public UnidadeMedida getUnidadeMedidaFromId(String unidadeMedidaId) {
+    public UnitOfMeasure getUnidadeMedidaFromId(String unidadeMedidaId) {
         if (unidadeMedidaId == null || unidadeMedidaId.isBlank()) {
             throw new UnitOfMeasureConversionException("UOM id is required");
         }
@@ -373,9 +373,9 @@ public class UnidadeMedidaProjection {
 
     public <T> ToDoubleFunction<T> funcaoGetQuantidadeNaUnidadeTarget(
             ToDoubleFunction<T> extratorValorDaClasse,
-            Function<T,Produto> extratorMaterialDaClasse,
-            Function<T,UnidadeMedida> extratorUnidadeMedidaDaClasse, 
-            UnidadeMedida unidadeMedidaTarget) {
+            Function<T,Material> extratorMaterialDaClasse,
+            Function<T,UnitOfMeasure> extratorUnidadeMedidaDaClasse,
+            UnitOfMeasure unidadeMedidaTarget) {
         
         return t -> 
                 extratorValorDaClasse.applyAsDouble(t)
@@ -396,9 +396,9 @@ public class UnidadeMedidaProjection {
      * @param setterCampoValor setter a ser acionado. exemplo: (distributionPlanLinha,valorInput) -> distributionPlanLinha.setQuantidade(valorInput)
      */
     public <T> BiConsumer<T,Double> consumerSetQuantidadeNaUnidadeTarget(
-            UnidadeMedida unidadeMedidaValor,
-            Function<T,Produto> extratorMaterialDaClasse, 
-            Function<T,UnidadeMedida> extratorUnidadeMedidaDaClasse,
+            UnitOfMeasure unidadeMedidaValor,
+            Function<T,Material> extratorMaterialDaClasse,
+            Function<T,UnitOfMeasure> extratorUnidadeMedidaDaClasse,
             BiConsumer<T,Double> setterCampoValor) {
         
         return (t,valor) -> setterCampoValor.accept(t, valor * getConversaoParaUnidadeDestino(
@@ -409,8 +409,8 @@ public class UnidadeMedidaProjection {
     }
 
     public OptionalDouble getOptionalConversaoPadraoParaUnidadeDestino(
-            UnidadeMedida unidadeMedidaOrigem,
-            UnidadeMedida unidadeMedidaTarget) {
+            UnitOfMeasure unidadeMedidaOrigem,
+            UnitOfMeasure unidadeMedidaTarget) {
 
         String idUnidadeMedidaOrigem = unidadeMedidaOrigem.getId();
         String idUnidadeMedidaTarget = unidadeMedidaTarget.getId();
@@ -428,7 +428,7 @@ public class UnidadeMedidaProjection {
         // 2) armazena nova conversão no nível material (cálculo pesado, então é mantido em memória)
 
         // cópia do mapa de conversões padrão
-        Map<UnidadeMedida,Map<UnidadeMedida,Double>> mapaConversoesPadraoCalculadas = new HashMap(mapaConversoesPadrao);
+        Map<UnitOfMeasure,Map<UnitOfMeasure,Double>> mapaConversoesPadraoCalculadas = new HashMap(mapaConversoesPadrao);
 
         OptionalDouble conversaoIndireta = getConversaoUnidadeMedidaRecursivo(unidadeMedidaOrigem, unidadeMedidaTarget, mapaConversoesPadraoCalculadas);
 
@@ -438,8 +438,8 @@ public class UnidadeMedidaProjection {
     }
 
     public double getConversaoPadraoParaUnidadeDestino(
-            UnidadeMedida unidadeMedidaOrigem,
-            UnidadeMedida unidadeMedidaTarget) {
+            UnitOfMeasure unidadeMedidaOrigem,
+            UnitOfMeasure unidadeMedidaTarget) {
 
         OptionalDouble conversao = getOptionalConversaoPadraoParaUnidadeDestino(unidadeMedidaOrigem, unidadeMedidaTarget);
         if (!conversao.isPresent()) throw new UnitOfMeasureConversionException("No default conversion available from " + unidadeMedidaOrigem.getId() + " to " + unidadeMedidaTarget.getId(), null, unidadeMedidaOrigem, unidadeMedidaTarget);

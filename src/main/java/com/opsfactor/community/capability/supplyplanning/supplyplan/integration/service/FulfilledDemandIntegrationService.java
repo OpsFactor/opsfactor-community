@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.supplyplanning.supplyplan.integration.service;
 
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
-import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.DemandaDiretaConsideradaLinha;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
+import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.ConsideredDirectDemandItem;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.integration.dto.FulfilledDemandIntegrationDataDto;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.integration.dto.ShipmentFulfillment;
@@ -109,7 +109,7 @@ public class FulfilledDemandIntegrationService {
 
     /** Builds the physical row collection without loading material or location one at a time. */
     private List<FulfilledDemandIntegrationDataDto> buildDtoList(
-            Collection<DemandaDiretaConsideradaLinha> directDemandLineCollection,
+            Collection<ConsideredDirectDemandItem> directDemandLineCollection,
             String collectionDescription) {
 
         if (directDemandLineCollection == null) {
@@ -127,12 +127,12 @@ public class FulfilledDemandIntegrationService {
     }
 
     /** Translates a persisted direct-demand line into the reduced Community fulfillment contract. */
-    private FulfilledDemandIntegrationDataDto buildDto(DemandaDiretaConsideradaLinha directDemandLine) {
+    private FulfilledDemandIntegrationDataDto buildDto(ConsideredDirectDemandItem directDemandLine) {
 
         double unconstrainedDemand = directDemandLine.getQuantidadeDemandaDiretaIrrestrita();
         double fulfilledDemand = directDemandLine.getQuantidadeDemandaDiretaRestrita();
         validateQuantities(unconstrainedDemand, fulfilledDemand, directDemandLine.getMaterial().getId());
-        UnidadeMedida unitOfMeasure = directDemandLine.getUnidadeMedidaCadastrado();
+        UnitOfMeasure unitOfMeasure = directDemandLine.getUnidadeMedidaCadastrado();
 
         FulfilledDemandIntegrationDataDto.FulfilledDemandIntegrationDataDtoBuilder dto =
                 FulfilledDemandIntegrationDataDto.builder()

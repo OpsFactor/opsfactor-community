@@ -2,7 +2,7 @@ package com.opsfactor.community.web.restcontroller.dataupload.masterdata.product
 
 import com.opsfactor.community.platform.integration.dto.IntegrationOptionsDto;
 import com.opsfactor.community.capability.masterdata.production.billofmaterials.integration.dto.ListaTecnicaComponenteIntegrationDataDto;
-import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.ListaTecnicaComponente;
+import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.BillOfMaterialsComponent;
 import com.opsfactor.community.platform.integration.service.EmptyIntegrationDataFilter;
 import com.opsfactor.community.capability.masterdata.production.billofmaterials.integration.service.ListaTecnicaComponenteIntegrationService;
 import com.opsfactor.community.web.restcontroller.dataupload.IntegrationControllerAbstract;
@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
         @Tag(name = "Production")
 })
 @RestController
-public class ListaTecnicaComponenteIntegrationController extends IntegrationControllerAbstract<ListaTecnicaComponente, ListaTecnicaComponenteIntegrationDataDto, ListaTecnicaComponenteIntegrationDataDto.ListaTecnicaComponentePrimaryKeyIntegrationDTO, EmptyIntegrationDataFilter, ListaTecnicaComponenteIntegrationService, IntegrationOptionsDto> {
+public class ListaTecnicaComponenteIntegrationController extends IntegrationControllerAbstract<BillOfMaterialsComponent, ListaTecnicaComponenteIntegrationDataDto, ListaTecnicaComponenteIntegrationDataDto.ListaTecnicaComponentePrimaryKeyIntegrationDTO, EmptyIntegrationDataFilter, ListaTecnicaComponenteIntegrationService, IntegrationOptionsDto> {
 
     @Override
     protected String getSubPath() {

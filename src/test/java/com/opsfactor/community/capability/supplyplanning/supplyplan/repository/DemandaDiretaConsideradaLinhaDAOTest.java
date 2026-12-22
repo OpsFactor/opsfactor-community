@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.supplyplanning.supplyplan.repository;
 
-import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.DemandaDiretaConsideradaLinha;
+import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.ConsideredDirectDemandItem;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
@@ -36,7 +36,7 @@ public class DemandaDiretaConsideradaLinhaDAOTest {
 
         DemandaDiretaConsideradaLinhaDAO demandaDiretaConsideradaLinhaDAO =
                 new DemandaDiretaConsideradaLinhaDAO();
-        List<DemandaDiretaConsideradaLinha> demandaDiretaConsideradaLinhasComItemNulo =
+        List<ConsideredDirectDemandItem> demandaDiretaConsideradaLinhasComItemNulo =
                 new ArrayList<>();
         demandaDiretaConsideradaLinhasComItemNulo.add(null);
 
@@ -50,7 +50,7 @@ public class DemandaDiretaConsideradaLinhaDAOTest {
         IllegalArgumentException chaveIncompletaException = Assertions.assertThrows(
                 IllegalArgumentException.class,
                 () -> demandaDiretaConsideradaLinhaDAO.saveInBatch(
-                        List.of(new DemandaDiretaConsideradaLinha())));
+                        List.of(new ConsideredDirectDemandItem())));
 
         Assertions.assertEquals(
                 "Direct demand considered JDBC batch collection is required.",

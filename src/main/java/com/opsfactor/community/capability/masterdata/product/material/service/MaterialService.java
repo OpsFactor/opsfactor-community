@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.masterdata.product.material.service;
 
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.masterdata.product.material.repository.ProdutoRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,7 +12,7 @@ import java.util.*;
 /**
  * Service Community para leitura simples do cadastro de materiais.
  *
- * <p>A entidade JPA ainda se chama {@link Produto} porque a tabela fisica
+ * <p>A entidade JPA ainda se chama {@link Material} porque a tabela fisica
  * compartilhada nao foi renomeada nesta fase da migracao. A borda de uso nova,
  * porem, deve falar em material para evitar que novas classes propaguem a
  * nomenclatura historica produto.</p>
@@ -40,10 +40,10 @@ public class MaterialService {
     /**
      * Retorna materiais ativos ou todos os materiais do cadastro.
      *
-     * <p>O tipo retornado permanece {@link Produto} porque a entidade JPA ainda
+     * <p>O tipo retornado permanece {@link Material} porque a entidade JPA ainda
      * e compartilhada com a nomenclatura fisica legada.</p>
      */
-    public List<Produto> getMateriais(boolean somenteMateriaisAtivos) {
+    public List<Material> getMateriais(boolean somenteMateriaisAtivos) {
 
         if (somenteMateriaisAtivos) {
             return produtoRepository.customFindProdutosAtivos();
@@ -56,7 +56,7 @@ public class MaterialService {
     /**
      * Busca material por ID, falhando explicitamente quando o ID nao existe.
      */
-    public Produto getMaterialDeId(String materialId) {
+    public Material getMaterialDeId(String materialId) {
 
         if (materialId == null) throw new NoResultException("Empty Material Id");
         return produtoRepository.findById(materialId).orElseThrow(() -> new NoResultException("Material " + materialId + " not found"));

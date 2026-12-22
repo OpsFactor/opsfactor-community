@@ -1,8 +1,8 @@
 package com.opsfactor.community.capability.supplyplanning.distributionplan.projection;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.supplyplanning.distributionplan.domain.DistributionPlanItem;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.platform.projection.inmemorybi.BIEmMemoria;
@@ -62,7 +62,7 @@ public class DistributionPlanItemBiProjection {
                 true);
         biEmMemoria.addObjectAttribute(
                 "material",
-                Produto.class,
+                Material.class,
                 DistributionPlanItem::getProduto,
                 true);
         if (indexaPeriodos) {
@@ -106,9 +106,9 @@ public class DistributionPlanItemBiProjection {
     public Set<DistributionPlanItem> getDistributionPlanItemsPorOrigem(
             SupplyPlan supplyPlan,
             Location locationOrigem,
-            Collection<Produto> materiais) {
+            Collection<Material> materiais) {
 
-        Set<Produto> materiaisSet = new LinkedHashSet<>(materiais);
+        Set<Material> materiaisSet = new LinkedHashSet<>(materiais);
         return biEmMemoria.getWhereEquals(
                         Pair.with("supplyPlan", supplyPlan),
                         Pair.with("locationOrigem", locationOrigem))
@@ -122,9 +122,9 @@ public class DistributionPlanItemBiProjection {
     public Set<DistributionPlanItem> getDistributionPlanItemsPorDestino(
             SupplyPlan supplyPlan,
             Location locationDestino,
-            Collection<Produto> materiais) {
+            Collection<Material> materiais) {
 
-        Set<Produto> materiaisSet = new LinkedHashSet<>(materiais);
+        Set<Material> materiaisSet = new LinkedHashSet<>(materiais);
         return biEmMemoria.getWhereEquals(
                         Pair.with("supplyPlan", supplyPlan),
                         Pair.with("locationDestino", locationDestino))
@@ -138,7 +138,7 @@ public class DistributionPlanItemBiProjection {
             SupplyPlan supplyPlan,
             Location locationOrigem,
             Location locationDestino,
-            Produto material,
+            Material material,
             Integer periodoExpedicao,
             Integer periodoRecebimento) {
 
@@ -173,7 +173,7 @@ public class DistributionPlanItemBiProjection {
             SupplyPlan supplyPlan,
             Location locationOrigem,
             Location locationDestino,
-            Produto material,
+            Material material,
             Integer periodoExpedicao) {
 
         return biEmMemoria.getWhereEquals(
@@ -189,7 +189,7 @@ public class DistributionPlanItemBiProjection {
     public double getQuantidadeNaUnidadeMedidaTarget(
             Constantes.FirmePlanejado firmePlanejado,
             Constantes.TipoPlano tipoPlano,
-            UnidadeMedida unidadeMedidaTarget,
+            UnitOfMeasure unidadeMedidaTarget,
             SupplyPlan supplyPlan,
             Location locationOrigem,
             Location locationDestino,
@@ -205,11 +205,11 @@ public class DistributionPlanItemBiProjection {
     public double getQuantidadeNaUnidadeMedidaTarget(
             Constantes.FirmePlanejado firmePlanejado,
             Constantes.TipoPlano tipoPlano,
-            UnidadeMedida unidadeMedidaTarget,
+            UnitOfMeasure unidadeMedidaTarget,
             SupplyPlan supplyPlan,
             Location locationOrigem,
             Location locationDestino,
-            Produto material,
+            Material material,
             Integer periodoExpedicao) {
 
         return getDistributionPlanItemStream(supplyPlan, locationOrigem, locationDestino, material, periodoExpedicao)

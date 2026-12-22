@@ -3,10 +3,10 @@ package com.opsfactor.community.capability.masterdata.network.supplynetwork.inte
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.integration.dto.LinhaTransporteIntegrationDataDto;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.integration.dto.LinhaTransporteProdutoIntegrationDataDto;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.LinhaTransporte;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.LinhaTransporteProduto;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.VersaoMalha;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.TransportationLane;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.TransportationLaneMaterial;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.SupplyNetworkVersion;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.repository.LinhaTransporteProdutoRepository;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.repository.LinhaTransporteRepository;
 import com.opsfactor.community.platform.exception.DataUploadException;
@@ -40,9 +40,9 @@ public class LinhaTransporteProdutoIntegrationServiceTest {
                 "linhaTransporteRepository",
                 linhaTransporteRepository);
 
-        LinhaTransporte linhaTransporte = getLinhaTransporte();
+        TransportationLane linhaTransporte = getLinhaTransporte();
 
-        List<LinhaTransporte> linhasTransporteSalvas =
+        List<TransportationLane> linhasTransporteSalvas =
                 linhaTransporteIntegrationService.saveEntityList(List.of(linhaTransporte));
 
         Assertions.assertEquals(1, linhasTransporteSalvas.size());
@@ -82,8 +82,8 @@ public class LinhaTransporteProdutoIntegrationServiceTest {
                 getRepositoryProxy(
                         LinhaTransporteProdutoRepository.class,
                         false);
-        LinhaTransporte linhaTransportePersistida = getLinhaTransporte();
-        Map<LinhaTransporteIntegrationDataDto.LinhaTransportePrimaryKeyIntegrationDTO, LinhaTransporte> linhasTransportePersistidasPorChave =
+        TransportationLane linhaTransportePersistida = getLinhaTransporte();
+        Map<LinhaTransporteIntegrationDataDto.LinhaTransportePrimaryKeyIntegrationDTO, TransportationLane> linhasTransportePersistidasPorChave =
                 new LinkedHashMap<>();
         linhasTransportePersistidasPorChave.put(
                 getLinhaTransportePrimaryKeyIntegrationDTO(linhaTransportePersistida),
@@ -98,12 +98,12 @@ public class LinhaTransporteProdutoIntegrationServiceTest {
                 "linhaTransporteIntegrationService",
                 getLinhaTransporteIntegrationService(linhasTransportePersistidasPorChave));
 
-        LinhaTransporteProduto linhaTransporteProduto = new LinhaTransporteProduto(
-                new LinhaTransporteProduto.LinhaTransporteProdutoCompositeKey(
+        TransportationLaneMaterial linhaTransporteProduto = new TransportationLaneMaterial(
+                new TransportationLaneMaterial.LinhaTransporteProdutoCompositeKey(
                         getLinhaTransporte(),
-                        new Produto("MAT-001")));
+                        new Material("MAT-001")));
 
-        List<LinhaTransporteProduto> linhasTransporteProdutoSalvas =
+        List<TransportationLaneMaterial> linhasTransporteProdutoSalvas =
                 linhaTransporteProdutoIntegrationService.saveEntityList(List.of(linhaTransporteProduto));
 
         Assertions.assertEquals(1, linhasTransporteProdutoSalvas.size());
@@ -121,8 +121,8 @@ public class LinhaTransporteProdutoIntegrationServiceTest {
                 getRepositoryProxy(
                         LinhaTransporteProdutoRepository.class,
                         true);
-        LinhaTransporte linhaTransportePersistida = getLinhaTransporte();
-        Map<LinhaTransporteIntegrationDataDto.LinhaTransportePrimaryKeyIntegrationDTO, LinhaTransporte> linhasTransportePersistidasPorChave =
+        TransportationLane linhaTransportePersistida = getLinhaTransporte();
+        Map<LinhaTransporteIntegrationDataDto.LinhaTransportePrimaryKeyIntegrationDTO, TransportationLane> linhasTransportePersistidasPorChave =
                 new LinkedHashMap<>();
         linhasTransportePersistidasPorChave.put(
                 getLinhaTransportePrimaryKeyIntegrationDTO(linhaTransportePersistida),
@@ -137,10 +137,10 @@ public class LinhaTransporteProdutoIntegrationServiceTest {
                 "linhaTransporteIntegrationService",
                 getLinhaTransporteIntegrationService(linhasTransportePersistidasPorChave));
 
-        LinhaTransporteProduto linhaTransporteProduto = new LinhaTransporteProduto(
-                new LinhaTransporteProduto.LinhaTransporteProdutoCompositeKey(
+        TransportationLaneMaterial linhaTransporteProduto = new TransportationLaneMaterial(
+                new TransportationLaneMaterial.LinhaTransporteProdutoCompositeKey(
                         getLinhaTransporte(),
-                        new Produto("MAT-001")));
+                        new Material("MAT-001")));
 
         DataUploadException dataUploadException = Assertions.assertThrows(
                 DataUploadException.class,
@@ -204,18 +204,18 @@ public class LinhaTransporteProdutoIntegrationServiceTest {
 
     }
 
-    private static LinhaTransporte getLinhaTransporte() {
+    private static TransportationLane getLinhaTransporte() {
 
-        return new LinhaTransporte(
-                new LinhaTransporte.LinhaTransporteCompositeKey(
-                        new VersaoMalha("SN-001"),
+        return new TransportationLane(
+                new TransportationLane.LinhaTransporteCompositeKey(
+                        new SupplyNetworkVersion("SN-001"),
                         new Location("ORIGEM", "Origem"),
                         new Location("DESTINO", "Destino")));
 
     }
 
     private static LinhaTransporteIntegrationDataDto.LinhaTransportePrimaryKeyIntegrationDTO getLinhaTransportePrimaryKeyIntegrationDTO(
-            LinhaTransporte linhaTransporte) {
+            TransportationLane linhaTransporte) {
 
         return new LinhaTransporteIntegrationDataDto.LinhaTransportePrimaryKeyIntegrationDTO(
                 linhaTransporte.getVersaoMalha().getId(),
@@ -225,18 +225,18 @@ public class LinhaTransporteProdutoIntegrationServiceTest {
     }
 
     private static LinhaTransporteIntegrationService getLinhaTransporteIntegrationService(
-            Map<LinhaTransporteIntegrationDataDto.LinhaTransportePrimaryKeyIntegrationDTO, LinhaTransporte> linhasTransportePersistidasPorChave) {
+            Map<LinhaTransporteIntegrationDataDto.LinhaTransportePrimaryKeyIntegrationDTO, TransportationLane> linhasTransportePersistidasPorChave) {
 
         return new LinhaTransporteIntegrationService() {
 
             @Override
-            public Map<LinhaTransporteIntegrationDataDto.LinhaTransportePrimaryKeyIntegrationDTO, LinhaTransporte> getPersistedEntityMapFromPrimaryKeyDtoCollection(
+            public Map<LinhaTransporteIntegrationDataDto.LinhaTransportePrimaryKeyIntegrationDTO, TransportationLane> getPersistedEntityMapFromPrimaryKeyDtoCollection(
                     Collection<LinhaTransporteIntegrationDataDto.LinhaTransportePrimaryKeyIntegrationDTO> dtoBatchList) {
 
-                Map<LinhaTransporteIntegrationDataDto.LinhaTransportePrimaryKeyIntegrationDTO, LinhaTransporte> linhasTransporteEncontradasPorChave =
+                Map<LinhaTransporteIntegrationDataDto.LinhaTransportePrimaryKeyIntegrationDTO, TransportationLane> linhasTransporteEncontradasPorChave =
                         new LinkedHashMap<>();
                 dtoBatchList.forEach(primaryKeyDto -> {
-                    LinhaTransporte linhaTransporte = linhasTransportePersistidasPorChave.get(primaryKeyDto);
+                    TransportationLane linhaTransporte = linhasTransportePersistidasPorChave.get(primaryKeyDto);
                     if (linhaTransporte != null) {
                         linhasTransporteEncontradasPorChave.put(primaryKeyDto, linhaTransporte);
                     }

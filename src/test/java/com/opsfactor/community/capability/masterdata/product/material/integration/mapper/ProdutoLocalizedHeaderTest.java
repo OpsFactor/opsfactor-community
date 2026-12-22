@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.masterdata.product.material.integration.mapper;
 
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaProduto;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.MaterialCharacteristic;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -14,7 +14,7 @@ class ProdutoLocalizedHeaderTest {
     void productHeadersKeepColumnOrderAndCustomerDefinedCharacteristics() {
 
         ProdutoIntegrationMapper mapper = new ProdutoIntegrationMapper();
-        CaracteristicaProduto characteristic = new CaracteristicaProduto();
+        MaterialCharacteristic characteristic = new MaterialCharacteristic();
         characteristic.setDescricao("Linha comercial");
         ProdutoIntegrationSupportData support = ProdutoIntegrationSupportData.builder()
                 .caracteristicaProdutoList(List.of(characteristic)).build();

@@ -1,8 +1,8 @@
 package com.opsfactor.community.capability.demandplanning.configuration.facade.mapper;
 
 import com.opsfactor.community.capability.demandplanning.configuration.facade.dto.PerfilExecucaoDemandPlanDTO;
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.demandplanning.configuration.domain.PerfilExecucaoDemandPlan;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.demandplanning.configuration.domain.DemandPlanningExecutionProfile;
 import org.mapstruct.Context;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -47,14 +47,14 @@ public interface PerfilExecucaoDemandPlanAutoMapper {
     @Mapping(target = "minimumPercentErrorReductionForNewSplits", ignore = true)
     @Mapping(target = "numberOfPeriodsForRegressionTreePruning", ignore = true)
     public PerfilExecucaoDemandPlanDTO converte(
-            PerfilExecucaoDemandPlan perfilExecucaoDemandPlan,
-            @Context ParametrosGlobais parametrosGlobais);
+            DemandPlanningExecutionProfile perfilExecucaoDemandPlan,
+            @Context GlobalParameters parametrosGlobais);
 
     public List<PerfilExecucaoDemandPlanDTO> converteListaEntidadesParaDtoList(
-            Collection<PerfilExecucaoDemandPlan> perfilExecucaoDemandPlanList,
-            @Context ParametrosGlobais parametrosGlobais);
+            Collection<DemandPlanningExecutionProfile> perfilExecucaoDemandPlanList,
+            @Context GlobalParameters parametrosGlobais);
     public Set<PerfilExecucaoDemandPlanDTO> converteListaEntidadesParaDtoSet(
-            Collection<PerfilExecucaoDemandPlan> perfilExecucaoDemandPlanList,
-            @Context ParametrosGlobais parametrosGlobais);
+            Collection<DemandPlanningExecutionProfile> perfilExecucaoDemandPlanList,
+            @Context GlobalParameters parametrosGlobais);
 
 }

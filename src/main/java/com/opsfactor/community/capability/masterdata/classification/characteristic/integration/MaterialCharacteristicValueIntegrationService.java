@@ -1,13 +1,13 @@
 package com.opsfactor.community.capability.masterdata.classification.characteristic.integration;
 
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.masterdata.product.material.repository.ProdutoRepository;
 import com.opsfactor.community.platform.integration.service.EmptyIntegrationDataFilter;
 import com.opsfactor.community.platform.integration.service.IntegrationServiceInterface;
 import com.opsfactor.community.capability.masterdata.classification.characteristic.repository.CaracteristicaMaterialRepository;
 import com.opsfactor.community.capability.masterdata.classification.characteristic.repository.EnterpriseValorCaracteristicaMaterialRepository;
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaProduto;
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.ValorCaracteristicaProduto;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.MaterialCharacteristic;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.MaterialCharacteristicValue;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -25,7 +25,7 @@ import java.util.Set;
 public class MaterialCharacteristicValueIntegrationService implements IntegrationServiceInterface<
         com.opsfactor.community.capability.masterdata.classification.characteristic.integration.MaterialCharacteristicValueIntegrationDataDto,
         com.opsfactor.community.capability.masterdata.classification.characteristic.integration.MaterialCharacteristicValueIntegrationDataDto.MaterialCharacteristicValuePrimaryKeyIntegrationDTO,
-        ValorCaracteristicaProduto,
+        MaterialCharacteristicValue,
         com.opsfactor.community.capability.masterdata.classification.characteristic.integration.MaterialCharacteristicValueIntegrationSupportData,
         com.opsfactor.community.capability.masterdata.classification.characteristic.integration.MaterialCharacteristicValueIntegrationMapper,
         EmptyIntegrationDataFilter> {
@@ -62,8 +62,8 @@ public class MaterialCharacteristicValueIntegrationService implements Integratio
     }
 
     @Override
-    public List<ValorCaracteristicaProduto> saveEntityList(
-            Collection<ValorCaracteristicaProduto> entityList) {
+    public List<MaterialCharacteristicValue> saveEntityList(
+            Collection<MaterialCharacteristicValue> entityList) {
 
         com.opsfactor.community.capability.masterdata.classification.characteristic.integration.CharacteristicValueIntegrationValidation.validaEntityCollection(
                 entityList,
@@ -81,7 +81,7 @@ public class MaterialCharacteristicValueIntegrationService implements Integratio
     }
 
     @Override
-    public void removeEntityList(Collection<ValorCaracteristicaProduto> entityList) {
+    public void removeEntityList(Collection<MaterialCharacteristicValue> entityList) {
 
         com.opsfactor.community.capability.masterdata.classification.characteristic.integration.CharacteristicValueIntegrationValidation.validaEntityCollection(
                 entityList,
@@ -119,7 +119,7 @@ public class MaterialCharacteristicValueIntegrationService implements Integratio
     }
 
     @Override
-    public Collection<ValorCaracteristicaProduto> getPersistedEntityCollectionFromPrimaryKeyDtoCollection(
+    public Collection<MaterialCharacteristicValue> getPersistedEntityCollectionFromPrimaryKeyDtoCollection(
             Collection<com.opsfactor.community.capability.masterdata.classification.characteristic.integration.MaterialCharacteristicValueIntegrationDataDto.MaterialCharacteristicValuePrimaryKeyIntegrationDTO> dtoBatchList) {
 
         Collection<com.opsfactor.community.capability.masterdata.classification.characteristic.integration.MaterialCharacteristicValueIntegrationDataDto.MaterialCharacteristicValuePrimaryKeyIntegrationDTO> materialCharacteristicValuePrimaryKeyDtoCollection =
@@ -161,14 +161,14 @@ public class MaterialCharacteristicValueIntegrationService implements Integratio
     }
 
     @Override
-    public Collection<ValorCaracteristicaProduto> getAllPersistedEntities() {
+    public Collection<MaterialCharacteristicValue> getAllPersistedEntities() {
 
         return com.opsfactor.community.capability.masterdata.classification.characteristic.integration.CharacteristicValueIntegrationValidation.validaPersistedEntityCollection(
                         enterpriseValorCaracteristicaMaterialRepository.customFindAllComCaracteristicaEMaterial(),
                         "Material Characteristic Value persisted collection")
                 .stream()
                 .sorted(Comparator
-                        .comparing((ValorCaracteristicaProduto valorCaracteristicaProduto) ->
+                        .comparing((MaterialCharacteristicValue valorCaracteristicaProduto) ->
                                 valorCaracteristicaProduto.getProduto().getId())
                         .thenComparing(valorCaracteristicaProduto ->
                                 valorCaracteristicaProduto.getCaracteristicaProduto().getId()))
@@ -176,25 +176,25 @@ public class MaterialCharacteristicValueIntegrationService implements Integratio
 
     }
 
-    private java.util.Map<String, Produto> getMaterialPorId() {
+    private java.util.Map<String, Material> getMaterialPorId() {
 
-        List<Produto> materiais = produtoRepository.findAll();
+        List<Material> materiais = produtoRepository.findAll();
         return com.opsfactor.community.capability.masterdata.classification.characteristic.integration.CharacteristicValueIntegrationValidation.getSupportEntityByIdMap(
                 materiais,
                 "Material support collection",
-                Produto::getId,
+                Material::getId,
                 null);
 
     }
 
-    private java.util.Map<String, CaracteristicaProduto> getMaterialCharacteristicById() {
+    private java.util.Map<String, MaterialCharacteristic> getMaterialCharacteristicById() {
 
-        List<CaracteristicaProduto> caracteristicasProduto =
+        List<MaterialCharacteristic> caracteristicasProduto =
                 caracteristicaMaterialRepository.findAll();
         return com.opsfactor.community.capability.masterdata.classification.characteristic.integration.CharacteristicValueIntegrationValidation.getSupportEntityByIdMap(
                 caracteristicasProduto,
                 "Material Characteristic support collection",
-                CaracteristicaProduto::getId,
+                MaterialCharacteristic::getId,
                 caracteristicaProduto -> {
                     if (caracteristicaProduto == null
                             || caracteristicaProduto.getTipoCaracteristica() == null) {

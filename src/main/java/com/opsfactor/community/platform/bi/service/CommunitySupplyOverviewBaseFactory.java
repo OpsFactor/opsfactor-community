@@ -2,13 +2,13 @@ package com.opsfactor.community.platform.bi.service;
 
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.MaterialProjection;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.supplyplanning.engine.SupplyPlanning;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.projection.SupplyPlanningMultiplasLocationsProjection;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.projection.SupplyPlanningProjection;
-import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.DemandaDiretaConsideradaLinha;
+import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.ConsideredDirectDemandItem;
 import com.opsfactor.community.platform.bi.facade.dto.CommunitySupplyOverviewBaseDTO;
 import com.opsfactor.community.platform.bi.facade.dto.CommunitySupplyOverviewBaseDTO.DirectAndIndirectDemandDTO;
 import com.opsfactor.community.platform.bi.facade.dto.CommunitySupplyOverviewBaseDTO.StockAndProductionDTO;
@@ -38,7 +38,7 @@ public class CommunitySupplyOverviewBaseFactory {
             Collection<Location> locations,
             MaterialProjection materialProjection,
             CadastroEParametrosProjection clusterAndParametersProjection,
-            UnidadeMedida targetUnitOfMeasure,
+            UnitOfMeasure targetUnitOfMeasure,
             SupplyPlanningMultiplasLocationsProjection supplyPlanningProjection) {
 
         CommunitySupplyOverviewBaseDTO response = new CommunitySupplyOverviewBaseDTO();
@@ -61,10 +61,10 @@ public class CommunitySupplyOverviewBaseFactory {
             SupplyPlanningProjection locationProjection,
             MaterialProjection materialProjection,
             CadastroEParametrosProjection clusterAndParametersProjection,
-            UnidadeMedida targetUnitOfMeasure) {
+            UnitOfMeasure targetUnitOfMeasure) {
 
         Calendario calendar = locationProjection.getCalendario();
-        for (Produto material : materialProjection.getMateriaisAtivos()) {
+        for (Material material : materialProjection.getMateriaisAtivos()) {
 
             if (!clusterAndParametersProjection.isDfuAtiva(material, location)) {
                 continue;
@@ -100,8 +100,8 @@ public class CommunitySupplyOverviewBaseFactory {
             DirectAndIndirectDemandDTO demand,
             SupplyPlanningProjection locationProjection,
             int period,
-            Produto material,
-            UnidadeMedida targetUnitOfMeasure) {
+            Material material,
+            UnitOfMeasure targetUnitOfMeasure) {
 
         if (targetUnitOfMeasure == null) {
             // Soma somente quantidades persistidas, sem interpretar unidades de produtos distintos.
@@ -160,13 +160,13 @@ public class CommunitySupplyOverviewBaseFactory {
     }
 
     /** Community usa demanda persistida do plano mais distribuição planejada a clientes. */
-    private double getRawDirectDemand(SupplyPlanningProjection projection, int period, Produto material,
+    private double getRawDirectDemand(SupplyPlanningProjection projection, int period, Material material,
             Constantes.TipoPlano planType) {
 
         double demand = projection.getDemandaDiretaConsideradaProjection()
                 .getDemandaDiretaConsideradaLinha(projection.getLocation(), material, period).stream()
                 .mapToDouble(line -> line.getQuantidadeDemandaDiretaConsideradaSegregada(
-                        DemandaDiretaConsideradaLinha.TipoDemandaDireta.PLANO_DEMANDA, planType))
+                        ConsideredDirectDemandItem.TipoDemandaDireta.PLANO_DEMANDA, planType))
                 .sum();
         return demand + projection.getDistributionPlanItemOutboundQueueParaClientes(
                         Constantes.ReferenciaPeriodo.CONSUMO_CAPACIDADE, period, material).stream()

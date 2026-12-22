@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.transactionaldata.sales.saleshistory.projection;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.platform.calendar.CalendarioSimples;
 import com.opsfactor.community.platform.utility.FuncoesMap;
 import lombok.AccessLevel;
@@ -34,13 +34,13 @@ public class FirstLastSalesProjection {
      * Primeira/ultima venda por DFU.
      */
     @Getter(AccessLevel.NONE)
-    private Map<Produto, Map<Location, FirstLastByMaterialLocation>> mapaPrimeiraEUltimaVendaPorMaterialLocation = new ConcurrentHashMap<>();
+    private Map<Material, Map<Location, FirstLastByMaterialLocation>> mapaPrimeiraEUltimaVendaPorMaterialLocation = new ConcurrentHashMap<>();
 
     /**
      * Primeira/ultima venda por material.
      */
     @Getter(AccessLevel.NONE)
-    private Map<Produto, FirstLastByMaterial> mapaPrimeiraEUltimaVendaPorMaterial = new ConcurrentHashMap<>();
+    private Map<Material, FirstLastByMaterial> mapaPrimeiraEUltimaVendaPorMaterial = new ConcurrentHashMap<>();
 
     /**
      * Primeira/ultima venda por location.
@@ -109,7 +109,7 @@ public class FirstLastSalesProjection {
 
     }
 
-    public Optional<FirstLastByMaterialLocation> getFirstLastByMaterialLocation(Location location, Produto material) {
+    public Optional<FirstLastByMaterialLocation> getFirstLastByMaterialLocation(Location location, Material material) {
 
         validaLocation(
                 location,
@@ -124,7 +124,7 @@ public class FirstLastSalesProjection {
 
     }
 
-    public Optional<FirstLastByMaterial> getFirstLastByMaterial(Produto material) {
+    public Optional<FirstLastByMaterial> getFirstLastByMaterial(Material material) {
 
         validaMaterial(
                 material,
@@ -159,7 +159,7 @@ public class FirstLastSalesProjection {
 
     }
 
-    public Optional<Pair<LocalDate, LocalDate>> getDatasInicialEFinalVenda(Location location, Produto material, boolean restritoAoCalendario) {
+    public Optional<Pair<LocalDate, LocalDate>> getDatasInicialEFinalVenda(Location location, Material material, boolean restritoAoCalendario) {
 
         return getFirstLastByMaterialLocation(location, material)
                 .map(firstLastByMaterialLocation -> (restritoAoCalendario) ?
@@ -185,7 +185,7 @@ public class FirstLastSalesProjection {
 
     }
 
-    public Optional<Pair<LocalDate, LocalDate>> getDatasInicialEFinalVenda(Produto material, boolean restritoAoCalendario) {
+    public Optional<Pair<LocalDate, LocalDate>> getDatasInicialEFinalVenda(Material material, boolean restritoAoCalendario) {
 
         return getFirstLastByMaterial(material)
                 .map(firstLastByMaterialLocation -> (restritoAoCalendario) ?
@@ -198,7 +198,7 @@ public class FirstLastSalesProjection {
 
     }
 
-    public Optional<Pair<Integer, Integer>> getPeriodosInicialEFinalVenda(Location location, Produto material, boolean restritoAoCalendario) {
+    public Optional<Pair<Integer, Integer>> getPeriodosInicialEFinalVenda(Location location, Material material, boolean restritoAoCalendario) {
 
         return getDatasInicialEFinalVenda(location, material, restritoAoCalendario)
                 .map(pair -> Pair.with(
@@ -207,7 +207,7 @@ public class FirstLastSalesProjection {
 
     }
 
-    public Optional<Pair<Integer, Integer>> getPeriodosInicialEFinalVenda(Produto material, boolean restritoAoCalendario) {
+    public Optional<Pair<Integer, Integer>> getPeriodosInicialEFinalVenda(Material material, boolean restritoAoCalendario) {
 
         return getDatasInicialEFinalVenda(material, restritoAoCalendario)
                 .map(pair -> Pair.with(
@@ -273,7 +273,7 @@ public class FirstLastSalesProjection {
 
     }
 
-    private void validaMaterial(Produto material, String contexto) {
+    private void validaMaterial(Material material, String contexto) {
 
         if (material == null || material.getId() == null || material.getId().isBlank()) {
             throw new IllegalArgumentException(contexto + " requires material with id.");

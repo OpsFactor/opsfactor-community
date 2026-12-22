@@ -1,11 +1,11 @@
 package com.opsfactor.community.capability.demandplanning.configuration.projection;
 
 import com.opsfactor.community.capability.cluster.domain.location.ClusterLocations;
-import com.opsfactor.community.capability.cluster.domain.produto.ClusterMateriais;
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.demandplanning.configuration.domain.PerfilExecucaoDemandPlan;
+import com.opsfactor.community.capability.cluster.domain.produto.MaterialClusterDefinition;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.demandplanning.configuration.domain.DemandPlanningExecutionProfile;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.configuration.projection.cluster.ClusterizacaoProjection;
 import com.opsfactor.community.capability.demandplanning.configuration.projection.aggregation.ParametrosDemandPlanNivelClusterProjection;
 import lombok.Builder;
@@ -19,28 +19,28 @@ import java.util.stream.Stream;
 public class ParametrosDemandPlanProjection {
 
     @Getter
-    PerfilExecucaoDemandPlan perfilExecucaoDemandPlan;
+    DemandPlanningExecutionProfile perfilExecucaoDemandPlan;
     @Getter
-    ParametrosGlobais parametrosGlobais;
+    GlobalParameters parametrosGlobais;
 
     /** Classificação efetiva desta execução; não pertence à rede de supply. */
     @Getter
     ClusterizacaoProjection clusterizacaoProjection;
 
-    Map<ClusterLocations, Map<ClusterMateriais, ParametrosDemandPlanNivelClusterProjection>> mapaParametrosPorClusterLocationsClusterMateriais = new HashMap<>();
+    Map<ClusterLocations, Map<MaterialClusterDefinition, ParametrosDemandPlanNivelClusterProjection>> mapaParametrosPorClusterLocationsClusterMateriais = new HashMap<>();
 
     /**
      * Recupera a configuracao efetiva de Demand Planning para a combinacao
      * cluster location / cluster material.
      *
-     * <p>O tipo fisico ainda se chama {@link ClusterMateriais}
-     * porque a entidade JPA transicional herda de `ClusterProdutos`. O
+     * <p>O tipo fisico ainda se chama {@link MaterialClusterDefinition}
+     * porque a entidade JPA transicional herda de `MaterialCluster`. O
      * parametro local usa a nomenclatura funcional do Community: cluster de
      * materiais.</p>
      */
     public ParametrosDemandPlanNivelClusterProjection getParametrosDemandPlanNivelClusterProjection(
             ClusterLocations clusterLocations,
-            ClusterMateriais clusterMateriaisDemandPlanning) {
+            MaterialClusterDefinition clusterMateriaisDemandPlanning) {
         return mapaParametrosPorClusterLocationsClusterMateriais
                 .getOrDefault(clusterLocations, new HashMap<>())
                 .get(clusterMateriaisDemandPlanning);
@@ -63,11 +63,11 @@ public class ParametrosDemandPlanProjection {
 
     public ParametrosDemandPlanNivelClusterProjection getParametrosDemandPlanNivelClusterProjection(
             Location location,
-            Produto material,
+            Material material,
             ClusterizacaoProjection clusterizacaoProjection) {
 
         ClusterLocations clusterLocations = clusterizacaoProjection.getClusterLocationsDeLocation(location);
-        ClusterMateriais clusterMateriaisDemandPlanning =
+        MaterialClusterDefinition clusterMateriaisDemandPlanning =
                 clusterizacaoProjection.getClusterMateriaisDemandPlanning(material, location);
 
         return getParametrosDemandPlanNivelClusterProjection(clusterLocations, clusterMateriaisDemandPlanning);

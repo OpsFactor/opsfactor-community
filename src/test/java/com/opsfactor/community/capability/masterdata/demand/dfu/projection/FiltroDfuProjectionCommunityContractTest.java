@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.masterdata.demand.dfu.projection;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -26,7 +26,7 @@ public class FiltroDfuProjectionCommunityContractTest {
     public void cartesianScopeShouldAcceptEmptySetsAndOwnMutableCopy() {
 
         Set<Location> locations = new HashSet<>(Set.of(new Location("LOC_01")));
-        Set<Produto> materiais = new HashSet<>(Set.of(new Produto("MAT_01")));
+        Set<Material> materiais = new HashSet<>(Set.of(new Material("MAT_01")));
         FiltroDFUProjection filtroDFUProjection = new FiltroDFUProjection(
                 locations,
                 materiais,
@@ -52,7 +52,7 @@ public class FiltroDfuProjectionCommunityContractTest {
                 IllegalArgumentException.class,
                 () -> new FiltroDFUProjection(
                         null,
-                        Set.of(new Produto("MAT_01")),
+                        Set.of(new Material("MAT_01")),
                         null));
         Assertions.assertEquals(
                 "FiltroDFUProjection location set is required.",
@@ -64,7 +64,7 @@ public class FiltroDfuProjectionCommunityContractTest {
                 IllegalArgumentException.class,
                 () -> new FiltroDFUProjection(
                         locationsComItemNulo,
-                        Set.of(new Produto("MAT_01")),
+                        Set.of(new Material("MAT_01")),
                         null));
         Assertions.assertEquals(
                 "FiltroDFUProjection location set contains null location at index 0.",
@@ -74,13 +74,13 @@ public class FiltroDfuProjectionCommunityContractTest {
                 IllegalArgumentException.class,
                 () -> new FiltroDFUProjection(
                         Set.of(new Location(" ")),
-                        Set.of(new Produto("MAT_01")),
+                        Set.of(new Material("MAT_01")),
                         null));
         Assertions.assertEquals(
                 "FiltroDFUProjection location set contains location without id at index 0.",
                 locationWithoutIdException.getMessage());
 
-        Set<Produto> materiaisComItemNulo = new HashSet<>();
+        Set<Material> materiaisComItemNulo = new HashSet<>();
         materiaisComItemNulo.add(null);
         IllegalArgumentException nullMaterialItemException = Assertions.assertThrows(
                 IllegalArgumentException.class,
@@ -96,7 +96,7 @@ public class FiltroDfuProjectionCommunityContractTest {
                 IllegalArgumentException.class,
                 () -> new FiltroDFUProjection(
                         Set.of(new Location("LOC_01")),
-                        Set.of(new Produto(" ")),
+                        Set.of(new Material(" ")),
                         null));
         Assertions.assertEquals(
                 "FiltroDFUProjection material set contains material without id at index 0.",
@@ -119,7 +119,7 @@ public class FiltroDfuProjectionCommunityContractTest {
         IllegalArgumentException nullDfuException = Assertions.assertThrows(
                 IllegalArgumentException.class,
                 () -> new FiltroDFUProjection(
-                        Arrays.asList(new DFU(new Produto("MAT_01"), new Location("LOC_01")), null),
+                        Arrays.asList(new DFU(new Material("MAT_01"), new Location("LOC_01")), null),
                         new TestCadastroEParametrosProjection()));
         Assertions.assertEquals(
                 "FiltroDFUProjection DFU collection contains null DFU at index 1.",
@@ -128,7 +128,7 @@ public class FiltroDfuProjectionCommunityContractTest {
         IllegalArgumentException missingLocationException = Assertions.assertThrows(
                 IllegalArgumentException.class,
                 () -> new FiltroDFUProjection(
-                        List.of(new DFU(new Produto("MAT_01"), null)),
+                        List.of(new DFU(new Material("MAT_01"), null)),
                         new TestCadastroEParametrosProjection()));
         Assertions.assertEquals(
                 "FiltroDFUProjection DFU collection contains DFU without location at index 0.",
@@ -137,7 +137,7 @@ public class FiltroDfuProjectionCommunityContractTest {
         IllegalArgumentException locationWithoutIdException = Assertions.assertThrows(
                 IllegalArgumentException.class,
                 () -> new FiltroDFUProjection(
-                        List.of(new DFU(new Produto("MAT_01"), new Location(" "))),
+                        List.of(new DFU(new Material("MAT_01"), new Location(" "))),
                         new TestCadastroEParametrosProjection()));
         Assertions.assertEquals(
                 "FiltroDFUProjection DFU collection contains DFU with location without id at index 0.",
@@ -155,7 +155,7 @@ public class FiltroDfuProjectionCommunityContractTest {
         IllegalArgumentException materialWithoutIdException = Assertions.assertThrows(
                 IllegalArgumentException.class,
                 () -> new FiltroDFUProjection(
-                        List.of(new DFU(new Produto(" "), new Location("LOC_01"))),
+                        List.of(new DFU(new Material(" "), new Location("LOC_01"))),
                         new TestCadastroEParametrosProjection()));
         Assertions.assertEquals(
                 "FiltroDFUProjection DFU collection contains DFU with material without id at index 0.",
@@ -168,13 +168,13 @@ public class FiltroDfuProjectionCommunityContractTest {
 
         FiltroDFUProjection filtroDFUProjection = new FiltroDFUProjection(
                 Set.of(new Location("LOC_01")),
-                Set.of(new Produto("MAT_01")),
+                Set.of(new Material("MAT_01")),
                 null);
 
         Assertions.assertEquals(1, filtroDFUProjection.getNumeroDFUs());
         Assertions.assertTrue(filtroDFUProjection.contemCombinacaoLocationMaterial(
                 new Location("LOC_01"),
-                new Produto("MAT_01")));
+                new Material("MAT_01")));
 
         IllegalArgumentException getDfusException = Assertions.assertThrows(
                 IllegalArgumentException.class,
@@ -201,7 +201,7 @@ public class FiltroDfuProjectionCommunityContractTest {
 
         IllegalArgumentException addLocationException = Assertions.assertThrows(
                 IllegalArgumentException.class,
-                () -> filtroDFUProjection.addDFU(null, new Produto("MAT_01")));
+                () -> filtroDFUProjection.addDFU(null, new Material("MAT_01")));
         Assertions.assertEquals(
                 "FiltroDFUProjection cannot add DFU without location.",
                 addLocationException.getMessage());
@@ -215,14 +215,14 @@ public class FiltroDfuProjectionCommunityContractTest {
 
         IllegalArgumentException addLocationWithoutIdException = Assertions.assertThrows(
                 IllegalArgumentException.class,
-                () -> filtroDFUProjection.addDFU(new Location(" "), new Produto("MAT_01")));
+                () -> filtroDFUProjection.addDFU(new Location(" "), new Material("MAT_01")));
         Assertions.assertEquals(
                 "FiltroDFUProjection cannot add DFU without location. Location id is required.",
                 addLocationWithoutIdException.getMessage());
 
         IllegalArgumentException addMaterialWithoutIdException = Assertions.assertThrows(
                 IllegalArgumentException.class,
-                () -> filtroDFUProjection.addDFU(new Location("LOC_01"), new Produto(" ")));
+                () -> filtroDFUProjection.addDFU(new Location("LOC_01"), new Material(" ")));
         Assertions.assertEquals(
                 "FiltroDFUProjection cannot add DFU without material. Material id is required.",
                 addMaterialWithoutIdException.getMessage());
@@ -242,10 +242,10 @@ public class FiltroDfuProjectionCommunityContractTest {
         TestCadastroEParametrosProjection cadastroEParametrosProjection = new TestCadastroEParametrosProjection();
         FiltroDFUProjection filtroDFUProjection = new FiltroDFUProjection(
                 Set.of(new Location("LOC_01")),
-                Set.of(new Produto("MAT_01")),
+                Set.of(new Material("MAT_01")),
                 cadastroEParametrosProjection);
 
-        Set<Produto> materiaisComItemNulo = new HashSet<>();
+        Set<Material> materiaisComItemNulo = new HashSet<>();
         materiaisComItemNulo.add(null);
         IllegalArgumentException materialFilterException = Assertions.assertThrows(
                 IllegalArgumentException.class,
@@ -254,8 +254,8 @@ public class FiltroDfuProjectionCommunityContractTest {
                 "FiltroDFUProjection material filter contains null material at index 0.",
                 materialFilterException.getMessage());
 
-        Set<Produto> materiaisSemId = new HashSet<>();
-        materiaisSemId.add(new Produto(" "));
+        Set<Material> materiaisSemId = new HashSet<>();
+        materiaisSemId.add(new Material(" "));
         IllegalArgumentException materialWithoutIdFilterException = Assertions.assertThrows(
                 IllegalArgumentException.class,
                 () -> filtroDFUProjection.getDFUsViaveis(materiaisSemId, null));
@@ -293,16 +293,16 @@ public class FiltroDfuProjectionCommunityContractTest {
     private static class TestCadastroEParametrosProjection extends CadastroEParametrosProjection {
 
         @Override
-        public boolean isDfuAtiva(Produto material, Location location) {
+        public boolean isDfuAtiva(Material material, Location location) {
 
             return material != null && location != null;
 
         }
 
         @Override
-        public Set<Produto> getMateriaisAtivosEmLocation(Location location) {
+        public Set<Material> getMateriaisAtivosEmLocation(Location location) {
 
-            return Set.of(new Produto("MAT_01"));
+            return Set.of(new Material("MAT_01"));
 
         }
 

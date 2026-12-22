@@ -1,12 +1,12 @@
 package com.opsfactor.community.platform.calendar;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.opsfactor.community.capability.masterdata.calendar.profile.domain.PerfilCalendario;
+import com.opsfactor.community.capability.masterdata.calendar.profile.domain.CalendarProfile;
 import com.opsfactor.community.capability.masterdata.calendar.profile.dto.PerfilCalendarioDTO;
 import com.opsfactor.community.capability.masterdata.calendar.profile.facade.PerfilCalendarioFacade;
 import com.opsfactor.community.capability.masterdata.calendar.profile.repository.PerfilCalendarioRepository;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
-import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.calendar.PerfilCalendarioSimplesSupplyPlan;
+import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.calendar.SupplyPlanSimpleCalendarProfile;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.repository.calendar.PerfilCalendarioSupplyPlanRepository;
 import com.opsfactor.community.platform.database.CalendarProfileMigrationInitializer;
 import com.opsfactor.community.platform.database.CommunityJpaConfiguration;
@@ -71,7 +71,7 @@ class CalendarProfileCommunityPersistenceTest {
         existente.setTamanhoBucket(TamanhoBucket.MENSAL);
         existente.setDataInicioPlano(LocalDateTime.of(2026, 1, 1, 0, 0));
         existente.setDataFimPlano(LocalDateTime.of(2026, 12, 31, 23, 59, 59));
-        var copiaExistente = new PerfilCalendarioSimplesSupplyPlan(existente, TamanhoBucket.DIARIO, 9);
+        var copiaExistente = new SupplyPlanSimpleCalendarProfile(existente, TamanhoBucket.DIARIO, 9);
         copiaExistente.setDescricao("Cópia original preservada");
         existente.setPerfilCalendarioSupplyPlan(copiaExistente);
         entityManager.persist(existente);
@@ -86,7 +86,7 @@ class CalendarProfileCommunityPersistenceTest {
         entityManager.clear();
 
         assertEquals(3L, perfilCalendarioSupplyPlanRepository.count());
-        var copiaMensal = (PerfilCalendarioSimplesSupplyPlan) Hibernate.unproxy(perfilCalendarioSupplyPlanRepository
+        var copiaMensal = (SupplyPlanSimpleCalendarProfile) Hibernate.unproxy(perfilCalendarioSupplyPlanRepository
                 .findById(mensal.getId()).orElseThrow());
         assertEquals(4, copiaMensal.getNumeroPeriodosBucketBase());
         assertEquals(TamanhoBucket.MENSAL, copiaMensal.getTamanhoBucketBase());
@@ -95,7 +95,7 @@ class CalendarProfileCommunityPersistenceTest {
                         + "left join fetch p.perfilCalendarioSupplyPlan where p.id = :id", SupplyPlan.class)
                 .setParameter("id", mensal.getId()).getSingleResult();
         assertEquals(mensal.getId(), mensalRecarregado.getPerfilCalendarioSupplyPlan().getSupplyPlanId());
-        var copiaDiaria = (PerfilCalendarioSimplesSupplyPlan) Hibernate.unproxy(perfilCalendarioSupplyPlanRepository
+        var copiaDiaria = (SupplyPlanSimpleCalendarProfile) Hibernate.unproxy(perfilCalendarioSupplyPlanRepository
                 .findById(diario.getId()).orElseThrow());
         assertEquals(3, copiaDiaria.getNumeroPeriodosBucketBase());
         assertEquals(TamanhoBucket.DIARIO, copiaDiaria.getTamanhoBucketBase());
@@ -104,7 +104,7 @@ class CalendarProfileCommunityPersistenceTest {
         inicializador.run(new DefaultApplicationArguments(new String[0]));
         entityManager.clear();
         assertEquals(3L, perfilCalendarioSupplyPlanRepository.count());
-        var copiaPreservada = (PerfilCalendarioSimplesSupplyPlan) Hibernate.unproxy(perfilCalendarioSupplyPlanRepository
+        var copiaPreservada = (SupplyPlanSimpleCalendarProfile) Hibernate.unproxy(perfilCalendarioSupplyPlanRepository
                 .findById(existente.getId()).orElseThrow());
         assertEquals(9, copiaPreservada.getNumeroPeriodosBucketBase());
         assertEquals(TamanhoBucket.DIARIO, copiaPreservada.getTamanhoBucketBase());
@@ -121,7 +121,7 @@ class CalendarProfileCommunityPersistenceTest {
         dto.setBaseBucketSize(TamanhoBucket.MENSAL);
         dto.setNumberOfBasePeriods(4);
         facade.salvar(objectMapper.valueToTree(dto));
-        PerfilCalendario receita = facade.obterPerfilCompleto(dto.getId());
+        CalendarProfile receita = facade.obterPerfilCompleto(dto.getId());
         SupplyPlan plano = new SupplyPlan();
         plano.setPerfilCalendarioSupplyPlan(receita.copiarParaSupplyPlan(plano));
         entityManager.persist(plano);
@@ -140,7 +140,7 @@ class CalendarProfileCommunityPersistenceTest {
         SupplyPlan carregado = entityManager.createQuery("select p from SupplyPlan p "
                 + "left join fetch p.perfilCalendarioSupplyPlan where p.id = :id", SupplyPlan.class)
                 .setParameter("id", planoId).getSingleResult();
-        var copia = (PerfilCalendarioSimplesSupplyPlan) Hibernate.unproxy(carregado.getPerfilCalendarioSupplyPlan());
+        var copia = (SupplyPlanSimpleCalendarProfile) Hibernate.unproxy(carregado.getPerfilCalendarioSupplyPlan());
         assertEquals(4, copia.getNumeroPeriodosBucketBase());
         assertEquals("Original", copia.getDescricao());
         assertEquals("PERSISTENCIA", copia.getPerfilCalendarioOrigemId());
@@ -149,7 +149,7 @@ class CalendarProfileCommunityPersistenceTest {
                 .setParameter("id", antigoId).getSingleResult().getPerfilCalendarioSupplyPlan());
         entityManager.remove(carregado);
         entityManager.flush();
-        assertEquals(0L, entityManager.createQuery("select count(p) from PerfilCalendarioSupplyPlan p", Long.class)
+        assertEquals(0L, entityManager.createQuery("select count(p) from SupplyPlanCalendarProfile p", Long.class)
                 .getSingleResult());
 
     }

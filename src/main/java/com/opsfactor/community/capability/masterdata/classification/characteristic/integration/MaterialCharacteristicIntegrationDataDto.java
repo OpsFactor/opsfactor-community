@@ -9,7 +9,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.opsfactor.community.platform.integration.dto.IntegrationDataDtoAbstract;
 import com.opsfactor.community.platform.integration.dto.IntegrationPrimaryKeyDTOAbstract;
 import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.Caracteristica;
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaProduto;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.MaterialCharacteristic;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
@@ -32,7 +32,7 @@ import lombok.experimental.SuperBuilder;
 public class MaterialCharacteristicIntegrationDataDto extends IntegrationDataDtoAbstract<
         MaterialCharacteristicIntegrationDataDto,
         MaterialCharacteristicIntegrationDataDto.MaterialCharacteristicPrimaryKeyIntegrationDTO,
-        CaracteristicaProduto> {
+        MaterialCharacteristic> {
 
     @IntegrationFileColumn(1)
     public String description;
@@ -42,7 +42,7 @@ public class MaterialCharacteristicIntegrationDataDto extends IntegrationDataDto
     @EqualsAndHashCode(callSuper = false)
     public static class MaterialCharacteristicPrimaryKeyIntegrationDTO extends IntegrationPrimaryKeyDTOAbstract<
             MaterialCharacteristicPrimaryKeyIntegrationDTO,
-            CaracteristicaProduto> {
+            MaterialCharacteristic> {
 
         @IntegrationFileColumn(0)
         public String materialCharacteristicId;
@@ -57,7 +57,7 @@ public class MaterialCharacteristicIntegrationDataDto extends IntegrationDataDto
         }
 
         @Override
-        public boolean hasSameKeyAsEntity(CaracteristicaProduto entity) {
+        public boolean hasSameKeyAsEntity(MaterialCharacteristic entity) {
 
             return entity.getId().equals(materialCharacteristicId);
 

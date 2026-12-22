@@ -7,8 +7,8 @@ import com.opsfactor.community.platform.integration.mapper.IntegrationMapperInte
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.integration.mapper.LinhaTransporteProdutoIntegrationMapper;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.integration.mapper.LinhaTransporteProdutoIntegrationSupportData;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.LinhaTransporte;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.LinhaTransporteProduto;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.TransportationLane;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.TransportationLaneMaterial;
 import com.opsfactor.community.capability.masterdata.network.location.repository.LocationRepository;
 import com.opsfactor.community.capability.masterdata.product.material.repository.ProdutoRepository;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.repository.LinhaTransporteProdutoRepository;
@@ -41,7 +41,7 @@ import static com.opsfactor.community.platform.integration.service.IntegrationSu
  * "enable all materials" e sem distancia/frete/mapa.</p>
  */
 @Service
-public class LinhaTransporteProdutoIntegrationService implements IntegrationServiceComConfiguracoesInterface<LinhaTransporteProdutoIntegrationDataDto, LinhaTransporteProdutoIntegrationDataDto.LinhaTransporteProdutoPrimaryKeyIntegrationDTO, LinhaTransporteProduto, LinhaTransporteProdutoIntegrationSupportData, LinhaTransporteProdutoIntegrationMapper, EmptyIntegrationDataFilter, LinhaTransporteProdutoIntegrationOptionsDto> {
+public class LinhaTransporteProdutoIntegrationService implements IntegrationServiceComConfiguracoesInterface<LinhaTransporteProdutoIntegrationDataDto, LinhaTransporteProdutoIntegrationDataDto.LinhaTransporteProdutoPrimaryKeyIntegrationDTO, TransportationLaneMaterial, LinhaTransporteProdutoIntegrationSupportData, LinhaTransporteProdutoIntegrationMapper, EmptyIntegrationDataFilter, LinhaTransporteProdutoIntegrationOptionsDto> {
 
     /**
      * Repository da lane por material. A granularidade material/location e
@@ -108,7 +108,7 @@ public class LinhaTransporteProdutoIntegrationService implements IntegrationServ
      * mesma chave ja existe no banco.
      */
     @Override
-    public List<LinhaTransporteProduto> saveEntityList(Collection<LinhaTransporteProduto> entityList) {
+    public List<TransportationLaneMaterial> saveEntityList(Collection<TransportationLaneMaterial> entityList) {
 
         if (!entityList.isEmpty()) {
             normalizaLinhasTransportePersistidas(entityList);
@@ -136,19 +136,19 @@ public class LinhaTransporteProdutoIntegrationService implements IntegrationServ
      * funcional e o fluxo com option `createTransportationLaneIfNotPresent`,
      * tratado antes da conversao/persistencia do batch.</p>
      */
-    private void normalizaLinhasTransportePersistidas(Collection<LinhaTransporteProduto> entityList) {
+    private void normalizaLinhasTransportePersistidas(Collection<TransportationLaneMaterial> entityList) {
 
         Set<LinhaTransporteIntegrationDataDto.LinhaTransportePrimaryKeyIntegrationDTO> transportationLaneKeys = entityList.stream()
                 .map(this::getLinhaTransportePrimaryKeyIntegrationDTO)
                 .collect(Collectors.toSet());
 
-        Map<LinhaTransporteIntegrationDataDto.LinhaTransportePrimaryKeyIntegrationDTO, LinhaTransporte> transportationLanesPersistedByPrimaryKey =
+        Map<LinhaTransporteIntegrationDataDto.LinhaTransportePrimaryKeyIntegrationDTO, TransportationLane> transportationLanesPersistedByPrimaryKey =
                 linhaTransporteIntegrationService.getPersistedEntityMapFromPrimaryKeyDtoCollection(transportationLaneKeys);
 
         entityList.forEach(linhaTransporteProduto -> {
             LinhaTransporteIntegrationDataDto.LinhaTransportePrimaryKeyIntegrationDTO transportationLanePrimaryKey =
                     getLinhaTransportePrimaryKeyIntegrationDTO(linhaTransporteProduto);
-            LinhaTransporte linhaTransportePersistida =
+            TransportationLane linhaTransportePersistida =
                     transportationLanesPersistedByPrimaryKey.get(transportationLanePrimaryKey);
 
             if (linhaTransportePersistida == null) {
@@ -173,7 +173,7 @@ public class LinhaTransporteProdutoIntegrationService implements IntegrationServ
      * base, reutilizando o mesmo DTO de chave do service pai.
      */
     private LinhaTransporteIntegrationDataDto.LinhaTransportePrimaryKeyIntegrationDTO getLinhaTransportePrimaryKeyIntegrationDTO(
-            LinhaTransporteProduto linhaTransporteProduto) {
+            TransportationLaneMaterial linhaTransporteProduto) {
 
         return new LinhaTransporteIntegrationDataDto.LinhaTransportePrimaryKeyIntegrationDTO(
                 linhaTransporteProduto.getVersaoMalha().getId(),
@@ -187,7 +187,7 @@ public class LinhaTransporteProdutoIntegrationService implements IntegrationServ
      * integracao.
      */
     @Override
-    public void removeEntityList(Collection<LinhaTransporteProduto> entityList) {
+    public void removeEntityList(Collection<TransportationLaneMaterial> entityList) {
 
         if (!entityList.isEmpty()) {
             linhaTransporteProdutoRepository.deleteInBatch(entityList);
@@ -269,7 +269,7 @@ public class LinhaTransporteProdutoIntegrationService implements IntegrationServ
      * batch atual em uma unica consulta por conjuntos de chaves.
      */
     @Override
-    public Collection<LinhaTransporteProduto> getPersistedEntityCollectionFromPrimaryKeyDtoCollection(
+    public Collection<TransportationLaneMaterial> getPersistedEntityCollectionFromPrimaryKeyDtoCollection(
             Collection<LinhaTransporteProdutoIntegrationDataDto.LinhaTransporteProdutoPrimaryKeyIntegrationDTO> dtoBatchList) {
 
         validaLinhaTransporteProdutoPrimaryKeyCollection(dtoBatchList);
@@ -366,7 +366,7 @@ public class LinhaTransporteProdutoIntegrationService implements IntegrationServ
      * integracao.
      */
     @Override
-    public Collection<LinhaTransporteProduto> getAllPersistedEntities() {
+    public Collection<TransportationLaneMaterial> getAllPersistedEntities() {
 
         return linhaTransporteProdutoRepository.findAll();
 
@@ -379,7 +379,7 @@ public class LinhaTransporteProdutoIntegrationService implements IntegrationServ
     @Override
     public void persistDTOBatchList(
             List<LinhaTransporteProdutoIntegrationDataDto> dtoBatchList,
-            Map<LinhaTransporteProdutoIntegrationDataDto.LinhaTransporteProdutoPrimaryKeyIntegrationDTO, LinhaTransporteProduto> currentlyPersistedEntitiesByPrimaryKey,
+            Map<LinhaTransporteProdutoIntegrationDataDto.LinhaTransporteProdutoPrimaryKeyIntegrationDTO, TransportationLaneMaterial> currentlyPersistedEntitiesByPrimaryKey,
             LinhaTransporteProdutoIntegrationSupportData supportData,
             Integer initialBatchPosition,
             Map<String, IntegrationMapperInterface.MetodoAtualizacaoCampo> metodoAtualizacaoPorCampo,
@@ -407,7 +407,7 @@ public class LinhaTransporteProdutoIntegrationService implements IntegrationServ
     @Override
     public void executaAcaoColateralOptionsNaConversaoDtoEmEntidade(
             LinhaTransporteProdutoIntegrationDataDto dto,
-            LinhaTransporteProduto entity,
+            TransportationLaneMaterial entity,
             LinhaTransporteProdutoIntegrationOptionsDto options,
             LinhaTransporteProdutoIntegrationSupportData supportData) {
 
@@ -467,7 +467,7 @@ public class LinhaTransporteProdutoIntegrationService implements IntegrationServ
             throw new IllegalArgumentException("Transportation lane/material deactivation filter is required");
         }
 
-        List<LinhaTransporteProduto> linhasTransporteProduto =
+        List<TransportationLaneMaterial> linhasTransporteProduto =
                 new ArrayList<>((filtroLinhaTransporteProdutoADesativar.supplyNetworkVersionId == null || filtroLinhaTransporteProdutoADesativar.supplyNetworkVersionId.isEmpty()) ? linhaTransporteProdutoRepository.customFindAll() : linhaTransporteProdutoRepository.customFindByVersaoMalhaIdIn(filtroLinhaTransporteProdutoADesativar.supplyNetworkVersionId));
         if (linhasTransporteProduto.isEmpty()) {
             return;

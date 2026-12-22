@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.configuration.domain;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.platform.utility.Constantes;
 import org.junit.jupiter.api.Test;
 
@@ -15,8 +15,8 @@ class CommunityNewProductStatusTest {
     @Test
     void produtoComDataIntroducaoNaoFicaNovoQuandoJanelaCommunityEZero() {
 
-        ParametrosGlobais parametrosGlobais = new ParametrosGlobais();
-        Produto produto = new Produto();
+        GlobalParameters parametrosGlobais = new GlobalParameters();
+        Material produto = new Material();
         produto.setDataIntroducao(LocalDateTime.of(2026, 1, 10, 0, 0));
 
         assertEquals(
@@ -31,7 +31,7 @@ class CommunityNewProductStatusTest {
     @Test
     void locationComDataIntroducaoNaoFicaNovaQuandoJanelaCommunityEZero() {
 
-        ParametrosGlobais parametrosGlobais = new ParametrosGlobais();
+        GlobalParameters parametrosGlobais = new GlobalParameters();
         Location location = new Location();
         location.setDataIntroducao(LocalDate.of(2026, 1, 10));
 
@@ -47,12 +47,12 @@ class CommunityNewProductStatusTest {
     @Test
     void parametroMaterialLocationNaoCriaJanelaDeProdutoNovoNoCommunity() {
 
-        ParametrosGlobais parametrosGlobais = new ParametrosGlobais();
-        Produto produto = new Produto();
+        GlobalParameters parametrosGlobais = new GlobalParameters();
+        Material produto = new Material();
         produto.setId("MAT-1");
         Location location = new Location("LOC-1");
-        ParametrosProdutoLocation parametrosProdutoLocation = new ParametrosProdutoLocation(
-                new ParametrosProdutoLocation.ParametrosProdutoLocationCompositeKey(produto, location));
+        MaterialLocationParameters parametrosProdutoLocation = new MaterialLocationParameters(
+                new MaterialLocationParameters.ParametrosProdutoLocationCompositeKey(produto, location));
         parametrosProdutoLocation.setDataIntroducao(LocalDateTime.of(2026, 1, 10, 0, 0));
 
         assertEquals(

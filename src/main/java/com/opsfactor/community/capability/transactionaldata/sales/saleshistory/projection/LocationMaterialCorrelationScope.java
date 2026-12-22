@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.transactionaldata.sales.saleshistory.projection;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.FiltroDFUProjection;
 import org.javatuples.Pair;
 
@@ -30,12 +30,12 @@ public final class LocationMaterialCorrelationScope {
 
     private final Map<String, Set<String>> materialIdsByLocationId;
     private final Set<Location> locations;
-    private final Set<Produto> materiais;
+    private final Set<Material> materiais;
 
     private LocationMaterialCorrelationScope(
             Map<String, Set<String>> materialIdsByLocationId,
             Set<Location> locations,
-            Set<Produto> materiais) {
+            Set<Material> materiais) {
 
         this.materialIdsByLocationId = materialIdsByLocationId;
         this.locations = locations;
@@ -52,7 +52,7 @@ public final class LocationMaterialCorrelationScope {
      * historico valido para este escopo.</p>
      */
     public static LocationMaterialCorrelationScope of(
-            Map<Location, ? extends Collection<Produto>> materiaisPorLocation) {
+            Map<Location, ? extends Collection<Material>> materiaisPorLocation) {
 
         if (materiaisPorLocation == null) {
             throw new IllegalArgumentException(
@@ -61,14 +61,14 @@ public final class LocationMaterialCorrelationScope {
 
         Map<String, Set<String>> materialIdsByLocationId = new LinkedHashMap<>();
         Set<Location> locations = new LinkedHashSet<>();
-        Set<Produto> materiais = new LinkedHashSet<>();
+        Set<Material> materiais = new LinkedHashSet<>();
 
         int locationIndex = 0;
-        for (Map.Entry<Location, ? extends Collection<Produto>> entry : materiaisPorLocation.entrySet()) {
+        for (Map.Entry<Location, ? extends Collection<Material>> entry : materiaisPorLocation.entrySet()) {
             Location location = entry.getKey();
             validaLocation(location, locationIndex);
 
-            Collection<Produto> materiaisDaLocation = entry.getValue();
+            Collection<Material> materiaisDaLocation = entry.getValue();
             if (materiaisDaLocation == null) {
                 throw new IllegalArgumentException(
                         "Location/material correlation scope contains null material collection for location "
@@ -77,7 +77,7 @@ public final class LocationMaterialCorrelationScope {
 
             Set<String> materialIds = new LinkedHashSet<>();
             int materialIndex = 0;
-            for (Produto material : materiaisDaLocation) {
+            for (Material material : materiaisDaLocation) {
                 validaMaterial(material, location.getId(), materialIndex);
                 materialIds.add(material.getId());
                 materiais.add(material);
@@ -118,7 +118,7 @@ public final class LocationMaterialCorrelationScope {
                     "Location/material correlation scope requires DFU scope.");
         }
 
-        Map<Location, Collection<Produto>> materiaisPorLocation = new LinkedHashMap<>();
+        Map<Location, Collection<Material>> materiaisPorLocation = new LinkedHashMap<>();
         filtroDfuProjection.getStreamMateriaisPorLocation()
                 .forEach(locationAndMaterials -> addLocationMaterials(
                         materiaisPorLocation,
@@ -139,7 +139,7 @@ public final class LocationMaterialCorrelationScope {
     /**
      * Materiais que formam o envelope da unica consulta JPQL.
      */
-    public Set<Produto> getMateriais() {
+    public Set<Material> getMateriais() {
 
         return materiais;
 
@@ -150,7 +150,7 @@ public final class LocationMaterialCorrelationScope {
      */
     public boolean contains(
             Location location,
-            Produto material) {
+            Material material) {
 
         if (location == null || material == null) {
             return false;
@@ -169,8 +169,8 @@ public final class LocationMaterialCorrelationScope {
     }
 
     private static void addLocationMaterials(
-            Map<Location, Collection<Produto>> materiaisPorLocation,
-            Pair<Location, Set<Produto>> locationAndMaterials) {
+            Map<Location, Collection<Material>> materiaisPorLocation,
+            Pair<Location, Set<Material>> locationAndMaterials) {
 
         if (locationAndMaterials == null) {
             throw new IllegalArgumentException(
@@ -199,7 +199,7 @@ public final class LocationMaterialCorrelationScope {
     }
 
     private static void validaMaterial(
-            Produto material,
+            Material material,
             String locationId,
             int materialIndex) {
 

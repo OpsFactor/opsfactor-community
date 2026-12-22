@@ -8,7 +8,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.opsfactor.community.platform.integration.dto.IntegrationDataDtoAbstract;
 import com.opsfactor.community.platform.integration.dto.IntegrationPrimaryKeyDTOAbstract;
-import com.opsfactor.community.capability.masterdata.production.productionresource.domain.DisponibilidadeRecursoProdutivo;
+import com.opsfactor.community.capability.masterdata.production.productionresource.domain.ProductionResourceAvailability;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
@@ -31,7 +31,7 @@ import java.time.LocalDate;
 @ToString
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class DisponibilidadeRecursoProdutivoIntegrationDataDto extends IntegrationDataDtoAbstract<DisponibilidadeRecursoProdutivoIntegrationDataDto, DisponibilidadeRecursoProdutivoIntegrationDataDto.DisponibilidadeRecursoProdutivoPrimaryKeyIntegrationDTO, DisponibilidadeRecursoProdutivo> {
+public class DisponibilidadeRecursoProdutivoIntegrationDataDto extends IntegrationDataDtoAbstract<DisponibilidadeRecursoProdutivoIntegrationDataDto, DisponibilidadeRecursoProdutivoIntegrationDataDto.DisponibilidadeRecursoProdutivoPrimaryKeyIntegrationDTO, ProductionResourceAvailability> {
 
     @IntegrationFileColumn(2)
     public Float availableHours;
@@ -49,7 +49,7 @@ public class DisponibilidadeRecursoProdutivoIntegrationDataDto extends Integrati
     public String capacityInQuantityUomId;
 
     @EqualsAndHashCode
-    public static class DisponibilidadeRecursoProdutivoPrimaryKeyIntegrationDTO extends IntegrationPrimaryKeyDTOAbstract<DisponibilidadeRecursoProdutivoPrimaryKeyIntegrationDTO, DisponibilidadeRecursoProdutivo> {
+    public static class DisponibilidadeRecursoProdutivoPrimaryKeyIntegrationDTO extends IntegrationPrimaryKeyDTOAbstract<DisponibilidadeRecursoProdutivoPrimaryKeyIntegrationDTO, ProductionResourceAvailability> {
 
         @IntegrationFileColumn(0)
         public String productionResourceId;
@@ -65,7 +65,7 @@ public class DisponibilidadeRecursoProdutivoIntegrationDataDto extends Integrati
         }
 
         @Override
-        public boolean hasSameKeyAsEntity(DisponibilidadeRecursoProdutivo entity) {
+        public boolean hasSameKeyAsEntity(ProductionResourceAvailability entity) {
 
             return entity.getRecursoProdutivo().getId().equals(this.productionResourceId)
                     && entity.getDataReferencia().equals(this.referenceDate);

@@ -1,8 +1,8 @@
 package com.opsfactor.community.capability.transactionaldata.sales.saleshistory.projection;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.DFU;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.FiltroDFUProjection;
@@ -34,10 +34,10 @@ public class SalesProjectionLocationMaterialCorrelationScopeTest {
 
         Location locationNorth = new Location("LOC_NORTH");
         Location locationSouth = new Location("LOC_SOUTH");
-        Produto materialAlpha = new Produto("MAT_ALPHA");
-        Produto materialBeta = new Produto("MAT_BETA");
+        Material materialAlpha = new Material("MAT_ALPHA");
+        Material materialBeta = new Material("MAT_BETA");
 
-        Map<Location, Set<Produto>> materiaisPorLocation = new LinkedHashMap<>();
+        Map<Location, Set<Material>> materiaisPorLocation = new LinkedHashMap<>();
         materiaisPorLocation.put(locationNorth, Set.of(materialAlpha));
         materiaisPorLocation.put(locationSouth, Set.of(materialBeta));
         LocationMaterialCorrelationScope scope =
@@ -86,8 +86,8 @@ public class SalesProjectionLocationMaterialCorrelationScopeTest {
 
         Location locationNorth = new Location("LOC_NORTH");
         Location locationSouth = new Location("LOC_SOUTH");
-        Produto materialAlpha = new Produto("MAT_ALPHA");
-        Produto materialBeta = new Produto("MAT_BETA");
+        Material materialAlpha = new Material("MAT_ALPHA");
+        Material materialBeta = new Material("MAT_BETA");
         FiltroDFUProjection explicitDfuScope = new FiltroDFUProjection(
                 Set.of(
                         new DFU(materialAlpha, locationNorth),
@@ -107,17 +107,17 @@ public class SalesProjectionLocationMaterialCorrelationScopeTest {
     private static SalesProjectionLocationMaterialData getProjectionWithAllEnvelopePairs(
             Location locationNorth,
             Location locationSouth,
-            Produto materialAlpha,
-            Produto materialBeta) {
+            Material materialAlpha,
+            Material materialBeta) {
 
-        UnidadeMedida unidadeMedida = new UnidadeMedida("EA");
+        UnitOfMeasure unidadeMedida = new UnitOfMeasure("EA");
         SalesProjectionLocationMaterialData salesProjection =
                 SalesProjectionLocationMaterialData.builder()
                         .mapaVendasAgregadasPorPeriodo(new LinkedHashMap<>())
                         .build();
 
         for (Location location : Set.of(locationNorth, locationSouth)) {
-            for (Produto material : Set.of(materialAlpha, materialBeta)) {
+            for (Material material : Set.of(materialAlpha, materialBeta)) {
                 salesProjection.addSalesAgregado(
                         AggregatedByLocationMaterialUOMDateImpl.builder()
                                 .location(location)
@@ -138,7 +138,7 @@ public class SalesProjectionLocationMaterialCorrelationScopeTest {
         private final SalesProjectionLocationMaterialData envelopeSalesProjection;
         private int envelopeReadCount;
         private Set<Location> locationsPassedToEnvelopeRead;
-        private Set<Produto> materialsPassedToEnvelopeRead;
+        private Set<Material> materialsPassedToEnvelopeRead;
 
         private CapturingSalesProjectionFactory(
                 SalesProjectionLocationMaterialData envelopeSalesProjection) {
@@ -152,10 +152,10 @@ public class SalesProjectionLocationMaterialCorrelationScopeTest {
                 Constantes.TipoDocumentoVenda tipoDocumentoVenda,
                 Calendario calendario,
                 Set<Location> locations,
-                Set<Produto> produtos,
+                Set<Material> produtos,
                 UnidadeMedidaProjection unidadeMedidaProjection,
                 CadastroEParametrosProjection cadastroEParametrosProjection,
-                UnidadeMedida unidadePadrao) {
+                UnitOfMeasure unidadePadrao) {
 
             envelopeReadCount++;
             locationsPassedToEnvelopeRead = locations;
@@ -176,7 +176,7 @@ public class SalesProjectionLocationMaterialCorrelationScopeTest {
 
         }
 
-        private Set<Produto> getMaterialsPassedToEnvelopeRead() {
+        private Set<Material> getMaterialsPassedToEnvelopeRead() {
 
             return materialsPassedToEnvelopeRead;
 

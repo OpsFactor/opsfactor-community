@@ -1,9 +1,9 @@
 package com.opsfactor.community.capability.supplyplanning.supplyplan.service;
 
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.supplyplanning.engine.SupplyPlanning;
-import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanLinha;
+import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanItem;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.projection.SupplyPlanningProjection;
 import com.opsfactor.community.platform.utility.Constantes.TipoPlano;
 
@@ -19,19 +19,19 @@ final class EstoqueLivreNaEdicaoDoPlano {
     private EstoqueLivreNaEdicaoDoPlano() {}
 
     private record Periodo(int posicao, double movimentoAnterior, double livreAnterior) {}
-    record Serie(UnidadeMedida unidade, List<Periodo> periodos) {}
+    record Serie(UnitOfMeasure unidade, List<Periodo> periodos) {}
 
-    static Map<Produto, Serie> captura(SupplyPlanningProjection projection, TipoPlano tipoPlano) {
+    static Map<Material, Serie> captura(SupplyPlanningProjection projection, TipoPlano tipoPlano) {
         var calendario = projection.getCalendario();
         int primeiro = calendario.getPosicaoPeriodoPresente();
-        Map<Produto, Serie> saldos = new LinkedHashMap<>();
-        for (Produto material : projection.getMaterialProjection().getMateriaisAtivos()) {
+        Map<Material, Serie> saldos = new LinkedHashMap<>();
+        for (Material material : projection.getMaterialProjection().getMateriaisAtivos()) {
             Double reserva = projection.getInventoryPlanLinha(primeiro - 1, material)
-                    .map(InventoryPlanLinha::getQuantidadeEstoqueEmpenhado).orElse(null);
+                    .map(InventoryPlanItem::getQuantidadeEstoqueEmpenhado).orElse(null);
             if (reserva == null || reserva == 0.0) {
                 continue;
             }
-            UnidadeMedida unidade = projection.getCadastroEParametrosProjection()
+            UnitOfMeasure unidade = projection.getCadastroEParametrosProjection()
                     .getSNPUnidadeMedidaPadrao(material, projection.getLocation());
             List<Periodo> periodos = new ArrayList<>();
             for (int periodo = primeiro; periodo <= calendario.getPosicaoPeriodoFinalFuturo(); periodo++) {
@@ -44,12 +44,12 @@ final class EstoqueLivreNaEdicaoDoPlano {
         return saldos;
     }
 
-    static void atualiza(SupplyPlanningProjection projection, TipoPlano tipoPlano, Map<Produto, Serie> antes) {
+    static void atualiza(SupplyPlanningProjection projection, TipoPlano tipoPlano, Map<Material, Serie> antes) {
         var materiaisSemReserva = new HashSet<>(projection.getMaterialProjection().getMateriaisAtivos());
         materiaisSemReserva.removeAll(antes.keySet());
         SupplyPlanning.atualizaEstoqueProjetadoSemLimitarAZero(projection, materiaisSemReserva, tipoPlano);
         if (!projection.getPerfilExecucaoSupplyPlanConsiderado().getPermiteBacklogDemanda()) {
-            for (InventoryPlanLinha linha : projection.getTodosInventoryPlanLinhas()) {
+            for (InventoryPlanItem linha : projection.getTodosInventoryPlanLinhas()) {
                 if (!antes.containsKey(linha.getProduto())) {
                     SupplyPlanning.limitaEstoqueNegativoAZero(tipoPlano, linha);
                 }

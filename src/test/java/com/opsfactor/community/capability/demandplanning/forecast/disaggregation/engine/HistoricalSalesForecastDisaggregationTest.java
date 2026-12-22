@@ -1,8 +1,8 @@
 package com.opsfactor.community.capability.demandplanning.forecast.disaggregation.engine;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.demandplanning.demandplan.projection.DemandPlanForecastProjectionAgregado;
 import com.opsfactor.community.capability.demandplanning.demandplan.projection.DemandPlanForecastProjectionMaterialLocation;
@@ -136,7 +136,7 @@ class HistoricalSalesForecastDisaggregationTest {
         DemandPlanForecastProjectionAgregado demandPlanForecastProjectionAgregado =
                 new DemandPlanForecastProjectionAgregado(
                         calendario,
-                        new UnidadeMedida("UN"),
+                        new UnitOfMeasure("UN"),
                         false);
         demandPlanForecastProjectionAgregado
                 .getDemandPlanForecastProjectionDesagregados()
@@ -156,9 +156,9 @@ class HistoricalSalesForecastDisaggregationTest {
         DemandPlanForecastProjectionMaterialLocation demandPlanForecastProjectionMaterialLocation =
                 new DemandPlanForecastProjectionMaterialLocation(
                         calendario,
-                        new UnidadeMedida("UN"),
+                        new UnitOfMeasure("UN"),
                         new Location("LOCATION"),
-                        new Produto(materialId),
+                        new Material(materialId),
                         false);
         System.arraycopy(
                 demandaHistorica,
@@ -174,7 +174,7 @@ class HistoricalSalesForecastDisaggregationTest {
 
         @Override
         public boolean isDfuAtiva(
-                Produto material,
+                Material material,
                 Location location) {
 
             return true;
@@ -187,7 +187,7 @@ class HistoricalSalesForecastDisaggregationTest {
 
         @Override
         public boolean isDfuAtiva(
-                Produto material,
+                Material material,
                 Location location) {
 
             return false;

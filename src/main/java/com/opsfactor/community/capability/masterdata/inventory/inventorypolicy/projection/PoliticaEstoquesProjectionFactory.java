@@ -1,11 +1,11 @@
 package com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.projection;
 
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoPoliticaEstoques;
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
-import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.PoliticaEstoques;
-import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.PoliticaEstoquesMaterialLocation;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfileInventoryPolicy;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
+import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.InventoryPolicy;
+import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.MaterialLocationInventoryPolicy;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.supplyplanning.configuration.repository.PerfilExecucaoPoliticaEstoquesRepository;
 import com.opsfactor.community.platform.calendar.Calendario;
@@ -42,14 +42,14 @@ public class PoliticaEstoquesProjectionFactory {
     public PoliticaEstoquesProjection getPoliticaEstoquesProjection(
             Calendario calendario,
             CadastroEParametrosProjection cadastroEParametrosProjection,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan) {
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan) {
 
-        List<PoliticaEstoques> politicasEstoquesOrdenadasPorPrioridade =
+        List<InventoryPolicy> politicasEstoquesOrdenadasPorPrioridade =
                 perfilExecucaoPoliticaEstoquesRepository
                         .customFindByPerfilExecucaoSupplyPlan(perfilExecucaoSupplyPlan.getId())
                         .stream()
-                        .map(PerfilExecucaoPoliticaEstoques::getPoliticaEstoques)
-                        .sorted(Comparator.comparing(PoliticaEstoques::getPrioridade))
+                        .map(SupplyPlanExecutionProfileInventoryPolicy::getPoliticaEstoques)
+                        .sorted(Comparator.comparing(InventoryPolicy::getPrioridade))
                         .collect(Collectors.toList());
 
         return getPoliticaEstoquesProjection(
@@ -62,27 +62,27 @@ public class PoliticaEstoquesProjectionFactory {
     private PoliticaEstoquesProjection getPoliticaEstoquesProjection(
             Calendario calendario,
             CadastroEParametrosProjection cadastroEParametrosProjection,
-            Collection<PoliticaEstoques> politicasEstoquesOrdenadasPorPrioridade) {
+            Collection<InventoryPolicy> politicasEstoquesOrdenadasPorPrioridade) {
 
         PoliticaEstoquesProjection politicaEstoquesProjection = new PoliticaEstoquesProjection();
         politicaEstoquesProjection.calendario = calendario;
         politicaEstoquesProjection.cadastroEParametrosProjection = cadastroEParametrosProjection;
 
-        for (PoliticaEstoques politicaEstoques : politicasEstoquesOrdenadasPorPrioridade) {
+        for (InventoryPolicy politicaEstoques : politicasEstoquesOrdenadasPorPrioridade) {
 
             int posicaoPeriodoInicio = (politicaEstoques.getDataHorarioInicio() == null) ? 0 : Math.max(0, calendario.getPosicaoPeriodo(politicaEstoques.getDataHorarioInicio()));
             int posicaoPeriodoFim = (politicaEstoques.getDataHorarioFim()== null) ? calendario.getNumeroPeriodosTotais()-1 : Math.min(calendario.getPosicaoPeriodoFinalFuturo(), calendario.getPosicaoPeriodo(politicaEstoques.getDataHorarioFim()));
 
             for (int i = posicaoPeriodoInicio; i <= posicaoPeriodoFim; i++) {
 
-                for (PoliticaEstoquesMaterialLocation politicaEstoquesMaterialLocation : politicaEstoques.getPoliticaEstoquesMaterialLocationList()) {
+                for (MaterialLocationInventoryPolicy politicaEstoquesMaterialLocation : politicaEstoques.getPoliticaEstoquesMaterialLocationList()) {
 
-                    Produto material = politicaEstoquesMaterialLocation.getMaterial();
+                    Material material = politicaEstoquesMaterialLocation.getMaterial();
                     Location location = politicaEstoquesMaterialLocation.getLocation();
 
                     FuncoesMap.getOrAddElementoDeNestedMap(
                             politicaEstoquesProjection.mapaPoliticaEstoquesVigenteParaPeridoLocationMaterial,
-                            PoliticaEstoquesMaterialLocation.class,
+                            MaterialLocationInventoryPolicy.class,
                             () -> politicaEstoquesMaterialLocation,
                             i, location, material);
 

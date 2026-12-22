@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.configuration.service.cluster;
 
-import com.opsfactor.community.capability.configuration.domain.cluster.PerfilClusterizacao;
+import com.opsfactor.community.capability.configuration.domain.cluster.ClusteringProfile;
 import com.opsfactor.community.capability.configuration.repository.cluster.PerfilClusterizacaoRepository;
 import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,17 +38,17 @@ public class PerfilClusterizacaoInicializacaoService {
     @PostConstruct
     public void inicializaPerfilPadrao() {
 
-        if (perfilClusterizacaoRepository.findById(PerfilClusterizacao.ID_LEGADO).isPresent()) {
+        if (perfilClusterizacaoRepository.findById(ClusteringProfile.ID_LEGADO).isPresent()) {
             return;
         }
         try {
-            perfilClusterizacaoRepository.saveAndFlush(new PerfilClusterizacao(
-                    PerfilClusterizacao.ID_LEGADO, PerfilClusterizacao.DESCRICAO_PADRAO));
+            perfilClusterizacaoRepository.saveAndFlush(new ClusteringProfile(
+                    ClusteringProfile.ID_LEGADO, ClusteringProfile.DESCRICAO_PADRAO));
         } catch (DataIntegrityViolationException exception) {
             // Dois runtimes podem inicializar a mesma base simultaneamente.
             // Só a existência efetiva do registro após a transação concorrente
             // satisfaz o contrato; qualquer falha sem o perfil é propagada.
-            if (perfilClusterizacaoRepository.findById(PerfilClusterizacao.ID_LEGADO).isEmpty()) {
+            if (perfilClusterizacaoRepository.findById(ClusteringProfile.ID_LEGADO).isEmpty()) {
                 throw exception;
             }
         }

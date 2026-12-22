@@ -1,10 +1,10 @@
 package com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.projection;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.ConversaoUnidade;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.ConversaoUnidadeProduto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasureConversion;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.MaterialUnitOfMeasureConversion;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.platform.exception.UnitOfMeasureConversionException;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.repository.ConversaoUnidadeProdutoRepository;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.repository.ConversaoUnidadeRepository;
@@ -31,9 +31,9 @@ public class UnidadeMedidaProjectionFactoryTest {
     @Test
     public void getUnidadeMedidaProjectionComConversoesShouldLoadGlobalConversionAndInverse() throws Exception {
 
-        UnidadeMedida unidadeMedidaKg = new UnidadeMedida("KG");
-        UnidadeMedida unidadeMedidaUn = new UnidadeMedida("UN");
-        ConversaoUnidade conversaoUnidade =
+        UnitOfMeasure unidadeMedidaKg = new UnitOfMeasure("KG");
+        UnitOfMeasure unidadeMedidaUn = new UnitOfMeasure("UN");
+        UnitOfMeasureConversion conversaoUnidade =
                 getConversaoUnidade(unidadeMedidaKg, unidadeMedidaUn, 2.0d);
 
         UnidadeMedidaProjectionFactory unidadeMedidaProjectionFactory =
@@ -41,7 +41,7 @@ public class UnidadeMedidaProjectionFactoryTest {
                         List.of(unidadeMedidaKg, unidadeMedidaUn),
                         List.of(conversaoUnidade),
                         List.of(),
-                        new ParametrosGlobais());
+                        new GlobalParameters());
 
         UnidadeMedidaProjection unidadeMedidaProjection =
                 unidadeMedidaProjectionFactory.getUnidadeMedidaProjectionComConversoes();
@@ -71,7 +71,7 @@ public class UnidadeMedidaProjectionFactoryTest {
                         null,
                         List.of(),
                         List.of(),
-                        new ParametrosGlobais());
+                        new GlobalParameters());
 
         IllegalStateException illegalStateException = Assertions.assertThrows(
                 IllegalStateException.class,
@@ -88,10 +88,10 @@ public class UnidadeMedidaProjectionFactoryTest {
 
         UnidadeMedidaProjectionFactory unidadeMedidaProjectionFactory =
                 getUnidadeMedidaProjectionFactory(
-                        List.of(new UnidadeMedida("KG"), new UnidadeMedida("UN")),
+                        List.of(new UnitOfMeasure("KG"), new UnitOfMeasure("UN")),
                         listWithNullConversaoUnidade(),
                         List.of(),
-                        new ParametrosGlobais());
+                        new GlobalParameters());
 
         IllegalStateException illegalStateException = Assertions.assertThrows(
                 IllegalStateException.class,
@@ -106,12 +106,12 @@ public class UnidadeMedidaProjectionFactoryTest {
     @Test
     public void getUnidadeMedidaProjectionComConversoesShouldRejectMaterialConversionWithUnknownUomBeforeProjectionLookup() throws Exception {
 
-        UnidadeMedida unidadeMedidaKg = new UnidadeMedida("KG");
-        UnidadeMedida unidadeMedidaUn = new UnidadeMedida("UN");
-        UnidadeMedida unidadeMedidaCx = new UnidadeMedida("CX");
-        ConversaoUnidadeProduto conversaoUnidadeProduto =
+        UnitOfMeasure unidadeMedidaKg = new UnitOfMeasure("KG");
+        UnitOfMeasure unidadeMedidaUn = new UnitOfMeasure("UN");
+        UnitOfMeasure unidadeMedidaCx = new UnitOfMeasure("CX");
+        MaterialUnitOfMeasureConversion conversaoUnidadeProduto =
                 getConversaoUnidadeProduto(
-                        new Produto("MAT_01"),
+                        new Material("MAT_01"),
                         unidadeMedidaKg,
                         unidadeMedidaCx,
                         12.0d);
@@ -121,7 +121,7 @@ public class UnidadeMedidaProjectionFactoryTest {
                         List.of(unidadeMedidaKg, unidadeMedidaUn),
                         List.of(),
                         List.of(conversaoUnidadeProduto),
-                        new ParametrosGlobais());
+                        new GlobalParameters());
 
         IllegalStateException illegalStateException = Assertions.assertThrows(
                 IllegalStateException.class,
@@ -138,7 +138,7 @@ public class UnidadeMedidaProjectionFactoryTest {
 
         UnidadeMedidaProjectionFactory unidadeMedidaProjectionFactory =
                 getUnidadeMedidaProjectionFactory(
-                        List.of(new UnidadeMedida("KG")),
+                        List.of(new UnitOfMeasure("KG")),
                         List.of(),
                         List.of(),
                         null);
@@ -157,14 +157,14 @@ public class UnidadeMedidaProjectionFactoryTest {
     public void getUnidadeMedidaProjectionComConversoesShouldRejectNonFiniteGlobalConversionBeforePublishingProjection()
             throws Exception {
 
-        UnidadeMedida unidadeMedidaKg = new UnidadeMedida("KG");
-        UnidadeMedida unidadeMedidaUn = new UnidadeMedida("UN");
+        UnitOfMeasure unidadeMedidaKg = new UnitOfMeasure("KG");
+        UnitOfMeasure unidadeMedidaUn = new UnitOfMeasure("UN");
         UnidadeMedidaProjectionFactory unidadeMedidaProjectionFactory =
                 getUnidadeMedidaProjectionFactory(
                         List.of(unidadeMedidaKg, unidadeMedidaUn),
                         List.of(getConversaoUnidade(unidadeMedidaKg, unidadeMedidaUn, Double.NaN)),
                         List.of(),
-                        new ParametrosGlobais());
+                        new GlobalParameters());
 
         UnitOfMeasureConversionException unitOfMeasureConversionException = Assertions.assertThrows(
                 UnitOfMeasureConversionException.class,
@@ -180,18 +180,18 @@ public class UnidadeMedidaProjectionFactoryTest {
     public void getUnidadeMedidaProjectionComConversoesShouldRejectNonFiniteMaterialConversionBeforePublishingProjection()
             throws Exception {
 
-        UnidadeMedida unidadeMedidaKg = new UnidadeMedida("KG");
-        UnidadeMedida unidadeMedidaUn = new UnidadeMedida("UN");
+        UnitOfMeasure unidadeMedidaKg = new UnitOfMeasure("KG");
+        UnitOfMeasure unidadeMedidaUn = new UnitOfMeasure("UN");
         UnidadeMedidaProjectionFactory unidadeMedidaProjectionFactory =
                 getUnidadeMedidaProjectionFactory(
                         List.of(unidadeMedidaKg, unidadeMedidaUn),
                         List.of(),
                         List.of(getConversaoUnidadeProduto(
-                                new Produto("MAT_01"),
+                                new Material("MAT_01"),
                                 unidadeMedidaKg,
                                 unidadeMedidaUn,
                                 Double.POSITIVE_INFINITY)),
-                        new ParametrosGlobais());
+                        new GlobalParameters());
 
         UnitOfMeasureConversionException unitOfMeasureConversionException = Assertions.assertThrows(
                 UnitOfMeasureConversionException.class,
@@ -207,9 +207,9 @@ public class UnidadeMedidaProjectionFactoryTest {
     public void getUnidadeMedidaProjectionComConversoesShouldRejectConflictingLegacyAndCanonicalGlobalRatioBeforePublishingProjection()
             throws Exception {
 
-        UnidadeMedida unidadeMedidaKg = new UnidadeMedida("KG");
-        UnidadeMedida unidadeMedidaUn = new UnidadeMedida("UN");
-        ConversaoUnidade conversaoUnidade = getConversaoUnidade(
+        UnitOfMeasure unidadeMedidaKg = new UnitOfMeasure("KG");
+        UnitOfMeasure unidadeMedidaUn = new UnitOfMeasure("UN");
+        UnitOfMeasureConversion conversaoUnidade = getConversaoUnidade(
                 unidadeMedidaKg,
                 unidadeMedidaUn,
                 2.0);
@@ -220,7 +220,7 @@ public class UnidadeMedidaProjectionFactoryTest {
                         List.of(unidadeMedidaKg, unidadeMedidaUn),
                         List.of(conversaoUnidade),
                         List.of(),
-                        new ParametrosGlobais());
+                        new GlobalParameters());
 
         UnitOfMeasureConversionException unitOfMeasureConversionException = Assertions.assertThrows(
                 UnitOfMeasureConversionException.class,
@@ -235,8 +235,8 @@ public class UnidadeMedidaProjectionFactoryTest {
     @Test
     public void unidadeMedidaProjectionShouldRejectNonFiniteDirectConversionBeforeReturningOptional() {
 
-        UnidadeMedida unidadeMedidaKg = new UnidadeMedida("KG");
-        UnidadeMedida unidadeMedidaUn = new UnidadeMedida("UN");
+        UnitOfMeasure unidadeMedidaKg = new UnitOfMeasure("KG");
+        UnitOfMeasure unidadeMedidaUn = new UnitOfMeasure("UN");
         UnidadeMedidaProjection unidadeMedidaProjection = new UnidadeMedidaProjection();
 
         /*
@@ -261,10 +261,10 @@ public class UnidadeMedidaProjectionFactoryTest {
     }
 
     private static UnidadeMedidaProjectionFactory getUnidadeMedidaProjectionFactory(
-            List<UnidadeMedida> unidadeMedidaList,
-            List<ConversaoUnidade> conversoesUnidadePadrao,
-            List<ConversaoUnidadeProduto> conversoesUnidadePorProduto,
-            ParametrosGlobais parametrosGlobais) throws Exception {
+            List<UnitOfMeasure> unidadeMedidaList,
+            List<UnitOfMeasureConversion> conversoesUnidadePadrao,
+            List<MaterialUnitOfMeasureConversion> conversoesUnidadePorProduto,
+            GlobalParameters parametrosGlobais) throws Exception {
 
         UnidadeMedidaProjectionFactory unidadeMedidaProjectionFactory = new UnidadeMedidaProjectionFactory();
         setPrivateField(
@@ -289,7 +289,7 @@ public class UnidadeMedidaProjectionFactoryTest {
     }
 
     private static UnidadeMedidaRepository getUnidadeMedidaRepositoryProxy(
-            List<UnidadeMedida> unidadeMedidaList) {
+            List<UnitOfMeasure> unidadeMedidaList) {
 
         return (UnidadeMedidaRepository) Proxy.newProxyInstance(
                 UnidadeMedidaRepository.class.getClassLoader(),
@@ -310,7 +310,7 @@ public class UnidadeMedidaProjectionFactoryTest {
     }
 
     private static ConversaoUnidadeRepository getConversaoUnidadeRepositoryProxy(
-            List<ConversaoUnidade> conversoesUnidadePadrao) {
+            List<UnitOfMeasureConversion> conversoesUnidadePadrao) {
 
         return (ConversaoUnidadeRepository) Proxy.newProxyInstance(
                 ConversaoUnidadeRepository.class.getClassLoader(),
@@ -331,7 +331,7 @@ public class UnidadeMedidaProjectionFactoryTest {
     }
 
     private static ConversaoUnidadeProdutoRepository getConversaoUnidadeProdutoRepositoryProxy(
-            List<ConversaoUnidadeProduto> conversoesUnidadePorProduto) {
+            List<MaterialUnitOfMeasureConversion> conversoesUnidadePorProduto) {
 
         return (ConversaoUnidadeProdutoRepository) Proxy.newProxyInstance(
                 ConversaoUnidadeProdutoRepository.class.getClassLoader(),
@@ -365,13 +365,13 @@ public class UnidadeMedidaProjectionFactoryTest {
 
     }
 
-    private static ConversaoUnidade getConversaoUnidade(
-            UnidadeMedida unidadeMedidaOrigem,
-            UnidadeMedida unidadeMedidaDestino,
+    private static UnitOfMeasureConversion getConversaoUnidade(
+            UnitOfMeasure unidadeMedidaOrigem,
+            UnitOfMeasure unidadeMedidaDestino,
             Double conversao) {
 
-        ConversaoUnidade conversaoUnidade = new ConversaoUnidade(
-                new ConversaoUnidade.ConversaoUnidadeCompositeKey(
+        UnitOfMeasureConversion conversaoUnidade = new UnitOfMeasureConversion(
+                new UnitOfMeasureConversion.ConversaoUnidadeCompositeKey(
                         unidadeMedidaOrigem,
                         unidadeMedidaDestino));
         conversaoUnidade.setQuantidadeUnidadeDestinoPorUnidadeOrigem(conversao);
@@ -379,14 +379,14 @@ public class UnidadeMedidaProjectionFactoryTest {
 
     }
 
-    private static ConversaoUnidadeProduto getConversaoUnidadeProduto(
-            Produto produto,
-            UnidadeMedida unidadeMedidaOrigem,
-            UnidadeMedida unidadeMedidaDestino,
+    private static MaterialUnitOfMeasureConversion getConversaoUnidadeProduto(
+            Material produto,
+            UnitOfMeasure unidadeMedidaOrigem,
+            UnitOfMeasure unidadeMedidaDestino,
             Double conversao) {
 
-        ConversaoUnidadeProduto conversaoUnidadeProduto = new ConversaoUnidadeProduto(
-                new ConversaoUnidadeProduto.ConversaoUnidadeProdutoCompositeKey(
+        MaterialUnitOfMeasureConversion conversaoUnidadeProduto = new MaterialUnitOfMeasureConversion(
+                new MaterialUnitOfMeasureConversion.ConversaoUnidadeProdutoCompositeKey(
                         produto,
                         unidadeMedidaOrigem,
                         unidadeMedidaDestino));
@@ -395,7 +395,7 @@ public class UnidadeMedidaProjectionFactoryTest {
 
     }
 
-    private static List<ConversaoUnidade> listWithNullConversaoUnidade() {
+    private static List<UnitOfMeasureConversion> listWithNullConversaoUnidade() {
 
         return java.util.Collections.singletonList(null);
 
@@ -414,16 +414,16 @@ public class UnidadeMedidaProjectionFactoryTest {
 
     private static class TestParametrosGlobaisService extends ParametrosGlobaisService {
 
-        private final ParametrosGlobais parametrosGlobais;
+        private final GlobalParameters parametrosGlobais;
 
-        private TestParametrosGlobaisService(ParametrosGlobais parametrosGlobais) {
+        private TestParametrosGlobaisService(GlobalParameters parametrosGlobais) {
 
             this.parametrosGlobais = parametrosGlobais;
 
         }
 
         @Override
-        public ParametrosGlobais getParametrosGlobais() {
+        public GlobalParameters getParametrosGlobais() {
 
             return parametrosGlobais;
 

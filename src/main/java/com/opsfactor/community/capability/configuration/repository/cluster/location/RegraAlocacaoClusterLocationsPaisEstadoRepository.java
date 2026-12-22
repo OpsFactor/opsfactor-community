@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.configuration.repository.cluster.location;
 
-import com.opsfactor.community.capability.cluster.domain.location.RegraAlocacaoClusterLocationsPaisEstado;
+import com.opsfactor.community.capability.cluster.domain.location.LocationClusterAssignmentRuleCountryState;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -13,10 +13,10 @@ import java.util.List;
  * Repository JPA de RegraAlocacaoClusterLocationsPaisEstadoRepository.
  */
 @Repository
-public interface RegraAlocacaoClusterLocationsPaisEstadoRepository extends JpaRepository<RegraAlocacaoClusterLocationsPaisEstado, RegraAlocacaoClusterLocationsPaisEstado.RegraAlocacaoClusterLocationsPaisEstadoCompositeKey> {
+public interface RegraAlocacaoClusterLocationsPaisEstadoRepository extends JpaRepository<LocationClusterAssignmentRuleCountryState, LocationClusterAssignmentRuleCountryState.RegraAlocacaoClusterLocationsPaisEstadoCompositeKey> {
     /** Carrega somente o perfil solicitado, com a regra em lote, sem N+1. */
-    @Query("SELECT v FROM RegraAlocacaoClusterLocationsPaisEstado v JOIN FETCH v.regraAlocacaoClusterLocationsPaisEstadoCompositeKey.regraAlocacaoClusterLocations r JOIN FETCH r.clusterLocations c WHERE c.perfilClusterizacao.id = :perfilId")
-    List<RegraAlocacaoClusterLocationsPaisEstado> findAllForClusteringProfile(@Param("perfilId") String perfilId);
+    @Query("SELECT v FROM LocationClusterAssignmentRuleCountryState v JOIN FETCH v.regraAlocacaoClusterLocationsPaisEstadoCompositeKey.regraAlocacaoClusterLocations r JOIN FETCH r.clusterLocations c WHERE c.perfilClusterizacao.id = :perfilId")
+    List<LocationClusterAssignmentRuleCountryState> findAllForClusteringProfile(@Param("perfilId") String perfilId);
 
 
     // OVERRIDES SAVE E DELETE PARA @CACHEEVICT -------------------------------------------------------------------------------------------
@@ -26,27 +26,27 @@ public interface RegraAlocacaoClusterLocationsPaisEstadoRepository extends JpaRe
      */
     @Override
     @CacheEvict(value = {"cadastroEParametrosProjection", "clusterizacaoProjection", "supplyNetworkProjection"}, allEntries = true)
-    public <S extends RegraAlocacaoClusterLocationsPaisEstado> S save(S entity);
+    public <S extends LocationClusterAssignmentRuleCountryState> S save(S entity);
 
     /**
      * Salva regras pais/estado de cluster de locations em lote e invalida snapshots de parametros/cluster e malha.
      */
     @Override
     @CacheEvict(value = {"cadastroEParametrosProjection", "clusterizacaoProjection", "supplyNetworkProjection"}, allEntries = true)
-    <S extends RegraAlocacaoClusterLocationsPaisEstado> List<S> saveAll(Iterable<S> entities);
+    <S extends LocationClusterAssignmentRuleCountryState> List<S> saveAll(Iterable<S> entities);
 
     /**
      * Remove regra pais/estado de cluster de locations e invalida snapshots de parametros/cluster e malha.
      */
     @Override
     @CacheEvict(value = {"cadastroEParametrosProjection", "clusterizacaoProjection", "supplyNetworkProjection"}, allEntries = true)
-    public void delete(RegraAlocacaoClusterLocationsPaisEstado entity);
+    public void delete(LocationClusterAssignmentRuleCountryState entity);
 
     /**
      * Remove regras pais/estado de cluster de locations em lote e invalida snapshots de parametros/cluster e malha.
      */
     @Override
     @CacheEvict(value = {"cadastroEParametrosProjection", "clusterizacaoProjection", "supplyNetworkProjection"}, allEntries = true)
-    void deleteAll(Iterable<? extends RegraAlocacaoClusterLocationsPaisEstado> entities);
+    void deleteAll(Iterable<? extends LocationClusterAssignmentRuleCountryState> entities);
 
 }

@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.masterdata.classification.characteristic.domain;
 
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -8,14 +8,14 @@ import java.util.stream.Collectors;
 /**
  * Contrato Community para características públicas de material.
  *
- * <p>{@link CaracteristicaProduto} representa o catálogo dinâmico e
+ * <p>{@link MaterialCharacteristic} representa o catálogo dinâmico e
  * {@link CaracteristicaProdutoId} preserva a dimensão técnica do ID.</p>
  */
 public interface CaracteristicaProdutoInterface extends CaracteristicaInterface {
 
-    public String getValorCaracteristicaDeProduto(Produto material);
+    public String getValorCaracteristicaDeProduto(Material material);
 
-    public default List<String> getValoresCaracteristicaDeListaProdutos(List<Produto> produtos) {
+    public default List<String> getValoresCaracteristicaDeListaProdutos(List<Material> produtos) {
 
         return produtos.stream()
                 .map(p -> getValorCaracteristicaDeProduto(p))

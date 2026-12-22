@@ -43,7 +43,7 @@ class CommunitySupplyPlanningH2TestConfiguration {
         protected String getSqlUpsertDemandaDiretaConsideradaLinha() {
 
             return """
-                    MERGE INTO demanda_direta_considerada_linha (
+                    MERGE INTO considered_direct_demand_item (
                         data_referencia,
                         quantidade_carteira_original,
                         quantidade_carteira_original_propagada_location_interna,
@@ -83,7 +83,7 @@ class CommunitySupplyPlanningH2TestConfiguration {
         protected String getSqlUpsertProductionPlanLinha() {
 
             return """
-                    MERGE INTO production_plan_linha (
+                    MERGE INTO production_plan_item (
                         data_referencia,
                         quantidade_ordem_firme_producao_irrestrita,
                         quantidade_ordem_firme_producao_restrita,

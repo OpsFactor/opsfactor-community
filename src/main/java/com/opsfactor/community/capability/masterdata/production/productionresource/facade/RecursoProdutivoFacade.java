@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.masterdata.production.productionresource.facade;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.production.productionresource.domain.RecursoProdutivo;
+import com.opsfactor.community.capability.masterdata.production.productionresource.domain.ProductionResource;
 import com.opsfactor.community.capability.masterdata.network.location.repository.LocationRepository;
 import com.opsfactor.community.capability.masterdata.production.productionresource.repository.RecursoProdutivoRepository;
 import com.opsfactor.community.platform.exception.DataUploadException;
@@ -51,7 +51,7 @@ public class RecursoProdutivoFacade {
      */
     public List<RecursoProdutivoDTO> getRecursoProdutivoDTOList() {
 
-        List<RecursoProdutivo> recursoProdutivoList =
+        List<ProductionResource> recursoProdutivoList =
                 recursoProdutivoRepository.customFindAllWithLocation();
         validaRecursoProdutivoListCarregadaCommunity(recursoProdutivoList);
 
@@ -80,7 +80,7 @@ public class RecursoProdutivoFacade {
          * caso contrario, criamos uma entidade nova com o id informado pela
          * tela.
          */
-        Optional<RecursoProdutivo> recursoProdutivoOptional =
+        Optional<ProductionResource> recursoProdutivoOptional =
                 recursoProdutivoRepository.findById(recursoProdutivoDTO.productionResourceId);
 
         /*
@@ -96,8 +96,8 @@ public class RecursoProdutivoFacade {
                             + ".");
         }
 
-        RecursoProdutivo recursoProdutivo = recursoProdutivoOptional
-                .orElse(RecursoProdutivo.builder()
+        ProductionResource recursoProdutivo = recursoProdutivoOptional
+                .orElse(ProductionResource.builder()
                         .id(recursoProdutivoDTO.productionResourceId)
                         .build());
         validaRecursoProdutivoCarregadoCommunity(
@@ -133,7 +133,7 @@ public class RecursoProdutivoFacade {
         recursoProdutivo.setEficiencia(recursoProdutivoDTO.efficiency);
         recursoProdutivo.setLocation(location);
         
-        RecursoProdutivo recursoProdutivoSalvo =
+        ProductionResource recursoProdutivoSalvo =
                 recursoProdutivoRepository.save(recursoProdutivo);
         validaRecursoProdutivoSalvoCommunity(
                 recursoProdutivoSalvo,
@@ -173,7 +173,7 @@ public class RecursoProdutivoFacade {
      * ou salvar a entidade sob identidade incorreta.</p>
      */
     private void validaRecursoProdutivoCarregadoCommunity(
-            RecursoProdutivo recursoProdutivo,
+            ProductionResource recursoProdutivo,
             String productionResourceIdEsperado) {
 
         if (recursoProdutivo.getId() == null || recursoProdutivo.getId().isBlank()) {
@@ -222,14 +222,14 @@ public class RecursoProdutivoFacade {
      * dos DTOs.</p>
      */
     private void validaRecursoProdutivoListCarregadaCommunity(
-            List<RecursoProdutivo> recursoProdutivoList) {
+            List<ProductionResource> recursoProdutivoList) {
 
         if (recursoProdutivoList == null) {
             throw new IllegalStateException("Production Resource list snapshot is required.");
         }
 
         for (int index = 0; index < recursoProdutivoList.size(); index++) {
-            RecursoProdutivo recursoProdutivo = recursoProdutivoList.get(index);
+            ProductionResource recursoProdutivo = recursoProdutivoList.get(index);
 
             if (recursoProdutivo == null) {
                 throw new IllegalStateException(
@@ -293,7 +293,7 @@ public class RecursoProdutivoFacade {
      * projections de capacidade produtiva do Supply Planning.</p>
      */
     private void validaRecursoProdutivoSalvoCommunity(
-            RecursoProdutivo recursoProdutivoSalvo,
+            ProductionResource recursoProdutivoSalvo,
             String productionResourceIdEsperado,
             String locationIdEsperado) {
 

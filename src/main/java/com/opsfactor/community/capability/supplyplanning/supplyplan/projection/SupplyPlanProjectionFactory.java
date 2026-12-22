@@ -3,16 +3,16 @@ package com.opsfactor.community.capability.supplyplanning.supplyplan.projection;
 import com.opsfactor.community.capability.supplyplanning.distributionplan.repository.DistributionPlanItemRepository;
 import com.opsfactor.community.capability.supplyplanning.inventoryplan.repository.InventoryPlanLinhaRepository;
 import com.opsfactor.community.capability.supplyplanning.productionplan.repository.ProductionPlanLinhaRepository;
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.production.productionresource.domain.RecursoProdutivo;
-import com.opsfactor.community.capability.masterdata.production.routing.domain.Roteiro;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.production.productionresource.domain.ProductionResource;
+import com.opsfactor.community.capability.masterdata.production.routing.domain.Routing;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.supplyplanning.distributionplan.domain.DistributionPlanItem;
-import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanLinha;
-import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanLinha.InventoryPlanLinhaCompositeKey;
-import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanLinha;
+import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanItem;
+import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanItem.InventoryPlanLinhaCompositeKey;
+import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanItem;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.platform.exception.UnitOfMeasureConversionException;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
@@ -89,7 +89,7 @@ public class SupplyPlanProjectionFactory {
      */
     public SupplyPlanningProjection getSupplyPlanningProjectionVazio(
             SupplyPlan supplyPlan,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             Location location,
             SupplyNetworkProjection supplyNetworkProjection,
             PoliticaEstoquesProjection politicaEstoquesProjection,
@@ -118,7 +118,7 @@ public class SupplyPlanProjectionFactory {
      */
     public SupplyPlanningMultiplasLocationsProjection getSupplyPlanningMultiplasLocationsProjectionVazio(
             SupplyPlan supplyPlan,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             SupplyNetworkProjection supplyNetworkProjection,
             PoliticaEstoquesProjection politicaEstoquesProjection,
             MaterialProjection materialProjection,
@@ -156,7 +156,7 @@ public class SupplyPlanProjectionFactory {
      * <p>A factory e chamada por services Community e por overlays Enterprise.
      * Falhar aqui deixa explicito quando a montagem do snapshot esta incompleta,
      * em vez de deixar o erro aparecer dentro de `SupplyPlan`,
-     * `PerfilExecucaoSupplyPlan` ou `SupplyPlanningProjection`.</p>
+     * `SupplyPlanExecutionProfile` ou `SupplyPlanningProjection`.</p>
      */
     /**
      * Construtor que permite o uso de um calendário com horizonte de tempo menor que do plano para limitar as buscas de dados
@@ -166,7 +166,7 @@ public class SupplyPlanProjectionFactory {
     public SupplyPlanningProjection getSupplyPlanningProjectionVazio(
             SupplyPlan supplyPlan,
             Calendario calendario,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             Location location,
             SupplyNetworkProjection supplyNetworkProjection,
             PoliticaEstoquesProjection politicaEstoquesProjection,
@@ -227,8 +227,8 @@ public class SupplyPlanProjectionFactory {
      * devem falhar aqui, antes de `parallelStream` ou dos mapas concorrentes da
      * `SupplyPlanningProjection`.</p>
      */
-    private Collection<InventoryPlanLinha> validaInventoryPlanLinhaRepositoryResult(
-            Collection<InventoryPlanLinha> inventoryPlanLinhas,
+    private Collection<InventoryPlanItem> validaInventoryPlanLinhaRepositoryResult(
+            Collection<InventoryPlanItem> inventoryPlanLinhas,
             String contextoOperacional) {
 
         if (inventoryPlanLinhas == null) {
@@ -238,7 +238,7 @@ public class SupplyPlanProjectionFactory {
         }
 
         int indiceInventoryPlanLinha = 0;
-        for (InventoryPlanLinha inventoryPlanLinha : inventoryPlanLinhas) {
+        for (InventoryPlanItem inventoryPlanLinha : inventoryPlanLinhas) {
             if (inventoryPlanLinha == null) {
                 throw new IllegalStateException(
                         contextoOperacional
@@ -315,8 +315,8 @@ public class SupplyPlanProjectionFactory {
      * snapshot ate esta validation. Chave composta duplicada indica quebra de
      * consistencia antes dos mapas paralelos da projection.</p>
      */
-    private Collection<ProductionPlanLinha> validaProductionPlanLinhaRepositoryResult(
-            Collection<ProductionPlanLinha> productionPlanLinhas,
+    private Collection<ProductionPlanItem> validaProductionPlanLinhaRepositoryResult(
+            Collection<ProductionPlanItem> productionPlanLinhas,
             String contextoOperacional) {
 
         if (productionPlanLinhas == null) {
@@ -325,9 +325,9 @@ public class SupplyPlanProjectionFactory {
                             + " repository returned null Production Plan line collection.");
         }
 
-        Set<ProductionPlanLinha.ProductionPlanLinhaCompositeKey> chavesProductionPlanLinha = new HashSet<>();
+        Set<ProductionPlanItem.ProductionPlanLinhaCompositeKey> chavesProductionPlanLinha = new HashSet<>();
         int indiceProductionPlanLinha = 0;
-        for (ProductionPlanLinha productionPlanLinha : productionPlanLinhas) {
+        for (ProductionPlanItem productionPlanLinha : productionPlanLinhas) {
             if (productionPlanLinha == null) {
                 throw new IllegalStateException(
                         contextoOperacional
@@ -375,7 +375,7 @@ public class SupplyPlanProjectionFactory {
 
     public SupplyPlanningProjection getSupplyPlanningProjectionCompleto(
             SupplyPlan supplyPlan,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             Location location,
             SupplyNetworkProjection supplyNetworkProjection,
             PoliticaEstoquesProjection politicaEstoquesProjection,
@@ -410,7 +410,7 @@ public class SupplyPlanProjectionFactory {
      */
     public void populaSupplyPlanningProjectionComInventoryPlan(SupplyPlanningProjection planningProjection) {
 
-        Collection<InventoryPlanLinha> inventoryPlanLinhas = inventoryPlanLinhaRepository.findByInventoryPlanLinhaCompositeKeySupplyPlanIdAndInventoryPlanLinhaCompositeKeyLocationAndInventoryPlanLinhaCompositeKeyProdutoIn(
+        Collection<InventoryPlanItem> inventoryPlanLinhas = inventoryPlanLinhaRepository.findByInventoryPlanLinhaCompositeKeySupplyPlanIdAndInventoryPlanLinhaCompositeKeyLocationAndInventoryPlanLinhaCompositeKeyProdutoIn(
                 planningProjection.getSupplyPlan().getId(), planningProjection.getLocation(),
                 planningProjection.getMaterialProjection().getMateriaisAtivos());
 
@@ -433,7 +433,7 @@ public class SupplyPlanProjectionFactory {
 
         CadastroEParametrosProjection cadastroEParametrosProjection = supplyPlanningMultiplasLocationsProjection.getCadastroEParametrosProjection();
 
-        Collection<InventoryPlanLinha> inventoryPlanLinhas = inventoryPlanLinhaRepository.findByInventoryPlanLinhaCompositeKeySupplyPlanIdAndInventoryPlanLinhaCompositeKeyLocationInAndInventoryPlanLinhaCompositeKeyProdutoIn(
+        Collection<InventoryPlanItem> inventoryPlanLinhas = inventoryPlanLinhaRepository.findByInventoryPlanLinhaCompositeKeySupplyPlanIdAndInventoryPlanLinhaCompositeKeyLocationInAndInventoryPlanLinhaCompositeKeyProdutoIn(
                 supplyPlanningMultiplasLocationsProjection.getSupplyPlan().getId(),
                 supplyPlanningMultiplasLocationsProjection.getLocationProjection().getLocationsAtivas(),
                 supplyPlanningMultiplasLocationsProjection.getMaterialProjection().getMateriaisAtivos());
@@ -461,11 +461,11 @@ public class SupplyPlanProjectionFactory {
 
         SupplyNetworkProjection supplyNetworkProjection = planningProjection.getSupplyNetworkProjection();
 
-        Set<Produto> inputsProducao = planningProjection.getProductionPlanLinhaOutput(posicaoPeriodo).stream()
+        Set<Material> inputsProducao = planningProjection.getProductionPlanLinhaOutput(posicaoPeriodo).stream()
                 .flatMap(x -> x.getMateriaisInput(supplyNetworkProjection).stream())
                 .collect(Collectors.toSet());
 
-        Collection<InventoryPlanLinha> inventoryPlanLinhas = inventoryPlanLinhaRepository.findByInventoryPlanLinhaCompositeKeySupplyPlanIdAndInventoryPlanLinhaCompositeKeyLocationAndInventoryPlanLinhaCompositeKeyProdutoIn(
+        Collection<InventoryPlanItem> inventoryPlanLinhas = inventoryPlanLinhaRepository.findByInventoryPlanLinhaCompositeKeySupplyPlanIdAndInventoryPlanLinhaCompositeKeyLocationAndInventoryPlanLinhaCompositeKeyProdutoIn(
                 planningProjection.getSupplyPlan().getId(),
                 planningProjection.getLocation(),
                 inputsProducao);
@@ -593,7 +593,7 @@ public class SupplyPlanProjectionFactory {
 
     public void populaSupplyPlanningProjectionComProductionPlanOutput(SupplyPlanningProjection planningProjection) {
 
-        Collection<ProductionPlanLinha> productionPlanLinhas = productionPlanLinhaRepository.findByProductionPlanLinhaCompositeKeySupplyPlanIdAndProductionPlanLinhaCompositeKeyLocationAndMaterialOutputIn(
+        Collection<ProductionPlanItem> productionPlanLinhas = productionPlanLinhaRepository.findByProductionPlanLinhaCompositeKeySupplyPlanIdAndProductionPlanLinhaCompositeKeyLocationAndMaterialOutputIn(
                 planningProjection.getSupplyPlan().getId(),
                 planningProjection.getLocation(),
                 planningProjection.getMaterialProjection().getMateriaisAtivosEmLocation(planningProjection.getLocation()));
@@ -610,7 +610,7 @@ public class SupplyPlanProjectionFactory {
 
         CadastroEParametrosProjection cadastroEParametrosProjection = supplyPlanningMultiplasLocationsProjection.getCadastroEParametrosProjection();
 
-        Collection<ProductionPlanLinha> productionPlanLinhas = productionPlanLinhaRepository.findByProductionPlanLinhaCompositeKeySupplyPlanAndProductionPlanLinhaCompositeKeyLocationInAndMaterialOutputIn(
+        Collection<ProductionPlanItem> productionPlanLinhas = productionPlanLinhaRepository.findByProductionPlanLinhaCompositeKeySupplyPlanAndProductionPlanLinhaCompositeKeyLocationInAndMaterialOutputIn(
                 supplyPlanningMultiplasLocationsProjection.getSupplyPlan(),
                 supplyPlanningMultiplasLocationsProjection.getLocationProjection().getLocationsAtivas(),
                 supplyPlanningMultiplasLocationsProjection.getMaterialProjection().getMateriaisAtivos());
@@ -642,14 +642,14 @@ public class SupplyPlanProjectionFactory {
                 supplyPlanningMultiplasLocationsProjection.getCadastroEParametrosProjection();
         MaterialProjection materialProjection =
                 supplyPlanningMultiplasLocationsProjection.getMaterialProjection();
-        Set<Produto> filteredActiveMaterials = materialProjection.getMateriaisAtivos();
+        Set<Material> filteredActiveMaterials = materialProjection.getMateriaisAtivos();
 
-        Collection<ProductionPlanLinha> productionPlanLines = validaProductionPlanLinhaRepositoryResult(
+        Collection<ProductionPlanItem> productionPlanLines = validaProductionPlanLinhaRepositoryResult(
                 productionPlanLinhaRepository.customFindByProductionPlanLinhaCompositeKeySupplyPlan(
                         supplyPlanningMultiplasLocationsProjection.getSupplyPlan()),
                 "multi-location Production Plan input projection population");
 
-        for (ProductionPlanLinha productionPlanLine : productionPlanLines) {
+        for (ProductionPlanItem productionPlanLine : productionPlanLines) {
             Location location = productionPlanLine.getLocation();
             if (!supplyPlanningMultiplasLocationsProjection.getLocationProjection()
                     .getLocationsAtivas().contains(location)
@@ -658,7 +658,7 @@ public class SupplyPlanProjectionFactory {
                 continue;
             }
 
-            Set<Produto> inputMaterials = productionPlanLine.getMateriaisInput(
+            Set<Material> inputMaterials = productionPlanLine.getMateriaisInput(
                     supplyPlanningMultiplasLocationsProjection.getSupplyNetworkProjection());
             boolean hasSelectedOutput = filteredActiveMaterials.contains(
                     productionPlanLine.getMaterialOutput());
@@ -675,17 +675,17 @@ public class SupplyPlanProjectionFactory {
 
     public void populaSupplyPlanningProjectionComProductionPlanOutput(
             SupplyPlanningProjection supplyPlanningProjection,
-            RecursoProdutivo recursoProdutivo, Produto material) {
+            ProductionResource recursoProdutivo, Material material) {
 
-        Set<Roteiro> roteirosRecursoProdutivoMaterial = supplyPlanningProjection.getSupplyNetworkProjection()
+        Set<Routing> roteirosRecursoProdutivoMaterial = supplyPlanningProjection.getSupplyNetworkProjection()
                 .getRoteiroSetByRecursoProdutivoEMaterial(recursoProdutivo, material);
 
-        Collection<ProductionPlanLinha> productionPlanLinhas = productionPlanLinhaRepository.findByProductionPlanLinhaCompositeKeySupplyPlanIdAndProductionPlanLinhaCompositeKeyLocationAndMaterialOutputIn(
+        Collection<ProductionPlanItem> productionPlanLinhas = productionPlanLinhaRepository.findByProductionPlanLinhaCompositeKeySupplyPlanIdAndProductionPlanLinhaCompositeKeyLocationAndMaterialOutputIn(
                 supplyPlanningProjection.getSupplyPlan().getId(),
                 supplyPlanningProjection.getLocation(),
                 supplyPlanningProjection.getMaterialProjection().getMateriaisAtivosEmLocation(supplyPlanningProjection.getLocation()));
 
-        List<ProductionPlanLinha> productionPlanLinhasFiltradas = validaProductionPlanLinhaRepositoryResult(
+        List<ProductionPlanItem> productionPlanLinhasFiltradas = validaProductionPlanLinhaRepositoryResult(
                 productionPlanLinhas,
                 "Production Plan output by resource/material projection population")
                 .stream()
@@ -708,10 +708,10 @@ public class SupplyPlanProjectionFactory {
         SupplyNetworkProjection supplyNetworkProjection = supplyPlanningProjection.getSupplyNetworkProjection();
         CadastroEParametrosProjection cadastroEParametrosProjection = supplyPlanningProjection.getCadastroEParametrosProjection();
 
-        Set<Produto> materiaisFiltradosAtivos = supplyPlanningProjection.getMaterialProjection().getMateriaisAtivos();
+        Set<Material> materiaisFiltradosAtivos = supplyPlanningProjection.getMaterialProjection().getMateriaisAtivos();
 
         // extrai todas as ordens planejadas da location/supply plan, sem filtros
-        List<ProductionPlanLinha> productionPlanLinhas = validaProductionPlanLinhaRepositoryResult(
+        List<ProductionPlanItem> productionPlanLinhas = validaProductionPlanLinhaRepositoryResult(
                 productionPlanLinhaRepository.customFindByProductionPlanLinhaCompositeKeySupplyPlanAndProductionPlanLinhaCompositeKeyLocationIncluindoListaTecnicaEMateriaisInput(
                 supplyPlanningProjection.getSupplyPlan(),
                 supplyPlanningProjection.getLocation()),
@@ -722,18 +722,18 @@ public class SupplyPlanProjectionFactory {
                         productionPlanLinha.getLocation()))
                 .collect(Collectors.toList());
 
-        Set<Produto> materiaisInputParaOutputsNaListaProjection = productionPlanLinhas.stream()
+        Set<Material> materiaisInputParaOutputsNaListaProjection = productionPlanLinhas.stream()
                 .filter(x -> materiaisFiltradosAtivos.contains(x.getMaterialOutput()))
                 .flatMap(x -> x.getMateriaisInput(supplyNetworkProjection).stream())
                 .collect(Collectors.toSet());
 
-        Set<Produto> materiaisConsideradosComoChaveProductionPlanInputs = new HashSet<>();
+        Set<Material> materiaisConsideradosComoChaveProductionPlanInputs = new HashSet<>();
         materiaisConsideradosComoChaveProductionPlanInputs.addAll(materiaisInputParaOutputsNaListaProjection);
         materiaisConsideradosComoChaveProductionPlanInputs.addAll(materiaisFiltradosAtivos);
 
         productionPlanLinhas.stream().forEach(productionPlanLinha -> {
             boolean consideraProductionPlanLinhaComoInput = false;
-            for (Produto material : materiaisConsideradosComoChaveProductionPlanInputs) {
+            for (Material material : materiaisConsideradosComoChaveProductionPlanInputs) {
                 if (productionPlanLinha.getMateriaisInput(supplyNetworkProjection).contains(material)) {
                     consideraProductionPlanLinhaComoInput = true;
                     break;
@@ -759,14 +759,14 @@ public class SupplyPlanProjectionFactory {
 
         Calendario calendario = supplyPlanningProjection.getCalendario();
 
-        for (Produto material : estoqueProjectionProduto.getMateriaisComEstoque()) {
+        for (Material material : estoqueProjectionProduto.getMateriaisComEstoque()) {
 
-            UnidadeMedida unidadeMedidaPadraoSNP = supplyPlanningProjection.getCadastroEParametrosProjection().getSNPUnidadeMedidaPadrao(
+            UnitOfMeasure unidadeMedidaPadraoSNP = supplyPlanningProjection.getCadastroEParametrosProjection().getSNPUnidadeMedidaPadrao(
                     material,
                     supplyPlanningProjection.getLocation());
 
             // inventoryPlanLinha salva estoque de abertura no período -1 (fechamento do período -1)
-            InventoryPlanLinha inventoryPlanLinha = new InventoryPlanLinha(new InventoryPlanLinhaCompositeKey(
+            InventoryPlanItem inventoryPlanLinha = new InventoryPlanItem(new InventoryPlanLinhaCompositeKey(
                     supplyPlanningProjection.getSupplyPlan(),
                     supplyPlanningProjection.getLocation(),
                     material,
@@ -804,14 +804,14 @@ public class SupplyPlanProjectionFactory {
             SupplyPlanningProjection supplyPlanningProjection = supplyPlanningMultiplasLocationsProjection.getSupplyPlanningProjectionDeLocation(location);
             Calendario calendario = supplyPlanningProjection.getCalendario();
 
-            for (Produto material : estoqueProjectionLocationProduto.getMateriaisComEstoque()) {
+            for (Material material : estoqueProjectionLocationProduto.getMateriaisComEstoque()) {
 
-                UnidadeMedida unidadeMedidaPadraoSNP = supplyPlanningMultiplasLocationsProjection.getCadastroEParametrosProjection().getSNPUnidadeMedidaPadrao(
+                UnitOfMeasure unidadeMedidaPadraoSNP = supplyPlanningMultiplasLocationsProjection.getCadastroEParametrosProjection().getSNPUnidadeMedidaPadrao(
                         material,
                         supplyPlanningProjection.getLocation());
 
                 // inventoryPlanLinha salva estoque de abertura no período -1 (fechamento do período -1)
-                InventoryPlanLinha inventoryPlanLinha = new InventoryPlanLinha(new InventoryPlanLinhaCompositeKey(
+                InventoryPlanItem inventoryPlanLinha = new InventoryPlanItem(new InventoryPlanLinhaCompositeKey(
                         supplyPlanningProjection.getSupplyPlan(),
                         supplyPlanningProjection.getLocation(),
                         material,

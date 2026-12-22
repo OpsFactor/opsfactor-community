@@ -3,8 +3,8 @@ package com.opsfactor.community.capability.demandplanning.facade.mapper;
 import com.opsfactor.community.capability.demandplanning.configuration.facade.dto.DemandPlanningClusterLevelConfigurationDTO;
 import com.opsfactor.community.capability.demandplanning.configuration.facade.dto.DemandPlanningGeneralParametersDTO;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.transactionaldata.sales.saleshistory.projection.SalesProjectionLocationMaterialData;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.projection.UnidadeMedidaProjection;
 import com.opsfactor.community.capability.demandplanning.demandplan.projection.DemandPlanForecastProjection;
@@ -41,9 +41,9 @@ public class DemandAnalysisMapperCommunityContractTest {
                 0,
                 2,
                 1);
-        UnidadeMedida unidadeMedida = new UnidadeMedida("UN");
+        UnitOfMeasure unidadeMedida = new UnitOfMeasure("UN");
         Location location = new Location("LOCATION");
-        Produto material = new Produto("MATERIAL");
+        Material material = new Material("MATERIAL");
 
         DemandPlanForecastProjectionMaterialLocation demandPlanForecastProjectionMaterialLocation =
                 new DemandPlanForecastProjectionMaterialLocation(
@@ -120,7 +120,7 @@ public class DemandAnalysisMapperCommunityContractTest {
                 getDemandPlanForecastProjectionMaterialLocationValida(
                         calendario,
                         new Location(""),
-                        new Produto("MATERIAL"));
+                        new Material("MATERIAL"));
         assertMappingFails(
                 projectionComLocationSemId,
                 "location without id");
@@ -160,9 +160,9 @@ public class DemandAnalysisMapperCommunityContractTest {
                         List.of(demandPlanForecastProjection),
                         getSalesProjectionLocationMaterialData(
                                 calendario,
-                                new UnidadeMedida("UN"),
+                                new UnitOfMeasure("UN"),
                                 new Location("LOCATION"),
-                                new Produto("MATERIAL"))),
+                                new Material("MATERIAL"))),
                 expectedMessageFragment);
 
     }
@@ -210,19 +210,19 @@ public class DemandAnalysisMapperCommunityContractTest {
         return getDemandPlanForecastProjectionMaterialLocationValida(
                 calendario,
                 new Location("LOCATION"),
-                new Produto("MATERIAL"));
+                new Material("MATERIAL"));
 
     }
 
     private static DemandPlanForecastProjectionMaterialLocation getDemandPlanForecastProjectionMaterialLocationValida(
             CalendarioSimples calendario,
             Location location,
-            Produto material) {
+            Material material) {
 
         DemandPlanForecastProjectionMaterialLocation demandPlanForecastProjectionMaterialLocation =
                 new DemandPlanForecastProjectionMaterialLocation(
                         calendario,
-                        new UnidadeMedida("UN"),
+                        new UnitOfMeasure("UN"),
                         location,
                         material,
                         true);
@@ -239,9 +239,9 @@ public class DemandAnalysisMapperCommunityContractTest {
 
     private static SalesProjectionLocationMaterialData getSalesProjectionLocationMaterialData(
             CalendarioSimples calendario,
-            UnidadeMedida unidadeMedida,
+            UnitOfMeasure unidadeMedida,
             Location location,
-            Produto material) {
+            Material material) {
 
         return SalesProjectionLocationMaterialData.builder()
                 .conversaoUnidadeMedidaProjection(new TestUnidadeMedidaProjection(unidadeMedida))
@@ -259,7 +259,7 @@ public class DemandAnalysisMapperCommunityContractTest {
      */
     private static class TestUnidadeMedidaProjection extends UnidadeMedidaProjection {
 
-        private TestUnidadeMedidaProjection(UnidadeMedida unidadeMedida) {
+        private TestUnidadeMedidaProjection(UnitOfMeasure unidadeMedida) {
 
             this.unidadeMedidaSet.add(unidadeMedida);
 

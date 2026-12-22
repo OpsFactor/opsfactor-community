@@ -25,7 +25,7 @@ public class MaterialRestController {
     /**
      * Service DTO de material.
      *
-     * <p>A entidade fisica ainda usa `Produto`, enquanto a borda publica usa
+     * <p>A entidade fisica ainda usa `Material`, enquanto a borda publica usa
      * somente a nomenclatura funcional de material.</p>
      */
     @Autowired

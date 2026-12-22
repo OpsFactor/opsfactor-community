@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.supplyplanning.productionplan.repository;
 
-import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanLinha;
+import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanItem;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
@@ -27,7 +27,7 @@ public class ProductionPlanLinhaDAOTest {
     public void batchShouldRejectBrokenCollectionsBeforeJdbcAccess() {
 
         ProductionPlanLinhaDAO productionPlanLinhaDAO = new ProductionPlanLinhaDAO();
-        List<ProductionPlanLinha> linhasComItemNulo = new ArrayList<>();
+        List<ProductionPlanItem> linhasComItemNulo = new ArrayList<>();
         linhasComItemNulo.add(null);
 
         IllegalArgumentException colecaoAusenteException = Assertions.assertThrows(
@@ -39,7 +39,7 @@ public class ProductionPlanLinhaDAOTest {
         IllegalArgumentException chaveAusenteException = Assertions.assertThrows(
                 IllegalArgumentException.class,
                 () -> productionPlanLinhaDAO.saveInBatch(
-                        List.of(new ProductionPlanLinha())));
+                        List.of(new ProductionPlanItem())));
 
         Assertions.assertEquals(
                 "Production Plan JDBC batch collection is required.",

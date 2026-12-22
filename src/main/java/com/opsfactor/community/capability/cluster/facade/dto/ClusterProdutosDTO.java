@@ -12,7 +12,7 @@ import java.util.List;
  * DTO de cluster de materiais.
  *
  * <p>O nome da classe ainda acompanha o modelo fisico legado
- * `ClusterProdutos`, mas o contrato publico novo deve falar em material. Por
+ * `MaterialCluster`, mas o contrato publico novo deve falar em material. Por
  * isso a lista exposta ao front usa {@link #materials}; novos campos nao devem
  * reintroduzir `product`/`produto` como vocabulario de API.</p>
  */

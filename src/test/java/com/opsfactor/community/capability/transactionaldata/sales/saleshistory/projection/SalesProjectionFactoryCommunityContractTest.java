@@ -1,9 +1,9 @@
 package com.opsfactor.community.capability.transactionaldata.sales.saleshistory.projection;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.projection.UnidadeMedidaProjection;
 import com.opsfactor.community.capability.transactionaldata.sales.sellout.repository.SelloutRepository;
@@ -81,7 +81,7 @@ public class SalesProjectionFactoryCommunityContractTest {
 
         SalesProjectionFactory salesProjectionFactory = new SalesProjectionFactory();
         FirstLastRow firstLastRow = new FirstLastRow(
-                new Produto("MAT"),
+                new Material("MAT"),
                 new Location("LOC"),
                 LocalDateTime.of(2026, 1, 1, 0, 0),
                 LocalDateTime.of(2026, 1, 3, 0, 0));
@@ -211,7 +211,7 @@ public class SalesProjectionFactoryCommunityContractTest {
         setField(
                 cadastroEParametrosProjection,
                 "parametrosGlobais",
-                new ParametrosGlobais());
+                new GlobalParameters());
 
         return cadastroEParametrosProjection;
 
@@ -224,7 +224,7 @@ public class SalesProjectionFactoryCommunityContractTest {
         setField(
                 unidadeMedidaProjection,
                 "parametrosGlobais",
-                new ParametrosGlobais());
+                new GlobalParameters());
 
         return unidadeMedidaProjection;
 
@@ -394,7 +394,7 @@ public class SalesProjectionFactoryCommunityContractTest {
             FirstLastByLocation,
             FirstLastByMaterial {
 
-        private final Produto material;
+        private final Material material;
 
         private final Location location;
 
@@ -403,7 +403,7 @@ public class SalesProjectionFactoryCommunityContractTest {
         private final LocalDateTime lastDateTime;
 
         private FirstLastRow(
-                Produto material,
+                Material material,
                 Location location,
                 LocalDateTime firstDateTime,
                 LocalDateTime lastDateTime) {
@@ -416,7 +416,7 @@ public class SalesProjectionFactoryCommunityContractTest {
         }
 
         @Override
-        public Produto getMaterial() {
+        public Material getMaterial() {
 
             return material;
 
@@ -451,7 +451,7 @@ public class SalesProjectionFactoryCommunityContractTest {
         }
 
         @Override
-        public UnidadeMedida getUom() {
+        public UnitOfMeasure getUom() {
 
             return null;
 

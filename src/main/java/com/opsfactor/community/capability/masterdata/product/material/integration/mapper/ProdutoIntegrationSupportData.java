@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.masterdata.product.material.integration.mapper;
 
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaProduto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.MaterialCharacteristic;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import java.util.List;
 import java.util.Map;
 import lombok.Builder;
@@ -13,11 +13,11 @@ import lombok.Builder;
 @Builder
 public class ProdutoIntegrationSupportData {
 
-    List<CaracteristicaProduto> caracteristicaProdutoList;
-    Map<String,UnidadeMedida> unidadeMedidaMap;
+    List<MaterialCharacteristic> caracteristicaProdutoList;
+    Map<String,UnitOfMeasure> unidadeMedidaMap;
 
     /** Retorna o catalogo ordenado que define as colunas dinamicas do arquivo. */
-    public List<CaracteristicaProduto> getCaracteristicaProdutoList() {
+    public List<MaterialCharacteristic> getCaracteristicaProdutoList() {
 
         return caracteristicaProdutoList;
 
@@ -27,7 +27,7 @@ public class ProdutoIntegrationSupportData {
      * Expõe o snapshot de UOM carregado pelo service para que overlays
      * Enterprise resolvam ids por batch, sem consultas entidade a entidade.
      */
-    public Map<String, UnidadeMedida> getUnidadeMedidaMap() {
+    public Map<String, UnitOfMeasure> getUnidadeMedidaMap() {
 
         return unidadeMedidaMap;
 

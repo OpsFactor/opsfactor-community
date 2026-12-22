@@ -1,8 +1,8 @@
 package com.opsfactor.community.capability.demandplanning.forecast.statisticalmodel.engine;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.demandplanning.configuration.projection.ParametrosForecastProjection;
 import com.opsfactor.community.capability.demandplanning.configuration.projection.forecast.ParametrosMediaMovel;
 import com.opsfactor.community.capability.demandplanning.demandplan.projection.DemandPlanForecastProjectionMaterialLocation;
@@ -87,9 +87,9 @@ class MovingAverageForecastEnginesTest {
         DemandPlanForecastProjectionMaterialLocation demandPlanForecastProjectionMaterialLocation =
                 new DemandPlanForecastProjectionMaterialLocation(
                         calendario,
-                        new UnidadeMedida("UN"),
+                        new UnitOfMeasure("UN"),
                         new Location("LOCATION"),
-                        new Produto("MATERIAL"),
+                        new Material("MATERIAL"),
                         false);
         demandPlanForecastProjectionMaterialLocation.vendaHistoricaTratamentoOutliers[0] = 10.0d;
         demandPlanForecastProjectionMaterialLocation.vendaHistoricaTratamentoOutliers[1] = 20.0d;

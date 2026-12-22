@@ -2,11 +2,11 @@ package com.opsfactor.community.capability.configuration.facade;
 
 import com.opsfactor.community.capability.masterdata.product.material.repository.ProdutoRepository;
 import com.opsfactor.community.capability.cluster.domain.location.ClusterLocations;
-import com.opsfactor.community.capability.configuration.domain.ParametrosProdutoLocation;
-import com.opsfactor.community.capability.configuration.domain.cluster.location.ParametrosClusterLocations;
+import com.opsfactor.community.capability.configuration.domain.MaterialLocationParameters;
+import com.opsfactor.community.capability.configuration.domain.cluster.location.LocationClusterParameters;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.configuration.repository.ParametrosProdutoLocationRepository;
 import com.opsfactor.community.capability.configuration.repository.cluster.location.ParametrosClusterLocationsRepository;
 import com.opsfactor.community.capability.cluster.repository.location.ClusterLocationsRepository;
@@ -113,7 +113,7 @@ public class ParametrosFacadeCommunityContractTest {
 
         ParametrosFacade parametrosFrontServiceComSnapshotSemChave =
                 criaParametrosFrontServiceParaSaveParametroClusterLocation(
-                        new ParametrosClusterLocations());
+                        new LocationClusterParameters());
 
         Assertions.assertThrows(IllegalStateException.class,
                 () -> parametrosFrontServiceComSnapshotSemChave.saveParametroClusterLocationDTO(
@@ -218,7 +218,7 @@ public class ParametrosFacadeCommunityContractTest {
         Assertions.assertFalse(
                 parametrosFrontServiceComSnapshotNulo.saveParametrosMaterialDTO(parametrosMaterialDTO));
 
-        Produto produtoSalvoSemId = new Produto();
+        Material produtoSalvoSemId = new Material();
         produtoSalvoSemId.setId(" ");
         ParametrosFacade parametrosFrontServiceComSnapshotSemId = new ParametrosFacade();
         setPrivateField(
@@ -286,10 +286,10 @@ public class ParametrosFacadeCommunityContractTest {
     public void saveParametrosMaterialLocationDTOShouldPersistFrozenDemandPlanningHorizonOverride()
             throws Exception {
 
-        Produto produto = new Produto("MAT-01");
+        Material produto = new Material("MAT-01");
         Location location = new Location("LOC-01");
-        ParametrosProdutoLocation parametrosProdutoLocation = new ParametrosProdutoLocation(
-                new ParametrosProdutoLocation.ParametrosProdutoLocationCompositeKey(produto, location));
+        MaterialLocationParameters parametrosProdutoLocation = new MaterialLocationParameters(
+                new MaterialLocationParameters.ParametrosProdutoLocationCompositeKey(produto, location));
         ParametrosFacade parametrosFrontService = new ParametrosFacade();
         setPrivateField(parametrosFrontService, "locationService", new LocationServiceWithLocation(location));
         setPrivateField(parametrosFrontService, "materialService", new MaterialServiceWithProduto(produto));
@@ -313,10 +313,10 @@ public class ParametrosFacadeCommunityContractTest {
     public void getParametrosMaterialLocationShouldExposeConfiguredFrozenDemandPlanningHorizonOrNull()
             throws Exception {
 
-        Produto produto = new Produto("MAT-01");
+        Material produto = new Material("MAT-01");
         Location location = new Location("LOC-01");
-        ParametrosProdutoLocation parametrosProdutoLocation = new ParametrosProdutoLocation(
-                new ParametrosProdutoLocation.ParametrosProdutoLocationCompositeKey(produto, location));
+        MaterialLocationParameters parametrosProdutoLocation = new MaterialLocationParameters(
+                new MaterialLocationParameters.ParametrosProdutoLocationCompositeKey(produto, location));
         parametrosProdutoLocation.setNumeroDiasHorizonteCongeladoDp(14);
         location.setMapaParametrosProdutoLocation(Map.of(produto, parametrosProdutoLocation));
 
@@ -362,12 +362,12 @@ public class ParametrosFacadeCommunityContractTest {
     @Test
     public void materialLocationUomOverridesShouldRoundTripUsingOneBatchResolution() throws Exception {
 
-        Produto produto = new Produto("MAT-01");
+        Material produto = new Material("MAT-01");
         Location location = new Location("LOC-01");
-        ParametrosProdutoLocation parametrosProdutoLocation = new ParametrosProdutoLocation(
-                new ParametrosProdutoLocation.ParametrosProdutoLocationCompositeKey(produto, location));
-        UnidadeMedida unidadeMedidaPadrao = new UnidadeMedida("UN");
-        UnidadeMedida unidadeMedidaProducao = new UnidadeMedida("CX");
+        MaterialLocationParameters parametrosProdutoLocation = new MaterialLocationParameters(
+                new MaterialLocationParameters.ParametrosProdutoLocationCompositeKey(produto, location));
+        UnitOfMeasure unidadeMedidaPadrao = new UnitOfMeasure("UN");
+        UnitOfMeasure unidadeMedidaProducao = new UnitOfMeasure("CX");
         AtomicInteger quantidadeLeiturasEmLote = new AtomicInteger();
 
         ParametrosFacade parametrosFrontService = new ParametrosFacade();
@@ -421,12 +421,12 @@ public class ParametrosFacadeCommunityContractTest {
     public void materialLocationUomOverridesShouldAllowExplicitCleanupWithoutUnitQuery()
             throws Exception {
 
-        Produto produto = new Produto("MAT-01");
+        Material produto = new Material("MAT-01");
         Location location = new Location("LOC-01");
-        ParametrosProdutoLocation parametrosProdutoLocation = new ParametrosProdutoLocation(
-                new ParametrosProdutoLocation.ParametrosProdutoLocationCompositeKey(produto, location));
-        parametrosProdutoLocation.setUnidadeMedidaPadrao(new UnidadeMedida("UN"));
-        parametrosProdutoLocation.setUnidadeMedidaLoteMinimoMultiploProducao(new UnidadeMedida("CX"));
+        MaterialLocationParameters parametrosProdutoLocation = new MaterialLocationParameters(
+                new MaterialLocationParameters.ParametrosProdutoLocationCompositeKey(produto, location));
+        parametrosProdutoLocation.setUnidadeMedidaPadrao(new UnitOfMeasure("UN"));
+        parametrosProdutoLocation.setUnidadeMedidaLoteMinimoMultiploProducao(new UnitOfMeasure("CX"));
 
         ParametrosFacade parametrosFrontService = new ParametrosFacade();
         setPrivateField(parametrosFrontService, "locationService", new LocationServiceWithLocation(location));
@@ -448,10 +448,10 @@ public class ParametrosFacadeCommunityContractTest {
     public void materialLocationLifecycleShouldRoundTripAndLifecycleStageShouldTakePrecedence()
             throws Exception {
 
-        Produto produto = new Produto("MAT-01");
+        Material produto = new Material("MAT-01");
         Location location = new Location("LOC-01");
-        ParametrosProdutoLocation parametrosProdutoLocation = new ParametrosProdutoLocation(
-                new ParametrosProdutoLocation.ParametrosProdutoLocationCompositeKey(produto, location));
+        MaterialLocationParameters parametrosProdutoLocation = new MaterialLocationParameters(
+                new MaterialLocationParameters.ParametrosProdutoLocationCompositeKey(produto, location));
         LocalDateTime dataIntroducao = LocalDateTime.of(2026, 6, 1, 0, 0);
         LocalDateTime dataDescontinuacao = LocalDateTime.of(2026, 12, 31, 0, 0);
 
@@ -499,10 +499,10 @@ public class ParametrosFacadeCommunityContractTest {
     public void productionMinimumAndMultipleShouldPersistAndReadFromFetchedRepositoryIndex()
             throws Exception {
 
-        Produto produto = new Produto("MAT-01");
+        Material produto = new Material("MAT-01");
         Location location = new Location("LOC-01");
-        ParametrosProdutoLocation parametrosProdutoLocation = new ParametrosProdutoLocation(
-                new ParametrosProdutoLocation.ParametrosProdutoLocationCompositeKey(produto, location));
+        MaterialLocationParameters parametrosProdutoLocation = new MaterialLocationParameters(
+                new MaterialLocationParameters.ParametrosProdutoLocationCompositeKey(produto, location));
         AtomicInteger quantidadeLeiturasComFetch = new AtomicInteger();
 
         ParametrosFacade parametrosFrontService = new ParametrosFacade();
@@ -571,10 +571,10 @@ public class ParametrosFacadeCommunityContractTest {
     @Test
     public void materialLocationLifecycleShouldAllowExplicitCleanupOfAllOverrides() throws Exception {
 
-        Produto produto = new Produto("MAT-01");
+        Material produto = new Material("MAT-01");
         Location location = new Location("LOC-01");
-        ParametrosProdutoLocation parametrosProdutoLocation = new ParametrosProdutoLocation(
-                new ParametrosProdutoLocation.ParametrosProdutoLocationCompositeKey(produto, location));
+        MaterialLocationParameters parametrosProdutoLocation = new MaterialLocationParameters(
+                new MaterialLocationParameters.ParametrosProdutoLocationCompositeKey(produto, location));
         parametrosProdutoLocation.setEstagioCicloVida(Constantes.StatusProduto.NOVO);
         parametrosProdutoLocation.setDataIntroducao(LocalDateTime.of(2026, 1, 10, 0, 0));
         parametrosProdutoLocation.setDataDescontinuacao(LocalDateTime.of(2026, 12, 31, 0, 0));
@@ -615,7 +615,7 @@ public class ParametrosFacadeCommunityContractTest {
 
         ParametrosFacade parametrosFrontServiceComSnapshotSemChave =
                 criaParametrosFrontServiceParaSaveParametrosMaterialLocation(
-                        new ParametrosProdutoLocation());
+                        new MaterialLocationParameters());
 
         Assertions.assertFalse(
                 parametrosFrontServiceComSnapshotSemChave.saveParametrosMaterialLocationDTO(
@@ -673,7 +673,7 @@ public class ParametrosFacadeCommunityContractTest {
     }
 
     private static ProdutoRepository getProdutoRepositoryComFindByIdRetornando(
-            Optional<Produto> optionalProduto) {
+            Optional<Material> optionalProduto) {
 
         InvocationHandler invocationHandler = (proxy, method, args) -> {
             if ("findById".equals(method.getName())) {
@@ -693,7 +693,7 @@ public class ParametrosFacadeCommunityContractTest {
 
     }
 
-    private static ProdutoRepository getProdutoRepositoryComMateriais(List<Produto> produtoList) {
+    private static ProdutoRepository getProdutoRepositoryComMateriais(List<Material> produtoList) {
 
         InvocationHandler invocationHandler = (proxy, method, args) -> {
             if ("findAll".equals(method.getName())) {
@@ -714,7 +714,7 @@ public class ParametrosFacadeCommunityContractTest {
     }
 
     private static ParametrosFacade criaParametrosFrontServiceParaSaveParametroClusterLocation(
-            ParametrosClusterLocations parametrosClusterLocationsSalvos) throws Exception {
+            LocationClusterParameters parametrosClusterLocationsSalvos) throws Exception {
 
         ParametrosFacade parametrosFrontService = new ParametrosFacade();
         setPrivateField(
@@ -808,7 +808,7 @@ public class ParametrosFacadeCommunityContractTest {
     }
 
     private static ParametrosClusterLocationsRepository getParametrosClusterLocationsRepositoryComSaveRetornando(
-            ParametrosClusterLocations parametrosClusterLocationsSalvos) {
+            LocationClusterParameters parametrosClusterLocationsSalvos) {
 
         InvocationHandler invocationHandler = (proxy, method, args) -> {
             if ("save".equals(method.getName())) {
@@ -828,11 +828,11 @@ public class ParametrosFacadeCommunityContractTest {
 
     }
 
-    private static ProdutoRepository getProdutoRepositoryComSaveRetornando(Produto produtoSalvo) {
+    private static ProdutoRepository getProdutoRepositoryComSaveRetornando(Material produtoSalvo) {
 
         InvocationHandler invocationHandler = (proxy, method, args) -> {
             if ("findById".equals(method.getName())) {
-                return Optional.of(new Produto((String) args[0]));
+                return Optional.of(new Material((String) args[0]));
             }
             if ("save".equals(method.getName())) {
                 return produtoSalvo;
@@ -852,7 +852,7 @@ public class ParametrosFacadeCommunityContractTest {
     }
 
     private static ParametrosFacade criaParametrosFrontServiceParaSaveParametrosMaterialLocation(
-            ParametrosProdutoLocation parametrosProdutoLocationSalvo) throws Exception {
+            MaterialLocationParameters parametrosProdutoLocationSalvo) throws Exception {
 
         ParametrosFacade parametrosFrontService = new ParametrosFacade();
         setPrivateField(
@@ -872,7 +872,7 @@ public class ParametrosFacadeCommunityContractTest {
     }
 
     private static ParametrosProdutoLocationRepository getParametrosProdutoLocationRepositoryComSaveRetornando(
-            ParametrosProdutoLocation parametrosProdutoLocationSalvo) {
+            MaterialLocationParameters parametrosProdutoLocationSalvo) {
 
         InvocationHandler invocationHandler = (proxy, method, args) -> {
             if ("findById".equals(method.getName())) {
@@ -896,7 +896,7 @@ public class ParametrosFacadeCommunityContractTest {
     }
 
     private static ParametrosProdutoLocationRepository getParametrosProdutoLocationRepositoryComFindByIdRetornando(
-            Optional<ParametrosProdutoLocation> optionalParametrosProdutoLocation) {
+            Optional<MaterialLocationParameters> optionalParametrosProdutoLocation) {
 
         InvocationHandler invocationHandler = (proxy, method, args) -> {
             if ("findById".equals(method.getName())) {
@@ -917,7 +917,7 @@ public class ParametrosFacadeCommunityContractTest {
     }
 
     private static ParametrosProdutoLocationRepository getParametrosProdutoLocationRepositoryComFindAndSave(
-            ParametrosProdutoLocation parametrosProdutoLocation) {
+            MaterialLocationParameters parametrosProdutoLocation) {
 
         InvocationHandler invocationHandler = (proxy, method, args) -> {
             if ("findById".equals(method.getName())) {
@@ -944,7 +944,7 @@ public class ParametrosFacadeCommunityContractTest {
     }
 
     private static ParametrosProdutoLocationRepository getParametrosProdutoLocationRepositoryComFetch(
-            List<ParametrosProdutoLocation> parametrosProdutoLocationList) {
+            List<MaterialLocationParameters> parametrosProdutoLocationList) {
 
         InvocationHandler invocationHandler = (proxy, method, args) -> {
             if ("customFindAllComFetchAtributosManyToOne".equals(method.getName())) {
@@ -966,7 +966,7 @@ public class ParametrosFacadeCommunityContractTest {
 
     private static ParametrosProdutoLocationRepository
     getParametrosProdutoLocationRepositoryComFindSaveAndFetch(
-            ParametrosProdutoLocation parametrosProdutoLocation,
+            MaterialLocationParameters parametrosProdutoLocation,
             AtomicInteger quantidadeLeiturasComFetch) {
 
         InvocationHandler invocationHandler = (proxy, method, args) -> {
@@ -996,7 +996,7 @@ public class ParametrosFacadeCommunityContractTest {
 
     private static UnidadeMedidaRepository getUnidadeMedidaRepositoryComBatch(
             AtomicInteger quantidadeLeiturasEmLote,
-            List<UnidadeMedida> unidadeMedidaList) {
+            List<UnitOfMeasure> unidadeMedidaList) {
 
         InvocationHandler invocationHandler = (proxy, method, args) -> {
             if ("findAllById".equals(method.getName())) {
@@ -1054,9 +1054,9 @@ public class ParametrosFacadeCommunityContractTest {
     private static class MaterialServiceStub extends MaterialService {
 
         @Override
-        public Produto getMaterialDeId(String id) {
+        public Material getMaterialDeId(String id) {
 
-            return new Produto(id);
+            return new Material(id);
 
         }
 
@@ -1064,16 +1064,16 @@ public class ParametrosFacadeCommunityContractTest {
 
     private static class MaterialServiceWithProduto extends MaterialService {
 
-        private final Produto produto;
+        private final Material produto;
 
-        private MaterialServiceWithProduto(Produto produto) {
+        private MaterialServiceWithProduto(Material produto) {
 
             this.produto = produto;
 
         }
 
         @Override
-        public Produto getMaterialDeId(String id) {
+        public Material getMaterialDeId(String id) {
 
             return produto;
 

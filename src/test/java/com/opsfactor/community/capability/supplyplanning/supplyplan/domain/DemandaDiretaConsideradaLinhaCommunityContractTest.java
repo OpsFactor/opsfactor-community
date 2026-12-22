@@ -1,8 +1,8 @@
 package com.opsfactor.community.capability.supplyplanning.supplyplan.domain;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan.ModeloMajoracaoDemandaDireta;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile.ModeloMajoracaoDemandaDireta;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -24,7 +24,7 @@ class DemandaDiretaConsideradaLinhaCommunityContractTest {
     @Test
     void directDemandQuantitiesShouldTreatNullAsOperationalZero() {
 
-        DemandaDiretaConsideradaLinha demandaDiretaConsideradaLinha =
+        ConsideredDirectDemandItem demandaDiretaConsideradaLinha =
                 criaDemandaDiretaConsideradaLinha();
 
         Assertions.assertEquals(
@@ -42,7 +42,7 @@ class DemandaDiretaConsideradaLinhaCommunityContractTest {
     @Test
     void originalForecastShouldKeepNegativeQuantitiesWithZeroEffectiveDemand() {
 
-        DemandaDiretaConsideradaLinha linha = criaDemandaDiretaConsideradaLinha();
+        ConsideredDirectDemandItem linha = criaDemandaDiretaConsideradaLinha();
         linha.setQuantidadePlanoDemandaOriginal(-1.0d);
         linha.setQuantidadePlanoDemandaOriginalPropagadaLocationInterna(-2.0d);
 
@@ -69,7 +69,7 @@ class DemandaDiretaConsideradaLinhaCommunityContractTest {
     @Test
     void originalForecastShouldCombineSignedComponentsBeforeLimitingEffectiveVolume() {
 
-        DemandaDiretaConsideradaLinha linha = criaDemandaDiretaConsideradaLinha();
+        ConsideredDirectDemandItem linha = criaDemandaDiretaConsideradaLinha();
         linha.setQuantidadePlanoDemandaOriginal(5.0d);
         linha.setQuantidadePlanoDemandaOriginalPropagadaLocationInterna(-2.0d);
         linha.setQuantidadeCarteiraOriginal(4.0d);
@@ -89,7 +89,7 @@ class DemandaDiretaConsideradaLinhaCommunityContractTest {
     @Test
     void forecastAndOrdersShouldGenerateNoPhysicalOrEconomicDemandWhenNetQuantityIsZero() {
 
-        DemandaDiretaConsideradaLinha linha = criaDemandaDiretaConsideradaLinha();
+        ConsideredDirectDemandItem linha = criaDemandaDiretaConsideradaLinha();
         linha.setQuantidadePlanoDemandaOriginal(-1.0d);
         linha.setGrossSalesPlanoDemandaOriginal(-10.0d);
         linha.setCustoImpostosPlanoDemandaOriginal(-3.0d);
@@ -120,7 +120,7 @@ class DemandaDiretaConsideradaLinhaCommunityContractTest {
     @Test
     void negativeForecastShouldReduceEffectiveOrderQuantityAndValuesProportionally() {
 
-        DemandaDiretaConsideradaLinha linha = criaDemandaDiretaConsideradaLinha();
+        ConsideredDirectDemandItem linha = criaDemandaDiretaConsideradaLinha();
         linha.setQuantidadePlanoDemandaOriginal(2.0d);
         linha.setQuantidadePlanoDemandaOriginalPropagadaLocationInterna(-3.0d);
         linha.setGrossSalesPlanoDemandaOriginalPropagadaLocationInterna(-10.0d);
@@ -151,7 +151,7 @@ class DemandaDiretaConsideradaLinhaCommunityContractTest {
     @Test
     void originalForecastShouldRejectNonFiniteValuesAndOrderQuantitiesShouldRejectNegatives() {
 
-        DemandaDiretaConsideradaLinha linha = criaDemandaDiretaConsideradaLinha();
+        ConsideredDirectDemandItem linha = criaDemandaDiretaConsideradaLinha();
         linha.setQuantidadePlanoDemandaOriginal(Double.NaN);
         linha.setQuantidadePlanoDemandaOriginalPropagadaLocationInterna(Double.NEGATIVE_INFINITY);
         linha.setQuantidadeCarteiraOriginal(-1.0d);
@@ -171,7 +171,7 @@ class DemandaDiretaConsideradaLinhaCommunityContractTest {
     @Test
     void effectiveDirectDemandQuantitiesShouldRejectNonFiniteRegisteredValues() {
 
-        DemandaDiretaConsideradaLinha demandaDiretaConsideradaLinha =
+        ConsideredDirectDemandItem demandaDiretaConsideradaLinha =
                 criaDemandaDiretaConsideradaLinha();
         demandaDiretaConsideradaLinha.setQuantidadeDemandaDiretaPlanoDemandaRestrita(Double.POSITIVE_INFINITY);
 
@@ -190,7 +190,7 @@ class DemandaDiretaConsideradaLinhaCommunityContractTest {
     @Test
     void communityUnconstrainedDemandShouldIncludeDemandPropagatedFromClients() {
 
-        DemandaDiretaConsideradaLinha demandaDiretaConsideradaLinha =
+        ConsideredDirectDemandItem demandaDiretaConsideradaLinha =
                 criaDemandaDiretaConsideradaLinha();
         demandaDiretaConsideradaLinha.setQuantidadePlanoDemandaOriginal(20.0d);
         demandaDiretaConsideradaLinha
@@ -208,16 +208,16 @@ class DemandaDiretaConsideradaLinhaCommunityContractTest {
 
     }
 
-    private static DemandaDiretaConsideradaLinha criaDemandaDiretaConsideradaLinha() {
+    private static ConsideredDirectDemandItem criaDemandaDiretaConsideradaLinha() {
 
-        DemandaDiretaConsideradaLinha.DemandaDiretaConsideradaLinhaCompositeKey demandaDiretaConsideradaLinhaCompositeKey =
-                new DemandaDiretaConsideradaLinha.DemandaDiretaConsideradaLinhaCompositeKey(
+        ConsideredDirectDemandItem.DemandaDiretaConsideradaLinhaCompositeKey demandaDiretaConsideradaLinhaCompositeKey =
+                new ConsideredDirectDemandItem.DemandaDiretaConsideradaLinhaCompositeKey(
                         new SupplyPlan(),
                         new Location("PLANT"),
-                        new Produto("MAT"),
+                        new Material("MAT"),
                         LocalDateTime.of(2026, 1, 1, 0, 0));
 
-        return new DemandaDiretaConsideradaLinha(demandaDiretaConsideradaLinhaCompositeKey);
+        return new ConsideredDirectDemandItem(demandaDiretaConsideradaLinhaCompositeKey);
 
     }
 

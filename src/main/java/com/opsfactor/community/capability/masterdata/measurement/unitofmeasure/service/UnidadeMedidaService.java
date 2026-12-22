@@ -1,9 +1,9 @@
 package com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.service;
 
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.ConversaoUnidade;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.ConversaoUnidadeProduto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasureConversion;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.MaterialUnitOfMeasureConversion;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.repository.ConversaoUnidadeProdutoRepository;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.repository.ConversaoUnidadeRepository;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.repository.UnidadeMedidaRepository;
@@ -65,7 +65,7 @@ public class UnidadeMedidaService {
     /**
      * Busca uma unidade de medida obrigatoria por id.
      */
-    public UnidadeMedida getUnidadeMedida(String unidadeMedidaId) {
+    public UnitOfMeasure getUnidadeMedida(String unidadeMedidaId) {
 
         if (unidadeMedidaId == null) throw new NoResultException("Empty UOM Id");
         return unidadeMedidaRepository.findById(unidadeMedidaId).orElseThrow(() -> new NoResultException("UOM " + unidadeMedidaId + " not found"));
@@ -77,24 +77,24 @@ public class UnidadeMedidaService {
      */
     private void criaUnidadeMedidaUN() {
 
-        Optional<UnidadeMedida> optionalUnidadeMedidaUN =
+        Optional<UnitOfMeasure> optionalUnidadeMedidaUN =
                 unidadeMedidaRepository.findById(UNIDADE_MEDIDA_PADRAO_ID);
         validaOptionalUnidadeMedidaPadraoUNCommunity(optionalUnidadeMedidaUN);
 
         if (optionalUnidadeMedidaUN.isPresent()) {
             validaUnidadeMedidaPadraoUNSalvaCommunity(optionalUnidadeMedidaUN.get());
         } else {
-            UnidadeMedida unidadeMedidaUN = new UnidadeMedida();
+            UnitOfMeasure unidadeMedidaUN = new UnitOfMeasure();
             unidadeMedidaUN.setId(UNIDADE_MEDIDA_PADRAO_ID);
             unidadeMedidaUN.setDescricao("Units");
-            UnidadeMedida unidadeMedidaSalva = unidadeMedidaRepository.save(unidadeMedidaUN);
+            UnitOfMeasure unidadeMedidaSalva = unidadeMedidaRepository.save(unidadeMedidaUN);
             validaUnidadeMedidaPadraoUNSalvaCommunity(unidadeMedidaSalva);
         }
 
     }
 
     private void validaOptionalUnidadeMedidaPadraoUNCommunity(
-            Optional<UnidadeMedida> optionalUnidadeMedidaUN) {
+            Optional<UnitOfMeasure> optionalUnidadeMedidaUN) {
 
         if (optionalUnidadeMedidaUN == null) {
             throw new IllegalArgumentException("Default UOM lookup result is required.");
@@ -103,7 +103,7 @@ public class UnidadeMedidaService {
     }
 
     private void validaUnidadeMedidaPadraoUNSalvaCommunity(
-            UnidadeMedida unidadeMedida) {
+            UnitOfMeasure unidadeMedida) {
 
         if (unidadeMedida == null) {
             throw new IllegalArgumentException("Default UOM UN is required.");
@@ -123,19 +123,19 @@ public class UnidadeMedidaService {
      * Community/Enterprise.</p>
      */
     public double getConversaoEntreUnidadesMedida(
-            UnidadeMedida unidadeMedidaOrigem, 
-            UnidadeMedida unidadeMedidaDestino, 
-            Produto material) {
+            UnitOfMeasure unidadeMedidaOrigem,
+            UnitOfMeasure unidadeMedidaDestino,
+            Material material) {
 
-        List<ConversaoUnidade> conversoesUnidadePadrao = conversaoUnidadeRepository.findAll();
-        List<ConversaoUnidadeProduto> conversoesUnidadePorProduto = conversaoUnidadeProdutoRepository.findAll();
+        List<UnitOfMeasureConversion> conversoesUnidadePadrao = conversaoUnidadeRepository.findAll();
+        List<MaterialUnitOfMeasureConversion> conversoesUnidadePorProduto = conversaoUnidadeProdutoRepository.findAll();
 
-        Optional<ConversaoUnidade> optionalConversoesUnidade = conversoesUnidadePadrao.stream()
+        Optional<UnitOfMeasureConversion> optionalConversoesUnidade = conversoesUnidadePadrao.stream()
                 .filter(x -> x.getUnidadeMedidaOrigem().equals(unidadeMedidaOrigem)
                         && x.getUnidadeMedidaDestino().equals(unidadeMedidaDestino))
                 .findFirst();
 
-        Optional<ConversaoUnidadeProduto> optionalConversoesUnidadePorProduto = conversoesUnidadePorProduto.stream()
+        Optional<MaterialUnitOfMeasureConversion> optionalConversoesUnidadePorProduto = conversoesUnidadePorProduto.stream()
                 .filter(x -> x.getProduto().equals(material) && x.getUnidadeMedidaOrigem().equals(unidadeMedidaOrigem)
                         && x.getUnidadeMedidaDestino().equals(unidadeMedidaDestino))
                 .findFirst();
@@ -145,9 +145,9 @@ public class UnidadeMedidaService {
         }
 
         return optionalConversoesUnidadePorProduto
-                .map(ConversaoUnidadeProduto::getQuantidadeUnidadeDestinoPorUnidadeOrigem)
+                .map(MaterialUnitOfMeasureConversion::getQuantidadeUnidadeDestinoPorUnidadeOrigem)
                 .orElseGet(() -> optionalConversoesUnidade
-                        .map(ConversaoUnidade::getQuantidadeUnidadeDestinoPorUnidadeOrigem)
+                        .map(UnitOfMeasureConversion::getQuantidadeUnidadeDestinoPorUnidadeOrigem)
                         .orElse(1.0));
 
     }
@@ -157,9 +157,9 @@ public class UnidadeMedidaService {
      */
     public double getQuantidadeUnidadeMedidaDestino(
             double quantidadeUnidadeMedidaOrigem,
-            UnidadeMedida unidadeMedidaOrigem, 
-            UnidadeMedida unidadeMedidaDestino, 
-            Produto material) {
+            UnitOfMeasure unidadeMedidaOrigem,
+            UnitOfMeasure unidadeMedidaDestino,
+            Material material) {
 
         return getConversaoEntreUnidadesMedida(unidadeMedidaOrigem, unidadeMedidaDestino, material)
                 * quantidadeUnidadeMedidaOrigem;
@@ -169,7 +169,7 @@ public class UnidadeMedidaService {
     /**
      * Lista todas as unidades de medida cadastradas.
      */
-    public List<UnidadeMedida> getUnidadeMedidaList() {
+    public List<UnitOfMeasure> getUnidadeMedidaList() {
 
         return unidadeMedidaRepository.findAll();
 
@@ -178,7 +178,7 @@ public class UnidadeMedidaService {
     /**
      * Alias legado de busca por id mantido para chamadas existentes.
      */
-    public UnidadeMedida getUnidadeMedidaDeId(String id) {
+    public UnitOfMeasure getUnidadeMedidaDeId(String id) {
 
         if (id == null) throw new NoResultException("Empty UOM Id");
         return unidadeMedidaRepository.findById(id).orElseThrow(() -> new NoResultException("UOM " + id + " not found"));

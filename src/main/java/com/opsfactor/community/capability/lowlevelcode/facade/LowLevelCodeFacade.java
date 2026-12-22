@@ -1,15 +1,15 @@
 package com.opsfactor.community.capability.lowlevelcode.facade;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
 import com.opsfactor.community.capability.masterdata.network.location.domain.LocationAbstract;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.LinhaTransporte;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.VersaoMalha;
-import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.ListaTecnica;
-import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.ListaTecnicaComponente;
-import com.opsfactor.community.capability.masterdata.production.operation.domain.OperacaoRoteiro;
-import com.opsfactor.community.capability.masterdata.production.routing.domain.Roteiro;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.TransportationLane;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.SupplyNetworkVersion;
+import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.BillOfMaterials;
+import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.BillOfMaterialsComponent;
+import com.opsfactor.community.capability.masterdata.production.operation.domain.RoutingOperation;
+import com.opsfactor.community.capability.masterdata.production.routing.domain.Routing;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjectionFactory;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.DFU;
@@ -101,7 +101,7 @@ public class LowLevelCodeFacade {
             throw new IllegalArgumentException("Low Level Code reference date is required");
         }
 
-        VersaoMalha versaoMalha = versaoMalhaRepository.findById(versaoMalhaId).get();
+        SupplyNetworkVersion versaoMalha = versaoMalhaRepository.findById(versaoMalhaId).get();
         
         CadastroEParametrosProjection cadastroEParametrosProjection = cadastroEParametrosProjectionFactory.getParametrosProjectionCompletoDeCache();
 
@@ -130,9 +130,9 @@ public class LowLevelCodeFacade {
         validaVersaoMalhaLowLevelCodeCommunity(versaoMalhaId);
         validaMaterialLowLevelCodeCommunity(materialId);
 
-        VersaoMalha versaoMalha = versaoMalhaRepository.findById(versaoMalhaId).get();
+        SupplyNetworkVersion versaoMalha = versaoMalhaRepository.findById(versaoMalhaId).get();
         
-        Produto material = produtoRepository.findById(materialId).get();
+        Material material = produtoRepository.findById(materialId).get();
         
         LocalDateTime dataAtual = LocalDateTime.now();
 
@@ -275,7 +275,7 @@ public class LowLevelCodeFacade {
      * deve falhar antes de criar nodes/edges parciais para o front.</p>
      */
     private void validaMaterialAtivoEmAlgumaLocationParaLowLevelCodeCommunity(
-            Produto material,
+            Material material,
             Set<Integer> lowLevelCodes) {
 
         if (lowLevelCodes.isEmpty()) {
@@ -290,7 +290,7 @@ public class LowLevelCodeFacade {
      * calculo de Low Level Code.
      *
      * <p>MaterialProjectionFactory e LocationProjectionFactory assumem que a
-     * projection contem {@link ParametrosGlobais}. Sem essa validacao, uma
+     * projection contem {@link GlobalParameters}. Sem essa validacao, uma
      * falha de cache/factory apareceria mais tarde como {@link NullPointerException}
      * dentro do calculo recursivo, dificultando diferenciar problema de
      * bootstrap Community de lacuna funcional Enterprise.</p>
@@ -300,7 +300,7 @@ public class LowLevelCodeFacade {
      * caminho Community de Low Level Code.
      *
      * <p>A recursao usa a projection para resolver roteiros, BOMs, linhas
-     * inbound e tambem le {@link ParametrosGlobais} a partir da propria
+     * inbound e tambem le {@link GlobalParameters} a partir da propria
      * projection de malha. Por isso a validacao inclui o snapshot de parametros
      * embutido nela, mesmo quando a chamada publica tambem carrega
      * {@link CadastroEParametrosProjection} separadamente para Material/Location
@@ -318,8 +318,8 @@ public class LowLevelCodeFacade {
      * processada na mesma recursao.
      */
     private Optional<LowLevelCodeDTO> getLowLevelCodeDTO(
-            VersaoMalha versaoMalha,
-            Produto material, Location location, 
+            SupplyNetworkVersion versaoMalha,
+            Material material, Location location,
             SupplyNetworkProjection supplyNetworkProjection, 
             Set<DFU> dfusProcessadas,
             boolean explosaoDeListaTecnica,
@@ -329,7 +329,7 @@ public class LowLevelCodeFacade {
         if (dfusProcessadas.contains(new DFU(material, location))) return Optional.empty();
         dfusProcessadas.add(new DFU(material, location));      
                 
-        ParametrosGlobais parametrosGlobais = supplyNetworkProjection.getCadastroEParametrosProjection().getParametrosGlobais();
+        GlobalParameters parametrosGlobais = supplyNetworkProjection.getCadastroEParametrosProjection().getParametrosGlobais();
         
         LowLevelCodeDTO lowLevelCodeDTO = new LowLevelCodeDTO();
         
@@ -356,7 +356,7 @@ public class LowLevelCodeFacade {
          * producao simples prioritaria.
          */
         boolean consideraVersoesProducaoParalelas = false;
-        Set<Roteiro> roteirosPrioritarios = supplyNetworkProjection.getRoteirosDeVersaoProducaoPrioritaria(
+        Set<Routing> roteirosPrioritarios = supplyNetworkProjection.getRoteirosDeVersaoProducaoPrioritaria(
                 location, 
                 material, 
                 consideraVersoesProducaoParalelas,
@@ -364,7 +364,7 @@ public class LowLevelCodeFacade {
         
         if (!roteirosPrioritarios.isEmpty()) {
             
-            for (Roteiro roteiroPrioritario : roteirosPrioritarios) {
+            for (Routing roteiroPrioritario : roteirosPrioritarios) {
 
                 // Production Routing Operation
                 String idFrontRoteiro = "Routing " + roteiroPrioritario.getId();
@@ -392,7 +392,7 @@ public class LowLevelCodeFacade {
                     lowLevelCodeDTO.edgeDTOSet.add(lowLevelCodeEdgeDTOReceitaOperacao);
                 }
 
-                for (OperacaoRoteiro operacaoRoteiro : roteiroPrioritario.getOperacaoRoteiroListOrdenadaPorPosicaoAsc()) {
+                for (RoutingOperation operacaoRoteiro : roteiroPrioritario.getOperacaoRoteiroListOrdenadaPorPosicaoAsc()) {
 
                     // Production Routing Operation
                     String idFrontOperacaoRoteiro = "Operation " + operacaoRoteiro.getPosicao();
@@ -425,7 +425,7 @@ public class LowLevelCodeFacade {
                 }
 
                 // lista técnica
-                Set<ListaTecnica> listasTecnicasPrioritarias = supplyNetworkProjection.getListasTecnicasDeVersaoProducaoPrioritaria(
+                Set<BillOfMaterials> listasTecnicasPrioritarias = supplyNetworkProjection.getListasTecnicasDeVersaoProducaoPrioritaria(
                         location, 
                         material, 
                         consideraVersoesProducaoParalelas,
@@ -433,7 +433,7 @@ public class LowLevelCodeFacade {
 
                 if (!listasTecnicasPrioritarias.isEmpty()) {
                     
-                    for (ListaTecnica listaTecnicaPrioritaria : listasTecnicasPrioritarias) {
+                    for (BillOfMaterials listaTecnicaPrioritaria : listasTecnicasPrioritarias) {
                     
                         String idListaTecnica = "Bill of Materials " + listaTecnicaPrioritaria.getId();
                         LowLevelCodeNodeDTO lowLevelCodeNodeDTOListaTecnica = LowLevelCodeNodeDTO.builder()
@@ -450,7 +450,7 @@ public class LowLevelCodeFacade {
                         lowLevelCodeDTO.edgeDTOSet.add(lowLevelCodeEdgeDTOListaTecnica);
 
                         // RECURSÃO para cada um dos materiais filhos
-                        for (ListaTecnicaComponente listaTecnicaComponente : listaTecnicaPrioritaria.getListaTecnicaComponenteSet()) {
+                        for (BillOfMaterialsComponent listaTecnicaComponente : listaTecnicaPrioritaria.getListaTecnicaComponenteSet()) {
 
                             String materialId = "Material " + listaTecnicaComponente.getMaterialComponente().getId() + " - Location " + location.getId();
                             LowLevelCodeNodeDTO lowLevelCodeNodeDTOListaTecnicaComponente = LowLevelCodeNodeDTO.builder()
@@ -486,7 +486,7 @@ public class LowLevelCodeFacade {
             }
         } else {
             // Não há roteiro : se buscam linhas de transporte inbound para abastecer location
-            Optional<LinhaTransporte> linhaTransporteInboundPrioritaria = supplyNetworkProjection.getLinhaTransporteViavelPrioritariaInbound(
+            Optional<TransportationLane> linhaTransporteInboundPrioritaria = supplyNetworkProjection.getLinhaTransporteViavelPrioritariaInbound(
                     versaoMalha, 
                     location, 
                     material, 
@@ -495,7 +495,7 @@ public class LowLevelCodeFacade {
 
             if (linhaTransporteInboundPrioritaria.isPresent()) {
 
-                LinhaTransporte linhaTransporteInbound = linhaTransporteInboundPrioritaria
+                TransportationLane linhaTransporteInbound = linhaTransporteInboundPrioritaria
                         .orElseThrow(() -> new SupplyPlanException(
                                 "Internal error resolving priority inbound lane for Low Level Code."));
                 int leadTimeEmDiasOrigemPrioritaria = supplyNetworkProjection
@@ -572,7 +572,7 @@ public class LowLevelCodeFacade {
             throw new IllegalArgumentException("Low Level Code circular-network reference date is required");
         }
 
-        VersaoMalha versaoMalha = versaoMalhaRepository.findById(versaoMalhaId).get();
+        SupplyNetworkVersion versaoMalha = versaoMalhaRepository.findById(versaoMalhaId).get();
         
         CadastroEParametrosProjection cadastroEParametrosProjection = cadastroEParametrosProjectionFactory.getParametrosProjectionCompletoDeCache();
 

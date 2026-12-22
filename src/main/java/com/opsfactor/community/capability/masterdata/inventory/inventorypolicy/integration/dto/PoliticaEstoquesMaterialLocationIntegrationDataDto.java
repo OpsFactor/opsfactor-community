@@ -6,7 +6,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.opsfactor.community.platform.integration.dto.IntegrationDataDtoAbstract;
 import com.opsfactor.community.platform.integration.dto.IntegrationPrimaryKeyDTOAbstract;
-import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.PoliticaEstoquesMaterialLocation;
+import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.MaterialLocationInventoryPolicy;
 import com.opsfactor.community.platform.utility.Constantes;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -28,7 +28,7 @@ import lombok.experimental.SuperBuilder;
 @ToString
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class PoliticaEstoquesMaterialLocationIntegrationDataDto extends IntegrationDataDtoAbstract<PoliticaEstoquesMaterialLocationIntegrationDataDto, PoliticaEstoquesMaterialLocationIntegrationDataDto.PoliticaEstoquesMaterialLocationPrimaryKeyIntegrationDTO, PoliticaEstoquesMaterialLocation> {
+public class PoliticaEstoquesMaterialLocationIntegrationDataDto extends IntegrationDataDtoAbstract<PoliticaEstoquesMaterialLocationIntegrationDataDto, PoliticaEstoquesMaterialLocationIntegrationDataDto.PoliticaEstoquesMaterialLocationPrimaryKeyIntegrationDTO, MaterialLocationInventoryPolicy> {
 
     /**
      * Modelo operacional especifico da combinacao material/location. Valor nulo
@@ -75,7 +75,7 @@ public class PoliticaEstoquesMaterialLocationIntegrationDataDto extends Integrat
      */
     @AllArgsConstructor
     @EqualsAndHashCode
-    public static class PoliticaEstoquesMaterialLocationPrimaryKeyIntegrationDTO extends IntegrationPrimaryKeyDTOAbstract<PoliticaEstoquesMaterialLocationPrimaryKeyIntegrationDTO, PoliticaEstoquesMaterialLocation> {
+    public static class PoliticaEstoquesMaterialLocationPrimaryKeyIntegrationDTO extends IntegrationPrimaryKeyDTOAbstract<PoliticaEstoquesMaterialLocationPrimaryKeyIntegrationDTO, MaterialLocationInventoryPolicy> {
 
         /**
          * Politica que define vigencia e prioridade.
@@ -96,7 +96,7 @@ public class PoliticaEstoquesMaterialLocationIntegrationDataDto extends Integrat
         public String locationId;
 
         @Override
-        public boolean hasSameKeyAsEntity(PoliticaEstoquesMaterialLocation entity) {
+        public boolean hasSameKeyAsEntity(MaterialLocationInventoryPolicy entity) {
 
             return entity.getPoliticaEstoques().getId().equals(this.inventoryPolicyId)
                     && entity.getMaterial().getId().equals(this.materialId)

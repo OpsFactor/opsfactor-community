@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.demandplanning.engine;
 
-import com.opsfactor.community.capability.demandplanning.configuration.domain.PerfilExecucaoDemandPlan;
+import com.opsfactor.community.capability.demandplanning.configuration.domain.DemandPlanningExecutionProfile;
 import com.opsfactor.community.capability.demandplanning.configuration.projection.*;
 import com.opsfactor.community.capability.demandplanning.configuration.projection.aggregation.ParametrosDemandPlanNivelClusterProjection;
 import com.opsfactor.community.platform.utility.Constantes;
@@ -17,7 +17,7 @@ class ShardingRecipeCalendarCompatibilityTest {
     void checksBothEnginesBeforeForecastAndKeepsManualOrAutoFitWithoutFrozenWindowUnchanged() {
 
         var date = LocalDateTime.of(2026,3,1,0,0);
-        var execution = mock(PerfilExecucaoDemandPlan.class);
+        var execution = mock(DemandPlanningExecutionProfile.class);
         when(execution.getTamanhoBucket()).thenReturn(Constantes.TamanhoBucket.MENSAL);
         when(execution.getNumeroDiasHorizontePlanejamento(date)).thenReturn(31);
         var general = mock(ParametrosGeraisDemandPlanningProjection.class);

@@ -6,7 +6,7 @@ import com.opsfactor.community.capability.planningbook.facade.dto.specializedkey
 import com.opsfactor.community.capability.planningbook.facade.dto.specializedkeyfigure.KeyFigureDTOCoberturaEstoque;
 import com.opsfactor.community.capability.configuration.user.domain.ConfiguredView;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.configuration.user.projection.ConfiguredViewProjection;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.DFU;
@@ -310,7 +310,7 @@ public class PlanningBookService {
     private void populaGroupDTOComKeyFiguresPopuladasComDados(
             GroupDTO groupDTO,
             KeyFigureProjection keyFigureProjection,
-            @Nullable Produto material,
+            @Nullable Material material,
             @Nullable Location location) {
 
         // adiciona key figures + valores ao nível mais desagregado --------------------------------------
@@ -352,7 +352,7 @@ public class PlanningBookService {
         ConfiguredViewProjection configuredViewProjection = keyFigureProjection.getConfiguredViewProjection();
         CadastroEParametrosProjection cadastroEParametrosProjection = configuredViewProjection.getCadastroEParametrosProjection();
         Calendario calendario = keyFigureProjection.getCalendario();
-        Produto material = dfu.getProduto();
+        Material material = dfu.getProduto();
         Location location = dfu.getLocation();
         if (material == null) {
             throw new IllegalStateException(
@@ -442,7 +442,7 @@ public class PlanningBookService {
     private static void populaGroupDTOComAdditionalClassHorizonteCongelado(
             GroupDTO groupDTO, 
             @Nullable Location locationFiltradaNullable,
-            @Nullable Produto materialFiltradoNullable,
+            @Nullable Material materialFiltradoNullable,
             FiltroDFUProjection dfuProjectionFiltradoParaAgrupamento,
             Calendario calendario,
             CadastroEParametrosProjection cadastroEParametrosProjection) {

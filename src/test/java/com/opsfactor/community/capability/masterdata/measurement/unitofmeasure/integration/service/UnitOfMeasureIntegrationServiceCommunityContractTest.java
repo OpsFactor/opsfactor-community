@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.integration.service;
 
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.integration.dto.UnidadeMedidaDataUploadDTO;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.repository.UnidadeMedidaRepository;
 import com.opsfactor.community.platform.exception.DataUploadException;
 import org.junit.jupiter.api.Assertions;
@@ -87,7 +87,7 @@ class UnitOfMeasureIntegrationServiceCommunityContractTest {
                 criaRepositoryProxy(
                         UnidadeMedidaRepository.class,
                         "findAll",
-                        List.of(new UnidadeMedida("KG"), new UnidadeMedida("KG")));
+                        List.of(new UnitOfMeasure("KG"), new UnitOfMeasure("KG")));
         UnidadeMedidaIntegrationService unidadeMedidaIntegrationService =
                 new UnidadeMedidaIntegrationService();
 

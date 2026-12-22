@@ -4,20 +4,20 @@ import com.google.common.collect.ImmutableMap;
 import com.opsfactor.community.capability.planningbook.facade.dto.CellDetailsDTO;
 import com.opsfactor.community.capability.planningbook.facade.dto.PlanningBookDTO;
 import com.opsfactor.community.capability.planningbook.facade.dto.SelectedPlanningBookCellDTO;
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import com.opsfactor.community.capability.configuration.user.domain.ConfiguredView;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.LinhaTransporte;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.VersaoMalha;
-import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.ListaTecnica;
-import com.opsfactor.community.capability.masterdata.production.routing.domain.Roteiro;
-import com.opsfactor.community.capability.masterdata.production.productionversion.domain.VersaoProducao;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.TransportationLane;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.SupplyNetworkVersion;
+import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.BillOfMaterials;
+import com.opsfactor.community.capability.masterdata.production.routing.domain.Routing;
+import com.opsfactor.community.capability.masterdata.production.productionversion.domain.ProductionVersion;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlan;
 import com.opsfactor.community.capability.supplyplanning.distributionplan.domain.DistributionPlanItem;
-import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanLinha;
+import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanItem;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.platform.exception.UnitOfMeasureConversionException;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
@@ -390,7 +390,7 @@ public class SupplyPlanFacade {
     public List<SupplyPlanPeriodDTO> getSupplyPlanPeriodDTOList(Long supplyPlanId) {
 
         SupplyPlan supplyPlan = supplyPlanRepository.findById(supplyPlanId).get();
-        ParametrosGlobais parametrosGlobais = parametrosGlobaisService.getParametrosGlobais();
+        GlobalParameters parametrosGlobais = parametrosGlobaisService.getParametrosGlobais();
         Calendario calendario = supplyPlan.getCalendarioDoSupplyPlan(parametrosGlobais);
         List<SupplyPlanPeriodDTO> supplyPlanPeriodDTOList = new ArrayList<>();
 
@@ -749,7 +749,7 @@ public class SupplyPlanFacade {
         CadastroEParametrosProjection cadastroEParametrosProjection = cadastroEParametrosProjectionFactory.getParametrosProjectionCompletoDeCache();
 
         SupplyPlan supplyPlan = supplyPlanRepository.findById(selectedPlanningBookCellDTO.planId).get();
-        VersaoMalha versaoMalha = supplyPlan.getVersaoMalha();
+        SupplyNetworkVersion versaoMalha = supplyPlan.getVersaoMalha();
 
         // gera view projection, incluindo todas as locations possíveis para a view
         // ao se gerar o planning book DTO se deverão filtrar somente dados da location selecionada
@@ -770,9 +770,9 @@ public class SupplyPlanFacade {
          * por ressuprimento logo abaixo, enquanto a projection ainda precisa
          * carregar o escopo DFU original da selecao.
          */
-        Set<Produto> materiaisProjectionAAtualizar = new HashSet<>(configuredViewProjectionComValoresAAtualizar.getMateriaisAAtualizar());
-        Set<Produto> materiaisAAtualizar = new HashSet<>(materiaisProjectionAAtualizar);
-        Set<Produto> materiaisView = new HashSet(configuredViewProjectionComValoresAAtualizar.getMateriaisFiltrados());
+        Set<Material> materiaisProjectionAAtualizar = new HashSet<>(configuredViewProjectionComValoresAAtualizar.getMateriaisAAtualizar());
+        Set<Material> materiaisAAtualizar = new HashSet<>(materiaisProjectionAAtualizar);
+        Set<Material> materiaisView = new HashSet(configuredViewProjectionComValoresAAtualizar.getMateriaisFiltrados());
 
         validaLocationAcessivelSupplyPlanningBookCommunity(
                 configuredViewProjectionComValoresAAtualizar,
@@ -781,7 +781,7 @@ public class SupplyPlanFacade {
                 selectedPlanningBookCellDTO.viewName,
                 "Supply Planning Book adjustment");
         // Usa o perfil de execucao raiz do Supply Plan Community.
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = supplyPlan.getPerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = supplyPlan.getPerfilExecucaoSupplyPlan();
         MaterialProjection materialProjection = getMaterialProjectionComEscopoEnterprise(
                 perfilExecucaoSupplyPlan,
                 cadastroEParametrosProjection,
@@ -795,7 +795,7 @@ public class SupplyPlanFacade {
          * reconstruir DFUs ou modificar linhas, intersectamos cada conjunto
          * derivado com o mesmo escopo efetivo que chega ao motor Supply.
          */
-        Set<Produto> materiaisEscopoEfetivo = materialProjection.getMaterialSet();
+        Set<Material> materiaisEscopoEfetivo = materialProjection.getMaterialSet();
         materiaisProjectionAAtualizar.retainAll(materiaisEscopoEfetivo);
         materiaisAAtualizar.retainAll(materiaisEscopoEfetivo);
         materiaisView.retainAll(materiaisEscopoEfetivo);
@@ -818,7 +818,7 @@ public class SupplyPlanFacade {
 
         UnidadeMedidaProjection conversaoUnidadeMedidaProjection = conversaoUnidadeMedidaProjectionFactory.getUnidadeMedidaProjectionComConversoes();
 
-        ParametrosGlobais parametrosGlobais = cadastroEParametrosProjection.getParametrosGlobais();
+        GlobalParameters parametrosGlobais = cadastroEParametrosProjection.getParametrosGlobais();
 
         SupplyNetworkProjection supplyNetworkProjection = supplyNetworkProjectionFactory.getSupplyNetworkProjectionCompletoDeCache();
 
@@ -839,7 +839,7 @@ public class SupplyPlanFacade {
                         .equals(Constantes.SNPOrigemReabastecimento.SEM_RESSUPRIMENTO))
                 .collect(Collectors.toSet());
 
-        UnidadeMedida unidadeMedidaView = configuredViewProjectionComValoresAAtualizar.getUnidadeMedidaView(parametrosGlobais);
+        UnitOfMeasure unidadeMedidaView = configuredViewProjectionComValoresAAtualizar.getUnidadeMedidaView(parametrosGlobais);
 
         SupplyPlanningProjection supplyPlanningProjection = supplyPlanProjectionFactory.getSupplyPlanningProjectionCompleto(
                 supplyPlan,
@@ -963,15 +963,15 @@ public class SupplyPlanFacade {
                 selectedPlanningBookCellDTO.viewName,
                 "Supply Planning indirect demand details");
 
-        Set<Produto> materiaisFiltrados = configuredViewProjectionComAgrupamentosAAtualizar.getMateriaisAAtualizar();
+        Set<Material> materiaisFiltrados = configuredViewProjectionComAgrupamentosAAtualizar.getMateriaisAAtualizar();
 
         // Usa o perfil de execucao raiz do Supply Plan Community.
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = supplyPlan.getPerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = supplyPlan.getPerfilExecucaoSupplyPlan();
         LocationProjectionCompleto locationProjectionCompleto = LocationProjectionFactory.getLocationProjectionCompleto(cadastroEParametrosProjection);
 
-        ParametrosGlobais parametrosGlobais = cadastroEParametrosProjection.getParametrosGlobais();
+        GlobalParameters parametrosGlobais = cadastroEParametrosProjection.getParametrosGlobais();
 
-        UnidadeMedida unidadeMedidaView = configuredViewProjectionComAgrupamentosAAtualizar.getUnidadeMedidaView(parametrosGlobais);
+        UnitOfMeasure unidadeMedidaView = configuredViewProjectionComAgrupamentosAAtualizar.getUnidadeMedidaView(parametrosGlobais);
         UnidadeMedidaProjection unidadeMedidaProjection = conversaoUnidadeMedidaProjectionFactory.getUnidadeMedidaProjectionComConversoes();
 
         SupplyNetworkProjection supplyNetworkProjection = supplyNetworkProjectionFactory.getSupplyNetworkProjectionCompletoDeCache();
@@ -1010,7 +1010,7 @@ public class SupplyPlanFacade {
         cellDetailsDTO.period = selectedPlanningBookCellDTO.period;
         cellDetailsDTO.columnDefs = columnDefs;
 
-        for (Produto material : materiaisFiltrados) {
+        for (Material material : materiaisFiltrados) {
 
             for (DistributionPlanItem distributionPlanItemDemandaIndireta : supplyPlanningProjection.getDistributionPlanItemOutboundQueueParaLocationsInternas(
                     ReferenciaPeriodo.CONSUMO_CAPACIDADE, posicaoPeriodo, material)) {
@@ -1030,7 +1030,7 @@ public class SupplyPlanFacade {
 
             }
 
-            for (ProductionPlanLinha productionPlanLinha : supplyPlanningProjection.getProductionPlanLinhaInput(posicaoPeriodo, material)) {
+            for (ProductionPlanItem productionPlanLinha : supplyPlanningProjection.getProductionPlanLinhaInput(posicaoPeriodo, material)) {
 
                 Map<String,Object> detalhes = new HashMap<>();
 
@@ -1064,7 +1064,7 @@ public class SupplyPlanFacade {
         CadastroEParametrosProjection cadastroEParametrosProjection = cadastroEParametrosProjectionFactory.getParametrosProjectionCompletoDeCache();
 
         SupplyPlan supplyPlan = supplyPlanRepository.findById(selectedPlanningBookCellDTO.planId).get();
-        VersaoMalha versaoMalha = supplyPlan.getVersaoMalha();
+        SupplyNetworkVersion versaoMalha = supplyPlan.getVersaoMalha();
 
         // gera view projection, incluindo todas as locations possíveis para a view
         // ao se gerar o planning book DTO se deverão filtrar somente dados da location selecionada
@@ -1080,8 +1080,8 @@ public class SupplyPlanFacade {
         Location location = locationRepository.findById(locationId).get();
 
         // verifica se material faz parte do configured view. caso negativo lança exceção
-        Set<Produto> materiais = configuredViewProjectionComAgrupamentosAAtualizar.getMateriaisAAtualizar();
-        Produto material = materiais.stream()
+        Set<Material> materiais = configuredViewProjectionComAgrupamentosAAtualizar.getMateriaisAAtualizar();
+        Material material = materiais.stream()
                 .filter(x -> x.getId().equals(materialId))
                 .findFirst().orElseThrow(() -> new NoResultException("Selected material not found for user view " + selectedPlanningBookCellDTO.viewName));
         validaLocationAcessivelSupplyPlanningBookCommunity(
@@ -1092,7 +1092,7 @@ public class SupplyPlanFacade {
                 "Supply Planning cell details");
 
         // Usa o perfil de execucao raiz do Supply Plan Community.
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = supplyPlan.getPerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = supplyPlan.getPerfilExecucaoSupplyPlan();
         LocationProjectionCompleto locationProjectionCompleto = LocationProjectionFactory.getLocationProjectionCompleto(cadastroEParametrosProjection);
 
         PoliticaEstoquesProjection politicaEstoquesProjection = politicaEstoquesProjectionFactory.getPoliticaEstoquesProjection(
@@ -1102,11 +1102,11 @@ public class SupplyPlanFacade {
 
         UnidadeMedidaProjection conversaoUnidadeMedidaProjection = conversaoUnidadeMedidaProjectionFactory.getUnidadeMedidaProjectionComConversoes();
 
-        ParametrosGlobais parametrosGlobais = cadastroEParametrosProjection.getParametrosGlobais();
+        GlobalParameters parametrosGlobais = cadastroEParametrosProjection.getParametrosGlobais();
 
         SupplyNetworkProjection supplyNetworkProjection = supplyNetworkProjectionFactory.getSupplyNetworkProjectionCompletoDeCache();
 
-        UnidadeMedida unidadeMedidaView = configuredViewProjectionComAgrupamentosAAtualizar.getUnidadeMedidaView(parametrosGlobais);
+        UnitOfMeasure unidadeMedidaView = configuredViewProjectionComAgrupamentosAAtualizar.getUnidadeMedidaView(parametrosGlobais);
 
         SupplyPlanningProjection supplyPlanningProjection = supplyPlanProjectionFactory.getSupplyPlanningProjectionCompleto(
                 supplyPlan,
@@ -1167,12 +1167,12 @@ public class SupplyPlanFacade {
 
             // Detalhes produtivos Community sempre olham a versao prioritaria.
             boolean consideraVersoesProducaoParalelas = false;
-            List<VersaoProducao> versoesProducao = supplyNetworkProjection.getVersoesProducaoViaveisOrdenadasPorPrioridade(
+            List<ProductionVersion> versoesProducao = supplyNetworkProjection.getVersoesProducaoViaveisOrdenadasPorPrioridade(
                     location, material, consideraVersoesProducaoParalelas, null);
 
-            for (VersaoProducao versaoProducao : versoesProducao) {
+            for (ProductionVersion versaoProducao : versoesProducao) {
 
-                for (Triplet<Roteiro,ListaTecnica,Double> detalheComponenteVersaoProducao :
+                for (Triplet<Routing,BillOfMaterials,Double> detalheComponenteVersaoProducao :
                         supplyNetworkProjection.getDetalhePorVersaoProducao(
                                 versaoProducao,
                                 material,
@@ -1181,9 +1181,9 @@ public class SupplyPlanFacade {
 
                     Map<String,Object> detalhes = new HashMap<>();
 
-                    Roteiro roteiroProjetado = supplyNetworkProjection.getRoteiroProjetado(
+                    Routing roteiroProjetado = supplyNetworkProjection.getRoteiroProjetado(
                             versaoProducao);
-                    ListaTecnica listaTecnicaProjetada = supplyNetworkProjection
+                    BillOfMaterials listaTecnicaProjetada = supplyNetworkProjection
                             .getListaTecnicaProjetada(versaoProducao);
                     String routingIds = roteiroProjetado.getId();
                     String productionResourcesIds = supplyNetworkProjection
@@ -1234,7 +1234,7 @@ public class SupplyPlanFacade {
                     "width", 100,
                     "editable", !inboundFirmeSomenteLeitura));
 
-            for (LinhaTransporte linhaTransporteInbound : supplyNetworkProjection
+            for (TransportationLane linhaTransporteInbound : supplyNetworkProjection
                     .getLinhaTransporteInboundViavelSetParaLocationMaterial(
                             versaoMalha, location, material, supplyPlan.getDataInicioPlano(), null)
                     .stream()
@@ -1342,8 +1342,8 @@ public class SupplyPlanFacade {
                 ConfiguredView.TipoView.SUPPLYPLANNINGBOOK,
                 cadastroEParametrosProjection);
 
-        Set<Produto> materiaisView = configuredViewProjectionFiltrado.getMateriaisFiltrados();
-        Produto material = materiaisView.stream()
+        Set<Material> materiaisView = configuredViewProjectionFiltrado.getMateriaisFiltrados();
+        Material material = materiaisView.stream()
                 .filter(x -> x.getId().equals(materialId))
                 .findFirst().orElseThrow(() -> new NoResultException("Selected material not found for user view " + cellDetailsDTO.viewName));
         validaLocationAcessivelSupplyPlanningBookCommunity(
@@ -1361,9 +1361,9 @@ public class SupplyPlanFacade {
                         cadastroEParametrosProjection));
 
         SupplyPlan supplyPlan = supplyPlanRepository.findById(cellDetailsDTO.planId).get();
-        VersaoMalha versaoMalha = supplyPlan.getVersaoMalha();
+        SupplyNetworkVersion versaoMalha = supplyPlan.getVersaoMalha();
         // Usa o perfil de execucao raiz do Supply Plan Community.
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = supplyPlan.getPerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = supplyPlan.getPerfilExecucaoSupplyPlan();
         LocationProjection locationProjection = LocationProjectionFactory.getLocationProjectionDePerfilExecucaoSupplyPlan(perfilExecucaoSupplyPlan, cadastroEParametrosProjection);
         MaterialProjection materialProjectionMateriaisView = MaterialProjectionFactory.getProjectionSetMateriais(materiaisView, cadastroEParametrosProjection);
 
@@ -1376,11 +1376,11 @@ public class SupplyPlanFacade {
 
         UnidadeMedidaProjection conversaoUnidadeMedidaProjection = conversaoUnidadeMedidaProjectionFactory.getUnidadeMedidaProjectionCompletoDeCache();
 
-        ParametrosGlobais parametrosGlobais = cadastroEParametrosProjection.getParametrosGlobais();
+        GlobalParameters parametrosGlobais = cadastroEParametrosProjection.getParametrosGlobais();
 
         SupplyNetworkProjection supplyNetworkProjection = supplyNetworkProjectionFactory.getSupplyNetworkProjectionCompletoDeCache();
 
-        UnidadeMedida unidadeMedidaView = configuredViewProjectionFiltrado.getUnidadeMedidaView(parametrosGlobais);
+        UnitOfMeasure unidadeMedidaView = configuredViewProjectionFiltrado.getUnidadeMedidaView(parametrosGlobais);
 
         SupplyPlanningProjection supplyPlanningProjection = supplyPlanProjectionFactory.getSupplyPlanningProjectionCompleto(
                 supplyPlan,
@@ -1413,18 +1413,18 @@ public class SupplyPlanFacade {
 
                 String versaoProducaoId = (String) linhaDetalhe.get("Production Version Id");
 
-                VersaoProducao versaoProducao;
+                ProductionVersion versaoProducao;
                 // Salvamento de detalhe produtivo Community nunca seleciona
                 // versoes paralelas; esse comportamento pertence ao Enterprise.
                 boolean consideraVersoesProducaoParalelas = false;
                 if (versaoProducaoId.equals("No Prod Version")) {
 
-                    Roteiro roteiro = supplyNetworkProjection.getRoteirosViaveis(location, material).stream()
+                    Routing roteiro = supplyNetworkProjection.getRoteirosViaveis(location, material).stream()
                             .filter(roteiroCandidato -> roteiroCandidato.getId().equals(
                                     (String) linhaDetalhe.get("Routing Id")))
                             .findAny()
                             .get();
-                    ListaTecnica listaTecnica = supplyNetworkProjection.getListasTecnicasViaveis(location, material, null).stream()
+                    BillOfMaterials listaTecnica = supplyNetworkProjection.getListasTecnicasViaveis(location, material, null).stream()
                             .filter(listaTecnicaCandidata -> listaTecnicaCandidata.getId().equals(
                                     (String) linhaDetalhe.get("BOM Id")))
                             .findAny()
@@ -1829,9 +1829,9 @@ public class SupplyPlanFacade {
             KeyFigureStandardEnum keyFigureStandardEnum,
             SupplyPlanningProjection supplyPlanningProjection,
             Location location,
-            Produto material,
+            Material material,
             int posicaoPeriodo,
-            UnidadeMedida unidadeMedidaView,
+            UnitOfMeasure unidadeMedidaView,
             Constantes.TipoPlano tipoPlano) {
 
         // Sem detalhes privados no Community.
@@ -1854,7 +1854,7 @@ public class SupplyPlanFacade {
         CadastroEParametrosProjection cadastro =
                 cadastroEParametrosProjectionFactory.getParametrosProjectionCompletoDeCache();
         SupplyPlan supplyPlan = supplyPlanRepository.findById(selecao.planId).orElseThrow();
-        ParametrosGlobais parametros = cadastro.getParametrosGlobais();
+        GlobalParameters parametros = cadastro.getParametrosGlobais();
         Calendario calendario = supplyPlan.getCalendarioDoSupplyPlan(parametros);
         boolean agrupado = selecao.detailMaterialIds != null;
         ConfiguredViewProjection view = agrupado
@@ -1887,7 +1887,7 @@ public class SupplyPlanFacade {
             detalhe.unavailabilityReason = "SUPPLY_PLAN_DETAILS_OUTSIDE_PERIOD";
             return detalhe;
         }
-        Set<Produto> materiais = agrupado
+        Set<Material> materiais = agrupado
                 ? resolveMateriaisParaDetalheSupply(view, location, selecao.detailMaterialIds)
                 : view.getMateriaisAAtualizar();
         preencheDetalhesFotografiaSupplyPlanningBook(detalhe, supplyPlan, location, materiais,
@@ -1898,14 +1898,14 @@ public class SupplyPlanFacade {
     }
 
     /** Revalidates every leaf of the read-only request against the filtered DFUs at the selected location. */
-    static Set<Produto> resolveMateriaisParaDetalheSupply(
+    static Set<Material> resolveMateriaisParaDetalheSupply(
             ConfiguredViewProjection view, Location location, List<String> ids) {
 
         if (ids.isEmpty() || ids.stream().anyMatch(id -> id == null || id.isBlank())) {
             throw new IllegalArgumentException("Supply Planning grouped details require material ids.");
         }
         Set<String> selecionados = new HashSet<>(ids);
-        Set<Produto> materiais = view.getDfuProjectionFiltrado().getDFUs().stream()
+        Set<Material> materiais = view.getDfuProjectionFiltrado().getDFUs().stream()
                 .filter(dfu -> location.equals(dfu.getLocation()))
                 .map(DFU::getProduto).filter(material -> selecionados.contains(material.getId()))
                 .collect(Collectors.toSet());
@@ -1918,8 +1918,8 @@ public class SupplyPlanFacade {
 
     /** A edição privada materializa somente a fotografia persistida e autorizada. */
     protected void preencheDetalhesFotografiaSupplyPlanningBook(
-            CellDetailsDTO detalhe, SupplyPlan supplyPlan, Location location, Set<Produto> materiais,
-            Calendario calendario, int periodo, UnidadeMedida unidadeMedidaView, UnidadeMedidaProjection conversao)
+            CellDetailsDTO detalhe, SupplyPlan supplyPlan, Location location, Set<Material> materiais,
+            Calendario calendario, int periodo, UnitOfMeasure unidadeMedidaView, UnidadeMedidaProjection conversao)
             throws UnitOfMeasureConversionException {
 
         throw new RequiresEnterpriseVersionException("Supply Planning snapshot detail");
@@ -2000,7 +2000,7 @@ public class SupplyPlanFacade {
      * passed to the actual Supply execution while retaining Community fallback.
      */
     private MaterialProjection getMaterialProjectionComEscopoEnterprise(
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             CadastroEParametrosProjection cadastroEParametrosProjection,
             MaterialProjection materialProjectionCommunity) {
 

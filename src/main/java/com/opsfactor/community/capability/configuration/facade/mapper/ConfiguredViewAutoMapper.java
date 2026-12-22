@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.configuration.facade.mapper;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
 import com.opsfactor.community.capability.configuration.user.domain.ConfiguredView;
 import com.opsfactor.community.capability.configuration.user.domain.ConfiguredViewCharacteristicFilter;
 import com.opsfactor.community.capability.configuration.user.domain.ConfiguredViewKeyFigure;
@@ -54,9 +54,9 @@ public interface ConfiguredViewAutoMapper {
     @Mapping(source = "configuredView.demandPlanWorkflowStageId", target = "demandPlanWorkflowStageId")
     @Mapping(expression = "java(sortedIdFilters(configuredView.getMaterialIdFilterSet()))", target = "materialIdFilterList")
     @Mapping(expression = "java(sortedIdFilters(configuredView.getLocationIdFilterSet()))", target = "locationIdFilterList")
-    public ConfiguredViewDTO converte(ConfiguredView configuredView, ParametrosGlobais parametrosGlobais);
+    public ConfiguredViewDTO converte(ConfiguredView configuredView, GlobalParameters parametrosGlobais);
     
-    public default List<ConfiguredViewDTO> converteConfiguredViewDTOList(List<ConfiguredView> configuredViewList, ParametrosGlobais parametrosGlobais) {
+    public default List<ConfiguredViewDTO> converteConfiguredViewDTOList(List<ConfiguredView> configuredViewList, GlobalParameters parametrosGlobais) {
         return configuredViewList.stream().map(x -> converte(x, parametrosGlobais)).collect(Collectors.toList());
     }
 
@@ -69,7 +69,7 @@ public interface ConfiguredViewAutoMapper {
      */
     default ConfiguredViewDTO converteComKeyFigures(
             ConfiguredView configuredView,
-            ParametrosGlobais parametrosGlobais,
+            GlobalParameters parametrosGlobais,
             List<ConfiguredViewKeyFigure> configuredViewKeyFigures) {
 
         ConfiguredViewDTO configuredViewDTO = converte(configuredView, parametrosGlobais);

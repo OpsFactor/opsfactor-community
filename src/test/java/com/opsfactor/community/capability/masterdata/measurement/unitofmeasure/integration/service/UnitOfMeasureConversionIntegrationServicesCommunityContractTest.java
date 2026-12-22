@@ -2,7 +2,7 @@ package com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.
 
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.integration.dto.ConversaoUnidadeIntegrationDataDto;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.integration.dto.ConversaoUnidadeProdutoIntegrationDataDto;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.masterdata.product.material.repository.ProdutoRepository;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.repository.UnidadeMedidaRepository;
 import com.opsfactor.community.platform.exception.DataUploadException;
@@ -156,7 +156,7 @@ class UnitOfMeasureConversionIntegrationServicesCommunityContractTest {
                 criaRepositoryProxy(
                         ProdutoRepository.class,
                         "findAll",
-                        List.of(new Produto()));
+                        List.of(new Material()));
         UnidadeMedidaRepository unidadeMedidaRepository =
                 criaRepositoryProxy(
                         UnidadeMedidaRepository.class,

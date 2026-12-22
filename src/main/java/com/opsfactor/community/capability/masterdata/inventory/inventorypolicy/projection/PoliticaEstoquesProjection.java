@@ -1,8 +1,8 @@
 package com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.projection;
 
-import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.PoliticaEstoquesMaterialLocation;
+import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.MaterialLocationInventoryPolicy;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.platform.calendar.Calendario;
 import com.opsfactor.community.platform.utility.Constantes;
@@ -37,7 +37,7 @@ public class PoliticaEstoquesProjection {
      * Ausencia de chave significa ausencia de override cadastrado e aciona os
      * defaults operacionais do Community.
      */
-    protected Map<Integer,Map<Location,Map<Produto,PoliticaEstoquesMaterialLocation>>> mapaPoliticaEstoquesVigenteParaPeridoLocationMaterial = new ConcurrentHashMap<>();
+    protected Map<Integer,Map<Location,Map<Material,MaterialLocationInventoryPolicy>>> mapaPoliticaEstoquesVigenteParaPeridoLocationMaterial = new ConcurrentHashMap<>();
 
     /**
      * Projection base usada para resolver defaults de material quando nao ha
@@ -50,15 +50,15 @@ public class PoliticaEstoquesProjection {
         return (mapaPoliticaEstoquesVigenteParaPeridoLocationMaterial != null && !mapaPoliticaEstoquesVigenteParaPeridoLocationMaterial.isEmpty());
     }
 
-    private Optional<PoliticaEstoquesMaterialLocation> getPoliticaEstoquesMaterialLocation(int posicaoPeriodo, Produto material, Location location) {
+    private Optional<MaterialLocationInventoryPolicy> getPoliticaEstoquesMaterialLocation(int posicaoPeriodo, Material material, Location location) {
         return FuncoesMap.getElementoDeNestedMap(
                 mapaPoliticaEstoquesVigenteParaPeridoLocationMaterial,
-                PoliticaEstoquesMaterialLocation.class,
+                MaterialLocationInventoryPolicy.class,
                 posicaoPeriodo, location, material);
     }
 
     /** Distingue o limite de estoque configurado como zero da ausência de política de estoque. */
-    public boolean temLimiteEstoqueCadastrado(int periodo, Produto material, Location location) {
+    public boolean temLimiteEstoqueCadastrado(int periodo, Material material, Location location) {
 
         return getPoliticaEstoquesMaterialLocation(periodo, material, location)
                 .filter(politica -> politica.getEstoqueMaximoDrpCadastrado() != null
@@ -67,9 +67,9 @@ public class PoliticaEstoquesProjection {
 
     }
 
-    public Constantes.SNPCalculoSafetyStock getSNPModeloCalculoSafetyStock(int posicaoPeriodo, Produto material, Location location) {
+    public Constantes.SNPCalculoSafetyStock getSNPModeloCalculoSafetyStock(int posicaoPeriodo, Material material, Location location) {
         
-        Optional<PoliticaEstoquesMaterialLocation> optionalPoliticaEstoquesMaterialLocation = getPoliticaEstoquesMaterialLocation(posicaoPeriodo, material, location);
+        Optional<MaterialLocationInventoryPolicy> optionalPoliticaEstoquesMaterialLocation = getPoliticaEstoquesMaterialLocation(posicaoPeriodo, material, location);
         
         return optionalPoliticaEstoquesMaterialLocation
                 .map(politica -> politica.getCalculoSafetyStockCadastrado())
@@ -77,9 +77,9 @@ public class PoliticaEstoquesProjection {
                 
     }
     
-    public Constantes.SNPModeloOperacional getSNPModeloOperacional(int posicaoPeriodo, Produto material, Location location) {
+    public Constantes.SNPModeloOperacional getSNPModeloOperacional(int posicaoPeriodo, Material material, Location location) {
         
-        Optional<PoliticaEstoquesMaterialLocation> optionalPoliticaEstoquesMaterialLocation = getPoliticaEstoquesMaterialLocation(posicaoPeriodo, material, location);
+        Optional<MaterialLocationInventoryPolicy> optionalPoliticaEstoquesMaterialLocation = getPoliticaEstoquesMaterialLocation(posicaoPeriodo, material, location);
         
         return optionalPoliticaEstoquesMaterialLocation
                 .map(politica -> politica.getModeloOperacionalCadastrado())
@@ -89,9 +89,9 @@ public class PoliticaEstoquesProjection {
                 
     }
     
-    public Constantes.SNPModeloReabastecimento getSNPModeloReabastecimento(int posicaoPeriodo, Produto material, Location location) {
+    public Constantes.SNPModeloReabastecimento getSNPModeloReabastecimento(int posicaoPeriodo, Material material, Location location) {
         
-        Optional<PoliticaEstoquesMaterialLocation> optionalPoliticaEstoquesMaterialLocation = getPoliticaEstoquesMaterialLocation(posicaoPeriodo, material, location);
+        Optional<MaterialLocationInventoryPolicy> optionalPoliticaEstoquesMaterialLocation = getPoliticaEstoquesMaterialLocation(posicaoPeriodo, material, location);
 
         return optionalPoliticaEstoquesMaterialLocation
                 .map(politica -> politica.getModeloReabastecimentoCadastrado())
@@ -99,9 +99,9 @@ public class PoliticaEstoquesProjection {
 
     }
 
-    public double getSNPEstoqueSegurancaDrpOuTargetKanban(int posicaoPeriodo, Produto material, Location location) {
+    public double getSNPEstoqueSegurancaDrpOuTargetKanban(int posicaoPeriodo, Material material, Location location) {
         
-        Optional<PoliticaEstoquesMaterialLocation> optionalPoliticaEstoquesMaterialLocation = getPoliticaEstoquesMaterialLocation(posicaoPeriodo, material, location);
+        Optional<MaterialLocationInventoryPolicy> optionalPoliticaEstoquesMaterialLocation = getPoliticaEstoquesMaterialLocation(posicaoPeriodo, material, location);
         
         return optionalPoliticaEstoquesMaterialLocation
                 .map(politica -> politica.getEstoqueSegurancaDrpOuTargetKanban())
@@ -109,9 +109,9 @@ public class PoliticaEstoquesProjection {
                 
     }
 
-    public double getSNPEstoqueMaximoDrp(int posicaoPeriodo, Produto material, Location location) {
+    public double getSNPEstoqueMaximoDrp(int posicaoPeriodo, Material material, Location location) {
 
-        Optional<PoliticaEstoquesMaterialLocation> optionalPoliticaEstoquesMaterialLocation = getPoliticaEstoquesMaterialLocation(posicaoPeriodo, material, location);
+        Optional<MaterialLocationInventoryPolicy> optionalPoliticaEstoquesMaterialLocation = getPoliticaEstoquesMaterialLocation(posicaoPeriodo, material, location);
 
         return optionalPoliticaEstoquesMaterialLocation
                 .map(politica -> politica.getEstoqueMaximoDrp())
@@ -119,7 +119,7 @@ public class PoliticaEstoquesProjection {
 
     }
 
-    public double getSNPFrequenciaReabastecimentoDias(int posicaoPeriodo, Produto material, Location location) {
+    public double getSNPFrequenciaReabastecimentoDias(int posicaoPeriodo, Material material, Location location) {
 
         /*
          * Frequencia de reabastecimento alimenta a otimizacao de politica de

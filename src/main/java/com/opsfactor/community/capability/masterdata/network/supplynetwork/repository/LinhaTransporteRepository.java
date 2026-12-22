@@ -1,9 +1,9 @@
 package com.opsfactor.community.capability.masterdata.network.supplynetwork.repository;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.LinhaTransporte;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.LinhaTransporte.LinhaTransporteCompositeKey;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.VersaoMalha;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.TransportationLane;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.TransportationLane.LinhaTransporteCompositeKey;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.SupplyNetworkVersion;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -17,9 +17,9 @@ import java.util.List;
  * Repository JPA de LinhaTransporteRepository.
  */
 @Repository
-public interface LinhaTransporteRepository extends JpaRepository<LinhaTransporte,LinhaTransporteCompositeKey> {
+public interface LinhaTransporteRepository extends JpaRepository<TransportationLane,LinhaTransporteCompositeKey> {
 
-    public List<LinhaTransporte> findByLinhaTransporteCompositeKeyVersaoMalha(VersaoMalha versaoMalha);
+    public List<TransportationLane> findByLinhaTransporteCompositeKeyVersaoMalha(SupplyNetworkVersion versaoMalha);
 
     /**
      * Carrega a fotografia administrativa de transportation lanes de uma
@@ -27,87 +27,87 @@ public interface LinhaTransporteRepository extends JpaRepository<LinhaTransporte
      * configurada da lane; todas essas relacoes precisam vir no mesmo select
      * para nao converter uma lista em N+1 consultas lazy.
      */
-    @Query("SELECT DISTINCT lt FROM LinhaTransporte lt "
+    @Query("SELECT DISTINCT lt FROM TransportationLane lt "
             + "LEFT JOIN FETCH lt.linhaTransporteCompositeKey.versaoMalha vm "
             + "LEFT JOIN FETCH lt.linhaTransporteCompositeKey.locationOrigem lo "
             + "LEFT JOIN FETCH lt.linhaTransporteCompositeKey.locationDestino ld "
             + "LEFT JOIN FETCH lt.unidadeMedidaLoteMinimoMultiploTransporte uom "
             + "WHERE vm = :versaoMalha")
-    List<LinhaTransporte> customFindForFrontByVersaoMalha(
-            @Param("versaoMalha") VersaoMalha versaoMalha);
+    List<TransportationLane> customFindForFrontByVersaoMalha(
+            @Param("versaoMalha") SupplyNetworkVersion versaoMalha);
 
     /**
      * Encontra todas as linhas de transporte com destino na location indicada
      * @return
      */
-    public List<LinhaTransporte> findByLinhaTransporteCompositeKeyVersaoMalhaAndLinhaTransporteCompositeKeyLocationDestino(
-            VersaoMalha versaoMalha, Location locationDestino);
+    public List<TransportationLane> findByLinhaTransporteCompositeKeyVersaoMalhaAndLinhaTransporteCompositeKeyLocationDestino(
+            SupplyNetworkVersion versaoMalha, Location locationDestino);
 
     /**
      * Retorna conjunto de linhas de transporte que tenham origem ou destino
      * em um conjunto de locations
      */
-    @Query("SELECT lt FROM LinhaTransporte lt "
+    @Query("SELECT lt FROM TransportationLane lt "
             + "WHERE lt.linhaTransporteCompositeKey.versaoMalha = :versaoMalha "
             + "AND (lt.linhaTransporteCompositeKey.locationOrigem IN :locationsOrigem "
             + "AND lt.linhaTransporteCompositeKey.locationDestino IN :locationsDestino)")
-    public List<LinhaTransporte> findByLinhaTransporteCompositeKeyVersaoAndLinhaTransporteCompositeKeyLocationOrigemInAndLinhaTransporteCompositeKeyLocationDestinoIn(
-            @Param("versaoMalha") VersaoMalha versaoMalha, @Param("locationsOrigem") Collection<Location> locationsOrigem, @Param("locationsDestino") Collection<Location> locationsDestino);
+    public List<TransportationLane> findByLinhaTransporteCompositeKeyVersaoAndLinhaTransporteCompositeKeyLocationOrigemInAndLinhaTransporteCompositeKeyLocationDestinoIn(
+            @Param("versaoMalha") SupplyNetworkVersion versaoMalha, @Param("locationsOrigem") Collection<Location> locationsOrigem, @Param("locationsDestino") Collection<Location> locationsDestino);
 
     /**
      * Retorna conjunto de linhas de transporte que tenham origem ou destino
      * em um conjunto de locations e versão malha em um conjunto de versões
      */
-    @Query("SELECT lt FROM LinhaTransporte lt "
+    @Query("SELECT lt FROM TransportationLane lt "
             + "WHERE lt.linhaTransporteCompositeKey.versaoMalha.id IN :versaoMalhaIds "
             + "AND (lt.linhaTransporteCompositeKey.locationOrigem.id IN :locationOrigemIds "
             + "AND lt.linhaTransporteCompositeKey.locationDestino.id IN :locationDestinoIds)")
-    public List<LinhaTransporte> findByLinhaTransporteCompositeKeyVersaoIdInAndLinhaTransporteCompositeKeyLocationOrigemIdInAndLinhaTransporteCompositeKeyLocationDestinoIdIn(
+    public List<TransportationLane> findByLinhaTransporteCompositeKeyVersaoIdInAndLinhaTransporteCompositeKeyLocationOrigemIdInAndLinhaTransporteCompositeKeyLocationDestinoIdIn(
             @Param("versaoMalhaIds") Collection<String> versaoMalhaIds, @Param("locationOrigemIds") Collection<String> locationOrigemIds, @Param("locationDestinoIds") Collection<String> locationDestinoIds);
 
     /**
      * Encontra todas as linhas de transporte com origem na location indicada
      * @return
      */
-    public List<LinhaTransporte> findByLinhaTransporteCompositeKeyVersaoMalhaAndLinhaTransporteCompositeKeyLocationOrigem(VersaoMalha versaoMalha, Location locationDestino);
+    public List<TransportationLane> findByLinhaTransporteCompositeKeyVersaoMalhaAndLinhaTransporteCompositeKeyLocationOrigem(SupplyNetworkVersion versaoMalha, Location locationDestino);
 
-    @Query("SELECT DISTINCT lt FROM LinhaTransporte lt "
+    @Query("SELECT DISTINCT lt FROM TransportationLane lt "
             + "LEFT JOIN FETCH lt.linhaTransporteCompositeKey.versaoMalha vm "
             + "LEFT JOIN FETCH lt.linhaTransporteCompositeKey.locationOrigem lo "
             + "LEFT JOIN FETCH lt.linhaTransporteCompositeKey.locationDestino ld")
-    List<LinhaTransporte> customFindAll();
+    List<TransportationLane> customFindAll();
 
-    @Query("SELECT DISTINCT lt FROM LinhaTransporte lt "
+    @Query("SELECT DISTINCT lt FROM TransportationLane lt "
             + "LEFT JOIN FETCH lt.linhaTransporteCompositeKey.versaoMalha vm "
             + "LEFT JOIN FETCH lt.linhaTransporteCompositeKey.locationOrigem lo "
             + "LEFT JOIN FETCH lt.linhaTransporteCompositeKey.locationDestino ld "
             + "WHERE vm = :versaoMalha")
-    List<LinhaTransporte> customFindByVersaoMalha(VersaoMalha versaoMalha);
+    List<TransportationLane> customFindByVersaoMalha(SupplyNetworkVersion versaoMalha);
 
-    @Query("SELECT DISTINCT lt FROM LinhaTransporte lt "
+    @Query("SELECT DISTINCT lt FROM TransportationLane lt "
             + "LEFT JOIN FETCH lt.linhaTransporteCompositeKey.versaoMalha vm "
             + "LEFT JOIN FETCH lt.linhaTransporteCompositeKey.locationOrigem lo "
             + "LEFT JOIN FETCH lt.linhaTransporteCompositeKey.locationDestino ld "
             + "LEFT JOIN FETCH lt.mapaLinhaTransporteProduto ltp ")
-    List<LinhaTransporte> customFindAllComMapaLinhaTransporteProduto();
+    List<TransportationLane> customFindAllComMapaLinhaTransporteProduto();
 
-    @Query("SELECT DISTINCT lt FROM LinhaTransporte lt "
+    @Query("SELECT DISTINCT lt FROM TransportationLane lt "
             + "LEFT JOIN FETCH lt.linhaTransporteCompositeKey.versaoMalha vm "
             + "LEFT JOIN FETCH lt.linhaTransporteCompositeKey.locationOrigem lo "
             + "LEFT JOIN FETCH lt.linhaTransporteCompositeKey.locationDestino ld "
             + "LEFT JOIN FETCH lt.mapaLinhaTransporteProduto ltp "
             + "WHERE vm = :versaoMalha")
-    List<LinhaTransporte> customFindAllComMapaLinhaTransporteProduto(@Param("versaoMalha") VersaoMalha versaoMalha);
+    List<TransportationLane> customFindAllComMapaLinhaTransporteProduto(@Param("versaoMalha") SupplyNetworkVersion versaoMalha);
 
     /**
      * Remove linhas de transporte da versao de malha com origem nas locations informadas.
      */
-    void removeByLinhaTransporteCompositeKeyVersaoMalhaAndLinhaTransporteCompositeKeyLocationOrigemIn(VersaoMalha versaoMalha, Collection<Location> locations);
+    void removeByLinhaTransporteCompositeKeyVersaoMalhaAndLinhaTransporteCompositeKeyLocationOrigemIn(SupplyNetworkVersion versaoMalha, Collection<Location> locations);
 
     /**
      * Remove linhas de transporte da versao de malha com destino nas locations informadas.
      */
-    void removeByLinhaTransporteCompositeKeyVersaoMalhaAndLinhaTransporteCompositeKeyLocationDestinoIn(VersaoMalha versaoMalha, Collection<Location> locations);
+    void removeByLinhaTransporteCompositeKeyVersaoMalhaAndLinhaTransporteCompositeKeyLocationDestinoIn(SupplyNetworkVersion versaoMalha, Collection<Location> locations);
 
     /**
      * Remove linhas de transporte que usam as locations informadas como origem.
@@ -126,27 +126,27 @@ public interface LinhaTransporteRepository extends JpaRepository<LinhaTransporte
      */
     @Override
     @CacheEvict(value = "supplyNetworkProjection", allEntries = true)
-    public <S extends LinhaTransporte> S save(S entity);
+    public <S extends TransportationLane> S save(S entity);
 
     /**
      * Salva linhas de transporte em lote e invalida snapshot da malha de suprimentos.
      */
     @Override
     @CacheEvict(value = "supplyNetworkProjection", allEntries = true)
-    <S extends LinhaTransporte> List<S> saveAll(Iterable<S> entities);
+    <S extends TransportationLane> List<S> saveAll(Iterable<S> entities);
 
     /**
      * Remove linha de transporte e invalida snapshot da malha de suprimentos.
      */
     @Override
     @CacheEvict(value = "supplyNetworkProjection", allEntries = true)
-    public void delete(LinhaTransporte entity);
+    public void delete(TransportationLane entity);
 
     /**
      * Remove linhas de transporte em lote e invalida snapshot da malha de suprimentos.
      */
     @Override
     @CacheEvict(value = "supplyNetworkProjection", allEntries = true)
-    void deleteAll(Iterable<? extends LinhaTransporte> entities);
+    void deleteAll(Iterable<? extends TransportationLane> entities);
 
 }

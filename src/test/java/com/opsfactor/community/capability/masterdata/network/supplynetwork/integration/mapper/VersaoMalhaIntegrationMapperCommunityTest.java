@@ -2,7 +2,7 @@ package com.opsfactor.community.capability.masterdata.network.supplynetwork.inte
 
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.integration.dto.VersaoMalhaIntegrationDataDto;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.VersaoMalha;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.SupplyNetworkVersion;
 import com.opsfactor.community.platform.exception.DataUploadException;
 import com.opsfactor.community.platform.exception.MissingDependencyDataUploadException;
 import com.opsfactor.community.platform.utility.fileprocessing.ProcessedFileRow;
@@ -49,7 +49,7 @@ class VersaoMalhaIntegrationMapperCommunityTest {
 
         VersaoMalhaIntegrationMapper versaoMalhaIntegrationMapper =
                 new VersaoMalhaIntegrationMapper();
-        VersaoMalha versaoMalha = new VersaoMalha("SNV-1");
+        SupplyNetworkVersion versaoMalha = new SupplyNetworkVersion("SNV-1");
         versaoMalha.setDescricao("Operational network");
         versaoMalha.setLocationOrigemPadraoClientes(new Location("CLIENT", "Client Origin"));
         versaoMalha.setLocationOrigemPadraoMateriasPrimas(new Location("RAW", "Raw Material Origin"));
@@ -138,7 +138,7 @@ class VersaoMalhaIntegrationMapperCommunityTest {
         VersaoMalhaIntegrationMapper versaoMalhaIntegrationMapper =
                 new VersaoMalhaIntegrationMapper();
         VersaoMalhaIntegrationSupportData supportData = getSupportData();
-        VersaoMalha versaoMalha = new VersaoMalha("SNV-1");
+        SupplyNetworkVersion versaoMalha = new SupplyNetworkVersion("SNV-1");
         VersaoMalhaIntegrationDataDto dto =
                 VersaoMalhaIntegrationDataDto.builder()
                         .description("Updated")
@@ -174,7 +174,7 @@ class VersaoMalhaIntegrationMapperCommunityTest {
                 Assertions.assertThrows(
                         MissingDependencyDataUploadException.class,
                         () -> versaoMalhaIntegrationMapper.updateEntityNonPrimaryFieldsFromDTO(
-                                new VersaoMalha("SNV-1"),
+                                new SupplyNetworkVersion("SNV-1"),
                                 dto,
                                 getSupportData(),
                                 null));
@@ -201,7 +201,7 @@ class VersaoMalhaIntegrationMapperCommunityTest {
                 Assertions.assertThrows(
                         IllegalArgumentException.class,
                         () -> versaoMalhaIntegrationMapper.updateEntityNonPrimaryFieldsFromDTO(
-                                new VersaoMalha("SNV-1"),
+                                new SupplyNetworkVersion("SNV-1"),
                                 dto,
                                 getSupportData(),
                                 null));

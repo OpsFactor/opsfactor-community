@@ -2,8 +2,8 @@ package com.opsfactor.community.capability.supplyplanning.service.heuristic;
 
 import com.opsfactor.community.capability.lowlevelcode.engine.LowLevelCode;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
@@ -21,7 +21,7 @@ class NivelamentoCapacidadePlanoIrrestritoHeuristicoServiceCommunityContractTest
     @Test
     void flagDesligadoNaoExigeFotografiaNemCapacidade() {
 
-        PerfilExecucaoSupplyPlan perfil = new PerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile perfil = new SupplyPlanExecutionProfile();
         assertFalse(new NivelamentoCapacidadePlanoIrrestritoHeuristicoService().aplica(
                 null, perfil, null, null, null, null));
 
@@ -122,7 +122,7 @@ class NivelamentoCapacidadePlanoIrrestritoHeuristicoServiceCommunityContractTest
                 new NivelamentoCapacidadePlanoIrrestritoHeuristicoService();
         LowLevelCode lowLevelCode = Mockito.mock(LowLevelCode.class);
         Location locationOrigem = Mockito.mock(Location.class);
-        Produto material = Mockito.mock(Produto.class);
+        Material material = Mockito.mock(Material.class);
 
         Mockito.when(lowLevelCode.getLowLevelCode(locationOrigem, material))
                 .thenReturn(Optional.of(2), Optional.of(3), Optional.of(4), Optional.empty());

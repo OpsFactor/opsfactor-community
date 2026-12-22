@@ -1,11 +1,11 @@
 package com.opsfactor.community.capability.demandplanning.engine;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlan;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlanItem;
-import com.opsfactor.community.capability.demandplanning.demandplan.domain.HistoricoDemandPlanItem;
+import com.opsfactor.community.capability.demandplanning.demandplan.domain.HistoricalDemandPlanItem;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.demandplanning.configuration.projection.ParametrosForecastProjection;
 import com.opsfactor.community.capability.demandplanning.configuration.projection.forecast.ParametrosAgregacaoForecast;
@@ -60,9 +60,9 @@ class DemandPlanningCommunityContractTest {
         DemandPlanForecastProjectionMaterialLocation demandPlanForecastProjectionMaterialLocation =
                 new DemandPlanForecastProjectionMaterialLocation(
                         calendario,
-                        new UnidadeMedida("UN"),
+                        new UnitOfMeasure("UN"),
                         new Location("LOCATION"),
-                        new Produto("MATERIAL"),
+                        new Material("MATERIAL"),
                         false);
         demandPlanForecastProjectionMaterialLocation.demanda[0] = 10.0d;
         demandPlanForecastProjectionMaterialLocation.demanda[1] = 0.0d;
@@ -104,9 +104,9 @@ class DemandPlanningCommunityContractTest {
         DemandPlanForecastProjectionMaterialLocation demandPlanForecastProjectionMaterialLocation =
                 new DemandPlanForecastProjectionMaterialLocation(
                         calendario,
-                        new UnidadeMedida("UN"),
+                        new UnitOfMeasure("UN"),
                         new Location("LOCATION"),
-                        new Produto("MATERIAL"),
+                        new Material("MATERIAL"),
                         true);
         demandPlanForecastProjectionMaterialLocation.demanda[0] = 10.0d;
         demandPlanForecastProjectionMaterialLocation.demanda[1] = 0.0d;
@@ -157,9 +157,9 @@ class DemandPlanningCommunityContractTest {
         DemandPlanForecastProjectionMaterialLocation demandPlanForecastProjectionMaterialLocation =
                 new DemandPlanForecastProjectionMaterialLocation(
                         calendario,
-                        new UnidadeMedida("UN"),
+                        new UnitOfMeasure("UN"),
                         new Location("LOCATION"),
-                        new Produto("MATERIAL"),
+                        new Material("MATERIAL"),
                         false);
         demandPlanForecastProjectionMaterialLocation.demanda[0] = 10.0d;
 
@@ -209,9 +209,9 @@ class DemandPlanningCommunityContractTest {
             DemandPlanForecastProjectionMaterialLocation demandPlanForecastProjectionMaterialLocation =
                     new DemandPlanForecastProjectionMaterialLocation(
                             calendario,
-                            new UnidadeMedida("UN"),
+                            new UnitOfMeasure("UN"),
                             new Location("LOCATION"),
-                            new Produto("MATERIAL"),
+                            new Material("MATERIAL"),
                             false);
             demandPlanForecastProjectionMaterialLocation.vendaHistoricaTratamentoStockouts[0] = 10.0d;
             ParametrosForecastProjection parametrosForecastProjection =
@@ -258,9 +258,9 @@ class DemandPlanningCommunityContractTest {
         DemandPlanForecastProjectionMaterialLocation demandPlanForecastProjectionMaterialLocation =
                 new DemandPlanForecastProjectionMaterialLocation(
                         calendario,
-                        new UnidadeMedida("UN"),
+                        new UnitOfMeasure("UN"),
                         new Location("LOCATION"),
-                        new Produto("MATERIAL"),
+                        new Material("MATERIAL"),
                         false);
 
         IllegalArgumentException projectionException = Assertions.assertThrows(
@@ -491,7 +491,7 @@ class DemandPlanningCommunityContractTest {
                         .build();
         LocationProjection locationProjection = new LocationProjection();
         MaterialProjection materialProjection = new MaterialProjection();
-        UnidadeMedida unidadeMedida = new UnidadeMedida("UN");
+        UnitOfMeasure unidadeMedida = new UnitOfMeasure("UN");
         CadastroEParametrosProjection cadastroEParametrosProjection =
                 new CadastroEParametrosProjectionComDfusAtivas();
 
@@ -575,7 +575,7 @@ class DemandPlanningCommunityContractTest {
                 SalesProjectionLocationMaterialData.builder()
                         .calendario(calendario)
                         .build();
-        UnidadeMedida unidadeMedida = new UnidadeMedida("UN");
+        UnitOfMeasure unidadeMedida = new UnitOfMeasure("UN");
         CadastroEParametrosProjection cadastroEParametrosProjection =
                 new CadastroEParametrosProjectionComDfusAtivas();
 
@@ -737,16 +737,16 @@ class DemandPlanningCommunityContractTest {
         DemandPlanForecastProjectionMaterialLocation demandPlanForecastProjectionMaterialLocation =
                 new DemandPlanForecastProjectionMaterialLocation(
                         calendario,
-                        new UnidadeMedida("UN"),
+                        new UnitOfMeasure("UN"),
                         new Location("LOCATION"),
-                        new Produto("MATERIAL"),
+                        new Material("MATERIAL"),
                         false);
         demandPlanForecastProjectionMaterialLocation.vendaHistoricaTratamentoStockouts[0] = 10.0d;
         demandPlanForecastProjectionMaterialLocation.vendaHistoricaTratamentoOutliers[0] = 9.0d;
         demandPlanForecastProjectionMaterialLocation.vendaHistoricaTratamentoStockouts[1] = 20.0d;
         demandPlanForecastProjectionMaterialLocation.vendaHistoricaTratamentoOutliers[1] = 18.0d;
 
-        List<HistoricoDemandPlanItem> historicoDemandPlanItemList =
+        List<HistoricalDemandPlanItem> historicoDemandPlanItemList =
                 DemandPlanning.geraHistoricoDemandPlanItemListDeDemandPlanForecastProjectionsExecucao(
                         demandPlan,
                         List.of(demandPlanForecastProjectionMaterialLocation),
@@ -786,20 +786,20 @@ class DemandPlanningCommunityContractTest {
                 3,
                 2,
                 0);
-        UnidadeMedida unidadeMedida = new UnidadeMedida("UN");
+        UnitOfMeasure unidadeMedida = new UnitOfMeasure("UN");
         DemandPlanForecastProjectionMaterialLocation demandPlanForecastProjectionMaterialLocationA =
                 new DemandPlanForecastProjectionMaterialLocation(
                         calendario,
                         unidadeMedida,
                         new Location("LOCATION_A"),
-                        new Produto("MATERIAL_A"),
+                        new Material("MATERIAL_A"),
                         false);
         DemandPlanForecastProjectionMaterialLocation demandPlanForecastProjectionMaterialLocationB =
                 new DemandPlanForecastProjectionMaterialLocation(
                         calendario,
                         unidadeMedida,
                         new Location("LOCATION_B"),
-                        new Produto("MATERIAL_B"),
+                        new Material("MATERIAL_B"),
                         false);
         DemandPlanForecastProjectionAgregado demandPlanForecastProjectionAgregado =
                 new DemandPlanForecastProjectionAgregado(
@@ -859,20 +859,20 @@ class DemandPlanningCommunityContractTest {
                 3,
                 2,
                 0);
-        UnidadeMedida unidadeMedida = new UnidadeMedida("UN");
+        UnitOfMeasure unidadeMedida = new UnitOfMeasure("UN");
         DemandPlanForecastProjectionMaterialLocation demandPlanForecastProjectionMaterialLocationAtiva =
                 new DemandPlanForecastProjectionMaterialLocation(
                         calendario,
                         unidadeMedida,
                         new Location("LOCATION_ACTIVE"),
-                        new Produto("MATERIAL_ACTIVE"),
+                        new Material("MATERIAL_ACTIVE"),
                         false);
         DemandPlanForecastProjectionMaterialLocation demandPlanForecastProjectionMaterialLocationInativa =
                 new DemandPlanForecastProjectionMaterialLocation(
                         calendario,
                         unidadeMedida,
                         new Location("LOCATION_INACTIVE"),
-                        new Produto("MATERIAL_INACTIVE"),
+                        new Material("MATERIAL_INACTIVE"),
                         false);
         DemandPlanForecastProjectionAgregado demandPlanForecastProjectionAgregado =
                 new DemandPlanForecastProjectionAgregado(
@@ -925,20 +925,20 @@ class DemandPlanningCommunityContractTest {
                 3,
                 2,
                 0);
-        UnidadeMedida unidadeMedida = new UnidadeMedida("UN");
+        UnitOfMeasure unidadeMedida = new UnitOfMeasure("UN");
         DemandPlanForecastProjectionMaterialLocation demandPlanForecastProjectionMaterialLocationA =
                 new DemandPlanForecastProjectionMaterialLocation(
                         calendario,
                         unidadeMedida,
                         new Location("LOCATION_A"),
-                        new Produto("MATERIAL_A"),
+                        new Material("MATERIAL_A"),
                         false);
         DemandPlanForecastProjectionMaterialLocation demandPlanForecastProjectionMaterialLocationB =
                 new DemandPlanForecastProjectionMaterialLocation(
                         calendario,
                         unidadeMedida,
                         new Location("LOCATION_B"),
-                        new Produto("MATERIAL_B"),
+                        new Material("MATERIAL_B"),
                         false);
         DemandPlanForecastProjectionAgregado demandPlanForecastProjectionAgregado =
                 new DemandPlanForecastProjectionAgregado(
@@ -1004,9 +1004,9 @@ class DemandPlanningCommunityContractTest {
         DemandPlanForecastProjectionMaterialLocation demandPlanForecastProjectionMaterialLocation =
                 new DemandPlanForecastProjectionMaterialLocation(
                         calendario,
-                        new UnidadeMedida("UN"),
+                        new UnitOfMeasure("UN"),
                         new Location("LOCATION"),
-                        new Produto("MATERIAL"),
+                        new Material("MATERIAL"),
                         false);
         demandPlanForecastProjectionMaterialLocation.vendaHistoricaTratamentoOutliers[0] = 10.0d;
         demandPlanForecastProjectionMaterialLocation.vendaHistoricaTratamentoOutliers[1] = 20.0d;
@@ -1018,7 +1018,7 @@ class DemandPlanningCommunityContractTest {
     private static class CadastroEParametrosProjectionComDfusAtivas extends CadastroEParametrosProjection {
 
         @Override
-        public boolean isDfuAtiva(Produto material, Location location) {
+        public boolean isDfuAtiva(Material material, Location location) {
 
             return true;
 
@@ -1042,7 +1042,7 @@ class DemandPlanningCommunityContractTest {
 
         @Override
         public boolean isDfuAtiva(
-                Produto material,
+                Material material,
                 Location location) {
 
             return !material.getId().equals(materialInativoId)
@@ -1066,7 +1066,7 @@ class DemandPlanningCommunityContractTest {
     private static class MaterialProjectionComSetNulo extends MaterialProjection {
 
         @Override
-        public Set<Produto> getMaterialSet() {
+        public Set<Material> getMaterialSet() {
 
             return null;
 

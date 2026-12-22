@@ -2,11 +2,11 @@ package com.opsfactor.community.capability.supplyplanning.productionplan.integra
 
 import com.opsfactor.community.platform.integration.dto.IntegrationDto;
 import com.opsfactor.community.platform.integration.dto.IntegrationOptionsDto;
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.masterdata.production.productionversion.domain.VersaoProducao;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
-import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanLinha;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.masterdata.production.productionversion.domain.ProductionVersion;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
+import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanItem;
 import com.opsfactor.community.platform.exception.UnitOfMeasureConversionException;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.projection.UnidadeMedidaProjection;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.projection.UnidadeMedidaProjectionFactory;
@@ -241,22 +241,22 @@ public class ProductionPlanVolumeIntegrationService implements IntegrationServic
     }
 
     private List<ProductionPlanVolumeIntegrationDataDto> buildDtoList(
-            Collection<ProductionPlanLinha> productionPlanLinhas,
+            Collection<ProductionPlanItem> productionPlanLinhas,
             String collectionDescription) {
 
         if (productionPlanLinhas == null) {
             throw new IllegalStateException(collectionDescription + " returned null.");
         }
 
-        ParametrosGlobais parametrosGlobais = parametrosGlobaisService.getParametrosGlobais();
+        GlobalParameters parametrosGlobais = parametrosGlobaisService.getParametrosGlobais();
         UnidadeMedidaProjection unidadeMedidaProjection =
                 unidadeMedidaProjectionFactory.getUnidadeMedidaProjectionComConversoes();
 
         List<ProductionPlanVolumeIntegrationDataDto> dtoList = productionPlanLinhas.stream()
                 .sorted(Comparator
-                        .comparing((ProductionPlanLinha linha) -> linha.getLocation().getId())
+                        .comparing((ProductionPlanItem linha) -> linha.getLocation().getId())
                         .thenComparing(linha -> linha.getMaterialOutput().getId())
-                        .thenComparing(ProductionPlanLinha::getDataReferencia)
+                        .thenComparing(ProductionPlanItem::getDataReferencia)
                         .thenComparing(linha -> linha.getRoteiro().getId())
                         .thenComparing(linha -> linha.getListaTecnica().getId()))
                 .map(productionPlanLinha -> buildDTO(
@@ -273,14 +273,14 @@ public class ProductionPlanVolumeIntegrationService implements IntegrationServic
     }
 
     private ProductionPlanVolumeIntegrationDataDto buildDTO(
-            ProductionPlanLinha productionPlanLinha,
-            ParametrosGlobais parametrosGlobais,
+            ProductionPlanItem productionPlanLinha,
+            GlobalParameters parametrosGlobais,
             UnidadeMedidaProjection unidadeMedidaProjection) {
 
-        Produto materialOutput = productionPlanLinha.getMaterialOutput();
-        UnidadeMedida unidadeMedidaProductionPlanLinha =
+        Material materialOutput = productionPlanLinha.getMaterialOutput();
+        UnitOfMeasure unidadeMedidaProductionPlanLinha =
                 productionPlanLinha.getUnidadeMedida(parametrosGlobais);
-        VersaoProducao versaoProducao =
+        ProductionVersion versaoProducao =
                 productionPlanLinha.getVersaoProducaoCadastrada();
         ProductionPlanVolumeIntegrationDataDto dto =
                 ProductionPlanVolumeIntegrationDataDto.builder()
@@ -320,10 +320,10 @@ public class ProductionPlanVolumeIntegrationService implements IntegrationServic
 
     private void populateDefaultSnpUnitQuantities(
             ProductionPlanVolumeIntegrationDataDto dto,
-            ProductionPlanLinha productionPlanLinha,
-            Produto materialOutput,
-            UnidadeMedida unidadeMedidaProductionPlanLinha,
-            ParametrosGlobais parametrosGlobais,
+            ProductionPlanItem productionPlanLinha,
+            Material materialOutput,
+            UnitOfMeasure unidadeMedidaProductionPlanLinha,
+            GlobalParameters parametrosGlobais,
             UnidadeMedidaProjection unidadeMedidaProjection) {
 
         try {

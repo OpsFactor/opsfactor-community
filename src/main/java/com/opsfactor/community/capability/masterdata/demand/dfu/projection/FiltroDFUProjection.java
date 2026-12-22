@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.masterdata.demand.dfu.projection;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import org.javatuples.Pair;
 
@@ -14,7 +14,7 @@ import java.util.stream.Stream;
 /**
  * Projection de escopo DFU usado para restringir combinacoes material/location.
  *
- * <p>A entidade JPA de material ainda se chama {@link Produto}; por isso alguns
+ * <p>A entidade JPA de material ainda se chama {@link Material}; por isso alguns
  * getters vindos de {@link DFU} continuam fisicamente como `getProduto()`. Esta
  * classe, porem, e uma borda de dominio e deve expor material/location como
  * linguagem de negocio da migracao Community/Enterprise.</p>
@@ -43,12 +43,12 @@ public class FiltroDFUProjection {
      * o escopo em memoria durante fluxos de Planning Book.
      */
     private Set<Location> locations;
-    private Set<Produto> materiais;
+    private Set<Material> materiais;
     
     /**
      * Só usado se projection for criado com coleção de DFUs
      */
-    private Map<Location,Set<Produto>> mapaMateriaisPorLocation;
+    private Map<Location,Set<Material>> mapaMateriaisPorLocation;
     
     public FiltroDFUProjection(Collection<DFU> dfus, CadastroEParametrosProjection cadastroEParametrosProjection) {
         
@@ -77,7 +77,7 @@ public class FiltroDFUProjection {
      * @param locations
      * @param materiais
      */
-    public FiltroDFUProjection(Set<Location> locations, Set<Produto> materiais, CadastroEParametrosProjection cadastroEParametrosProjection) {
+    public FiltroDFUProjection(Set<Location> locations, Set<Material> materiais, CadastroEParametrosProjection cadastroEParametrosProjection) {
         
         todasCombinacoesLocationMaterialHabilitadas = true;
         this.cadastroEParametrosProjection = cadastroEParametrosProjection;
@@ -127,7 +127,7 @@ public class FiltroDFUProjection {
         
     }
     
-    private static Map<Location,Set<Produto>> getMapaMateriaisPorLocationDeDFUs(Collection<DFU> dfus) {
+    private static Map<Location,Set<Material>> getMapaMateriaisPorLocationDeDFUs(Collection<DFU> dfus) {
         return dfus.stream()
                 .collect(Collectors.groupingBy(
                         x -> x.getLocation(),
@@ -137,7 +137,7 @@ public class FiltroDFUProjection {
     /**
      * Retorna os materiais habilitados em uma location dentro deste escopo DFU.
      */
-    public Set<Produto> getMateriaisDeLocation(Location location) {
+    public Set<Material> getMateriaisDeLocation(Location location) {
 
         validaLocation(location, "FiltroDFUProjection location is required to read materials by location.");
         if (todasCombinacoesLocationMaterialHabilitadas == true) return materiais;
@@ -150,7 +150,7 @@ public class FiltroDFUProjection {
     /**
      * Retorna todos os materiais presentes no escopo DFU.
      */
-    public Set<Produto> getMateriais() {
+    public Set<Material> getMateriais() {
 
         if (todasCombinacoesLocationMaterialHabilitadas == true) return materiais;
         
@@ -170,7 +170,7 @@ public class FiltroDFUProjection {
      * Streama pares location -> materiais sem materializar uma lista
      * intermediaria de DFUs.
      */
-    public Stream<Pair<Location,Set<Produto>>> getStreamMateriaisPorLocation() {
+    public Stream<Pair<Location,Set<Material>>> getStreamMateriaisPorLocation() {
 
         if (todasCombinacoesLocationMaterialHabilitadas == true) {
             return locations.stream()
@@ -182,7 +182,7 @@ public class FiltroDFUProjection {
 
     }
     
-    public void addDFU(Location location, Produto material) {
+    public void addDFU(Location location, Material material) {
         validaLocation(location, "FiltroDFUProjection cannot add DFU without location.");
         validaMaterial(material, "FiltroDFUProjection cannot add DFU without material.");
 
@@ -197,13 +197,13 @@ public class FiltroDFUProjection {
         }
     }
     
-    public void removeDFU(Location location, Produto material) {
+    public void removeDFU(Location location, Material material) {
 
         validaLocation(location, "FiltroDFUProjection cannot remove DFU without location.");
         validaMaterial(material, "FiltroDFUProjection cannot remove DFU without material.");
         if (todasCombinacoesLocationMaterialHabilitadas == true) return;
 
-        Set<Produto> materiaisFiltradosNaLocation = mapaMateriaisPorLocation.get(location);
+        Set<Material> materiaisFiltradosNaLocation = mapaMateriaisPorLocation.get(location);
         
         if (materiaisFiltradosNaLocation != null) {
             materiaisFiltradosNaLocation.remove(material);
@@ -224,7 +224,7 @@ public class FiltroDFUProjection {
         }
     }
     
-    public boolean contemCombinacaoLocationMaterial(Location location, Produto material) {
+    public boolean contemCombinacaoLocationMaterial(Location location, Material material) {
         validaLocation(location, "FiltroDFUProjection location is required to test DFU scope.");
         validaMaterial(material, "FiltroDFUProjection material is required to test DFU scope.");
 
@@ -233,7 +233,7 @@ public class FiltroDFUProjection {
             if (!materiais.contains(material)) return false;
             return true;
         } else {
-            Set<Produto> materiaisLocation = mapaMateriaisPorLocation.get(location);
+            Set<Material> materiaisLocation = mapaMateriaisPorLocation.get(location);
             if (materiaisLocation == null || materiaisLocation.isEmpty()) return false;
             if (!materiaisLocation.contains(material)) return false;
             return true;
@@ -259,9 +259,9 @@ public class FiltroDFUProjection {
                     .collect(Collectors.toList());
         } else {
         
-            for (Entry<Location,Set<Produto>> entry : mapaMateriaisPorLocation.entrySet()) {
+            for (Entry<Location,Set<Material>> entry : mapaMateriaisPorLocation.entrySet()) {
                 Location location = entry.getKey();
-                for (Produto material : entry.getValue()) {
+                for (Material material : entry.getValue()) {
                     if (cadastroEParametrosProjection.isDfuAtiva(material, location)) {
                         dfus.add(new DFU(material, location));
                     }
@@ -285,7 +285,7 @@ public class FiltroDFUProjection {
      * @param filtroLocations
      * @return 
      */
-    public List<DFU> getDFUsViaveis(@Nullable Set<Produto> filtroMateriais, @Nullable Set<Location> filtroLocations) {
+    public List<DFU> getDFUsViaveis(@Nullable Set<Material> filtroMateriais, @Nullable Set<Location> filtroLocations) {
         validaCadastroEParametrosProjection(
                 cadastroEParametrosProjection,
                 "FiltroDFUProjection requires cluster/parameter projection to list viable active DFUs.");
@@ -375,12 +375,12 @@ public class FiltroDFUProjection {
                     .collect(Collectors.toSet());
             locations.retainAll(locationsFiltroDFU);
             
-            Set<Produto> materiaisFiltroDFU = dfusFiltro.stream()
+            Set<Material> materiaisFiltroDFU = dfusFiltro.stream()
                     .map(DFU::getProduto)
                     .collect(Collectors.toSet());
             materiais.retainAll(materiaisFiltroDFU);
         } else {
-            Map<Location,Set<Produto>> mapaLocationMateriaisDeDfuFiltro = dfusFiltro.stream()
+            Map<Location,Set<Material>> mapaLocationMateriaisDeDfuFiltro = dfusFiltro.stream()
                     .collect(Collectors.groupingBy(DFU::getLocation, Collectors.mapping(
                             DFU::getProduto, Collectors.toSet())));
             
@@ -391,11 +391,11 @@ public class FiltroDFUProjection {
                 mapaMateriaisPorLocation.remove(locationARemover);
             }
             
-            for (Entry<Location,Set<Produto>> entryMapaMateriaisPorLocation : mapaMateriaisPorLocation.entrySet()) {
+            for (Entry<Location,Set<Material>> entryMapaMateriaisPorLocation : mapaMateriaisPorLocation.entrySet()) {
                 
                 Location location = entryMapaMateriaisPorLocation.getKey();
                 
-                Set<Produto> materiaisFiltro = mapaLocationMateriaisDeDfuFiltro.get(location);
+                Set<Material> materiaisFiltro = mapaLocationMateriaisDeDfuFiltro.get(location);
                 
                 entryMapaMateriaisPorLocation.getValue().retainAll(materiaisFiltro);
                 
@@ -478,7 +478,7 @@ public class FiltroDFUProjection {
 
     }
 
-    private static void validaMateriais(Set<Produto> materiais, String context) {
+    private static void validaMateriais(Set<Material> materiais, String context) {
 
         if (materiais == null) {
             throw new IllegalArgumentException(context + " is required.");
@@ -487,14 +487,14 @@ public class FiltroDFUProjection {
 
     }
 
-    private static void validaMateriaisOpcionais(Set<Produto> materiais, String context) {
+    private static void validaMateriaisOpcionais(Set<Material> materiais, String context) {
 
         if (materiais == null) {
             return;
         }
 
         int index = 0;
-        for (Produto material : materiais) {
+        for (Material material : materiais) {
             if (material == null) {
                 throw new IllegalArgumentException(context + " contains null material at index " + index + ".");
             }
@@ -517,7 +517,7 @@ public class FiltroDFUProjection {
 
     }
 
-    private static void validaMaterial(Produto material, String message) {
+    private static void validaMaterial(Material material, String message) {
 
         if (material == null) {
             throw new IllegalArgumentException(message);

@@ -3,7 +3,7 @@ package com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.
 import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.integration.dto.PoliticaEstoquesMaterialLocationIntegrationDataDto;
 import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.integration.mapper.PoliticaEstoquesMaterialLocationIntegrationMapper;
 import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.integration.mapper.PoliticaEstoquesMaterialLocationIntegrationSupportData;
-import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.PoliticaEstoquesMaterialLocation;
+import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.MaterialLocationInventoryPolicy;
 import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.repository.PoliticaEstoquesMaterialLocationRepository;
 import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.repository.PoliticaEstoquesRepository;
 import com.opsfactor.community.capability.masterdata.network.location.repository.LocationRepository;
@@ -30,7 +30,7 @@ import static com.opsfactor.community.platform.integration.service.IntegrationSu
  * reabastecimento, sao rejeitados antes da persistencia.</p>
  */
 @Component
-public class PoliticaEstoquesMaterialLocationIntegrationService implements IntegrationServiceInterface<PoliticaEstoquesMaterialLocationIntegrationDataDto, PoliticaEstoquesMaterialLocationIntegrationDataDto.PoliticaEstoquesMaterialLocationPrimaryKeyIntegrationDTO, PoliticaEstoquesMaterialLocation, PoliticaEstoquesMaterialLocationIntegrationSupportData, PoliticaEstoquesMaterialLocationIntegrationMapper, EmptyIntegrationDataFilter> {
+public class PoliticaEstoquesMaterialLocationIntegrationService implements IntegrationServiceInterface<PoliticaEstoquesMaterialLocationIntegrationDataDto, PoliticaEstoquesMaterialLocationIntegrationDataDto.PoliticaEstoquesMaterialLocationPrimaryKeyIntegrationDTO, MaterialLocationInventoryPolicy, PoliticaEstoquesMaterialLocationIntegrationSupportData, PoliticaEstoquesMaterialLocationIntegrationMapper, EmptyIntegrationDataFilter> {
 
     /**
      * Repository do detalhe material/location de politica de estoque.
@@ -73,8 +73,8 @@ public class PoliticaEstoquesMaterialLocationIntegrationService implements Integ
      * Salva o lote de detalhes em uma unica chamada ao repository.
      */
     @Override
-    public List<PoliticaEstoquesMaterialLocation> saveEntityList(
-            Collection<PoliticaEstoquesMaterialLocation> entityList) {
+    public List<MaterialLocationInventoryPolicy> saveEntityList(
+            Collection<MaterialLocationInventoryPolicy> entityList) {
 
         validaPoliticaEstoquesMaterialLocationEntityCollection(
                 entityList,
@@ -94,7 +94,7 @@ public class PoliticaEstoquesMaterialLocationIntegrationService implements Integ
      * Remove detalhes selecionados pela infraestrutura generica de upload.
      */
     @Override
-    public void removeEntityList(Collection<PoliticaEstoquesMaterialLocation> entityList) {
+    public void removeEntityList(Collection<MaterialLocationInventoryPolicy> entityList) {
 
         validaPoliticaEstoquesMaterialLocationEntityCollection(
                 entityList,
@@ -152,7 +152,7 @@ public class PoliticaEstoquesMaterialLocationIntegrationService implements Integ
      * infraestrutura de upload.</p>
      */
     @Override
-    public Collection<PoliticaEstoquesMaterialLocation> getPersistedEntityCollectionFromPrimaryKeyDtoCollection(
+    public Collection<MaterialLocationInventoryPolicy> getPersistedEntityCollectionFromPrimaryKeyDtoCollection(
             Collection<PoliticaEstoquesMaterialLocationIntegrationDataDto.PoliticaEstoquesMaterialLocationPrimaryKeyIntegrationDTO> dtoBatchList) {
 
         Collection<PoliticaEstoquesMaterialLocationIntegrationDataDto.PoliticaEstoquesMaterialLocationPrimaryKeyIntegrationDTO> primaryKeyCollection =
@@ -176,7 +176,7 @@ public class PoliticaEstoquesMaterialLocationIntegrationService implements Integ
      * Retorna todos os detalhes com fetch dos many-to-one usados por mapper/export.
      */
     @Override
-    public Collection<PoliticaEstoquesMaterialLocation> getAllPersistedEntities() {
+    public Collection<MaterialLocationInventoryPolicy> getAllPersistedEntities() {
 
         return validaPoliticaEstoquesMaterialLocationEntityCollection(
                 politicaEstoquesMaterialLocationRepository.customFindAll(),
@@ -188,9 +188,9 @@ public class PoliticaEstoquesMaterialLocationIntegrationService implements Integ
      * Aplica as validacoes compartilhadas do snapshot com a policy de campo
      * definida pelo runtime Community ou Enterprise.
      */
-    protected Collection<PoliticaEstoquesMaterialLocation>
+    protected Collection<MaterialLocationInventoryPolicy>
             validaPoliticaEstoquesMaterialLocationEntityCollection(
-                    Collection<PoliticaEstoquesMaterialLocation> entityCollection,
+                    Collection<MaterialLocationInventoryPolicy> entityCollection,
                     String snapshotDescription) {
 
         return InventoryPolicyIntegrationValidation

@@ -1,9 +1,9 @@
 package com.opsfactor.community.capability.supplyplanning.supplyplan.domain;
 
-import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.DemandaDiretaConsideradaLinha.TipoDemandaDireta;
+import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.ConsideredDirectDemandItem.TipoDemandaDireta;
 import com.opsfactor.community.capability.supplyplanning.distributionplan.domain.DistributionPlanItem;
-import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanLinha;
-import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanLinha;
+import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanItem;
+import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanItem;
 import com.opsfactor.community.platform.utility.Constantes;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -21,7 +21,7 @@ class SupplyPlanningDataContractTest {
     @Test
     void productionPlanLinhaShouldExplainUnsupportedFirmDeliveryBucket() {
 
-        ProductionPlanLinha productionPlanLinha = new ProductionPlanLinha();
+        ProductionPlanItem productionPlanLinha = new ProductionPlanItem();
 
         IllegalArgumentException illegalArgumentException = Assertions.assertThrows(
                 IllegalArgumentException.class,
@@ -31,7 +31,7 @@ class SupplyPlanningDataContractTest {
 
         assertMessageContains(
                 illegalArgumentException,
-                "ProductionPlanLinha.getQuantidade",
+                "ProductionPlanItem.getQuantidade",
                 "supports firm/planned buckets [ORDEM, PLANEJADO, TOTAL]",
                 "received REMESSA",
                 "Firm deliveries/remessas are transactional Enterprise data");
@@ -41,7 +41,7 @@ class SupplyPlanningDataContractTest {
     @Test
     void inventoryPlanLinhaShouldExplainUnsupportedHistoricalPlanVariant() {
 
-        InventoryPlanLinha inventoryPlanLinha = new InventoryPlanLinha();
+        InventoryPlanItem inventoryPlanLinha = new InventoryPlanItem();
 
         IllegalArgumentException illegalArgumentException = Assertions.assertThrows(
                 IllegalArgumentException.class,
@@ -49,7 +49,7 @@ class SupplyPlanningDataContractTest {
 
         assertMessageContains(
                 illegalArgumentException,
-                "InventoryPlanLinha.getQuantidadeEstoqueProjetado",
+                "InventoryPlanItem.getQuantidadeEstoqueProjetado",
                 "supports plan variants [PLANO_IRRESTRITO, PLANO_RESTRITO, PLANO_TRABALHO]",
                 "received HISTORICO",
                 "Budget, historical and unmet-demand variants are not stored");
@@ -79,8 +79,8 @@ class SupplyPlanningDataContractTest {
     @Test
     void demandaDiretaConsideradaLinhaShouldExplainUnsupportedHistoricalPlanVariant() {
 
-        DemandaDiretaConsideradaLinha demandaDiretaConsideradaLinha =
-                new DemandaDiretaConsideradaLinha();
+        ConsideredDirectDemandItem demandaDiretaConsideradaLinha =
+                new ConsideredDirectDemandItem();
 
         IllegalArgumentException illegalArgumentException = Assertions.assertThrows(
                 IllegalArgumentException.class,
@@ -90,7 +90,7 @@ class SupplyPlanningDataContractTest {
 
         assertMessageContains(
                 illegalArgumentException,
-                "DemandaDiretaConsideradaLinha.getQuantidadeDemandaDiretaConsideradaSegregada",
+                "ConsideredDirectDemandItem.getQuantidadeDemandaDiretaConsideradaSegregada",
                 "supports plan variants [PLANO_IRRESTRITO, PLANO_RESTRITO, PLANO_TRABALHO]",
                 "received HISTORICO");
 
@@ -99,8 +99,8 @@ class SupplyPlanningDataContractTest {
     @Test
     void demandaDiretaConsideradaLinhaShouldExplainThatTotalDirectDemandIsReadOnly() {
 
-        DemandaDiretaConsideradaLinha demandaDiretaConsideradaLinha =
-                new DemandaDiretaConsideradaLinha();
+        ConsideredDirectDemandItem demandaDiretaConsideradaLinha =
+                new ConsideredDirectDemandItem();
 
         IllegalArgumentException illegalArgumentException = Assertions.assertThrows(
                 IllegalArgumentException.class,
@@ -111,7 +111,7 @@ class SupplyPlanningDataContractTest {
 
         assertMessageContains(
                 illegalArgumentException,
-                "DemandaDiretaConsideradaLinha.setQuantidadeDemandaDiretaConsideradaSegregada",
+                "ConsideredDirectDemandItem.setQuantidadeDemandaDiretaConsideradaSegregada",
                 "cannot write TOTAL directly",
                 "TOTAL is a read aggregation");
 

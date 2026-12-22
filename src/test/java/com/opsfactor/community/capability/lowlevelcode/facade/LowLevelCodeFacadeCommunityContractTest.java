@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.lowlevelcode.facade;
 
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.VersaoMalha;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.SupplyNetworkVersion;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.masterdata.product.material.repository.ProdutoRepository;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.repository.VersaoMalhaRepository;
 import org.junit.jupiter.api.Assertions;
@@ -65,7 +65,7 @@ public class LowLevelCodeFacadeCommunityContractTest {
     }
 
     private static VersaoMalhaRepository getVersaoMalhaRepositoryStub(
-            Optional<VersaoMalha> versaoMalhaOptional) {
+            Optional<SupplyNetworkVersion> versaoMalhaOptional) {
 
         return (VersaoMalhaRepository) Proxy.newProxyInstance(
                 VersaoMalhaRepository.class.getClassLoader(),
@@ -84,7 +84,7 @@ public class LowLevelCodeFacadeCommunityContractTest {
     }
 
     private static ProdutoRepository getProdutoRepositoryStub(
-            Optional<Produto> materialOptional) {
+            Optional<Material> materialOptional) {
 
         return (ProdutoRepository) Proxy.newProxyInstance(
                 ProdutoRepository.class.getClassLoader(),

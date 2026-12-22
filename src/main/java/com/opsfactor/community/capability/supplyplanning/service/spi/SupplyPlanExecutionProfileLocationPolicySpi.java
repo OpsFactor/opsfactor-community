@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.supplyplanning.service.spi;
 
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.projection.SupplyPlanningProjection;
 
 /**
@@ -20,7 +20,7 @@ public interface SupplyPlanExecutionProfileLocationPolicySpi {
      * returned resolver is used in the low-level-code loop.
      */
     SupplyPlanningProjectionLocationPolicy getSupplyPlanningProjectionLocationPolicy(
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan);
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan);
 
     /**
      * Applies the typed effective policy to one already constructed Community

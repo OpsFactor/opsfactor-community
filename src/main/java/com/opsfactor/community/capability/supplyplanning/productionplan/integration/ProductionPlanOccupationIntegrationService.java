@@ -2,16 +2,16 @@ package com.opsfactor.community.capability.supplyplanning.productionplan.integra
 
 import com.opsfactor.community.platform.integration.dto.IntegrationDto;
 import com.opsfactor.community.platform.integration.dto.IntegrationOptionsDto;
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.ListaTecnica;
-import com.opsfactor.community.capability.masterdata.production.productionresource.domain.RecursoProdutivo;
-import com.opsfactor.community.capability.masterdata.production.routing.domain.Roteiro;
-import com.opsfactor.community.capability.masterdata.production.productionversion.domain.VersaoProducao;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
-import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanLinha;
+import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.BillOfMaterials;
+import com.opsfactor.community.capability.masterdata.production.productionresource.domain.ProductionResource;
+import com.opsfactor.community.capability.masterdata.production.routing.domain.Routing;
+import com.opsfactor.community.capability.masterdata.production.productionversion.domain.ProductionVersion;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
+import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanItem;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.platform.exception.UnitOfMeasureConversionException;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.projection.SupplyNetworkProjection;
@@ -30,7 +30,7 @@ import com.opsfactor.community.platform.calendar.Calendario;
 import com.opsfactor.community.platform.exception.DataUploadException;
 import com.opsfactor.community.platform.utility.Constantes;
 import com.opsfactor.community.platform.utility.fileprocessing.ProcessedFile;
-import com.opsfactor.community.capability.supplyplanning.productionplan.domain.SetupPlanLinha;
+import com.opsfactor.community.capability.supplyplanning.productionplan.domain.SetupPlanItem;
 import com.opsfactor.community.capability.supplyplanning.productionplan.repository.SetupPlanLinhaRepository;
 import jakarta.annotation.Nullable;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -290,8 +290,8 @@ public class ProductionPlanOccupationIntegrationService implements IntegrationSe
 
     private List<com.opsfactor.community.capability.supplyplanning.productionplan.integration.ProductionPlanOccupationIntegrationDataDto> buildDtoListForSupplyPlanIds(
             Collection<Long> supplyPlanIds,
-            Collection<ProductionPlanLinha> productionPlanLinhas,
-            Collection<SetupPlanLinha> setupPlanLinhas,
+            Collection<ProductionPlanItem> productionPlanLinhas,
+            Collection<SetupPlanItem> setupPlanLinhas,
             String collectionDescription) {
 
         if (productionPlanLinhas == null) {
@@ -325,8 +325,8 @@ public class ProductionPlanOccupationIntegrationService implements IntegrationSe
 
     private List<com.opsfactor.community.capability.supplyplanning.productionplan.integration.ProductionPlanOccupationIntegrationDataDto> buildDtoListForSupplyPlan(
             SupplyPlan supplyPlan,
-            Collection<ProductionPlanLinha> productionPlanLinhas,
-            Collection<SetupPlanLinha> setupPlanLinhas,
+            Collection<ProductionPlanItem> productionPlanLinhas,
+            Collection<SetupPlanItem> setupPlanLinhas,
             String collectionDescription) {
 
         if (productionPlanLinhas == null) {
@@ -336,7 +336,7 @@ public class ProductionPlanOccupationIntegrationService implements IntegrationSe
             throw new IllegalStateException(collectionDescription + " setup query returned null.");
         }
 
-        ParametrosGlobais parametrosGlobais = parametrosGlobaisService.getParametrosGlobais();
+        GlobalParameters parametrosGlobais = parametrosGlobaisService.getParametrosGlobais();
         SupplyNetworkProjection supplyNetworkProjection =
                 supplyNetworkProjectionFactory.getSupplyNetworkProjectionCompletoDeCache();
         UnidadeMedidaProjection unidadeMedidaProjection =
@@ -347,9 +347,9 @@ public class ProductionPlanOccupationIntegrationService implements IntegrationSe
                 biProjectionCapacidadeProdutivaFactory.getBIProjectionCapacidadeProdutiva(
                         supplyPlan,
                         calendarioSupplyPlan);
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan =
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan =
                 supplyPlan.getPerfilExecucaoSupplyPlanCadastrado();
-        PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva tipoCapacidadeProdutiva =
+        SupplyPlanExecutionProfile.TipoCapacidadeProdutiva tipoCapacidadeProdutiva =
                 perfilExecucaoSupplyPlan.getTipoCapacidadeProdutiva();
 
         List<com.opsfactor.community.capability.supplyplanning.productionplan.integration.ProductionPlanOccupationIntegrationDataDto> dtoList = new ArrayList<>();
@@ -357,7 +357,7 @@ public class ProductionPlanOccupationIntegrationService implements IntegrationSe
                 dtoByIndexKey =
                 new HashMap<>();
 
-        for (ProductionPlanLinha productionPlanLinha : productionPlanLinhas) {
+        for (ProductionPlanItem productionPlanLinha : productionPlanLinhas) {
             addProductionPlanLinhaDtos(
                     dtoList,
                     dtoByIndexKey,
@@ -371,7 +371,7 @@ public class ProductionPlanOccupationIntegrationService implements IntegrationSe
                     biProjectionCapacidadeProdutiva);
         }
 
-        for (SetupPlanLinha setupPlanLinha : setupPlanLinhas) {
+        for (SetupPlanItem setupPlanLinha : setupPlanLinhas) {
             addOrUpdateSetupDto(
                     dtoList,
                     dtoByIndexKey,
@@ -394,22 +394,22 @@ public class ProductionPlanOccupationIntegrationService implements IntegrationSe
             List<com.opsfactor.community.capability.supplyplanning.productionplan.integration.ProductionPlanOccupationIntegrationDataDto> dtoList,
             Map<Long, Map<String, Map<String, Map<String, Map<String, Map<java.time.LocalDateTime, com.opsfactor.community.capability.supplyplanning.productionplan.integration.ProductionPlanOccupationIntegrationDataDto>>>>>>
                     dtoByIndexKey,
-            ProductionPlanLinha productionPlanLinha,
+            ProductionPlanItem productionPlanLinha,
             SupplyPlan supplyPlan,
-            PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva tipoCapacidadeProdutiva,
-            ParametrosGlobais parametrosGlobais,
+            SupplyPlanExecutionProfile.TipoCapacidadeProdutiva tipoCapacidadeProdutiva,
+            GlobalParameters parametrosGlobais,
             SupplyNetworkProjection supplyNetworkProjection,
             UnidadeMedidaProjection unidadeMedidaProjection,
             Calendario calendarioSupplyPlan,
             BIProjectionCapacidadeProdutiva biProjectionCapacidadeProdutiva) {
 
-        Map<RecursoProdutivo, Double> unrestrictedResourceConsumptionMap =
+        Map<ProductionResource, Double> unrestrictedResourceConsumptionMap =
                 new LinkedHashMap<>(productionPlanLinha.getCapacidadeConsumidaPorRecursoProdutivoEmHorasOuQuantidade(
                         Constantes.TipoPlano.PLANO_IRRESTRITO,
                         Constantes.FirmePlanejado.TOTAL,
                         tipoCapacidadeProdutiva,
                         supplyNetworkProjection));
-        Map<RecursoProdutivo, Double> constrainedResourceConsumptionMap =
+        Map<ProductionResource, Double> constrainedResourceConsumptionMap =
                 new LinkedHashMap<>(productionPlanLinha.getCapacidadeConsumidaPorRecursoProdutivoEmHorasOuQuantidade(
                         Constantes.TipoPlano.PLANO_RESTRITO,
                         Constantes.FirmePlanejado.TOTAL,
@@ -418,7 +418,7 @@ public class ProductionPlanOccupationIntegrationService implements IntegrationSe
 
         boolean routingHasOperations = !unrestrictedResourceConsumptionMap.isEmpty();
         if (!routingHasOperations) {
-            RecursoProdutivo routingWithoutOperationsResource =
+            ProductionResource routingWithoutOperationsResource =
                     buildRoutingWithoutOperationsResource(
                             productionPlanLinha.getLocation(),
                             parametrosGlobais);
@@ -430,8 +430,8 @@ public class ProductionPlanOccupationIntegrationService implements IntegrationSe
                     0.0d);
         }
 
-        for (Map.Entry<RecursoProdutivo, Double> resourceConsumptionEntry : unrestrictedResourceConsumptionMap.entrySet()) {
-            RecursoProdutivo recursoProdutivo = resourceConsumptionEntry.getKey();
+        for (Map.Entry<ProductionResource, Double> resourceConsumptionEntry : unrestrictedResourceConsumptionMap.entrySet()) {
+            ProductionResource recursoProdutivo = resourceConsumptionEntry.getKey();
             com.opsfactor.community.capability.supplyplanning.productionplan.integration.ProductionPlanOccupationIntegrationDataDto dto =
                     buildProductionDto(
                             productionPlanLinha,
@@ -460,10 +460,10 @@ public class ProductionPlanOccupationIntegrationService implements IntegrationSe
             List<com.opsfactor.community.capability.supplyplanning.productionplan.integration.ProductionPlanOccupationIntegrationDataDto> dtoList,
             Map<Long, Map<String, Map<String, Map<String, Map<String, Map<java.time.LocalDateTime, com.opsfactor.community.capability.supplyplanning.productionplan.integration.ProductionPlanOccupationIntegrationDataDto>>>>>>
                     dtoByIndexKey,
-            SetupPlanLinha setupPlanLinha,
+            SetupPlanItem setupPlanLinha,
             SupplyPlan supplyPlan,
-            PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva tipoCapacidadeProdutiva,
-            ParametrosGlobais parametrosGlobais,
+            SupplyPlanExecutionProfile.TipoCapacidadeProdutiva tipoCapacidadeProdutiva,
+            GlobalParameters parametrosGlobais,
             Calendario calendarioSupplyPlan,
             BIProjectionCapacidadeProdutiva biProjectionCapacidadeProdutiva) {
 
@@ -506,22 +506,22 @@ public class ProductionPlanOccupationIntegrationService implements IntegrationSe
     }
 
     private com.opsfactor.community.capability.supplyplanning.productionplan.integration.ProductionPlanOccupationIntegrationDataDto buildProductionDto(
-            ProductionPlanLinha productionPlanLinha,
-            RecursoProdutivo recursoProdutivo,
+            ProductionPlanItem productionPlanLinha,
+            ProductionResource recursoProdutivo,
             boolean routingHasOperations,
             SupplyPlan supplyPlan,
-            PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva tipoCapacidadeProdutiva,
-            ParametrosGlobais parametrosGlobais,
+            SupplyPlanExecutionProfile.TipoCapacidadeProdutiva tipoCapacidadeProdutiva,
+            GlobalParameters parametrosGlobais,
             UnidadeMedidaProjection unidadeMedidaProjection,
             Calendario calendarioSupplyPlan,
             BIProjectionCapacidadeProdutiva biProjectionCapacidadeProdutiva,
             Double unrestrictedResourceConsumption,
             Double constrainedResourceConsumption) {
 
-        Produto materialOutput = productionPlanLinha.getMaterialOutput();
-        UnidadeMedida productionPlanLinhaUnitOfMeasure =
+        Material materialOutput = productionPlanLinha.getMaterialOutput();
+        UnitOfMeasure productionPlanLinhaUnitOfMeasure =
                 productionPlanLinha.getUnidadeMedida(parametrosGlobais);
-        VersaoProducao versaoProducao =
+        ProductionVersion versaoProducao =
                 productionPlanLinha.getVersaoProducaoCadastrada();
         int periodPosition =
                 calendarioSupplyPlan.getPosicaoPeriodo(productionPlanLinha.getDataReferencia());
@@ -576,16 +576,16 @@ public class ProductionPlanOccupationIntegrationService implements IntegrationSe
     }
 
     private com.opsfactor.community.capability.supplyplanning.productionplan.integration.ProductionPlanOccupationIntegrationDataDto buildSetupOnlyDto(
-            SetupPlanLinha setupPlanLinha,
+            SetupPlanItem setupPlanLinha,
             SupplyPlan supplyPlan,
-            PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva tipoCapacidadeProdutiva,
-            ParametrosGlobais parametrosGlobais,
+            SupplyPlanExecutionProfile.TipoCapacidadeProdutiva tipoCapacidadeProdutiva,
+            GlobalParameters parametrosGlobais,
             Calendario calendarioSupplyPlan,
             BIProjectionCapacidadeProdutiva biProjectionCapacidadeProdutiva) {
 
-        Roteiro roteiro = setupPlanLinha.getRoteiro();
-        ListaTecnica listaTecnica = setupPlanLinha.getListaTecnica();
-        RecursoProdutivo recursoProdutivo = setupPlanLinha.getRecursoProdutivo();
+        Routing roteiro = setupPlanLinha.getRoteiro();
+        BillOfMaterials listaTecnica = setupPlanLinha.getListaTecnica();
+        ProductionResource recursoProdutivo = setupPlanLinha.getRecursoProdutivo();
         int periodPosition =
                 calendarioSupplyPlan.getPosicaoPeriodo(setupPlanLinha.getDataReferencia());
 
@@ -617,10 +617,10 @@ public class ProductionPlanOccupationIntegrationService implements IntegrationSe
 
     private void populateSetupColumns(
             com.opsfactor.community.capability.supplyplanning.productionplan.integration.ProductionPlanOccupationIntegrationDataDto dto,
-            SetupPlanLinha setupPlanLinha,
-            PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva tipoCapacidadeProdutiva) {
+            SetupPlanItem setupPlanLinha,
+            SupplyPlanExecutionProfile.TipoCapacidadeProdutiva tipoCapacidadeProdutiva) {
 
-        if (PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva.QUANTIDADE_POR_UOM.equals(tipoCapacidadeProdutiva)) {
+        if (SupplyPlanExecutionProfile.TipoCapacidadeProdutiva.QUANTIDADE_POR_UOM.equals(tipoCapacidadeProdutiva)) {
             dto.setupTimeHours = "Resource Capacity defined in Quantity - Set-up calculation not possible";
             dto.setupSequence = "Resource Capacity defined in Quantity - Set-up calculation not possible";
             return;
@@ -633,10 +633,10 @@ public class ProductionPlanOccupationIntegrationService implements IntegrationSe
 
     private void populateDefaultSnpUnitQuantities(
             com.opsfactor.community.capability.supplyplanning.productionplan.integration.ProductionPlanOccupationIntegrationDataDto dto,
-            ProductionPlanLinha productionPlanLinha,
-            Produto materialOutput,
-            UnidadeMedida productionPlanLinhaUnitOfMeasure,
-            ParametrosGlobais parametrosGlobais,
+            ProductionPlanItem productionPlanLinha,
+            Material materialOutput,
+            UnitOfMeasure productionPlanLinhaUnitOfMeasure,
+            GlobalParameters parametrosGlobais,
             UnidadeMedidaProjection unidadeMedidaProjection) {
 
         try {
@@ -674,15 +674,15 @@ public class ProductionPlanOccupationIntegrationService implements IntegrationSe
 
     @Nullable
     private String getResourceCapacityUnitOfMeasureId(
-            RecursoProdutivo recursoProdutivo,
+            ProductionResource recursoProdutivo,
             boolean routingHasOperations,
-            PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva tipoCapacidadeProdutiva,
-            ParametrosGlobais parametrosGlobais) {
+            SupplyPlanExecutionProfile.TipoCapacidadeProdutiva tipoCapacidadeProdutiva,
+            GlobalParameters parametrosGlobais) {
 
         if (!routingHasOperations) {
             return null;
         }
-        if (PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva.QUANTIDADE_POR_UOM.equals(tipoCapacidadeProdutiva)) {
+        if (SupplyPlanExecutionProfile.TipoCapacidadeProdutiva.QUANTIDADE_POR_UOM.equals(tipoCapacidadeProdutiva)) {
             return recursoProdutivo.getUnidadeMedidaCapacidadeEmUom(parametrosGlobais).getId();
         }
         return "Hours";
@@ -691,19 +691,19 @@ public class ProductionPlanOccupationIntegrationService implements IntegrationSe
 
     @Nullable
     private Object getResourceCapacityPeriod(
-            RecursoProdutivo recursoProdutivo,
+            ProductionResource recursoProdutivo,
             boolean routingHasOperations,
             int periodPosition,
-            PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva tipoCapacidadeProdutiva,
+            SupplyPlanExecutionProfile.TipoCapacidadeProdutiva tipoCapacidadeProdutiva,
             BIProjectionCapacidadeProdutiva biProjectionCapacidadeProdutiva) {
 
         if (!routingHasOperations) {
             return null;
         }
-        if (PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva.QUANTIDADE_POR_UOM.equals(tipoCapacidadeProdutiva)) {
+        if (SupplyPlanExecutionProfile.TipoCapacidadeProdutiva.QUANTIDADE_POR_UOM.equals(tipoCapacidadeProdutiva)) {
             return "Quantity-based resource capacity requires the Enterprise capacity projection.";
         }
-        if (PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva.ALOCACAO_TURNOS.equals(tipoCapacidadeProdutiva)) {
+        if (SupplyPlanExecutionProfile.TipoCapacidadeProdutiva.ALOCACAO_TURNOS.equals(tipoCapacidadeProdutiva)) {
             return "Shift-based resource capacity requires the Enterprise capacity projection.";
         }
 
@@ -714,11 +714,11 @@ public class ProductionPlanOccupationIntegrationService implements IntegrationSe
 
     }
 
-    private RecursoProdutivo buildRoutingWithoutOperationsResource(
+    private ProductionResource buildRoutingWithoutOperationsResource(
             Location location,
-            ParametrosGlobais parametrosGlobais) {
+            GlobalParameters parametrosGlobais) {
 
-        return RecursoProdutivo.builder()
+        return ProductionResource.builder()
                 .id(ROUTING_WITHOUT_OPERATIONS_RESOURCE_ID)
                 .location(location)
                 .descricao("")
@@ -730,7 +730,7 @@ public class ProductionPlanOccupationIntegrationService implements IntegrationSe
     }
 
     @Nullable
-    private String getRoutingClusterId(Roteiro roteiro) {
+    private String getRoutingClusterId(Routing roteiro) {
 
         /*
          * O roteiro Community preserva somente o identificador escalar do
@@ -744,7 +744,7 @@ public class ProductionPlanOccupationIntegrationService implements IntegrationSe
 
     @Nullable
     private String getProductionVersionId(
-            VersaoProducao versaoProducao) {
+            ProductionVersion versaoProducao) {
 
         return versaoProducao.isVersaoProducaoInexistente()
                 ? null
@@ -796,8 +796,8 @@ public class ProductionPlanOccupationIntegrationService implements IntegrationSe
 
     }
 
-    private List<ProductionPlanLinha> filterProductionPlanLinhasBySupplyPlanId(
-            Collection<ProductionPlanLinha> productionPlanLinhas,
+    private List<ProductionPlanItem> filterProductionPlanLinhasBySupplyPlanId(
+            Collection<ProductionPlanItem> productionPlanLinhas,
             Long supplyPlanId) {
 
         return productionPlanLinhas.stream()
@@ -808,8 +808,8 @@ public class ProductionPlanOccupationIntegrationService implements IntegrationSe
 
     }
 
-    private List<SetupPlanLinha> filterSetupPlanLinhasBySupplyPlanId(
-            Collection<SetupPlanLinha> setupPlanLinhas,
+    private List<SetupPlanItem> filterSetupPlanLinhasBySupplyPlanId(
+            Collection<SetupPlanItem> setupPlanLinhas,
             Long supplyPlanId) {
 
         return setupPlanLinhas.stream()

@@ -1,8 +1,8 @@
 package com.opsfactor.community.capability.demandplanning.demandplan.projection;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.platform.calendar.CalendarioSimples;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -61,7 +61,7 @@ public abstract class DemandPlanForecastProjection {
      * uma serie mutavel de calculo.
      */
     @Getter
-    private UnidadeMedida unidadeMedida;
+    private UnitOfMeasure unidadeMedida;
 
     /*
      * Series historicas usadas na execucao do forecast.
@@ -182,7 +182,7 @@ public abstract class DemandPlanForecastProjection {
 
     public DemandPlanForecastProjection(
             CalendarioSimples calendario,
-            UnidadeMedida unidadeMedida,
+            UnitOfMeasure unidadeMedida,
             boolean preencheHorizonteForecastComDemandaHistorica) {
         validaCalendarioInicializacao(calendario);
         if (unidadeMedida == null) {
@@ -238,7 +238,7 @@ public abstract class DemandPlanForecastProjection {
                 .collect(Collectors.toSet());
     }
 
-    public Set<Produto> getMateriais() {
+    public Set<Material> getMateriais() {
         return getDemandPlanForecastProjectionMaterialLocationList()
                 .stream()
                 .map(DemandPlanForecastProjectionMaterialLocation::getMaterial)

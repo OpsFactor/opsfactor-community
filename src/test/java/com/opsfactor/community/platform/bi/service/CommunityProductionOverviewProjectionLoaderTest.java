@@ -1,6 +1,6 @@
 package com.opsfactor.community.platform.bi.service;
 
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.projection.UnidadeMedidaProjection;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -28,7 +28,7 @@ class CommunityProductionOverviewProjectionLoaderTest {
     void shouldReturnTheSelectedQuantityUnitOfMeasureWithoutFallback() {
 
         UnidadeMedidaProjection unitOfMeasureProjection = Mockito.mock(UnidadeMedidaProjection.class);
-        UnidadeMedida expectedUnitOfMeasure = Mockito.mock(UnidadeMedida.class);
+        UnitOfMeasure expectedUnitOfMeasure = Mockito.mock(UnitOfMeasure.class);
         Mockito.when(unitOfMeasureProjection.getUnidadeMedidaFromId("EA"))
                 .thenReturn(expectedUnitOfMeasure);
 

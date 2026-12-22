@@ -4,7 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.opsfactor.community.platform.scheduler.domain.ScheduledTaskAbstract;
 import com.opsfactor.community.platform.scheduler.domain.ScheduledTaskExecution;
-import com.opsfactor.community.platform.scheduler.domain.ScheduledTaskImediato;
+import com.opsfactor.community.platform.scheduler.domain.ImmediateScheduledTask;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 
@@ -147,7 +147,7 @@ public abstract class Task<DTOPARAMETROS,SERVICE> implements Runnable {
          * consumer Enterprise, enquanto o fechamento de uma agenda de disparo
          * único continua no wrapper web Enterprise, dono daquele subtipo.
          */
-        if (scheduledTaskAbstract instanceof ScheduledTaskImediato) {
+        if (scheduledTaskAbstract instanceof ImmediateScheduledTask) {
             scheduledTaskAbstract.setAtivo(false);
             log.info("Saving Task (single-time task) - " + scheduledTaskAbstract.getId());
             scheduledTaskPersistenceService.saveScheduledTask(scheduledTaskAbstract);

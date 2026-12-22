@@ -2,7 +2,7 @@ package com.opsfactor.community.capability.demandplanning.facade.mapper;
 
 import com.opsfactor.community.capability.demandplanning.configuration.facade.dto.DemandPlanningClusterLevelConfigurationDTO;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.transactionaldata.sales.saleshistory.projection.SalesProjectionLocationMaterialData;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.projection.UnidadeMedidaProjection;
 import com.opsfactor.community.capability.demandplanning.demandplan.projection.DemandPlanForecastProjection;
@@ -20,7 +20,7 @@ import java.util.*;
  * e forecast para todas as combinacoes material/location/periodo de dado
  * cluster de locations e cluster de materiais.
  *
- * <p>O tipo Java de material ainda e {@link Produto} porque a entidade JPA
+ * <p>O tipo Java de material ainda e {@link Material} porque a entidade JPA
  * permanece transicionalmente no dominio `produto`. O payload Community,
  * entretanto, deve falar sempre em material.</p>
  *
@@ -99,7 +99,7 @@ public class DemandAnalysisMapper {
                         calendario);
 
                 Location location = demandPlanForecastProjectionMaterialLocationDesagregado.getLocation();
-                Produto material = demandPlanForecastProjectionMaterialLocationDesagregado.getMaterial();
+                Material material = demandPlanForecastProjectionMaterialLocationDesagregado.getMaterial();
 
                 SimulatedDemandPlanMaterialLocationDTO simulatedDemandPlanMaterialLocationDTO = new SimulatedDemandPlanMaterialLocationDTO();
                 simulatedDemandPlanMaterialLocationDTO.setLocationId(location.getId());
@@ -247,7 +247,7 @@ public class DemandAnalysisMapper {
             String contextoSerie) {
 
         Location location = demandPlanForecastProjectionMaterialLocation.getLocation();
-        Produto material = demandPlanForecastProjectionMaterialLocation.getMaterial();
+        Material material = demandPlanForecastProjectionMaterialLocation.getMaterial();
 
         if (location == null) {
             throw new IllegalStateException(

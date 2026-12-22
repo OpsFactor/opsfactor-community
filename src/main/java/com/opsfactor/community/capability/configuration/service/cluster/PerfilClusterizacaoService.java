@@ -1,10 +1,12 @@
 package com.opsfactor.community.capability.configuration.service.cluster;
-import com.opsfactor.community.capability.configuration.domain.cluster.PerfilClusterizacao;
+import com.opsfactor.community.capability.configuration.domain.cluster.ClusteringProfile;
 import com.opsfactor.community.platform.exception.RequiresEnterpriseVersionException;
 import com.opsfactor.community.capability.cluster.domain.produto.*;
 import com.opsfactor.community.capability.cluster.domain.location.*;
-import com.opsfactor.community.capability.configuration.domain.cluster.location.ParametrosClusterLocations;
+import com.opsfactor.community.capability.configuration.domain.cluster.location.LocationClusterParameters;
 
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.LocationCharacteristic;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.MaterialCharacteristic;
 import jakarta.persistence.*;
 import jakarta.persistence.metamodel.*;
 import lombok.RequiredArgsConstructor;
@@ -51,10 +53,10 @@ public class PerfilClusterizacaoService {
     public String resolveProfileId(String requestedProfileId) {
 
         if (requestedProfileId == null || requestedProfileId.isBlank()) {
-            return PerfilClusterizacao.ID_LEGADO;
+            return ClusteringProfile.ID_LEGADO;
         }
         validateId(requestedProfileId);
-        if (!supportsVersionedProfiles() && !PerfilClusterizacao.ID_LEGADO.equals(requestedProfileId)) {
+        if (!supportsVersionedProfiles() && !ClusteringProfile.ID_LEGADO.equals(requestedProfileId)) {
             throw new RequiresEnterpriseVersionException("Versioned clustering profiles");
         }
         return requestedProfileId;
@@ -81,7 +83,7 @@ public class PerfilClusterizacaoService {
         validateId(request.id());
         switch (request.action()) {
             case CREATE_EMPTY -> {
-                if (entityManager.find(PerfilClusterizacao.class, request.id()) != null)
+                if (entityManager.find(ClusteringProfile.class, request.id()) != null)
                     throw new IllegalArgumentException("O perfil de destino já existe.");
                 save(new SaveRequest(request.id(), request.description(), null));
             }
@@ -113,9 +115,9 @@ public class PerfilClusterizacaoService {
         requireVersionedProfiles();
 
         Map<String, Set<String>> usages = usages();
-        Map<String, Long> materials = counts("ClusterProdutos");
+        Map<String, Long> materials = counts("MaterialCluster");
         Map<String, Long> locations = counts("ClusterLocations");
-        return entityManager.createQuery("select p from PerfilClusterizacao p order by p.id", PerfilClusterizacao.class)
+        return entityManager.createQuery("select p from ClusteringProfile p order by p.id", ClusteringProfile.class)
                 .getResultList().stream().map(profile -> dto(profile, usages,
                         materials.getOrDefault(profile.getId(), 0L), locations.getOrDefault(profile.getId(), 0L))).toList();
 
@@ -129,11 +131,11 @@ public class PerfilClusterizacaoService {
         requireVersionedProfiles();
 
         validateId(request.id());
-        PerfilClusterizacao profile = entityManager.find(PerfilClusterizacao.class, request.id(), LockModeType.PESSIMISTIC_WRITE);
+        ClusteringProfile profile = entityManager.find(ClusteringProfile.class, request.id(), LockModeType.PESSIMISTIC_WRITE);
         if (profile == null) {
             if (request.version() != null) throw new IllegalArgumentException("Versão inexistente; recarregue o cadastro.");
-            if (PerfilClusterizacao.ID_LEGADO.equals(request.id())) throw new IllegalArgumentException("O perfil padrão é reservado à inicialização da plataforma.");
-            profile = new PerfilClusterizacao(request.id(), request.description());
+            if (ClusteringProfile.ID_LEGADO.equals(request.id())) throw new IllegalArgumentException("O perfil padrão é reservado à inicialização da plataforma.");
+            profile = new ClusteringProfile(request.id(), request.description());
             entityManager.persist(profile);
         } else {
             requireEditable(profile);
@@ -142,7 +144,7 @@ public class PerfilClusterizacaoService {
             profile.setDescricao(request.description());
         }
         entityManager.flush();
-        return dto(profile, Map.of(), counts("ClusterProdutos").getOrDefault(profile.getId(), 0L), counts("ClusterLocations").getOrDefault(profile.getId(), 0L));
+        return dto(profile, Map.of(), counts("MaterialCluster").getOrDefault(profile.getId(), 0L), counts("ClusterLocations").getOrDefault(profile.getId(), 0L));
 
     }
 
@@ -157,8 +159,8 @@ public class PerfilClusterizacaoService {
 
         requireVersionedProfiles();
 
-        PerfilClusterizacao profile = newProfile(request.id(), request.description());
-        ClusterProdutos material = new ClusterMateriais("All materials", true, 0);
+        ClusteringProfile profile = newProfile(request.id(), request.description());
+        MaterialCluster material = new MaterialClusterDefinition("All materials", true, 0);
         material.setPerfilClusterizacao(profile);
         ClusterLocations location = new ClusterLocations("All locations", true, 0);
         location.setPerfilClusterizacao(profile);
@@ -185,19 +187,19 @@ public class PerfilClusterizacaoService {
 
         requireVersionedProfiles();
 
-        PerfilClusterizacao source = required(request.sourceId(), LockModeType.PESSIMISTIC_READ);
-        PerfilClusterizacao target = newProfile(request.id(), request.description());
-        List<ClusterProdutos> materials = entityManager.createQuery(
-                "select c from ClusterProdutos c where c.perfilClusterizacao.id=:profile", ClusterProdutos.class)
+        ClusteringProfile source = required(request.sourceId(), LockModeType.PESSIMISTIC_READ);
+        ClusteringProfile target = newProfile(request.id(), request.description());
+        List<MaterialCluster> materials = entityManager.createQuery(
+                "select c from MaterialCluster c where c.perfilClusterizacao.id=:profile", MaterialCluster.class)
                 .setParameter("profile", source.getId()).getResultList();
         List<ClusterLocations> locations = entityManager.createQuery(
                 "select c from ClusterLocations c where c.perfilClusterizacao.id=:profile", ClusterLocations.class)
                 .setParameter("profile", source.getId()).getResultList();
-        Map<Long, ClusterProdutos> materialCopies = new HashMap<>();
+        Map<Long, MaterialCluster> materialCopies = new HashMap<>();
         Map<Long, ClusterLocations> locationCopies = new HashMap<>();
-        for (ClusterProdutos original : materials) {
-            ClusterProdutos copy;
-            try { copy = (ClusterProdutos) Hibernate.getClass(original).getDeclaredConstructor().newInstance(); }
+        for (MaterialCluster original : materials) {
+            MaterialCluster copy;
+            try { copy = (MaterialCluster) Hibernate.getClass(original).getDeclaredConstructor().newInstance(); }
             catch (ReflectiveOperationException exception) { throw new IllegalStateException("Tipo de cluster não clonável.", exception); }
             copy.setPerfilClusterizacao(target); copy.setDescricao(original.getDescricao());
             copy.setPadrao(original.getPadrao()); copy.setPrioridade(original.getPrioridade());
@@ -207,35 +209,35 @@ public class PerfilClusterizacaoService {
             ClusterLocations copy = new ClusterLocations(original.getDescricao(), original.getPadrao(), original.getPrioridade());
             copy.setPerfilClusterizacao(target); entityManager.persist(copy); locationCopies.put(original.getId(), copy);
         }
-        var materialRules = entityManager.createQuery("select r from RegraAlocacaoClusterProdutos r where r.clusterProdutos.perfilClusterizacao.id=:profile", RegraAlocacaoClusterProdutos.class)
+        var materialRules = entityManager.createQuery("select r from MaterialClusterAssignmentRule r where r.clusterProdutos.perfilClusterizacao.id=:profile", MaterialClusterAssignmentRule.class)
                 .setParameter("profile", source.getId()).getResultList();
-        fetch("RegraAlocacaoClusterProdutos", "clusterProdutos", "regraAlocacaoClusterProdutosStatusSet", source.getId());
-        fetch("RegraAlocacaoClusterProdutos", "clusterProdutos", "regrasAlocacaoClusterProdutosCaracteristicaSet", source.getId());
-        for (RegraAlocacaoClusterProdutos original : materialRules) {
-            var copy = new RegraAlocacaoClusterProdutos();
+        fetch("MaterialClusterAssignmentRule", "clusterProdutos", "regraAlocacaoClusterProdutosStatusSet", source.getId());
+        fetch("MaterialClusterAssignmentRule", "clusterProdutos", "regrasAlocacaoClusterProdutosCaracteristicaSet", source.getId());
+        for (MaterialClusterAssignmentRule original : materialRules) {
+            var copy = new MaterialClusterAssignmentRule();
             copy.setClusterProdutos(materialCopies.get(original.getClusterProdutos().getId()));
             copy.setRegraAlocacaoTipo(original.getRegraAlocacaoTipo());
             copy.setPrioridade(original.getPrioridade());
             entityManager.persist(copy);
             for (var status : original.getStatusProdutoSet()) copy.addStatusProduto(status);
             for (var characteristic : original.getRegrasAlocacaoClusterProdutosCaracteristicaSet()) {
-                copy.addRegraAlocacaoCaracteristica(new RegraAlocacaoClusterProdutosCaracteristica(
-                        new RegraAlocacaoClusterProdutosCaracteristica.RegraAlocacaoClusterProdutosCaracteristicaCompositeKey(copy, characteristic.getCaracteristica(), characteristic.getAtributo())));
+                copy.addRegraAlocacaoCaracteristica(new MaterialClusterAssignmentRuleCharacteristic(
+                        new MaterialClusterAssignmentRuleCharacteristic.RegraAlocacaoClusterProdutosCaracteristicaCompositeKey(copy, characteristic.getCaracteristica(), characteristic.getAtributo())));
             }
         }
-        var locationRules = entityManager.createQuery("select r from RegraAlocacaoClusterLocations r where r.clusterLocations.perfilClusterizacao.id=:profile", RegraAlocacaoClusterLocations.class)
+        var locationRules = entityManager.createQuery("select r from LocationClusterAssignmentRule r where r.clusterLocations.perfilClusterizacao.id=:profile", LocationClusterAssignmentRule.class)
                 .setParameter("profile", source.getId()).getResultList();
         for (String collection : List.of("regrasAlocacaoClusterLocationsPaisEstadoSet", "regrasAlocacaoClusterLocationsTipoLocationSet"))
-            fetch("RegraAlocacaoClusterLocations", "clusterLocations", collection, source.getId());
-        for (RegraAlocacaoClusterLocations original : locationRules) {
-            var copy = new RegraAlocacaoClusterLocations();
+            fetch("LocationClusterAssignmentRule", "clusterLocations", collection, source.getId());
+        for (LocationClusterAssignmentRule original : locationRules) {
+            var copy = new LocationClusterAssignmentRule();
             copy.setClusterLocations(locationCopies.get(original.getClusterLocations().getId()));
             copy.setRegraAlocacaoTipo(original.getRegraAlocacaoTipo()); copy.setPrioridade(original.getPrioridade());
             entityManager.persist(copy);
             for (var item : original.getRegrasAlocacaoClusterLocationsPaisEstadoSet())
-                copy.addRegraAlocacaoPaisEstado(new RegraAlocacaoClusterLocationsPaisEstado(new RegraAlocacaoClusterLocationsPaisEstado.RegraAlocacaoClusterLocationsPaisEstadoCompositeKey(copy, item.getPais(), item.getEstado())));
+                copy.addRegraAlocacaoPaisEstado(new LocationClusterAssignmentRuleCountryState(new LocationClusterAssignmentRuleCountryState.RegraAlocacaoClusterLocationsPaisEstadoCompositeKey(copy, item.getPais(), item.getEstado())));
             for (var item : original.getRegrasAlocacaoClusterLocationsTipoLocationSet())
-                copy.addRegraAlocacaoTipoLocation(new RegraAlocacaoClusterLocationsTipoLocation(new RegraAlocacaoClusterLocationsTipoLocation.RegraAlocacaoClusterLocationsTipoLocationCompositeKey(copy, item.getTipoLocation())));
+                copy.addRegraAlocacaoTipoLocation(new LocationClusterAssignmentRuleLocationType(new LocationClusterAssignmentRuleLocationType.RegraAlocacaoClusterLocationsTipoLocationCompositeKey(copy, item.getTipoLocation())));
         }
         cloneAdditionalDefinition(source.getId(), materialCopies, locationCopies);
         entityManager.flush();
@@ -253,7 +255,7 @@ public class PerfilClusterizacaoService {
         var profile = required(profileId, LockModeType.PESSIMISTIC_WRITE);
         requireEditable(profile);
         if (profile.getVersion() != version) throw new IllegalArgumentException("Versão divergente; recarregue o cadastro.");
-        if (counts("ClusterProdutos").containsKey(profileId) || counts("ClusterLocations").containsKey(profileId))
+        if (counts("MaterialCluster").containsKey(profileId) || counts("ClusterLocations").containsKey(profileId))
             throw new IllegalArgumentException("Remova os clusters da versão não usada antes de excluir o perfil.");
         entityManager.remove(profile);
 
@@ -265,10 +267,10 @@ public class PerfilClusterizacaoService {
 
         profileId = resolveProfileId(profileId);
         required(profileId, LockModeType.NONE);
-        fetch("RegraAlocacaoClusterProdutos", "clusterProdutos", "regraAlocacaoClusterProdutosStatusSet", profileId);
-        fetch("RegraAlocacaoClusterProdutos", "clusterProdutos", "regrasAlocacaoClusterProdutosCaracteristicaSet", profileId);
+        fetch("MaterialClusterAssignmentRule", "clusterProdutos", "regraAlocacaoClusterProdutosStatusSet", profileId);
+        fetch("MaterialClusterAssignmentRule", "clusterProdutos", "regrasAlocacaoClusterProdutosCaracteristicaSet", profileId);
         for (String collection : List.of("regrasAlocacaoClusterLocationsPaisEstadoSet", "regrasAlocacaoClusterLocationsTipoLocationSet"))
-            fetch("RegraAlocacaoClusterLocations", "clusterLocations", collection, profileId);
+            fetch("LocationClusterAssignmentRule", "clusterLocations", collection, profileId);
 
     }
 
@@ -276,7 +278,7 @@ public class PerfilClusterizacaoService {
     @Transactional
     public void requireEditable(String profileId) {
 
-        PerfilClusterizacao profile = required(resolveProfileId(profileId), LockModeType.PESSIMISTIC_WRITE);
+        ClusteringProfile profile = required(resolveProfileId(profileId), LockModeType.PESSIMISTIC_WRITE);
         // A única definição Community continua editável; só o registro padrão
         // e os clusters default são protegidos contra exclusão. A edição
         // Enterprise mantém a barreira histórica de versões consumidas.
@@ -286,26 +288,26 @@ public class PerfilClusterizacaoService {
 
     }
 
-    private void requireEditable(PerfilClusterizacao profile) {
+    private void requireEditable(ClusteringProfile profile) {
 
-        if (PerfilClusterizacao.ID_LEGADO.equals(profile.getId()) || usages().containsKey(profile.getId()))
+        if (ClusteringProfile.ID_LEGADO.equals(profile.getId()) || usages().containsKey(profile.getId()))
             throw new IllegalArgumentException("O perfil é padrão ou já foi utilizado; clone para outro identificador antes de editar.");
 
     }
 
-    private PerfilClusterizacao newProfile(String id, String description) {
+    private ClusteringProfile newProfile(String id, String description) {
 
         validateId(id);
-        if (PerfilClusterizacao.ID_LEGADO.equals(id) || entityManager.find(PerfilClusterizacao.class, id) != null)
+        if (ClusteringProfile.ID_LEGADO.equals(id) || entityManager.find(ClusteringProfile.class, id) != null)
             throw new IllegalArgumentException("O identificador de destino é reservado ou já existe.");
-        var target = new PerfilClusterizacao(id, description); entityManager.persist(target); return target;
+        var target = new ClusteringProfile(id, description); entityManager.persist(target); return target;
 
     }
 
-    private PerfilClusterizacao required(String id, LockModeType lockMode) {
+    private ClusteringProfile required(String id, LockModeType lockMode) {
 
         validateId(id);
-        var profile = entityManager.find(PerfilClusterizacao.class, id, lockMode);
+        var profile = entityManager.find(ClusteringProfile.class, id, lockMode);
         if (profile == null) throw new IllegalArgumentException("Perfil de clusterização inexistente: " + id);
         return profile;
 
@@ -318,10 +320,10 @@ public class PerfilClusterizacaoService {
 
     }
 
-    private static PerfilDTO dto(PerfilClusterizacao profile, Map<String, Set<String>> usages, long materials, long locations) {
+    private static PerfilDTO dto(ClusteringProfile profile, Map<String, Set<String>> usages, long materials, long locations) {
 
         return new PerfilDTO(profile.getId(), profile.getDescricao(), profile.getVersion(),
-                PerfilClusterizacao.ID_LEGADO.equals(profile.getId()) || usages.containsKey(profile.getId()),
+                ClusteringProfile.ID_LEGADO.equals(profile.getId()) || usages.containsKey(profile.getId()),
                 usages.getOrDefault(profile.getId(), Set.of()).stream().sorted().toList(), materials, locations);
 
     }
@@ -348,19 +350,23 @@ public class PerfilClusterizacaoService {
 
         Map<String, Set<String>> result = new HashMap<>();
         for (EntityType<?> entity : entityManager.getMetamodel().getEntities()) {
-            String name = entity.getJavaType().getSimpleName();
-            if (ClusterProdutos.class.isAssignableFrom(entity.getJavaType()) || ClusterLocations.class.isAssignableFrom(entity.getJavaType())
-                    || name.equals("PerfilClusterizacao") || name.startsWith("RegraAlocacaoCluster")
-                    || name.startsWith("CaracteristicasPrincipaisCluster") || name.equals("ParametrosClusterLocations")
-                    || name.equals("CaracteristicaProduto") || name.equals("CaracteristicaLocation")) continue;
+            Class<?> type = entity.getJavaType();
+            if (MaterialCluster.class.isAssignableFrom(type) || ClusterLocations.class.isAssignableFrom(type)
+                    || type == ClusteringProfile.class || type == LocationClusterParameters.class
+                    || type == MaterialClusterAssignmentRule.class || type == MaterialClusterAssignmentRuleStatus.class
+                    || type == MaterialClusterAssignmentRuleCharacteristic.class || type == LocationClusterAssignmentRule.class
+                    || type == LocationClusterAssignmentRuleCountryState.class || type == LocationClusterAssignmentRuleLocationType.class
+                    || type == MaterialCharacteristic.class || type == LocationCharacteristic.class) {
+                continue;
+            }
             Set<String> paths = new LinkedHashSet<>();
             usagePaths(entity, "", paths, new HashSet<>());
             // A coleção pode ser um consumidor transversal com referência direta a clusters.
             // Definições próprias de características já foram excluídas acima.
             for (PluralAttribute<?, ?, ?> attribute : entity.getPluralAttributes()) {
                 Class<?> target = attribute.getElementType().getJavaType();
-                String tail = PerfilClusterizacao.class.isAssignableFrom(target) ? "id"
-                        : ClusterProdutos.class.isAssignableFrom(target) || ClusterLocations.class.isAssignableFrom(target)
+                String tail = ClusteringProfile.class.isAssignableFrom(target) ? "id"
+                        : MaterialCluster.class.isAssignableFrom(target) || ClusterLocations.class.isAssignableFrom(target)
                                 ? "perfilClusterizacao.id" : null;
                 if (tail != null) for (String id : entityManager.createQuery("select distinct used." + tail + " from " + entity.getName()
                         + " c join c." + attribute.getName() + " used", String.class).getResultList())
@@ -382,28 +388,28 @@ public class PerfilClusterizacaoService {
         for (SingularAttribute<?, ?> attribute : type.getSingularAttributes()) {
             String path = prefix + attribute.getName();
             Class<?> target = attribute.getJavaType();
-            if (PerfilClusterizacao.class.isAssignableFrom(target)) paths.add(path + ".id");
-            else if (ClusterProdutos.class.isAssignableFrom(target) || ClusterLocations.class.isAssignableFrom(target)) paths.add(path + ".perfilClusterizacao.id");
+            if (ClusteringProfile.class.isAssignableFrom(target)) paths.add(path + ".id");
+            else if (MaterialCluster.class.isAssignableFrom(target) || ClusterLocations.class.isAssignableFrom(target)) paths.add(path + ".perfilClusterizacao.id");
             else if (attribute.getType() instanceof EmbeddableType<?> embedded) usagePaths(embedded, path + ".", paths, new HashSet<>(ancestry));
         }
 
     }
 
     /** Campos de configuração próprios são copiados em lote, sem puxar parâmetros de planos. */
-    private void cloneAdditionalDefinition(String sourceId, Map<Long, ClusterProdutos> materials, Map<Long, ClusterLocations> locations) {
+    private void cloneAdditionalDefinition(String sourceId, Map<Long, MaterialCluster> materials, Map<Long, ClusterLocations> locations) {
 
-        for (var original : entityManager.createQuery("select p from ParametrosClusterLocations p where p.parametrosClusterLocationsCompositeKey.clusterLocations.perfilClusterizacao.id=:profile", ParametrosClusterLocations.class).setParameter("profile", sourceId).getResultList()) {
-            var copy = new ParametrosClusterLocations(new ParametrosClusterLocations.ParametrosClusterLocationsCompositeKey(locations.get(original.getClusterLocations().getId())));
+        for (var original : entityManager.createQuery("select p from LocationClusterParameters p where p.parametrosClusterLocationsCompositeKey.clusterLocations.perfilClusterizacao.id=:profile", LocationClusterParameters.class).setParameter("profile", sourceId).getResultList()) {
+            var copy = new LocationClusterParameters(new LocationClusterParameters.ParametrosClusterLocationsCompositeKey(locations.get(original.getClusterLocations().getId())));
             copy.setPlanejaDP(original.getPlanejaDP()); copy.setPlanejaPricing(original.getPlanejaPricing()); entityManager.persist(copy);
         }
 
         // Características são referências compartilhadas; duplicar apenas o vínculo
         // da definição ao novo cluster, mantendo membros e dados históricos intactos.
-        for (var characteristic : entityManager.createQuery("select distinct c from CaracteristicaProduto c join fetch c.materialClusters where exists (select x.id from ClusterProdutos x where x member of c.materialClusters and x.perfilClusterizacao.id=:profile)", com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaProduto.class).setParameter("profile", sourceId).getResultList()) {
+        for (var characteristic : entityManager.createQuery("select distinct c from MaterialCharacteristic c join fetch c.materialClusters where exists (select x.id from MaterialCluster x where x member of c.materialClusters and x.perfilClusterizacao.id=:profile)", com.opsfactor.community.capability.masterdata.classification.characteristic.domain.MaterialCharacteristic.class).setParameter("profile", sourceId).getResultList()) {
             var selected = characteristic.getMaterialClusters().stream().filter(c -> sourceId.equals(c.getPerfilClusterizacao().getId())).toList();
             selected.forEach(c -> characteristic.addMaterialCluster(materials.get(c.getId())));
         }
-        for (var characteristic : entityManager.createQuery("select distinct c from CaracteristicaLocation c join fetch c.clustersLocations where exists (select x.id from ClusterLocations x where x member of c.clustersLocations and x.perfilClusterizacao.id=:profile)", com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaLocation.class).setParameter("profile", sourceId).getResultList()) {
+        for (var characteristic : entityManager.createQuery("select distinct c from LocationCharacteristic c join fetch c.clustersLocations where exists (select x.id from ClusterLocations x where x member of c.clustersLocations and x.perfilClusterizacao.id=:profile)", com.opsfactor.community.capability.masterdata.classification.characteristic.domain.LocationCharacteristic.class).setParameter("profile", sourceId).getResultList()) {
             var selected = characteristic.getClustersLocations().stream().filter(c -> sourceId.equals(c.getPerfilClusterizacao().getId())).toList();
             selected.forEach(c -> characteristic.addClusterLocations(locations.get(c.getId())));
         }

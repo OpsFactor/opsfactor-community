@@ -4,7 +4,7 @@ import com.opsfactor.community.web.dto.controller.ResponseDTO;
 import com.opsfactor.community.platform.integration.dto.IntegrationOptionsDto;
 import com.opsfactor.community.capability.configuration.integration.dto.ParametrosMaterialLocationIntegrationDataDto;
 import com.opsfactor.community.capability.masterdata.network.location.integration.dto.LocationIntegrationFiltroDto;
-import com.opsfactor.community.capability.configuration.domain.ParametrosProdutoLocation;
+import com.opsfactor.community.capability.configuration.domain.MaterialLocationParameters;
 import com.opsfactor.community.capability.configuration.integration.service.ParametrosMaterialLocationIntegrationService;
 import com.opsfactor.community.web.restcontroller.dataupload.IntegrationControllerAbstract;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -36,7 +36,7 @@ import java.util.List;
         @Tag(name = "Material / Location")
 })
 @RestController
-public class ParametrosMaterialLocationIntegrationController extends IntegrationControllerAbstract<ParametrosProdutoLocation, ParametrosMaterialLocationIntegrationDataDto, ParametrosMaterialLocationIntegrationDataDto.ParametrosMaterialLocationPrimaryKeyIntegrationDTO, LocationIntegrationFiltroDto, ParametrosMaterialLocationIntegrationService, IntegrationOptionsDto> {
+public class ParametrosMaterialLocationIntegrationController extends IntegrationControllerAbstract<MaterialLocationParameters, ParametrosMaterialLocationIntegrationDataDto, ParametrosMaterialLocationIntegrationDataDto.ParametrosMaterialLocationPrimaryKeyIntegrationDTO, LocationIntegrationFiltroDto, ParametrosMaterialLocationIntegrationService, IntegrationOptionsDto> {
 
     @Override
     protected String getSubPath() {

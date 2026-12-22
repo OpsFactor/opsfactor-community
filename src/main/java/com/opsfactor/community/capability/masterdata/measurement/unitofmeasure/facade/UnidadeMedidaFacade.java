@@ -1,21 +1,21 @@
 package com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.facade;
 
-import com.opsfactor.community.capability.configuration.domain.cluster.PerfilClusterizacao;
+import com.opsfactor.community.capability.configuration.domain.cluster.ClusteringProfile;
 
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.facade.dto.ConversaoUnidadeMedidaDTO;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.facade.spi.SupplyConversionDiagnosticContext;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.facade.spi.SupplyConversionDiagnosticContributor;
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.demandplanning.configuration.domain.PerfilExecucaoDemandPlan;
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.demandplanning.configuration.domain.DemandPlanningExecutionProfile;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.VersaoMalha;
-import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.ListaTecnica;
-import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.ListaTecnicaComponente;
-import com.opsfactor.community.capability.masterdata.production.operation.domain.OperacaoRoteiro;
-import com.opsfactor.community.capability.masterdata.production.routing.domain.Roteiro;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.SupplyNetworkVersion;
+import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.BillOfMaterials;
+import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.BillOfMaterialsComponent;
+import com.opsfactor.community.capability.masterdata.production.operation.domain.RoutingOperation;
+import com.opsfactor.community.capability.masterdata.production.routing.domain.Routing;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlan;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlanItem;
 import com.opsfactor.community.capability.supplyplanning.distributionplan.domain.DistributionPlanItem;
@@ -200,12 +200,12 @@ public class UnidadeMedidaFacade {
                 perfilExecucaoSupplyPlanId,
                 demandPlanId);
         
-        VersaoMalha versaoMalha = getVersaoMalhaObrigatoria(versaoMalhaId);
+        SupplyNetworkVersion versaoMalha = getVersaoMalhaObrigatoria(versaoMalhaId);
         DemandPlan demandPlan = getDemandPlanObrigatorio(demandPlanId);
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan =
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan =
                 getPerfilExecucaoSupplyPlanObrigatorio(perfilExecucaoSupplyPlanId);
         
-        ParametrosGlobais parametrosGlobais = parametrosGlobaisService.getParametrosGlobais();
+        GlobalParameters parametrosGlobais = parametrosGlobaisService.getParametrosGlobais();
         UnidadeMedidaProjection unidadeMedidaProjection = unidadeMedidaProjectionFactory.getUnidadeMedidaProjectionCompletoDeCache();
         ClusterizacaoProjection clusterizacaoProjection = clusterizacaoProjectionFactory.getClusterizacaoProjectionDeCache(demandPlan.getPerfilClusterizacaoOrigem().getId());
         
@@ -233,23 +233,23 @@ public class UnidadeMedidaFacade {
                 
         for (Location location : clusterizacaoProjection.getCadastroEParametrosProjection().getLocationSet()) {
 
-            for (Produto material : clusterizacaoProjection.getCadastroEParametrosProjection().getMateriaisAtivosEmLocation(location)) {
+            for (Material material : clusterizacaoProjection.getCadastroEParametrosProjection().getMateriaisAtivosEmLocation(location)) {
             
                 // se material output inativo e demais operações da receita não puderem ser utilizadas individualmente,
                 // pula para próxima receita
                 if (!clusterizacaoProjection.getCadastroEParametrosProjection().isDfuAtiva(material, location)) continue;
 
-                UnidadeMedida unidadeMedidaPadrao = clusterizacaoProjection.getCadastroEParametrosProjection().getSNPUnidadeMedidaPadrao(material, location);
+                UnitOfMeasure unidadeMedidaPadrao = clusterizacaoProjection.getCadastroEParametrosProjection().getSNPUnidadeMedidaPadrao(material, location);
                 String identificadorUnidadeMedidaPadrao = (clusterizacaoProjection.getCadastroEParametrosProjection().getSNPUnidadeMedidaProdutoLocationCadastrado(material, location) != null)
                         ?  "Location " + location.getId() + " / Material " + material.getId() : "Material " + material.getId();
                 // determina se a unidade target do SNP é do material ou material/location
                 
-                Set<Roteiro> roteiroSet = supplyNetworkProjection.getRoteirosViaveis(location, material);
-                Set<ListaTecnica> listaTecnicaSet = supplyNetworkProjection.getListasTecnicasViaveis(location, material, null);
+                Set<Routing> roteiroSet = supplyNetworkProjection.getRoteirosViaveis(location, material);
+                Set<BillOfMaterials> listaTecnicaSet = supplyNetworkProjection.getListasTecnicasViaveis(location, material, null);
 
-                for (Roteiro roteiro : roteiroSet) {
+                for (Routing roteiro : roteiroSet) {
                     
-                    for (OperacaoRoteiro operacaoRoteiro : roteiro.getOperacaoRoteiroListOrdenadaPorPosicaoAsc()) {
+                    for (RoutingOperation operacaoRoteiro : roteiro.getOperacaoRoteiroListOrdenadaPorPosicaoAsc()) {
                         // será necessária conversão da unidade DP para unidade medida SNP
                         if (!unidadeMedidaProjection.contemConversaoParaUnidadeDestino(
                                 material, roteiro.getUnidadeMedidaQuantidadeBase(clusterizacaoProjection.getCadastroEParametrosProjection().getParametrosGlobais()),
@@ -266,7 +266,7 @@ public class UnidadeMedidaFacade {
                     }
                 }
                 
-                for (ListaTecnica listaTecnica : listaTecnicaSet) {
+                for (BillOfMaterials listaTecnica : listaTecnicaSet) {
 
                     // CONVERSÃO DE UNIDADE OUTPUT LISTA TÉCNICA PARA UNIDADE PADRAO LOCATION
                     if (!unidadeMedidaProjection.contemConversaoParaUnidadeDestino(
@@ -284,12 +284,12 @@ public class UnidadeMedidaFacade {
                     }
 
                     // VARRE COMPONENTES DE LISTAS TÉCNICAS
-                    for (ListaTecnicaComponente listaTecnicaComponente : listaTecnica.getListaTecnicaComponenteSet()) {
-                        Produto materialInput = listaTecnicaComponente.getMaterialComponente();
+                    for (BillOfMaterialsComponent listaTecnicaComponente : listaTecnica.getListaTecnicaComponenteSet()) {
+                        Material materialInput = listaTecnicaComponente.getMaterialComponente();
                         // CONVERSÃO DE UNIDADE DE INPUT DA LISTA TÉCNICA PARA UNIDADE PADRÃO NA LOCATION
                         String identificadorUnidadeMedidaPadraoInput = (clusterizacaoProjection.getCadastroEParametrosProjection().getSNPUnidadeMedidaProdutoLocationCadastrado(materialInput, location) != null) 
                                 ?  "Location " + location.getId() + " / Material " + materialInput.getId() : "Material " + materialInput.getId();
-                        UnidadeMedida unidadeMedidaPadraoInput = clusterizacaoProjection.getCadastroEParametrosProjection().getSNPUnidadeMedidaPadrao(materialInput, location);
+                        UnitOfMeasure unidadeMedidaPadraoInput = clusterizacaoProjection.getCadastroEParametrosProjection().getSNPUnidadeMedidaPadrao(materialInput, location);
 
                         if (!unidadeMedidaProjection.contemConversaoParaUnidadeDestino(
                                 materialInput, 
@@ -340,7 +340,7 @@ public class UnidadeMedidaFacade {
                     // determina se a unidade target do SNP é do material ou material/location
                     String identificadorUnidadeMedidaPadraoLocationDestino = (clusterizacaoProjection.getCadastroEParametrosProjection().getSNPUnidadeMedidaProdutoLocationCadastrado(material, locationDestino) != null) 
                             ?  "Location " + locationDestino.getId() + " / Material " + material.getId() : "Material " + material.getId();
-                    UnidadeMedida unidadeMedidaPadraoLocationDestino = clusterizacaoProjection.getCadastroEParametrosProjection().getSNPUnidadeMedidaPadrao(material, locationDestino);
+                    UnitOfMeasure unidadeMedidaPadraoLocationDestino = clusterizacaoProjection.getCadastroEParametrosProjection().getSNPUnidadeMedidaPadrao(material, locationDestino);
                     
                     // será necessária conversão da unidade padrão da location destino para a location origem
                     if (!unidadeMedidaProjection.contemConversaoParaUnidadeDestino(
@@ -357,7 +357,7 @@ public class UnidadeMedidaFacade {
                     // determina se a unidade target do SNP é do material ou material/location
                     // se não houver UOM cadastrada para minimo/multiplo a unidade padrão do destino será considerada
                     // e portanto a conversão sempre irá existir
-                    UnidadeMedida unidadeMedidaLoteMultiploLinhaTransporte = supplyNetworkProjection.getUnidadeMedidaLoteMinimoMultiploTransporte(versaoMalha, location, locationDestino, material, dataReferenciaSNP);
+                    UnitOfMeasure unidadeMedidaLoteMultiploLinhaTransporte = supplyNetworkProjection.getUnidadeMedidaLoteMinimoMultiploTransporte(versaoMalha, location, locationDestino, material, dataReferenciaSNP);
                     String identificadorUnidadeMedidaLoteMultiploLinhaTransporte = "Transportation Line from Origin Location " + location.getId() + " / to Destination Location " + locationDestino.getId() +
                             " / Material " + material.getId();
                     
@@ -377,16 +377,16 @@ public class UnidadeMedidaFacade {
             }
             
             // AVALIA BASE DE ESTOQUE NA DATA REFERENCIA            
-            for (Produto material : estoqueProjection.getMateriaisComEstoqueNaLocation(location)) {
+            for (Material material : estoqueProjection.getMateriaisComEstoqueNaLocation(location)) {
                 String identificadorUnidadeMedidaPadrao = (clusterizacaoProjection.getCadastroEParametrosProjection().getSNPUnidadeMedidaProdutoLocationCadastrado(material, location) != null) 
                         ?  "Location " + location.getId() + " / Material " + material.getId() : "Material " + material.getId();
-                UnidadeMedida unidadeMedidaPadrao = clusterizacaoProjection.getCadastroEParametrosProjection().getSNPUnidadeMedidaPadrao(material, location);
+                UnitOfMeasure unidadeMedidaPadrao = clusterizacaoProjection.getCadastroEParametrosProjection().getSNPUnidadeMedidaPadrao(material, location);
                 
-                Set<UnidadeMedida> unidadesMedidaEstoque = estoqueProjection.getEstoques(location, material).stream()
+                Set<UnitOfMeasure> unidadesMedidaEstoque = estoqueProjection.getEstoques(location, material).stream()
                         .map(x -> x.getUom())
                         .collect(Collectors.toSet());
                 
-                for (UnidadeMedida unidadeMedidaEstoque : unidadesMedidaEstoque) {
+                for (UnitOfMeasure unidadeMedidaEstoque : unidadesMedidaEstoque) {
                     
                     if (!unidadeMedidaProjection.contemConversaoParaUnidadeDestino(
                             material, unidadeMedidaEstoque, unidadeMedidaPadrao)) {
@@ -428,10 +428,10 @@ public class UnidadeMedidaFacade {
      * desse id invalida a chamada antes de qualquer projection de UOM, estoque
      * ou demanda.</p>
      */
-    private VersaoMalha getVersaoMalhaObrigatoria(String versaoMalhaId) {
+    private SupplyNetworkVersion getVersaoMalhaObrigatoria(String versaoMalhaId) {
 
 
-        Optional<VersaoMalha> versaoMalhaOptional = versaoMalhaRepository.findById(versaoMalhaId);
+        Optional<SupplyNetworkVersion> versaoMalhaOptional = versaoMalhaRepository.findById(versaoMalhaId);
 
         /*
          * A ausencia funcional da malha continua representada por
@@ -445,7 +445,7 @@ public class UnidadeMedidaFacade {
                             + ".");
         }
 
-        VersaoMalha versaoMalha = versaoMalhaOptional
+        SupplyNetworkVersion versaoMalha = versaoMalhaOptional
                 .orElseThrow(() -> new NoResultException(
                         "Supply Network Version " + versaoMalhaId + " not found for missing UOM diagnostic."));
         if (versaoMalha.getId() == null || versaoMalha.getId().isBlank()) {
@@ -514,11 +514,11 @@ public class UnidadeMedidaFacade {
      * Carrega o perfil Supply Planning usado para calendario e contexto do
      * diagnostico de conversoes faltantes.
      */
-    private PerfilExecucaoSupplyPlan getPerfilExecucaoSupplyPlanObrigatorio(
+    private SupplyPlanExecutionProfile getPerfilExecucaoSupplyPlanObrigatorio(
             String perfilExecucaoSupplyPlanId) {
 
 
-        Optional<PerfilExecucaoSupplyPlan> perfilExecucaoSupplyPlanOptional =
+        Optional<SupplyPlanExecutionProfile> perfilExecucaoSupplyPlanOptional =
                 perfilExecucaoSupplyPlanRepository.findById(perfilExecucaoSupplyPlanId);
 
         /*
@@ -533,7 +533,7 @@ public class UnidadeMedidaFacade {
                             + ".");
         }
 
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = perfilExecucaoSupplyPlanOptional
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = perfilExecucaoSupplyPlanOptional
                 .orElseThrow(() -> new NoResultException(
                         "Supply Planning Profile " + perfilExecucaoSupplyPlanId + " not found for missing UOM diagnostic."));
         if (perfilExecucaoSupplyPlan.getId() == null || perfilExecucaoSupplyPlan.getId().isBlank()) {
@@ -577,14 +577,14 @@ public class UnidadeMedidaFacade {
                 unidadeMedidaProjectionFactory.getUnidadeMedidaProjectionCompletoDeCache();
         CadastroEParametrosProjection cadastroEParametrosProjection =
                 cadastroEParametrosProjectionFactory.getParametrosProjectionCompletoDeCache();
-        ParametrosGlobais parametrosGlobais = cadastroEParametrosProjection.getParametrosGlobais();
+        GlobalParameters parametrosGlobais = cadastroEParametrosProjection.getParametrosGlobais();
         Set<UnidadeConversaoFaltanteDTO> unidadeConversaoFaltanteDTOSet = new HashSet<>();
 
         for (DistributionPlanItem distributionPlanItem : distributionPlanItemCollection) {
-            Produto material = distributionPlanItem.getProduto();
+            Material material = distributionPlanItem.getProduto();
             Location locationOrigem = distributionPlanItem.getLocationOrigem();
             Location locationDestino = distributionPlanItem.getLocationDestino();
-            UnidadeMedida unidadeMedidaPlano = distributionPlanItem.getUnidadeMedida(parametrosGlobais);
+            UnitOfMeasure unidadeMedidaPlano = distributionPlanItem.getUnidadeMedida(parametrosGlobais);
 
             /*
              * A projection fornece a Location canonica sem disparar lazy load.
@@ -598,11 +598,11 @@ public class UnidadeMedidaFacade {
                         "Origin Location " + locationOrigem.getId()
                                 + " is missing from the Deployment UOM diagnostic projection.");
             }
-            UnidadeMedida unidadeMedidaExpedicao = locationOrigemCanonica.getExpeditionUomRegistered();
+            UnitOfMeasure unidadeMedidaExpedicao = locationOrigemCanonica.getExpeditionUomRegistered();
             if (unidadeMedidaExpedicao == null) {
                 unidadeMedidaExpedicao = parametrosGlobais.getUnidadeMedidaPadraoDeployment();
             }
-            UnidadeMedida unidadeMedidaTransferencia = cadastroEParametrosProjection
+            UnitOfMeasure unidadeMedidaTransferencia = cadastroEParametrosProjection
                     .getTransferenciaUnidadeMedida(material, locationOrigem, locationDestino);
 
             if (!unidadeMedidaProjection.contemConversaoParaUnidadeDestino(
@@ -651,8 +651,8 @@ public class UnidadeMedidaFacade {
         UnidadeMedidaProjection conversaoUnidadeMedidaProjection = unidadeMedidaProjectionFactory.getUnidadeMedidaProjectionCompletoDeCache();
         ParametrosDemandPlanProjection parametrosDemandPlanProjection = parametrosDemandPlanningProjectionFactory.getParametrosDemandPlanProjection(perfilExecucaoDemandPlanId);
         ClusterizacaoProjection clusterizacaoProjection = parametrosDemandPlanProjection.getClusterizacaoProjection();
-        ParametrosGlobais parametrosGlobais = clusterizacaoProjection.getCadastroEParametrosProjection().getParametrosGlobais();
-        PerfilExecucaoDemandPlan perfilExecucaoDemandPlan = parametrosDemandPlanProjection.getPerfilExecucaoDemandPlan();
+        GlobalParameters parametrosGlobais = clusterizacaoProjection.getCadastroEParametrosProjection().getParametrosGlobais();
+        DemandPlanningExecutionProfile perfilExecucaoDemandPlan = parametrosDemandPlanProjection.getPerfilExecucaoDemandPlan();
 
         LocalDateTime dataReferenciaDpTratada = CalendarioSimples.getPrimeiraDataFromDescricaoPeriodo(
                 dataReferenciaDP,
@@ -677,11 +677,11 @@ public class UnidadeMedidaFacade {
                 clusterizacaoProjection.getCadastroEParametrosProjection().getParametrosGlobais().getUnidadeMedidaPadraoSNP());
             
         for (AggregatedByLocationMaterialUOM aggregatedByLocationMaterialUOM : salesProjectionLocationMaterial.getSetSalesConsolidado()) {
-            Produto material = aggregatedByLocationMaterialUOM.getMaterial();
+            Material material = aggregatedByLocationMaterialUOM.getMaterial();
             Location location = aggregatedByLocationMaterialUOM.getLocation();
-            UnidadeMedida unidadeMedidaVenda = aggregatedByLocationMaterialUOM.getUom();
+            UnitOfMeasure unidadeMedidaVenda = aggregatedByLocationMaterialUOM.getUom();
             
-            UnidadeMedida unidadeMedidaDP = parametrosDemandPlanProjection
+            UnitOfMeasure unidadeMedidaDP = parametrosDemandPlanProjection
                     .getParametrosDemandPlanNivelClusterProjection(location, material, clusterizacaoProjection)
                     .getParametrosGeraisDemandPlanningProjection()
                     .getUnidadeMedidaDP();
@@ -732,9 +732,9 @@ public class UnidadeMedidaFacade {
         conversaoUnidadeMedidaDTO.setTargetUomId(targetUomId);
                 
         UnidadeMedidaProjection unidadeMedidaProjection = unidadeMedidaProjectionFactory.getUnidadeMedidaProjectionComConversoes();
-        Produto material = materialService.getMaterialDeId(materialId);
-        UnidadeMedida unidadeMedidaOrigem = unidadeMedidaService.getUnidadeMedida(originUomId);
-        UnidadeMedida unidadeMedidaTarget = unidadeMedidaService.getUnidadeMedida(targetUomId);
+        Material material = materialService.getMaterialDeId(materialId);
+        UnitOfMeasure unidadeMedidaOrigem = unidadeMedidaService.getUnidadeMedida(originUomId);
+        UnitOfMeasure unidadeMedidaTarget = unidadeMedidaService.getUnidadeMedida(targetUomId);
         
         Pair<Double,String> parConversaoEPassoAPasso = unidadeMedidaProjection.getPassoAPassoConversaoParaUnidadeDestino(material, unidadeMedidaOrigem, unidadeMedidaTarget);
         
@@ -752,10 +752,10 @@ public class UnidadeMedidaFacade {
         List<ConversaoUnidadeMedidaDTO> dtoList = new ArrayList<>();
         
         UnidadeMedidaProjection unidadeMedidaProjection = unidadeMedidaProjectionFactory.getUnidadeMedidaProjectionComConversoes();
-        UnidadeMedida unidadeMedidaOrigem = unidadeMedidaService.getUnidadeMedida(originUomId);
-        UnidadeMedida unidadeMedidaTarget = unidadeMedidaService.getUnidadeMedida(targetUomId);
+        UnitOfMeasure unidadeMedidaOrigem = unidadeMedidaService.getUnidadeMedida(originUomId);
+        UnitOfMeasure unidadeMedidaTarget = unidadeMedidaService.getUnidadeMedida(targetUomId);
         
-        for (Produto material : materialService.getMateriais(true)) {
+        for (Material material : materialService.getMateriais(true)) {
             
             ConversaoUnidadeMedidaDTO conversaoUnidadeMedidaDTO = new ConversaoUnidadeMedidaDTO();
             conversaoUnidadeMedidaDTO.setMaterialId(material.getId());

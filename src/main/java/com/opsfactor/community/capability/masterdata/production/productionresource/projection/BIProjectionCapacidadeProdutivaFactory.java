@@ -1,8 +1,8 @@
 package com.opsfactor.community.capability.masterdata.production.productionresource.projection;
 
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
-import com.opsfactor.community.capability.supplyplanning.productionplan.domain.CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlan;
-import com.opsfactor.community.capability.masterdata.production.productionresource.domain.DisponibilidadeRecursoProdutivo;
+import com.opsfactor.community.capability.supplyplanning.productionplan.domain.SupplyPlanEffectiveProductionResourceCapacity;
+import com.opsfactor.community.capability.masterdata.production.productionresource.domain.ProductionResourceAvailability;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.projection.SupplyNetworkProjection;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.projection.SupplyNetworkProjectionFactory;
 import com.opsfactor.community.capability.supplyplanning.productionplan.repository.CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlanRepository;
@@ -51,7 +51,7 @@ public class BIProjectionCapacidadeProdutivaFactory {
                         calendario,
                         supplyNetworkProjection);
 
-        List<DisponibilidadeRecursoProdutivo> disponibilidadesRecursoProdutivo =
+        List<ProductionResourceAvailability> disponibilidadesRecursoProdutivo =
                 disponibilidadeRecursoProdutivoRepository.customFindAllWhereDataReferenciaBetween(
                         calendario.getDataHorarioInicialPresente().toLocalDate(),
                         calendario.getDataHorarioFinalFutura().toLocalDate());
@@ -82,7 +82,7 @@ public class BIProjectionCapacidadeProdutivaFactory {
                         calendario,
                         supplyNetworkProjection);
 
-        List<CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlan> capacidadesProdutivasEfetivas =
+        List<SupplyPlanEffectiveProductionResourceCapacity> capacidadesProdutivasEfetivas =
                 capacidadeProdutivaEfetivaRecursoProdutivoSupplyPlanRepository.customFindBySupplyPlan(supplyPlan);
         if (capacidadesProdutivasEfetivas == null) {
             throw new IllegalStateException("Persisted effective production capacity repository returned null list for Supply Plan "

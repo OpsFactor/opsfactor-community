@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.demandplanning.demandplan.facade;
 
-import com.opsfactor.community.capability.configuration.domain.cluster.PerfilClusterizacao;
+import com.opsfactor.community.capability.configuration.domain.cluster.ClusteringProfile;
 
 import com.opsfactor.community.capability.demandplanning.planningbook.service.PlanningBookDemandAdjustmentContext;
 import com.opsfactor.community.capability.planningbook.domain.AjusteCelulaPlanningBook;
@@ -8,12 +8,12 @@ import com.opsfactor.community.capability.planningbook.domain.PlanningBookDfuSco
 import com.opsfactor.community.capability.planningbook.facade.dto.PlanningBookDTO;
 import com.opsfactor.community.capability.planningbook.facade.dto.SelectedPlanningBookCellDTO;
 import com.opsfactor.community.capability.cluster.domain.location.ClusterLocations;
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.demandplanning.configuration.domain.PerfilExecucaoDemandPlan;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.demandplanning.configuration.domain.DemandPlanningExecutionProfile;
 import com.opsfactor.community.capability.configuration.user.domain.ConfiguredView;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlan;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlanItem;
 import com.opsfactor.community.platform.exception.AccessDeniedException;
@@ -220,7 +220,7 @@ public class DemandPlanningFacade {
         List<Location> locationListCarregada = locationRepository.findAll();
         validaLocationListCarregadaParaSeletorDemandPlanningCommunity(locationListCarregada);
 
-        ClusterizacaoProjection clusterizacaoProjection = clusterizacaoProjectionFactory.getClusterizacaoProjectionDeCache(PerfilClusterizacao.ID_LEGADO);
+        ClusterizacaoProjection clusterizacaoProjection = clusterizacaoProjectionFactory.getClusterizacaoProjectionDeCache(ClusteringProfile.ID_LEGADO);
 
         // extrai objetos que serão incorporados ao DTO
         List<Location> demandPlanLocations = locationListCarregada.stream()
@@ -289,7 +289,7 @@ public class DemandPlanningFacade {
             throw new DemandPlanException("Demand Plan is required for Demand Planning calendar display.");
         }
 
-        ParametrosGlobais parametrosGlobais = parametrosGlobaisService.getParametrosGlobais();
+        GlobalParameters parametrosGlobais = parametrosGlobaisService.getParametrosGlobais();
         
         return CalendarioSimples.criaCalendarioDeOffsetsPeriodos(
                 demandPlan.getTamanhoBucket(), 
@@ -441,7 +441,7 @@ public class DemandPlanningFacade {
          * explicitamente impede o MapStruct de gerar DTOs de linha vazios para
          * a lista detalhada do Planning Book.
          */
-        ParametrosGlobais parametrosGlobais = parametrosGlobaisService.getParametrosGlobais();
+        GlobalParameters parametrosGlobais = parametrosGlobaisService.getParametrosGlobais();
         DemandPlanDTO demandPlanDTO = demandPlanAutoMapper.converte(
                 demandPlan,
                 parametrosGlobais);
@@ -616,7 +616,7 @@ public class DemandPlanningFacade {
      *
      * <p>A projection pode estar vazia por erro de cache/bootstrap, e esse
      * cenario deve ser separado de uma view sem DFUs ou de um plano inexistente.
-     * `ParametrosGlobais` tambem e parte obrigatoria dessa fotografia, pois
+     * `GlobalParameters` tambem e parte obrigatoria dessa fotografia, pois
      * calendario, UOM e filtros dependem dele logo depois.</p>
      */
     /**
@@ -989,7 +989,7 @@ public class DemandPlanningFacade {
 
         // O filtro de faturamento historico deve respeitar primeiro os filtros da propria
         // view para evitar uma consolidacao de sellout em toda a malha ativa.
-        BiFunction<Produto,Location,Boolean> filtroFaturamentoHistorico = getFiltroFaturamentoHistorico(
+        BiFunction<Material,Location,Boolean> filtroFaturamentoHistorico = getFiltroFaturamentoHistorico(
                 configuredView,
                 demandPlan,
                 configuredViewProjectionSemFiltroFaturamentoHistorico.getLocationsFiltradas(),
@@ -1570,7 +1570,7 @@ public class DemandPlanningFacade {
 
         validaKeyFigureAjustePlanningBookCommunity(keyFigureInputAjuste);
 
-        UnidadeMedida unidadeMedidaAjuste = demandPlanningProjection.getUnidadeMedidaProjection()
+        UnitOfMeasure unidadeMedidaAjuste = demandPlanningProjection.getUnidadeMedidaProjection()
                 .getUnidadeMedidaFromId(ajusteCelulaPlanningBook.getUomId());
 
         PlanningBookDfuScope planningBookDfuScope = ajusteCelulaPlanningBook.getPlanningBookDfuScope();
@@ -1624,7 +1624,7 @@ public class DemandPlanningFacade {
             Collection<KeyFigureInterface> keyFiguresReferenciaSplitEntreDfus, // tipicamente igual a keyFiguresOndeFoiAplicadoAjusteTotal
             LocalDateTime dataHorarioReferencia,
             double valorNovo,
-            UnidadeMedida unidadeMedidaValor,
+            UnitOfMeasure unidadeMedidaValor,
             DemandPlanningProjection demandPlanningProjection,
             FiltroDFUProjection filtroDFUProjection,
             String userId,
@@ -1657,7 +1657,7 @@ public class DemandPlanningFacade {
             Collection<KeyFigureInterface> keyFiguresReferenciaSplitEntreDfus,
             LocalDateTime dataHorarioReferencia,
             double valorNovo,
-            UnidadeMedida unidadeMedidaValor,
+            UnitOfMeasure unidadeMedidaValor,
             DemandPlanningProjection demandPlanningProjection,
             FiltroDFUProjection filtroDFUProjection,
             String userId,
@@ -1768,7 +1768,7 @@ public class DemandPlanningFacade {
 
         boolean nivelMaterial = filtroDFUProjection.getMateriais().size() == 1;
         boolean nivelLocation = filtroDFUProjection.getLocations().size() == 1;
-        ParametrosGlobais parametrosGlobais = clusterizacaoProjection.getCadastroEParametrosProjection().getParametrosGlobais();
+        GlobalParameters parametrosGlobais = clusterizacaoProjection.getCadastroEParametrosProjection().getParametrosGlobais();
         if ((!nivelMaterial && !parametrosGlobais.getPermiteAjusteAgregadoSemBaselineProduto())
                 || (!nivelLocation && !parametrosGlobais.getPermiteAjusteAgregadoSemBaselineLocation())) {
             throw new DemandPlanException(
@@ -1792,7 +1792,7 @@ public class DemandPlanningFacade {
             LocalDateTime dataHorarioReferencia,
             double valorAntigo,
             double novoValor,
-            UnidadeMedida unidadeMedidaValor,
+            UnitOfMeasure unidadeMedidaValor,
             Collection<KeyFigureInterface> keyFiguresReferenciaSplitEntreDfus,
             DemandPlanningProjection demandPlanningProjection,
             FiltroDFUProjection filtroDFUProjection,
@@ -1884,7 +1884,7 @@ public class DemandPlanningFacade {
     protected void registraAlteracoesFisicasPlanningBookDemandAposPersistencia(
             KeyFigureStandard keyFigureFisicaAfetada,
             LocalDateTime dataHorarioReferencia,
-            UnidadeMedida unidadeMedidaPlanningBook,
+            UnitOfMeasure unidadeMedidaPlanningBook,
             Collection<Quartet<DemandPlanItem,Constantes.TipoDemanda,Double,Double>> demandPlanItemsAjustados,
             DemandPlanningProjection demandPlanningProjection,
             String userId,
@@ -2087,7 +2087,7 @@ public class DemandPlanningFacade {
                 configuredView,
                 clusterizacaoProjection.getCadastroEParametrosProjection());
 
-        BiFunction<Produto,Location,Boolean> filtroFaturamentoHistorico = getFiltroFaturamentoHistorico(
+        BiFunction<Material,Location,Boolean> filtroFaturamentoHistorico = getFiltroFaturamentoHistorico(
                 configuredView,
                 demandPlan,
                 configuredViewProjectionSemFiltroFaturamentoHistorico.getLocationsFiltradas(),
@@ -2111,25 +2111,25 @@ public class DemandPlanningFacade {
      * usada nesse filtro deve considerar somente locations e materiais ja filtrados
      * pela propria ConfiguredView.
      */
-    private @Nullable BiFunction<Produto,Location,Boolean> getFiltroFaturamentoHistorico(
+    private @Nullable BiFunction<Material,Location,Boolean> getFiltroFaturamentoHistorico(
             ConfiguredView configuredView,
             DemandPlan demandPlan,
             Set<Location> locationsFiltradas,
-            Set<Produto> materiaisFiltrados,
+            Set<Material> materiaisFiltrados,
             ClusterizacaoProjection clusterizacaoProjection,
             UnidadeMedidaProjection unidadeMedidaProjection) {
         
-        BiFunction<Produto,Location,Boolean> filtroFaturamentoHistorico = null;
+        BiFunction<Material,Location,Boolean> filtroFaturamentoHistorico = null;
         if (!configuredView.getExibeDfusSemFaturamentoNoHorizonteHistorico() && configuredView.getNumeroPeriodosHistoricosDemandPlanningBook() > 0) {
             
-            ParametrosGlobais parametrosGlobais = clusterizacaoProjection.getCadastroEParametrosProjection().getParametrosGlobais();
-            PerfilExecucaoDemandPlan perfilExecucaoDemandPlan = demandPlan.getPerfilExecucaoDemandPlan();
+            GlobalParameters parametrosGlobais = clusterizacaoProjection.getCadastroEParametrosProjection().getParametrosGlobais();
+            DemandPlanningExecutionProfile perfilExecucaoDemandPlan = demandPlan.getPerfilExecucaoDemandPlan();
             
             CalendarioSimples calendarioHistoricoVendas = CalendarioSimples.criaCalendarioDeOffsetsPeriodos(
                     demandPlan.getTamanhoBucket(), demandPlan.getDataInicioPlano(), 
                     0, configuredView.getNumeroPeriodosHistoricosDemandPlanningBook(), 0, 0);
             
-            UnidadeMedida unidadeMedidaVisao = configuredView.getUnidadeMedidaView(parametrosGlobais);
+            UnitOfMeasure unidadeMedidaVisao = configuredView.getUnidadeMedidaView(parametrosGlobais);
             SalesProjectionLocationMaterial salesProjectionMaterialLocation = salesProjectionFactory.getSalesProjectionMaterialLocation(
                     perfilExecucaoDemandPlan.getTipoDocumentoVenda(parametrosGlobais),
                     calendarioHistoricoVendas,

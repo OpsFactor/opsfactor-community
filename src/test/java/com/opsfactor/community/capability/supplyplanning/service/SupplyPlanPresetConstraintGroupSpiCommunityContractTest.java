@@ -5,9 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.optimizer.presetconstraint.RestricaoPredefinidaGrupo;
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.VersaoMalha;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.optimizer.presetconstraint.PresetConstraintGroup;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.SupplyNetworkVersion;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlan;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.facade.dto.VersaoSupplyPlanDTO;
@@ -47,7 +47,7 @@ class SupplyPlanPresetConstraintGroupSpiCommunityContractTest {
     void shouldResolvePresetConstraintOnlyWhenEnterpriseSpiIsPresent() throws Exception {
 
         SupplyPlanService service = new SupplyPlanService();
-        RestricaoPredefinidaGrupo expectedGroup = new RestricaoPredefinidaGrupo();
+        PresetConstraintGroup expectedGroup = new PresetConstraintGroup();
         expectedGroup.setId("GROUP-1");
         SupplyPlanPresetConstraintGroupSpi resolver = presetConstraintGroupId -> expectedGroup;
         setField(service, "supplyPlanPresetConstraintGroupSpi", resolver);
@@ -64,7 +64,7 @@ class SupplyPlanPresetConstraintGroupSpiCommunityContractTest {
 
         SupplyPlan supplyPlan = new SupplyPlan();
         supplyPlan.setId(15L);
-        RestricaoPredefinidaGrupo presetConstraintGroup = new RestricaoPredefinidaGrupo();
+        PresetConstraintGroup presetConstraintGroup = new PresetConstraintGroup();
         presetConstraintGroup.setId("GROUP-1");
         supplyPlan.setPresetConstraintGroup(presetConstraintGroup);
 
@@ -75,9 +75,9 @@ class SupplyPlanPresetConstraintGroupSpiCommunityContractTest {
         DemandPlan demandPlan = new DemandPlan();
         demandPlan.setDescricao("Demand");
         demandPlan.setDataInicioPlano(LocalDateTime.of(2026, 7, 1, 0, 0));
-        PerfilExecucaoSupplyPlan executionProfile = new PerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile executionProfile = new SupplyPlanExecutionProfile();
         executionProfile.setId("PROFILE");
-        VersaoMalha supplyNetworkVersion = new VersaoMalha();
+        SupplyNetworkVersion supplyNetworkVersion = new SupplyNetworkVersion();
         supplyNetworkVersion.setId("NETWORK");
         supplyPlan.setDemandPlan(demandPlan);
         supplyPlan.setPerfilExecucaoSupplyPlan(executionProfile);

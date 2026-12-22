@@ -6,11 +6,11 @@ import com.opsfactor.community.capability.demandplanning.configuration.facade.dt
 import com.opsfactor.community.capability.demandplanning.configuration.facade.dto.DemandPlanningForecastParametersDTO;
 import com.opsfactor.community.capability.demandplanning.configuration.facade.dto.DemandPlanningGeneralParametersDTO;
 import com.opsfactor.community.capability.cluster.domain.location.ClusterLocations;
-import com.opsfactor.community.capability.cluster.domain.produto.ClusterMateriais;
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.demandplanning.configuration.domain.ParametrosDemandPlanNivelCluster;
-import com.opsfactor.community.capability.demandplanning.configuration.domain.PerfilExecucaoDemandPlan;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.cluster.domain.produto.MaterialClusterDefinition;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.demandplanning.configuration.domain.DemandPlanClusterParameters;
+import com.opsfactor.community.capability.demandplanning.configuration.domain.DemandPlanningExecutionProfile;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.configuration.projection.cluster.ClusterizacaoProjection;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.configuration.projection.cluster.ClusterizacaoProjectionFactory;
@@ -91,7 +91,7 @@ public class DemandPlanningConfigurationMapperTest {
 
         assertClusterLevelEntityReadValidationFailure(
                 demandPlanningConfigurationMapper,
-                new ParametrosDemandPlanNivelCluster(),
+                new DemandPlanClusterParameters(),
                 "Demand Planning cluster-level parameter key is required");
 
         assertClusterLevelEntityReadValidationFailure(
@@ -101,7 +101,7 @@ public class DemandPlanningConfigurationMapperTest {
 
         assertClusterLevelEntityReadValidationFailure(
                 demandPlanningConfigurationMapper,
-                getParametrosDemandPlanNivelCluster(new PerfilExecucaoDemandPlan(), getMaterialCluster(11L), getLocationCluster(12L)),
+                getParametrosDemandPlanNivelCluster(new DemandPlanningExecutionProfile(), getMaterialCluster(11L), getLocationCluster(12L)),
                 "Demand Planning execution profile id is required for cluster-level configuration");
 
         assertClusterLevelEntityReadValidationFailure(
@@ -123,7 +123,7 @@ public class DemandPlanningConfigurationMapperTest {
                 demandPlanningConfigurationMapper,
                 getParametrosDemandPlanNivelCluster(
                         getDemandPlanExecutionProfile("DP_PROFILE"),
-                        new ClusterMateriais(),
+                        new MaterialClusterDefinition(),
                         getLocationCluster(12L)),
                 "Demand Planning material cluster id is required for cluster-level configuration");
 
@@ -690,7 +690,7 @@ public class DemandPlanningConfigurationMapperTest {
     public void getDemandPlanningForecastParametersDTOFromEntitiesShouldNeutralizeLegacyEnterpriseModelAndSplit() throws Exception {
 
         DemandPlanningConfigurationMapper demandPlanningConfigurationMapper = new DemandPlanningConfigurationMapper();
-        ParametrosDemandPlanNivelCluster parametrosDemandPlanNivelCluster = new ParametrosDemandPlanNivelCluster();
+        DemandPlanClusterParameters parametrosDemandPlanNivelCluster = new DemandPlanClusterParameters();
         parametrosDemandPlanNivelCluster.setDpModeloEstatistico(Constantes.DPModeloEstatistico.CHRONOS);
         parametrosDemandPlanNivelCluster.setDpModeloSplit(Constantes.DPModeloSplit.HTS);
 
@@ -723,9 +723,9 @@ public class DemandPlanningConfigurationMapperTest {
                 "clusterizacaoProjectionFactory",
                 new TestClusterizacaoProjectionFactory());
 
-        ParametrosDemandPlanNivelCluster parametrosDemandPlanNivelCluster = new ParametrosDemandPlanNivelCluster();
+        DemandPlanClusterParameters parametrosDemandPlanNivelCluster = new DemandPlanClusterParameters();
         parametrosDemandPlanNivelCluster.setExecutaDp(true);
-        parametrosDemandPlanNivelCluster.setUnidadeMedidaPadraoDP(new UnidadeMedida("CX"));
+        parametrosDemandPlanNivelCluster.setUnidadeMedidaPadraoDP(new UnitOfMeasure("CX"));
         parametrosDemandPlanNivelCluster.setArredondaParaUnidadeVenda(true);
         parametrosDemandPlanNivelCluster.setDpUsaHistoricoDemandaInativos(false);
         parametrosDemandPlanNivelCluster.setDpGeraForecastParaDescontinuados(true);
@@ -773,7 +773,7 @@ public class DemandPlanningConfigurationMapperTest {
                 "clusterizacaoProjectionFactory",
                 new TestClusterizacaoProjectionFactory(false));
 
-        ParametrosDemandPlanNivelCluster parametrosDemandPlanNivelCluster = new ParametrosDemandPlanNivelCluster();
+        DemandPlanClusterParameters parametrosDemandPlanNivelCluster = new DemandPlanClusterParameters();
         /*
          * Sem override no cluster, a configuracao precisa usar o mesmo default
          * efetivo global. O campo de historico de inativos nao deve influir na
@@ -798,7 +798,7 @@ public class DemandPlanningConfigurationMapperTest {
         setField(
                 demandPlanningConfigurationMapper,
                 "unidadeMedidaRepository",
-                getUnidadeMedidaRepositoryStub(Optional.of(new UnidadeMedida("UN"))));
+                getUnidadeMedidaRepositoryStub(Optional.of(new UnitOfMeasure("UN"))));
 
         DemandPlanningClusterLevelConfigurationDTO demandPlanningClusterLevelConfigurationDTO =
                 getCommunityDemandPlanningClusterLevelConfigurationDTO();
@@ -809,8 +809,8 @@ public class DemandPlanningConfigurationMapperTest {
         demandPlanningClusterLevelConfigurationDTO.demandPlanningForecastParameters.splitModel = null;
         demandPlanningClusterLevelConfigurationDTO.demandPlanningForecastParameters.daysTopDownSplit = null;
 
-        ParametrosDemandPlanNivelCluster parametrosDemandPlanNivelCluster =
-                new ParametrosDemandPlanNivelCluster();
+        DemandPlanClusterParameters parametrosDemandPlanNivelCluster =
+                new DemandPlanClusterParameters();
 
         demandPlanningConfigurationMapper.atualizaEntidadeParametrosComDTO(
                 parametrosDemandPlanNivelCluster,
@@ -853,8 +853,8 @@ public class DemandPlanningConfigurationMapperTest {
                 getCommunityDemandPlanningClusterLevelConfigurationDTO();
         demandPlanningClusterLevelConfigurationDTO.demandPlanningGeneralParameters.uomId = null;
 
-        ParametrosDemandPlanNivelCluster parametrosDemandPlanNivelCluster =
-                new ParametrosDemandPlanNivelCluster();
+        DemandPlanClusterParameters parametrosDemandPlanNivelCluster =
+                new DemandPlanClusterParameters();
 
         demandPlanningConfigurationMapper.atualizaEntidadeParametrosComDTO(
                 parametrosDemandPlanNivelCluster,
@@ -891,7 +891,7 @@ public class DemandPlanningConfigurationMapperTest {
 
     private static void assertClusterLevelEntityReadValidationFailure(
             DemandPlanningConfigurationMapper demandPlanningConfigurationMapper,
-            ParametrosDemandPlanNivelCluster parametrosDemandPlanNivelCluster,
+            DemandPlanClusterParameters parametrosDemandPlanNivelCluster,
             String mensagemEsperada) {
 
         IllegalArgumentException illegalArgumentException = Assertions.assertThrows(
@@ -903,22 +903,22 @@ public class DemandPlanningConfigurationMapperTest {
 
     }
 
-    private static ParametrosDemandPlanNivelCluster getParametrosDemandPlanNivelCluster(
-            PerfilExecucaoDemandPlan perfilExecucaoDemandPlan,
-            ClusterMateriais clusterMateriaisDemandPlanning,
+    private static DemandPlanClusterParameters getParametrosDemandPlanNivelCluster(
+            DemandPlanningExecutionProfile perfilExecucaoDemandPlan,
+            MaterialClusterDefinition clusterMateriaisDemandPlanning,
             ClusterLocations clusterLocations) {
 
-        PerfilExecucaoDemandPlan perfilExecucaoDemandPlanParaEmbeddedId =
-                perfilExecucaoDemandPlan == null ? new PerfilExecucaoDemandPlan() : perfilExecucaoDemandPlan;
-        ClusterMateriais clusterMateriaisDemandPlanningParaEmbeddedId =
+        DemandPlanningExecutionProfile perfilExecucaoDemandPlanParaEmbeddedId =
+                perfilExecucaoDemandPlan == null ? new DemandPlanningExecutionProfile() : perfilExecucaoDemandPlan;
+        MaterialClusterDefinition clusterMateriaisDemandPlanningParaEmbeddedId =
                 clusterMateriaisDemandPlanning == null
-                        ? new ClusterMateriais()
+                        ? new MaterialClusterDefinition()
                         : clusterMateriaisDemandPlanning;
         ClusterLocations clusterLocationsParaEmbeddedId =
                 clusterLocations == null ? new ClusterLocations() : clusterLocations;
 
-        ParametrosDemandPlanNivelCluster.ParametrosDemandPlanNivelClusterCompositeKey compositeKey =
-                new ParametrosDemandPlanNivelCluster.ParametrosDemandPlanNivelClusterCompositeKey();
+        DemandPlanClusterParameters.ParametrosDemandPlanNivelClusterCompositeKey compositeKey =
+                new DemandPlanClusterParameters.ParametrosDemandPlanNivelClusterCompositeKey();
         compositeKey.setPerfilExecucaoDemandPlan(perfilExecucaoDemandPlanParaEmbeddedId);
         compositeKey.setClusterMateriais(clusterMateriaisDemandPlanningParaEmbeddedId);
         compositeKey.setClusterLocations(clusterLocationsParaEmbeddedId);
@@ -939,26 +939,26 @@ public class DemandPlanningConfigurationMapperTest {
             setField(compositeKey, "clusterLocations", null);
         }
 
-        ParametrosDemandPlanNivelCluster parametrosDemandPlanNivelCluster =
-                new ParametrosDemandPlanNivelCluster();
+        DemandPlanClusterParameters parametrosDemandPlanNivelCluster =
+                new DemandPlanClusterParameters();
         parametrosDemandPlanNivelCluster.setParametrosDemandPlanNivelClusterCompositeKey(compositeKey);
 
         return parametrosDemandPlanNivelCluster;
 
     }
 
-    private static PerfilExecucaoDemandPlan getDemandPlanExecutionProfile(String id) {
+    private static DemandPlanningExecutionProfile getDemandPlanExecutionProfile(String id) {
 
-        PerfilExecucaoDemandPlan perfilExecucaoDemandPlan = new PerfilExecucaoDemandPlan();
+        DemandPlanningExecutionProfile perfilExecucaoDemandPlan = new DemandPlanningExecutionProfile();
         perfilExecucaoDemandPlan.setId(id);
 
         return perfilExecucaoDemandPlan;
 
     }
 
-    private static ClusterMateriais getMaterialCluster(Long id) {
+    private static MaterialClusterDefinition getMaterialCluster(Long id) {
 
-        ClusterMateriais clusterMateriaisDemandPlanning = new ClusterMateriais();
+        MaterialClusterDefinition clusterMateriaisDemandPlanning = new MaterialClusterDefinition();
         clusterMateriaisDemandPlanning.setId(id);
 
         return clusterMateriaisDemandPlanning;
@@ -1076,7 +1076,7 @@ public class DemandPlanningConfigurationMapperTest {
 
     private static DemandPlanningForecastParametersDTO invokeGetDemandPlanningForecastParametersDTOFromEntities(
             DemandPlanningConfigurationMapper demandPlanningConfigurationMapper,
-            ParametrosDemandPlanNivelCluster parametrosDemandPlanNivelCluster) throws Exception {
+            DemandPlanClusterParameters parametrosDemandPlanNivelCluster) throws Exception {
 
         Method getDemandPlanningForecastParametersDTOFromEntitiesMethod = DemandPlanningConfigurationMapper.class.getDeclaredMethod(
                 "getDemandPlanningForecastParametersDTOFromEntities",
@@ -1090,17 +1090,17 @@ public class DemandPlanningConfigurationMapperTest {
 
     private static DemandPlanningGeneralParametersDTO invokeGetDemandPlanningGeneralParametersDTOFromEntities(
             DemandPlanningConfigurationMapper demandPlanningConfigurationMapper,
-            ParametrosDemandPlanNivelCluster parametrosDemandPlanNivelCluster) throws Exception {
+            DemandPlanClusterParameters parametrosDemandPlanNivelCluster) throws Exception {
 
         if (parametrosDemandPlanNivelCluster.getParametrosDemandPlanNivelClusterCompositeKey() == null) {
             parametrosDemandPlanNivelCluster.setParametrosDemandPlanNivelClusterCompositeKey(
-                    new ParametrosDemandPlanNivelCluster.ParametrosDemandPlanNivelClusterCompositeKey(
-                            new PerfilExecucaoDemandPlan("DP_PROFILE"), new ClusterMateriais(), new ClusterLocations()));
+                    new DemandPlanClusterParameters.ParametrosDemandPlanNivelClusterCompositeKey(
+                            new DemandPlanningExecutionProfile("DP_PROFILE"), new MaterialClusterDefinition(), new ClusterLocations()));
         }
 
         Method getDemandPlanningGeneralParametersDTOFromEntitiesMethod = DemandPlanningConfigurationMapper.class.getDeclaredMethod(
                 "getDemandPlanningGeneralParametersDTOFromEntities",
-                ParametrosDemandPlanNivelCluster.class);
+                DemandPlanClusterParameters.class);
         getDemandPlanningGeneralParametersDTOFromEntitiesMethod.setAccessible(true);
         return (DemandPlanningGeneralParametersDTO) getDemandPlanningGeneralParametersDTOFromEntitiesMethod.invoke(
                 demandPlanningConfigurationMapper,
@@ -1121,7 +1121,7 @@ public class DemandPlanningConfigurationMapperTest {
     }
 
     private static UnidadeMedidaRepository getUnidadeMedidaRepositoryStub(
-            Optional<UnidadeMedida> unidadeMedidaOptional) {
+            Optional<UnitOfMeasure> unidadeMedidaOptional) {
 
         return (UnidadeMedidaRepository) Proxy.newProxyInstance(
                 UnidadeMedidaRepository.class.getClassLoader(),
@@ -1142,7 +1142,7 @@ public class DemandPlanningConfigurationMapperTest {
     }
 
     private static PerfilExecucaoDemandPlanRepository getPerfilExecucaoDemandPlanRepositoryStub(
-            Optional<PerfilExecucaoDemandPlan> perfilExecucaoDemandPlanOptional) {
+            Optional<DemandPlanningExecutionProfile> perfilExecucaoDemandPlanOptional) {
 
         return (PerfilExecucaoDemandPlanRepository) Proxy.newProxyInstance(
                 PerfilExecucaoDemandPlanRepository.class.getClassLoader(),
@@ -1164,14 +1164,14 @@ public class DemandPlanningConfigurationMapperTest {
 
     private static class TestClusterizacaoProjectionFactory extends ClusterizacaoProjectionFactory {
 
-        private final Optional<ClusterMateriais> clusterMateriaisDemandPlanningOptional;
+        private final Optional<MaterialClusterDefinition> clusterMateriaisDemandPlanningOptional;
         private final ClusterLocations clusterLocations;
         private final boolean demandPlanningGenerateForecastForDiscontinuedMaterials;
 
         private TestClusterizacaoProjectionFactory() {
 
             this(
-                    Optional.of(new ClusterMateriais()),
+                    Optional.of(new MaterialClusterDefinition()),
                     new ClusterLocations(),
                     true);
 
@@ -1181,14 +1181,14 @@ public class DemandPlanningConfigurationMapperTest {
                 boolean demandPlanningGenerateForecastForDiscontinuedMaterials) {
 
             this(
-                    Optional.of(new ClusterMateriais()),
+                    Optional.of(new MaterialClusterDefinition()),
                     new ClusterLocations(),
                     demandPlanningGenerateForecastForDiscontinuedMaterials);
 
         }
 
         private TestClusterizacaoProjectionFactory(
-                Optional<ClusterMateriais> clusterMateriaisDemandPlanningOptional,
+                Optional<MaterialClusterDefinition> clusterMateriaisDemandPlanningOptional,
                 ClusterLocations clusterLocations) {
 
             this(
@@ -1199,7 +1199,7 @@ public class DemandPlanningConfigurationMapperTest {
         }
 
         private TestClusterizacaoProjectionFactory(
-                Optional<ClusterMateriais> clusterMateriaisDemandPlanningOptional,
+                Optional<MaterialClusterDefinition> clusterMateriaisDemandPlanningOptional,
                 ClusterLocations clusterLocations,
                 boolean demandPlanningGenerateForecastForDiscontinuedMaterials) {
 
@@ -1244,7 +1244,7 @@ public class DemandPlanningConfigurationMapperTest {
 
     private static class TestMasterParameters extends CadastroEParametrosProjection {
         TestMasterParameters(boolean includeDiscontinued) {
-            this.parametrosGlobais = new ParametrosGlobais();
+            this.parametrosGlobais = new GlobalParameters();
             this.parametrosGlobais.setDiasHistoricosForecastEstatistico(120);
             this.parametrosGlobais.setDpGeraForecastParaDescontinuados(includeDiscontinued);
         }
@@ -1252,11 +1252,11 @@ public class DemandPlanningConfigurationMapperTest {
 
     private static class TestClusterizacaoProjection extends ClusterizacaoProjection {
 
-        private final Optional<ClusterMateriais> clusterMateriaisDemandPlanningOptional;
+        private final Optional<MaterialClusterDefinition> clusterMateriaisDemandPlanningOptional;
         private final ClusterLocations clusterLocations;
 
         private TestClusterizacaoProjection(
-                Optional<ClusterMateriais> clusterMateriaisDemandPlanningOptional,
+                Optional<MaterialClusterDefinition> clusterMateriaisDemandPlanningOptional,
                 ClusterLocations clusterLocations,
                 boolean demandPlanningGenerateForecastForDiscontinuedMaterials) {
 
@@ -1267,7 +1267,7 @@ public class DemandPlanningConfigurationMapperTest {
         }
 
         @Override
-        public Optional<ClusterMateriais> getClusterMateriaisDemandPlanningDeId(Long clusterMateriaisId) {
+        public Optional<MaterialClusterDefinition> getClusterMateriaisDemandPlanningDeId(Long clusterMateriaisId) {
 
             return clusterMateriaisDemandPlanningOptional;
 

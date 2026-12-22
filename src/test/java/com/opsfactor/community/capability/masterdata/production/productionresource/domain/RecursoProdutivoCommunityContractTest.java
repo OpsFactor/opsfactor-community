@@ -11,7 +11,7 @@ class RecursoProdutivoCommunityContractTest {
     @Test
     void efficiencyShouldDefaultToOneWhenUnset() {
 
-        RecursoProdutivo recursoProdutivo =
+        ProductionResource recursoProdutivo =
                 criaRecursoProdutivo();
 
         Assertions.assertEquals(
@@ -23,7 +23,7 @@ class RecursoProdutivoCommunityContractTest {
     @Test
     void efficiencyShouldRejectZeroBecauseItIsUsedAsCapacityDivisor() {
 
-        RecursoProdutivo recursoProdutivo =
+        ProductionResource recursoProdutivo =
                 criaRecursoProdutivo();
         recursoProdutivo.setEficiencia(0.0f);
 
@@ -40,7 +40,7 @@ class RecursoProdutivoCommunityContractTest {
     @Test
     void efficiencyShouldRejectNonFiniteValue() {
 
-        RecursoProdutivo recursoProdutivo =
+        ProductionResource recursoProdutivo =
                 criaRecursoProdutivo();
         recursoProdutivo.setEficiencia(Float.NaN);
 
@@ -54,10 +54,10 @@ class RecursoProdutivoCommunityContractTest {
 
     }
 
-    private static RecursoProdutivo criaRecursoProdutivo() {
+    private static ProductionResource criaRecursoProdutivo() {
 
-        RecursoProdutivo recursoProdutivo =
-                new RecursoProdutivo();
+        ProductionResource recursoProdutivo =
+                new ProductionResource();
         recursoProdutivo.setId("RES");
         return recursoProdutivo;
 

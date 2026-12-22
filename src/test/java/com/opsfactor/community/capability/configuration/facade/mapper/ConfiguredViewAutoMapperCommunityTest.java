@@ -1,9 +1,9 @@
 package com.opsfactor.community.capability.configuration.facade.mapper;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
 import com.opsfactor.community.capability.configuration.user.domain.ConfiguredView;
 import com.opsfactor.community.capability.configuration.user.domain.ConfiguredViewKeyFigure;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.configuration.facade.dto.ConfiguredViewDTO;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -27,12 +27,12 @@ public class ConfiguredViewAutoMapperCommunityTest {
                 "USER",
                 "Community View",
                 ConfiguredView.TipoView.DEMANDPLANNINGBOOK));
-        configuredView.setUnidadeMedidaView(new UnidadeMedida("UN"));
+        configuredView.setUnidadeMedidaView(new UnitOfMeasure("UN"));
         configuredView.setExibeMateriaisDescontinuados(true);
 
         ConfiguredViewDTO configuredViewDTO = configuredViewAutoMapper.converte(
                 configuredView,
-                new ParametrosGlobais());
+                new GlobalParameters());
 
         Assertions.assertNotNull(configuredViewDTO.materialCharacteristicDetailList);
         Assertions.assertNotNull(configuredViewDTO.locationCharacteristicDetailList);
@@ -54,13 +54,13 @@ public class ConfiguredViewAutoMapperCommunityTest {
                 "USER",
                 "Enterprise Workflow View",
                 ConfiguredView.TipoView.DEMANDPLANNINGBOOK));
-        configuredView.setUnidadeMedidaView(new UnidadeMedida("UN"));
+        configuredView.setUnidadeMedidaView(new UnitOfMeasure("UN"));
         configuredView.setDemandPlanWorkflowId("MONTHLY-COLLABORATION");
         configuredView.setDemandPlanWorkflowStageId("CONSENSUS");
 
         ConfiguredViewDTO configuredViewDTO = configuredViewAutoMapper.converte(
                 configuredView,
-                new ParametrosGlobais());
+                new GlobalParameters());
 
         /*
          * O mapper Community somente transporta os escalares da tabela comum:
@@ -79,7 +79,7 @@ public class ConfiguredViewAutoMapperCommunityTest {
                 "USER",
                 "Community View",
                 ConfiguredView.TipoView.DEMANDPLANNINGBOOK));
-        configuredView.setUnidadeMedidaView(new UnidadeMedida("UN"));
+        configuredView.setUnidadeMedidaView(new UnitOfMeasure("UN"));
 
         ConfiguredViewKeyFigure demandAdjustment = new ConfiguredViewKeyFigure(
                 new ConfiguredViewKeyFigure.Key(configuredView, "Demand Adjustment"));
@@ -91,7 +91,7 @@ public class ConfiguredViewAutoMapperCommunityTest {
 
         ConfiguredViewDTO configuredViewDTO = configuredViewAutoMapper.converteComKeyFigures(
                 configuredView,
-                new ParametrosGlobais(),
+                new GlobalParameters(),
                 java.util.List.of(demandAdjustment, baseline));
 
         Assertions.assertEquals(

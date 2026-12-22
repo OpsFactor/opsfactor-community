@@ -1,13 +1,13 @@
 package com.opsfactor.community.capability.demandplanning.export;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjectionFactory;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlan;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlanItem;
 import com.opsfactor.community.capability.demandplanning.demandplan.repository.DemandPlanItemRepository;
 import com.opsfactor.community.capability.demandplanning.demandplan.repository.DemandPlanRepository;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.platform.calendar.CalendarioSimples;
 import jakarta.persistence.NoResultException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -80,7 +80,7 @@ public class CommunityDemandPlanDetailedExportService implements DemandPlanDetai
         if (demandPlanItems == null) {
             throw new IllegalStateException("Demand Plan detailed export query returned null.");
         }
-        ParametrosGlobais globalParameters = getRequiredGlobalParameters();
+        GlobalParameters globalParameters = getRequiredGlobalParameters();
         List<List<Object>> file = new ArrayList<>();
         file.add(new ArrayList<>(List.of(
                 "Location Id",
@@ -102,9 +102,9 @@ public class CommunityDemandPlanDetailedExportService implements DemandPlanDetai
     }
 
     /** Converte uma linha persistida nas oito colunas canonicas. */
-    private List<Object> toFileRow(DemandPlanItem demandPlanItem, ParametrosGlobais globalParameters) {
+    private List<Object> toFileRow(DemandPlanItem demandPlanItem, GlobalParameters globalParameters) {
 
-        UnidadeMedida unitOfMeasure = demandPlanItem.getUnidadeMedida(globalParameters);
+        UnitOfMeasure unitOfMeasure = demandPlanItem.getUnidadeMedida(globalParameters);
         if (unitOfMeasure == null || unitOfMeasure.getId() == null || unitOfMeasure.getId().isBlank()) {
             throw new IllegalStateException("Demand Plan detailed export requires a UOM for Demand Plan line.");
         }
@@ -132,7 +132,7 @@ public class CommunityDemandPlanDetailedExportService implements DemandPlanDetai
     }
 
     /** Obtem os parametros globais usados para resolver a UOM da linha. */
-    private ParametrosGlobais getRequiredGlobalParameters() {
+    private GlobalParameters getRequiredGlobalParameters() {
 
         CadastroEParametrosProjection clusterAndParametersProjection = clusterAndParametersProjectionFactory
                 .getParametrosProjectionCompletoDeCache();

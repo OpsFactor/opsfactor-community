@@ -4,7 +4,7 @@ import com.opsfactor.community.capability.masterdata.network.supplynetwork.integ
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.integration.mapper.LinhaTransporteIntegrationMapper;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.integration.mapper.LinhaTransporteIntegrationSupportData;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.LinhaTransporte;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.TransportationLane;
 import com.opsfactor.community.capability.masterdata.network.location.repository.LocationRepository;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.repository.LinhaTransporteRepository;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.repository.VersaoMalhaRepository;
@@ -34,7 +34,7 @@ import static com.opsfactor.community.platform.integration.service.IntegrationSu
  * Supply Network Flows Enterprise.</p>
  */
 @Service
-public class LinhaTransporteIntegrationService implements IntegrationServiceInterface<LinhaTransporteIntegrationDataDto, LinhaTransporteIntegrationDataDto.LinhaTransportePrimaryKeyIntegrationDTO, LinhaTransporte, LinhaTransporteIntegrationSupportData, LinhaTransporteIntegrationMapper, EmptyIntegrationDataFilter> {
+public class LinhaTransporteIntegrationService implements IntegrationServiceInterface<LinhaTransporteIntegrationDataDto, LinhaTransporteIntegrationDataDto.LinhaTransportePrimaryKeyIntegrationDTO, TransportationLane, LinhaTransporteIntegrationSupportData, LinhaTransporteIntegrationMapper, EmptyIntegrationDataFilter> {
 
     /**
      * Repository canonico da lane origem/destino. A carga Community trabalha em
@@ -86,7 +86,7 @@ public class LinhaTransporteIntegrationService implements IntegrationServiceInte
      * repository. Lista vazia representa batch sem efeito, nao erro de carga.
      */
     @Override
-    public List<LinhaTransporte> saveEntityList(Collection<LinhaTransporte> entityList) {
+    public List<TransportationLane> saveEntityList(Collection<TransportationLane> entityList) {
 
         if (!entityList.isEmpty()) {
             /*
@@ -109,7 +109,7 @@ public class LinhaTransporteIntegrationService implements IntegrationServiceInte
      * generica de integracao.
      */
     @Override
-    public void removeEntityList(Collection<LinhaTransporte> entityList) {
+    public void removeEntityList(Collection<TransportationLane> entityList) {
 
         if (!entityList.isEmpty()) {
             linhaTransporteRepository.deleteInBatch(entityList);
@@ -189,7 +189,7 @@ public class LinhaTransporteIntegrationService implements IntegrationServiceInte
      * consulta usa conjuntos de ids por dimensao para uma unica ida ao banco.
      */
     @Override
-    public Collection<LinhaTransporte> getPersistedEntityCollectionFromPrimaryKeyDtoCollection(
+    public Collection<TransportationLane> getPersistedEntityCollectionFromPrimaryKeyDtoCollection(
             Collection<LinhaTransporteIntegrationDataDto.LinhaTransportePrimaryKeyIntegrationDTO> dtoBatchList) {
 
         validaLinhaTransportePrimaryKeyCollection(dtoBatchList);
@@ -277,7 +277,7 @@ public class LinhaTransporteIntegrationService implements IntegrationServiceInte
      * integracao.
      */
     @Override
-    public Collection<LinhaTransporte> getAllPersistedEntities() {
+    public Collection<TransportationLane> getAllPersistedEntities() {
 
         return linhaTransporteRepository.findAll();
 

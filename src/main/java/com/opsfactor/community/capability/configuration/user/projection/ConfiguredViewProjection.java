@@ -1,11 +1,11 @@
 package com.opsfactor.community.capability.configuration.user.projection;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
 import com.opsfactor.community.capability.configuration.user.domain.ConfiguredView;
 import com.opsfactor.community.capability.configuration.user.domain.ConfiguredViewKeyFigure;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.FiltroDFUProjection;
 import com.opsfactor.community.capability.planningbook.domain.AjusteCelulaPlanningBook;
@@ -89,7 +89,7 @@ public class ConfiguredViewProjection {
         return true;
 
     }
-    public UnidadeMedida getUnidadeMedidaView(ParametrosGlobais parametrosGlobais) {
+    public UnitOfMeasure getUnidadeMedidaView(GlobalParameters parametrosGlobais) {
         return getConfiguredView().getUnidadeMedidaView(parametrosGlobais);
     }
 
@@ -154,7 +154,7 @@ public class ConfiguredViewProjection {
      * Retorna todos os materiais ativos que passam pelo filtro da view
      * @return 
      */
-    public Set<Produto> getMateriaisFiltrados() {
+    public Set<Material> getMateriaisFiltrados() {
 
         validaDfuProjectionFiltrado();
         return dfuProjectionFiltrado.getMateriais();
@@ -169,7 +169,7 @@ public class ConfiguredViewProjection {
      *
      * @return 
      */
-    public Set<Produto> getMateriaisAAtualizar() {
+    public Set<Material> getMateriaisAAtualizar() {
         
         if (detalhesSelecaoAAtualizar == null) return getMateriaisFiltrados();
         

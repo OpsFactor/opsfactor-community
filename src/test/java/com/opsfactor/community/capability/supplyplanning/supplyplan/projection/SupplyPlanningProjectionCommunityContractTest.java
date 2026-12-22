@@ -1,14 +1,14 @@
 package com.opsfactor.community.capability.supplyplanning.supplyplan.projection;
 
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.ListaTecnica;
-import com.opsfactor.community.capability.masterdata.production.routing.domain.Roteiro;
-import com.opsfactor.community.capability.masterdata.production.productionversion.domain.VersaoProducao;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.BillOfMaterials;
+import com.opsfactor.community.capability.masterdata.production.routing.domain.Routing;
+import com.opsfactor.community.capability.masterdata.production.productionversion.domain.ProductionVersion;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.supplyplanning.distributionplan.domain.DistributionPlanItem;
-import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanLinha;
-import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanLinha;
+import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanItem;
+import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanItem;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.MaterialProjectionCompleto;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.projection.SupplyNetworkProjection;
@@ -38,7 +38,7 @@ class SupplyPlanningProjectionCommunityContractTest {
     @Test
     void locationExecutionPolicyShouldDefaultToParentProfileAndAcceptResolvedTypedValues() {
 
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
         perfilExecucaoSupplyPlan.setGeraRequisicoesInbound(false);
         perfilExecucaoSupplyPlan.setGeraOrdensProducaoPlanejadas(true);
         perfilExecucaoSupplyPlan.setTrataPoliticaEstoqueComoDrp(false);
@@ -72,7 +72,7 @@ class SupplyPlanningProjectionCommunityContractTest {
 
         IllegalArgumentException illegalArgumentException = Assertions.assertThrows(
                 IllegalArgumentException.class,
-                () -> supplyPlanningProjection.getProductionPlanLinhaOutput(0, (VersaoProducao) null));
+                () -> supplyPlanningProjection.getProductionPlanLinhaOutput(0, (ProductionVersion) null));
 
         Assertions.assertTrue(illegalArgumentException.getMessage().contains(
                 "SupplyPlanningProjection indexes production plan lines only by real production versions"));
@@ -101,10 +101,10 @@ class SupplyPlanningProjectionCommunityContractTest {
     @Test
     void productionPlanWriteByRoutingAndBomShouldRejectMissingViableProductionVersion() {
 
-        Produto material = new Produto("MAT-01");
+        Material material = new Material("MAT-01");
         Location location = new Location("LOC-01");
-        Roteiro roteiro = getRoteiro("ROUTING-01", location, material);
-        ListaTecnica listaTecnica = getListaTecnica("BOM-01", location, material);
+        Routing roteiro = getRoteiro("ROUTING-01", location, material);
+        BillOfMaterials listaTecnica = getListaTecnica("BOM-01", location, material);
         SupplyPlanningProjection supplyPlanningProjection = getSupplyPlanningProjectionWithCompleteMaterialScope();
 
         IllegalStateException illegalStateException = Assertions.assertThrows(
@@ -162,13 +162,13 @@ class SupplyPlanningProjectionCommunityContractTest {
                 () -> supplyPlanningProjection.addDistributionPlanItemOutbound(new DistributionPlanItem()),
                 "SupplyPlanningProjection requires Distribution Plan line with supply plan, origin, destination, material, shipping date and receiving date before outbound Distribution Plan indexing.");
         assertIllegalArgumentMessage(
-                () -> supplyPlanningProjection.addProductionPlanLinhaOutput(new ProductionPlanLinha()),
+                () -> supplyPlanningProjection.addProductionPlanLinhaOutput(new ProductionPlanItem()),
                 "SupplyPlanningProjection requires Production Plan line with supply plan, location, output material, production version, routing, bill of materials and reference date before Production Plan output indexing.");
         assertIllegalArgumentMessage(
-                () -> supplyPlanningProjection.addProductionPlanLinhaInput(new ProductionPlanLinha()),
+                () -> supplyPlanningProjection.addProductionPlanLinhaInput(new ProductionPlanItem()),
                 "SupplyPlanningProjection requires Production Plan line with supply plan, location, output material, production version, routing, bill of materials and reference date before Production Plan input indexing.");
         assertIllegalArgumentMessage(
-                () -> supplyPlanningProjection.addInventoryPlanLinha(new InventoryPlanLinha()),
+                () -> supplyPlanningProjection.addInventoryPlanLinha(new InventoryPlanItem()),
                 "SupplyPlanningProjection requires Inventory Plan line with supply plan, location, material and reference date before Inventory Plan indexing.");
 
     }
@@ -178,12 +178,12 @@ class SupplyPlanningProjectionCommunityContractTest {
 
         SupplyPlanningProjection supplyPlanningProjection = getSupplyPlanningProjection();
         SupplyPlan supplyPlan = new SupplyPlan();
-        Produto material = new Produto("MAT-01");
+        Material material = new Material("MAT-01");
         Location locationDestino = new Location("LOC-DEST");
         Location locationOrigem = new Location("LOC-ORIG");
         LocalDateTime dataReferencia = LocalDateTime.of(2026, 7, 3, 0, 0);
-        Roteiro roteiro = getRoteiro("ROUTING-01", locationDestino, material);
-        ListaTecnica listaTecnica = getListaTecnica("BOM-01", locationDestino, material);
+        Routing roteiro = getRoteiro("ROUTING-01", locationDestino, material);
+        BillOfMaterials listaTecnica = getListaTecnica("BOM-01", locationDestino, material);
 
         assertIllegalStateMessage(
                 () -> supplyPlanningProjection.addDistributionPlanItemInbound(new DistributionPlanItem(
@@ -196,8 +196,8 @@ class SupplyPlanningProjectionCommunityContractTest {
                                 dataReferencia))),
                 "SupplyPlanningProjection requires calendar before inbound Distribution Plan indexing.");
         assertIllegalStateMessage(
-                () -> supplyPlanningProjection.addProductionPlanLinhaOutput(new ProductionPlanLinha(
-                        new ProductionPlanLinha.ProductionPlanLinhaCompositeKey(
+                () -> supplyPlanningProjection.addProductionPlanLinhaOutput(new ProductionPlanItem(
+                        new ProductionPlanItem.ProductionPlanLinhaCompositeKey(
                                 supplyPlan,
                                 locationDestino,
                                 criaVersaoProducaoSentinela(),
@@ -207,8 +207,8 @@ class SupplyPlanningProjectionCommunityContractTest {
                         material)),
                 "SupplyPlanningProjection requires calendar before Production Plan output indexing.");
         assertIllegalStateMessage(
-                () -> supplyPlanningProjection.addInventoryPlanLinha(new InventoryPlanLinha(
-                        new InventoryPlanLinha.InventoryPlanLinhaCompositeKey(
+                () -> supplyPlanningProjection.addInventoryPlanLinha(new InventoryPlanItem(
+                        new InventoryPlanItem.InventoryPlanLinhaCompositeKey(
                                 supplyPlan,
                                 locationDestino,
                                 material,
@@ -223,14 +223,14 @@ class SupplyPlanningProjectionCommunityContractTest {
         SupplyNetworkProjection supplyNetworkProjection = mock(SupplyNetworkProjection.class);
         CalendarioSimples calendario = mock(CalendarioSimples.class);
         Location location = new Location("LOC-CANONICAL");
-        Produto material = new Produto("MAT-CANONICAL");
-        Roteiro roteiroPersistido = getRoteiro("ROUTING-CANONICAL", location, material);
-        ListaTecnica listaTecnicaPersistida = getListaTecnica("BOM-CANONICAL", location, material);
-        Roteiro roteiroProjetado = getRoteiro("ROUTING-CANONICAL", location, material);
-        ListaTecnica listaTecnicaProjetada = getListaTecnica("BOM-CANONICAL", location, material);
-        VersaoProducao versaoPersistida = new VersaoProducao();
+        Material material = new Material("MAT-CANONICAL");
+        Routing roteiroPersistido = getRoteiro("ROUTING-CANONICAL", location, material);
+        BillOfMaterials listaTecnicaPersistida = getListaTecnica("BOM-CANONICAL", location, material);
+        Routing roteiroProjetado = getRoteiro("ROUTING-CANONICAL", location, material);
+        BillOfMaterials listaTecnicaProjetada = getListaTecnica("BOM-CANONICAL", location, material);
+        ProductionVersion versaoPersistida = new ProductionVersion();
         versaoPersistida.setId("PV-CANONICAL");
-        VersaoProducao versaoProjetada = new VersaoProducao(
+        ProductionVersion versaoProjetada = new ProductionVersion(
                 "PV-CANONICAL",
                 location,
                 1,
@@ -257,8 +257,8 @@ class SupplyPlanningProjectionCommunityContractTest {
                 location,
                 null,
                 null);
-        ProductionPlanLinha productionPlanLinha = new ProductionPlanLinha(
-                new ProductionPlanLinha.ProductionPlanLinhaCompositeKey(
+        ProductionPlanItem productionPlanLinha = new ProductionPlanItem(
+                new ProductionPlanItem.ProductionPlanLinhaCompositeKey(
                         supplyPlan,
                         location,
                         versaoPersistida,
@@ -389,12 +389,12 @@ class SupplyPlanningProjectionCommunityContractTest {
 
     }
 
-    private static Roteiro getRoteiro(
+    private static Routing getRoteiro(
             String id,
             Location location,
-            Produto material) {
+            Material material) {
 
-        Roteiro roteiro = new Roteiro();
+        Routing roteiro = new Routing();
         roteiro.setId(id);
         roteiro.setLocation(location);
         roteiro.setMaterialOutput(material);
@@ -402,12 +402,12 @@ class SupplyPlanningProjectionCommunityContractTest {
 
     }
 
-    private static ListaTecnica getListaTecnica(
+    private static BillOfMaterials getListaTecnica(
             String id,
             Location location,
-            Produto material) {
+            Material material) {
 
-        ListaTecnica listaTecnica = new ListaTecnica();
+        BillOfMaterials listaTecnica = new BillOfMaterials();
         listaTecnica.setId(id);
         listaTecnica.setLocation(location);
         listaTecnica.setMaterialOutput(material);
@@ -449,20 +449,20 @@ class SupplyPlanningProjectionCommunityContractTest {
         }
 
         @Override
-        public Optional<VersaoProducao> getVersaoProducaoViavelPrioritaria(
-                Roteiro roteiro,
-                ListaTecnica listaTecnica) {
+        public Optional<ProductionVersion> getVersaoProducaoViavelPrioritaria(
+                Routing roteiro,
+                BillOfMaterials listaTecnica) {
 
             return Optional.empty();
 
         }
 
         @Override
-        public Optional<VersaoProducao> getVersaoProducaoViavelPrioritaria(
+        public Optional<ProductionVersion> getVersaoProducaoViavelPrioritaria(
                 Location location,
-                Produto material,
+                Material material,
                 boolean consideraVersoesProducaoParalelas,
-                Collection<Produto> possiveisMateriaisInput) {
+                Collection<Material> possiveisMateriaisInput) {
 
             return Optional.empty();
 
@@ -470,10 +470,10 @@ class SupplyPlanningProjectionCommunityContractTest {
 
     }
 
-    private static VersaoProducao criaVersaoProducaoSentinela() {
+    private static ProductionVersion criaVersaoProducaoSentinela() {
 
-        VersaoProducao versaoProducao = new VersaoProducao();
-        versaoProducao.setId(VersaoProducao.ID_VERSAO_PRODUCAO_VAZIA);
+        ProductionVersion versaoProducao = new ProductionVersion();
+        versaoProducao.setId(ProductionVersion.ID_VERSAO_PRODUCAO_VAZIA);
         return versaoProducao;
 
     }

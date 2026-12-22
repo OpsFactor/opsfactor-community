@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -18,7 +18,7 @@ class PoliticaEstoquesMaterialLocationCommunityContractTest {
     @Test
     void inventoryPolicyQuantitiesShouldTreatNullAsOperationalZero() {
 
-        PoliticaEstoquesMaterialLocation politicaEstoquesMaterialLocation =
+        MaterialLocationInventoryPolicy politicaEstoquesMaterialLocation =
                 criaPoliticaEstoquesMaterialLocation();
 
         Assertions.assertEquals(
@@ -33,7 +33,7 @@ class PoliticaEstoquesMaterialLocationCommunityContractTest {
     @Test
     void inventoryPolicySafetyStockShouldRejectNegativeRegisteredValue() {
 
-        PoliticaEstoquesMaterialLocation politicaEstoquesMaterialLocation =
+        MaterialLocationInventoryPolicy politicaEstoquesMaterialLocation =
                 criaPoliticaEstoquesMaterialLocation();
         politicaEstoquesMaterialLocation.setEstoqueSegurancaDrpOuTargetKanban(-1.0d);
 
@@ -51,7 +51,7 @@ class PoliticaEstoquesMaterialLocationCommunityContractTest {
     @Test
     void inventoryPolicyMaximumStockShouldRejectNonFiniteRegisteredValue() {
 
-        PoliticaEstoquesMaterialLocation politicaEstoquesMaterialLocation =
+        MaterialLocationInventoryPolicy politicaEstoquesMaterialLocation =
                 criaPoliticaEstoquesMaterialLocation();
         politicaEstoquesMaterialLocation.setEstoqueMaximoDrp(Double.NaN);
 
@@ -66,15 +66,15 @@ class PoliticaEstoquesMaterialLocationCommunityContractTest {
 
     }
 
-    private static PoliticaEstoquesMaterialLocation criaPoliticaEstoquesMaterialLocation() {
+    private static MaterialLocationInventoryPolicy criaPoliticaEstoquesMaterialLocation() {
 
-        PoliticaEstoques politicaEstoques = new PoliticaEstoques();
+        InventoryPolicy politicaEstoques = new InventoryPolicy();
         politicaEstoques.setId("INV_POLICY_01");
 
-        return new PoliticaEstoquesMaterialLocation(
-                new PoliticaEstoquesMaterialLocation.PoliticaEstoquesMaterialLocationCompositeKey(
+        return new MaterialLocationInventoryPolicy(
+                new MaterialLocationInventoryPolicy.PoliticaEstoquesMaterialLocationCompositeKey(
                         politicaEstoques,
-                        new Produto("MAT_01"),
+                        new Material("MAT_01"),
                         new Location("LOC_01")));
 
     }

@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.planningbook.keyfigure.projection;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.planningbook.keyfigure.domain.EditMode;
 import com.opsfactor.community.capability.planningbook.keyfigure.domain.KeyFigureInterface;
 import com.opsfactor.community.capability.planningbook.keyfigure.domain.KeyFigureStandard;
@@ -52,7 +52,7 @@ class SupplyReferenceSeriesTest {
                 new KeyFigureStandard(KeyFigureStandardEnum.LIBERACAO_ESTOQUE_BLOQUEADO),
                 new KeyFigureStandard(KeyFigureStandardEnum.SAIDA_ESTOQUE_EMPENHADO));
         var location = new Location("LOC");
-        var material = new Produto("SKU");
+        var material = new Material("SKU");
         var reference = mock(KeyFigureProjection.class);
         when(reference.getCalendario()).thenReturn(referenceCalendar);
         when(reference.getKeyFiguresApresentadosEOrdenados()).thenReturn(sourceFigures);
@@ -94,7 +94,7 @@ class SupplyReferenceSeriesTest {
         var demand = new KeyFigureStandardSupplyPlanning(KeyFigureStandardEnum.DEMANDA_TOTAL, TipoPlano.PLANO_TRABALHO);
         var stock = new KeyFigureStandardSupplyPlanning(KeyFigureStandardEnum.ESTOQUE, TipoPlano.PLANO_TRABALHO);
         var location = new Location("LOC");
-        var material = new Produto("SKU");
+        var material = new Material("SKU");
         var reference = mock(KeyFigureProjection.class);
         when(reference.getCalendario()).thenReturn(secondCalendar);
         when(reference.getKeyFiguresApresentadosEOrdenados()).thenReturn(List.of(demand, stock));
@@ -136,7 +136,7 @@ class SupplyReferenceSeriesTest {
                 TamanhoBucket.MENSAL, juneClose, julyStart, julyClose);
         var demand = new KeyFigureStandardSupplyPlanning(KeyFigureStandardEnum.DEMANDA_TOTAL, TipoPlano.PLANO_TRABALHO);
         var location = new Location("LOC");
-        var material = new Produto("SKU");
+        var material = new Material("SKU");
         var reference = mock(KeyFigureProjection.class);
         when(reference.getCalendario()).thenReturn(referenceCalendar);
         when(reference.getKeyFiguresApresentadosEOrdenados()).thenReturn(List.of(demand));
@@ -166,7 +166,7 @@ class SupplyReferenceSeriesTest {
         Calendario monthlyCalendar = CalendarioSimples.criaCalendarioPeriodosFuturosDeDatas(
                 TamanhoBucket.MENSAL, aprilStart, aprilEnd);
         Location location = new Location("LOC-1");
-        Produto material = new Produto("MAT-1");
+        Material material = new Material("MAT-1");
         KeyFigureStandardSupplyPlanning demand = new KeyFigureStandardSupplyPlanning(
                 KeyFigureStandardEnum.DEMANDA_TOTAL, TipoPlano.PLANO_TRABALHO);
         KeyFigureStandardSupplyPlanning stock = new KeyFigureStandardSupplyPlanning(
@@ -223,7 +223,7 @@ class SupplyReferenceSeriesTest {
         Calendario semanal = CalendarioSimples.criaCalendarioPeriodosFuturosDeDatas(TamanhoBucket.SEMANAL, inicio, fimSemana);
         KeyFigureStandard saida = new KeyFigureStandard(KeyFigureStandardEnum.OUTBOUND_REMESSAS_PROJETADAS);
         Location location = new Location("LOC");
-        Produto material = new Produto("SKU");
+        Material material = new Material("SKU");
         KeyFigureProjection fonteSemanal = mock(KeyFigureProjection.class);
         when(fonteSemanal.getCalendario()).thenReturn(semanal);
         when(fonteSemanal.getKeyFiguresApresentadosEOrdenados()).thenReturn(List.of(saida));
@@ -271,7 +271,7 @@ class SupplyReferenceSeriesTest {
         Calendario semanal = CalendarioSimples.criaCalendarioPeriodosFuturosDeDatas(TamanhoBucket.SEMANAL, inicio, fimSemana);
         Calendario mensal = CalendarioSimples.criaCalendarioPeriodosFuturosDeDatas(TamanhoBucket.MENSAL, inicio, fimMes);
         Location location = new Location("LOC");
-        Produto material = new Produto("SKU");
+        Material material = new Material("SKU");
         KeyFigureStandard abertura = new KeyFigureStandard(KeyFigureStandardEnum.ESTOQUE_BLOQUEADO_INICIAL);
         KeyFigureStandard fechamento = new KeyFigureStandard(KeyFigureStandardEnum.ESTOQUE_BLOQUEADO);
 

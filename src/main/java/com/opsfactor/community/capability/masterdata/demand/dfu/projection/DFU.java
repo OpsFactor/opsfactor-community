@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.masterdata.demand.dfu.projection;
 
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
 
 import java.util.Set;
@@ -15,7 +15,7 @@ import lombok.ToString;
  * Combinação elementar material/location usada como DFU.
  *
  * <p>O atributo fisico continua chamado {@code produto} para acompanhar a
- * entidade JPA {@link Produto}. Novos helpers estaticos, porem, usam a
+ * entidade JPA {@link Material}. Novos helpers estaticos, porem, usam a
  * nomenclatura material para evitar que a borda Community propague o termo
  * historico.</p>
  */
@@ -26,10 +26,10 @@ import lombok.ToString;
 @ToString
 public class DFU {
     
-    private Produto produto;
+    private Material produto;
     private Location location;
     
-    public static Set<Produto> getMateriaisDeDFUs(Set<DFU> dfus) {
+    public static Set<Material> getMateriaisDeDFUs(Set<DFU> dfus) {
 
         return dfus.stream()
                 .map(DFU::getProduto)

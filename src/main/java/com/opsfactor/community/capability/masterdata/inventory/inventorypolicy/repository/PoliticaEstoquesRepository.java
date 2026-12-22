@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.repository;
 
 
-import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.PoliticaEstoques;
+import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.InventoryPolicy;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.cache.annotation.CacheEvict;
@@ -13,20 +13,20 @@ import org.springframework.stereotype.Repository;
  * Repository JPA de PoliticaEstoquesRepository.
  */
 @Repository
-public interface PoliticaEstoquesRepository extends JpaRepository<PoliticaEstoques,String> {
+public interface PoliticaEstoquesRepository extends JpaRepository<InventoryPolicy,String> {
 
-    @Query("SELECT DISTINCT pe FROM PoliticaEstoques pe " +
+    @Query("SELECT DISTINCT pe FROM InventoryPolicy pe " +
             "LEFT JOIN FETCH pe.politicaEstoquesMaterialLocationList pemll " +
             "LEFT JOIN FETCH pemll.politicaEstoquesMaterialLocationCompositeKey.material mat " +
             "LEFT JOIN FETCH pemll.politicaEstoquesMaterialLocationCompositeKey.location loc " +
             "WHERE pe.id = :id")
-    Optional<PoliticaEstoques> customFindById(String id);
+    Optional<InventoryPolicy> customFindById(String id);
 
-    @Query("SELECT DISTINCT pe FROM PoliticaEstoques pe " +
+    @Query("SELECT DISTINCT pe FROM InventoryPolicy pe " +
             "LEFT JOIN FETCH pe.politicaEstoquesMaterialLocationList pemll " +
             "LEFT JOIN FETCH pemll.politicaEstoquesMaterialLocationCompositeKey.material mat " +
             "LEFT JOIN FETCH pemll.politicaEstoquesMaterialLocationCompositeKey.location loc")
-    List<PoliticaEstoques> customFindAllWithMaterialLocation();
+    List<InventoryPolicy> customFindAllWithMaterialLocation();
 
     // OVERRIDES SAVE E DELETE PARA @CACHEEVICT -------------------------------------------------------------------------------------------
     // limpa caches dependentes em chamadas de saveAll e deleteAll (cacheEvict nao funciona em metodos @Override dos serviços de integração)
@@ -35,27 +35,27 @@ public interface PoliticaEstoquesRepository extends JpaRepository<PoliticaEstoqu
      */
     @Override
     @CacheEvict(value = {"cadastroEParametrosProjection", "clusterizacaoProjection", "supplyNetworkProjection"}, allEntries = true)
-    public <S extends PoliticaEstoques> S save(S entity);
+    public <S extends InventoryPolicy> S save(S entity);
 
     /**
      * Salva politicas de estoques em lote e invalida snapshots de parametros/cluster e malha.
      */
     @Override
     @CacheEvict(value = {"cadastroEParametrosProjection", "clusterizacaoProjection", "supplyNetworkProjection"}, allEntries = true)
-    <S extends PoliticaEstoques> List<S> saveAll(Iterable<S> entities);
+    <S extends InventoryPolicy> List<S> saveAll(Iterable<S> entities);
 
     /**
      * Remove politica de estoques e invalida snapshots de parametros/cluster e malha.
      */
     @Override
     @CacheEvict(value = {"cadastroEParametrosProjection", "clusterizacaoProjection", "supplyNetworkProjection"}, allEntries = true)
-    public void delete(PoliticaEstoques entity);
+    public void delete(InventoryPolicy entity);
 
     /**
      * Remove politicas de estoques em lote e invalida snapshots de parametros/cluster e malha.
      */
     @Override
     @CacheEvict(value = {"cadastroEParametrosProjection", "clusterizacaoProjection", "supplyNetworkProjection"}, allEntries = true)
-    void deleteAll(Iterable<? extends PoliticaEstoques> entities);
+    void deleteAll(Iterable<? extends InventoryPolicy> entities);
 
 }

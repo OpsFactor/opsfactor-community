@@ -1,10 +1,10 @@
 package com.opsfactor.community.capability.transactionaldata.sales.saleshistory.projection;
 
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.projection.UnidadeMedidaProjection;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.transactionaldata.common.aggregation.projection.AggregatedByMaterialUOMDate;
 import com.opsfactor.community.capability.transactionaldata.common.aggregation.projection.AggregatedByMaterialUOMDateImpl;
 import com.opsfactor.community.capability.transactionaldata.sales.sellout.repository.SelloutRepository;
@@ -28,9 +28,9 @@ class SalesAnnualCalendarTest {
 
         var calendario = CalendarioSimples.criaCalendarioDeOffsetsPeriodos(Constantes.TamanhoBucket.ANUAL,
                 LocalDate.of(2023, 1, 1).atStartOfDay(), 0, 0, 2, 0);
-        var produto = new Produto("PRODUTO");
+        var produto = new Material("PRODUTO");
         var location = new Location("LOCAL");
-        var unidade = mock(UnidadeMedida.class);
+        var unidade = mock(UnitOfMeasure.class);
         var conversao = mock(UnidadeMedidaProjection.class);
         when(conversao.getConversaoParaUnidadeDestino(produto, unidade, unidade)).thenReturn(1d);
         List<AggregatedByMaterialUOMDate> meses = List.of(
@@ -54,7 +54,7 @@ class SalesAnnualCalendarTest {
 
     }
 
-    private AggregatedByMaterialUOMDate mes(Produto produto, UnidadeMedida unidade, String data, double quantidade) {
+    private AggregatedByMaterialUOMDate mes(Material produto, UnitOfMeasure unidade, String data, double quantidade) {
 
         return AggregatedByMaterialUOMDateImpl.builder().material(produto).uom(unidade)
                 .referenceDate(LocalDate.parse(data)).totalQuantity(quantidade).build();

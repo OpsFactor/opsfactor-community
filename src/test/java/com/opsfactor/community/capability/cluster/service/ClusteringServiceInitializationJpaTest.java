@@ -1,8 +1,8 @@
 package com.opsfactor.community.capability.cluster.service;
 
-import com.opsfactor.community.capability.cluster.domain.produto.ClusterMateriais;
+import com.opsfactor.community.capability.cluster.domain.produto.MaterialClusterDefinition;
 import com.opsfactor.community.capability.cluster.repository.material.ClusterMateriaisRepository;
-import com.opsfactor.community.capability.configuration.domain.cluster.PerfilClusterizacao;
+import com.opsfactor.community.capability.configuration.domain.cluster.ClusteringProfile;
 import com.opsfactor.community.platform.database.CommunityJpaConfiguration;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
@@ -17,7 +17,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /** Bootstrap usa entidades reais, com transacao e perfil compartilhado. */
-@DataJpaTest
+@DataJpaTest(properties = {
+        "spring.jpa.properties.hibernate.globally_quoted_identifiers=true",
+        "spring.jpa.properties.hibernate.globally_quoted_identifiers_skip_column_definitions=true",
+        "spring.jpa.properties.hibernate.hbm2ddl.halt_on_error=true"
+})
 @ContextConfiguration(classes = CommunityJpaConfiguration.class)
 class ClusteringServiceInitializationJpaTest {
 
@@ -29,7 +33,7 @@ class ClusteringServiceInitializationJpaTest {
     @BeforeEach
     void prepare() {
 
-        entityManager.persist(new PerfilClusterizacao(PerfilClusterizacao.ID_LEGADO, "Default"));
+        entityManager.persist(new ClusteringProfile(ClusteringProfile.ID_LEGADO, "Default"));
         entityManager.flush();
         service = new ClusteringService();
         ReflectionTestUtils.setField(service, "entityManager", entityManager);
@@ -43,31 +47,31 @@ class ClusteringServiceInitializationJpaTest {
 
         service.inicializaClusterMaterialPadrao();
         service.inicializaClusterMaterialPadrao();
-        assertEquals(1, clusters.findAllByPerfilClusterizacaoIdAndPadraoTrue(PerfilClusterizacao.ID_LEGADO).size());
+        assertEquals(1, clusters.findAllByPerfilClusterizacaoIdAndPadraoTrue(ClusteringProfile.ID_LEGADO).size());
 
     }
 
     @Test
     void repairsMissingDefaultWithoutOverwritingSpecificCluster() {
 
-        clusters.saveAndFlush(new ClusterMateriais("Specific", false, 10));
+        clusters.saveAndFlush(new MaterialClusterDefinition("Specific", false, 10));
         service.inicializaClusterMaterialPadrao();
         service.inicializaClusterMaterialPadrao();
-        var defaults = clusters.findAllByPerfilClusterizacaoIdAndPadraoTrue(PerfilClusterizacao.ID_LEGADO);
+        var defaults = clusters.findAllByPerfilClusterizacaoIdAndPadraoTrue(ClusteringProfile.ID_LEGADO);
         assertEquals(1, defaults.size());
         assertEquals("Default Material DP Cluster", defaults.getFirst().getDescricao());
-        assertEquals(2, clusters.findProfileRoots(PerfilClusterizacao.ID_LEGADO).size());
+        assertEquals(2, clusters.findProfileRoots(ClusteringProfile.ID_LEGADO).size());
 
     }
 
     @Test
     void preservesExistingDefaultAndRejectsMultipleDefaults() {
 
-        clusters.saveAndFlush(new ClusterMateriais("Existing default", true, 10));
+        clusters.saveAndFlush(new MaterialClusterDefinition("Existing default", true, 10));
         service.inicializaClusterMaterialPadrao();
         assertEquals("Existing default", clusters.findAllByPerfilClusterizacaoIdAndPadraoTrue(
-                PerfilClusterizacao.ID_LEGADO).getFirst().getDescricao());
-        clusters.saveAndFlush(new ClusterMateriais("Other default", true, 20));
+                ClusteringProfile.ID_LEGADO).getFirst().getDescricao());
+        clusters.saveAndFlush(new MaterialClusterDefinition("Other default", true, 20));
         assertThrows(IllegalStateException.class, service::inicializaClusterMaterialPadrao);
 
     }

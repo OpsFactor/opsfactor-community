@@ -2,9 +2,9 @@ package com.opsfactor.community.capability.masterdata.production.productionresou
 
 import com.opsfactor.community.capability.masterdata.production.productionresource.integration.dto.DisponibilidadeRecursoProdutivoIntegrationDataDto;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.production.productionresource.domain.DisponibilidadeRecursoProdutivo;
-import com.opsfactor.community.capability.masterdata.production.productionresource.domain.DisponibilidadeRecursoProdutivo.DisponibilidadeRecursoProdutivoCompositeKey;
-import com.opsfactor.community.capability.masterdata.production.productionresource.domain.RecursoProdutivo;
+import com.opsfactor.community.capability.masterdata.production.productionresource.domain.ProductionResourceAvailability;
+import com.opsfactor.community.capability.masterdata.production.productionresource.domain.ProductionResourceAvailability.DisponibilidadeRecursoProdutivoCompositeKey;
+import com.opsfactor.community.capability.masterdata.production.productionresource.domain.ProductionResource;
 import com.opsfactor.community.platform.exception.RequiresEnterpriseVersionException;
 import com.opsfactor.community.platform.utility.fileprocessing.ProcessedFileRow;
 import org.junit.jupiter.api.Assertions;
@@ -32,7 +32,7 @@ public class DisponibilidadeRecursoProdutivoIntegrationMapperCommunityTest {
 
         DisponibilidadeRecursoProdutivoIntegrationMapper disponibilidadeRecursoProdutivoIntegrationMapper =
                 new DisponibilidadeRecursoProdutivoIntegrationMapper();
-        DisponibilidadeRecursoProdutivo disponibilidadeRecursoProdutivo =
+        ProductionResourceAvailability disponibilidadeRecursoProdutivo =
                 getDisponibilidadeRecursoProdutivo();
         DisponibilidadeRecursoProdutivoIntegrationDataDto disponibilidadeRecursoProdutivoIntegrationDataDto =
                 DisponibilidadeRecursoProdutivoIntegrationDataDto.builder()
@@ -89,7 +89,7 @@ public class DisponibilidadeRecursoProdutivoIntegrationMapperCommunityTest {
 
         DisponibilidadeRecursoProdutivoIntegrationMapper disponibilidadeRecursoProdutivoIntegrationMapper =
                 new DisponibilidadeRecursoProdutivoIntegrationMapper();
-        DisponibilidadeRecursoProdutivo disponibilidadeRecursoProdutivo =
+        ProductionResourceAvailability disponibilidadeRecursoProdutivo =
                 getDisponibilidadeRecursoProdutivo();
         DisponibilidadeRecursoProdutivoIntegrationDataDto disponibilidadeRecursoProdutivoIntegrationDataDto =
                 DisponibilidadeRecursoProdutivoIntegrationDataDto.builder()
@@ -112,7 +112,7 @@ public class DisponibilidadeRecursoProdutivoIntegrationMapperCommunityTest {
 
         DisponibilidadeRecursoProdutivoIntegrationMapper disponibilidadeRecursoProdutivoIntegrationMapper =
                 new DisponibilidadeRecursoProdutivoIntegrationMapper();
-        DisponibilidadeRecursoProdutivo disponibilidadeRecursoProdutivo =
+        ProductionResourceAvailability disponibilidadeRecursoProdutivo =
                 getDisponibilidadeRecursoProdutivo();
         DisponibilidadeRecursoProdutivoIntegrationDataDto disponibilidadeRecursoProdutivoIntegrationDataDto =
                 DisponibilidadeRecursoProdutivoIntegrationDataDto.builder()
@@ -135,7 +135,7 @@ public class DisponibilidadeRecursoProdutivoIntegrationMapperCommunityTest {
 
         DisponibilidadeRecursoProdutivoIntegrationMapper disponibilidadeRecursoProdutivoIntegrationMapper =
                 new DisponibilidadeRecursoProdutivoIntegrationMapper();
-        DisponibilidadeRecursoProdutivo disponibilidadeRecursoProdutivo =
+        ProductionResourceAvailability disponibilidadeRecursoProdutivo =
                 getDisponibilidadeRecursoProdutivo();
         disponibilidadeRecursoProdutivo.setHorasDisponiveis(8f);
         disponibilidadeRecursoProdutivo.setCapacidadeEmQuantidade(100f);
@@ -155,13 +155,13 @@ public class DisponibilidadeRecursoProdutivoIntegrationMapperCommunityTest {
 
     }
 
-    private DisponibilidadeRecursoProdutivo getDisponibilidadeRecursoProdutivo() {
+    private ProductionResourceAvailability getDisponibilidadeRecursoProdutivo() {
 
-        RecursoProdutivo recursoProdutivo = new RecursoProdutivo();
+        ProductionResource recursoProdutivo = new ProductionResource();
         recursoProdutivo.setId("RES_01");
         recursoProdutivo.setLocation(new Location("LOC_01"));
 
-        return new DisponibilidadeRecursoProdutivo(
+        return new ProductionResourceAvailability(
                 new DisponibilidadeRecursoProdutivoCompositeKey(
                         recursoProdutivo,
                         LocalDate.of(2026, 1, 1)));
@@ -170,7 +170,7 @@ public class DisponibilidadeRecursoProdutivoIntegrationMapperCommunityTest {
 
     private DisponibilidadeRecursoProdutivoIntegrationSupportData getSupportData() {
 
-        RecursoProdutivo recursoProdutivo = new RecursoProdutivo();
+        ProductionResource recursoProdutivo = new ProductionResource();
         recursoProdutivo.setId("RES_01");
         recursoProdutivo.setLocation(new Location("LOC_01"));
 

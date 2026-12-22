@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.masterdata.production.productionresource.integration.mapper;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import java.util.Map;
 
 /**
@@ -10,7 +10,7 @@ import java.util.Map;
  */
 public class RecursoProdutivoIntegrationSupportData {
     
-    public Map<String,UnidadeMedida> mapaUnidadeMedidaPorId;
+    public Map<String,UnitOfMeasure> mapaUnidadeMedidaPorId;
     public Map<String,Location> mapaLocationPorId;
     
 }

@@ -2,7 +2,7 @@ package com.opsfactor.community.web.restcontroller.dataupload.masterdata;
 
 import com.opsfactor.community.platform.integration.dto.IntegrationOptionsDto;
 import com.opsfactor.community.capability.masterdata.product.material.integration.dto.ProdutoIntegrationDataDto;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.platform.integration.service.EmptyIntegrationDataFilter;
 import com.opsfactor.community.capability.masterdata.product.material.integration.service.ProdutoIntegrationService;
 import com.opsfactor.community.web.restcontroller.dataupload.IntegrationControllerAbstract;
@@ -33,7 +33,7 @@ import java.util.List;
         @Tag(name = "Material")
 })
 @RestController
-public class MaterialIntegrationController extends IntegrationControllerAbstract<Produto, ProdutoIntegrationDataDto, ProdutoIntegrationDataDto.ProdutoPrimaryKeyIntegrationDTO, EmptyIntegrationDataFilter, ProdutoIntegrationService, IntegrationOptionsDto> {
+public class MaterialIntegrationController extends IntegrationControllerAbstract<Material, ProdutoIntegrationDataDto, ProdutoIntegrationDataDto.ProdutoPrimaryKeyIntegrationDTO, EmptyIntegrationDataFilter, ProdutoIntegrationService, IntegrationOptionsDto> {
 
     @Override
     protected String getSubPath() {

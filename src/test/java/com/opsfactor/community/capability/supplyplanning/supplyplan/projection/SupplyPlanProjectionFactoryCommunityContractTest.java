@@ -1,14 +1,14 @@
 package com.opsfactor.community.capability.supplyplanning.supplyplan.projection;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.ListaTecnica;
-import com.opsfactor.community.capability.masterdata.production.routing.domain.Roteiro;
-import com.opsfactor.community.capability.masterdata.production.productionversion.domain.VersaoProducao;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.BillOfMaterials;
+import com.opsfactor.community.capability.masterdata.production.routing.domain.Routing;
+import com.opsfactor.community.capability.masterdata.production.productionversion.domain.ProductionVersion;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.capability.supplyplanning.distributionplan.domain.DistributionPlanItem;
-import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanLinha;
-import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanLinha;
+import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanItem;
+import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanItem;
 import com.opsfactor.community.platform.calendar.CalendarioSimples;
 import com.opsfactor.community.platform.utility.Constantes;
 import org.junit.jupiter.api.Assertions;
@@ -145,12 +145,12 @@ class SupplyPlanProjectionFactoryCommunityContractTest {
         assertRepositoryValidationFailure(
                 supplyPlanProjectionFactory,
                 "validaInventoryPlanLinhaRepositoryResult",
-                Arrays.asList((InventoryPlanLinha) null),
+                Arrays.asList((InventoryPlanItem) null),
                 "Supply Plan projection population repository returned null Inventory Plan line at index 0.");
         assertRepositoryValidationFailure(
                 supplyPlanProjectionFactory,
                 "validaInventoryPlanLinhaRepositoryResult",
-                List.of(new InventoryPlanLinha()),
+                List.of(new InventoryPlanItem()),
                 "Supply Plan projection population repository returned Inventory Plan line without supply plan, location, material or reference date at index 0.");
 
         assertRepositoryValidationFailure(
@@ -177,12 +177,12 @@ class SupplyPlanProjectionFactoryCommunityContractTest {
         assertRepositoryValidationFailure(
                 supplyPlanProjectionFactory,
                 "validaProductionPlanLinhaRepositoryResult",
-                Arrays.asList((ProductionPlanLinha) null),
+                Arrays.asList((ProductionPlanItem) null),
                 "Supply Plan projection population repository returned null Production Plan line at index 0.");
         assertRepositoryValidationFailure(
                 supplyPlanProjectionFactory,
                 "validaProductionPlanLinhaRepositoryResult",
-                List.of(new ProductionPlanLinha()),
+                List.of(new ProductionPlanItem()),
                 "Supply Plan projection population repository returned Production Plan line without supply plan, location, output material, production version, routing, bill of materials or reference date at index 0.");
         assertRepositoryValidationFailure(
                 supplyPlanProjectionFactory,
@@ -290,33 +290,33 @@ class SupplyPlanProjectionFactoryCommunityContractTest {
 
     }
 
-    private static List<ProductionPlanLinha> getProductionPlanLinhaDuplicadaListParaTeste() {
+    private static List<ProductionPlanItem> getProductionPlanLinhaDuplicadaListParaTeste() {
 
         SupplyPlan supplyPlan = new SupplyPlan();
         supplyPlan.setId(1L);
 
         Location location = new Location("LOC");
-        Produto materialOutput = new Produto("MAT");
+        Material materialOutput = new Material("MAT");
 
-        Roteiro roteiro = new Roteiro();
+        Routing roteiro = new Routing();
         roteiro.setId("ROUTING");
         roteiro.setLocation(location);
         roteiro.setMaterialOutput(materialOutput);
 
-        ListaTecnica listaTecnica = new ListaTecnica();
+        BillOfMaterials listaTecnica = new BillOfMaterials();
         listaTecnica.setId("BOM");
         listaTecnica.setLocation(location);
         listaTecnica.setMaterialOutput(materialOutput);
 
-        VersaoProducao versaoProducao = new VersaoProducao(
+        ProductionVersion versaoProducao = new ProductionVersion(
                 "PV",
                 location,
                 1,
                 roteiro,
                 listaTecnica);
 
-        ProductionPlanLinha primeiraProductionPlanLinha = new ProductionPlanLinha(
-                new ProductionPlanLinha.ProductionPlanLinhaCompositeKey(
+        ProductionPlanItem primeiraProductionPlanLinha = new ProductionPlanItem(
+                new ProductionPlanItem.ProductionPlanLinhaCompositeKey(
                         supplyPlan,
                         location,
                         versaoProducao,
@@ -325,8 +325,8 @@ class SupplyPlanProjectionFactoryCommunityContractTest {
                         LocalDateTime.of(2026, 1, 10, 0, 0)),
                 materialOutput);
 
-        ProductionPlanLinha segundaProductionPlanLinha = new ProductionPlanLinha(
-                new ProductionPlanLinha.ProductionPlanLinhaCompositeKey(
+        ProductionPlanItem segundaProductionPlanLinha = new ProductionPlanItem(
+                new ProductionPlanItem.ProductionPlanLinhaCompositeKey(
                         supplyPlan,
                         location,
                         versaoProducao,

@@ -2,10 +2,10 @@ package com.opsfactor.community.capability.configuration.facade;
 
 import com.opsfactor.community.capability.planningbook.facade.dto.SelectedPlanningBookCellDTO;
 import com.opsfactor.community.capability.planningbook.facade.dto.PlanningBookParentSelectionDTO;
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
 import com.opsfactor.community.capability.configuration.user.domain.ConfiguredView;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjectionFactory;
 import com.opsfactor.community.capability.configuration.user.projection.ConfiguredViewProjection;
@@ -162,7 +162,7 @@ class ConfiguredViewServiceCommunityContractTest {
                 configuredViewService,
                 "cadastroEParametrosProjectionFactory",
                 new TestCadastroEParametrosProjectionFactory(
-                        new TestCadastroEParametrosProjection(new ParametrosGlobais())));
+                        new TestCadastroEParametrosProjection(new GlobalParameters())));
         setPrivateField(
                 configuredViewService,
                 "configuredViewRepository",
@@ -223,9 +223,9 @@ class ConfiguredViewServiceCommunityContractTest {
 
         ConfiguredViewService configuredViewService = new ConfiguredViewService();
         Location selectedLocation = new Location("LOC-1");
-        Produto selectedMaterial = new Produto("MAT-1");
+        Material selectedMaterial = new Material("MAT-1");
         Location viewLocation = new Location("LOC-2");
-        Produto viewMaterial = new Produto("MAT-2");
+        Material viewMaterial = new Material("MAT-2");
         ConfiguredViewProjection configuredViewProjection = new ConfiguredViewProjection();
         configuredViewProjection.setConfiguredView(new ConfiguredView(
                 new ConfiguredView.ConfiguredViewCompositeKey(
@@ -235,7 +235,7 @@ class ConfiguredViewServiceCommunityContractTest {
         configuredViewProjection.setDfuProjectionFiltrado(new FiltroDFUProjection(
                 Set.of(viewLocation),
                 Set.of(viewMaterial),
-                new TestCadastroEParametrosProjection(new ParametrosGlobais())));
+                new TestCadastroEParametrosProjection(new GlobalParameters())));
 
         /*
          * DFU fora da view e payload/escopo invalido do Planning Book. A borda
@@ -278,19 +278,19 @@ class ConfiguredViewServiceCommunityContractTest {
         assertInvalidDfuSelecionadoPertenceAViewCommunity(
                 configuredViewService,
                 null,
-                new Produto("MAT-1"),
+                new Material("MAT-1"),
                 new Location("LOC-1"),
                 "Configured view projection is required for Planning Book selected cell validation");
         assertInvalidDfuSelecionadoPertenceAViewCommunity(
                 configuredViewService,
                 configuredViewProjectionSemDfuFiltrado,
-                new Produto("MAT-1"),
+                new Material("MAT-1"),
                 new Location("LOC-1"),
                 "Filtered DFU projection is required for Planning Book selected cell validation");
         assertInvalidDfuSelecionadoPertenceAViewCommunity(
                 configuredViewService,
                 configuredViewProjectionSemConfiguredView,
-                new Produto("MAT-1"),
+                new Material("MAT-1"),
                 new Location("LOC-1"),
                 "Configured view is required for Planning Book selected cell validation");
         assertInvalidDfuSelecionadoPertenceAViewCommunity(
@@ -302,19 +302,19 @@ class ConfiguredViewServiceCommunityContractTest {
         assertInvalidDfuSelecionadoPertenceAViewCommunity(
                 configuredViewService,
                 configuredViewProjectionSemConfiguredView,
-                new Produto(" "),
+                new Material(" "),
                 new Location("LOC-1"),
                 "Selected material id is required for Planning Book selected cell validation");
         assertInvalidDfuSelecionadoPertenceAViewCommunity(
                 configuredViewService,
                 configuredViewProjectionSemConfiguredView,
-                new Produto("MAT-1"),
+                new Material("MAT-1"),
                 null,
                 "Selected location is required for Planning Book selected cell validation");
         assertInvalidDfuSelecionadoPertenceAViewCommunity(
                 configuredViewService,
                 configuredViewProjectionSemConfiguredView,
-                new Produto("MAT-1"),
+                new Material("MAT-1"),
                 new Location(" "),
                 "Selected location id is required for Planning Book selected cell validation");
 
@@ -397,13 +397,13 @@ class ConfiguredViewServiceCommunityContractTest {
     private static void invokeValidaDfuSelecionadoPertenceAViewCommunity(
             ConfiguredViewService configuredViewService,
             ConfiguredViewProjection configuredViewProjection,
-            Produto materialSelecionado,
+            Material materialSelecionado,
             Location locationSelecionada) throws Exception {
 
         Method validationMethod = ConfiguredViewService.class.getDeclaredMethod(
                 "validaDfuSelecionadoPertenceAViewCommunity",
                 ConfiguredViewProjection.class,
-                Produto.class,
+                Material.class,
                 Location.class);
         validationMethod.setAccessible(true);
         validationMethod.invoke(
@@ -417,7 +417,7 @@ class ConfiguredViewServiceCommunityContractTest {
     private static void assertInvalidDfuSelecionadoPertenceAViewCommunity(
             ConfiguredViewService configuredViewService,
             ConfiguredViewProjection configuredViewProjection,
-            Produto materialSelecionado,
+            Material materialSelecionado,
             Location locationSelecionada,
             String expectedMessage) throws Exception {
 
@@ -443,8 +443,8 @@ class ConfiguredViewServiceCommunityContractTest {
         ConfiguredViewProjection configuredViewProjection = new ConfiguredViewProjection();
         configuredViewProjection.setDfuProjectionFiltrado(new FiltroDFUProjection(
                 Set.of(new Location("LOC-2")),
-                Set.of(new Produto("MAT-2")),
-                new TestCadastroEParametrosProjection(new ParametrosGlobais())));
+                Set.of(new Material("MAT-2")),
+                new TestCadastroEParametrosProjection(new GlobalParameters())));
         return configuredViewProjection;
 
     }
@@ -540,7 +540,7 @@ class ConfiguredViewServiceCommunityContractTest {
                 String nomeView,
                 ConfiguredView.TipoView tipoView,
                 CadastroEParametrosProjection cadastroEParametrosProjection,
-                BiFunction<Produto, Location, Boolean> filtrosAdicionaisDfus) {
+                BiFunction<Material, Location, Boolean> filtrosAdicionaisDfus) {
 
             return configuredViewProjection;
 
@@ -578,16 +578,16 @@ class ConfiguredViewServiceCommunityContractTest {
 
     private static class TestCadastroEParametrosProjection extends CadastroEParametrosProjection {
 
-        private final ParametrosGlobais parametrosGlobais;
+        private final GlobalParameters parametrosGlobais;
 
-        private TestCadastroEParametrosProjection(ParametrosGlobais parametrosGlobais) {
+        private TestCadastroEParametrosProjection(GlobalParameters parametrosGlobais) {
 
             this.parametrosGlobais = parametrosGlobais;
 
         }
 
         @Override
-        public ParametrosGlobais getParametrosGlobais() {
+        public GlobalParameters getParametrosGlobais() {
 
             return parametrosGlobais;
 

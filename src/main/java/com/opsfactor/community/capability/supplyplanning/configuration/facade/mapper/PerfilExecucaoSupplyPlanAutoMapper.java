@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.supplyplanning.configuration.facade.mapper;
 
 import com.opsfactor.community.capability.supplyplanning.configuration.facade.dto.PerfilExecucaoSupplyPlanDTO;
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
@@ -20,7 +20,7 @@ public interface PerfilExecucaoSupplyPlanAutoMapper {
     
     @Mapping(source = "descricao", target = "description")
     @Mapping(target = "materialFilterId", expression = "java(null)")
-    @Mapping(target = "executionModel", expression = "java(com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan.ModoExecucao.HEURISTICO)")
+    @Mapping(target = "executionModel", expression = "java(com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile.ModoExecucao.HEURISTICO)")
     @Mapping(target = "customerOrdersAndForecastReconciliationModelForProjectedInventory", expression = "java(null)")
     @Mapping(target = "customerOrdersAndForecastReconciliationModelForSafetyStock", expression = "java(null)")
     @Mapping(target = "optimizationModelType", expression = "java(null)")
@@ -103,7 +103,7 @@ public interface PerfilExecucaoSupplyPlanAutoMapper {
     @Mapping(target = "considerStorageConstraints", expression = "java(false)")
     @Mapping(target = "considerInboundConstraints", expression = "java(false)")
     @Mapping(target = "considerOutboundConstraints", expression = "java(false)")
-    @Mapping(target = "aiOptimizer", expression = "java(com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan.OtimizadorInteligenciaArtificial.DESABILITADO)")
+    @Mapping(target = "aiOptimizer", expression = "java(com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile.OtimizadorInteligenciaArtificial.DESABILITADO)")
     @Mapping(target = "directDemandFairShare", expression = "java(true)")
     @Mapping(target = "numberSegmentsDirectDemandGapLinearization", expression = "java(null)")
     @Mapping(target = "fairShareMaximumPercentagePenaltyUnmetDemand", expression = "java(null)")
@@ -134,7 +134,7 @@ public interface PerfilExecucaoSupplyPlanAutoMapper {
     @Mapping(target = "firmOrderCogsIncentivePercentage", expression = "java(null)")
     @Mapping(source = "geraRequisicoesInboundParaMateriaisComProducaoViavel", target = "generatePlannedInboundOrdersWhenProductionIsViable")
     @Mapping(target = "safetyStockGapPercentualCost", expression = "java(null)")
-    @Mapping(target = "tipoEstoqueInicial", expression = "java(PerfilExecucaoSupplyPlan.TipoEstoqueInicial.AGREGADO)")
+    @Mapping(target = "tipoEstoqueInicial", expression = "java(SupplyPlanExecutionProfile.TipoEstoqueInicial.AGREGADO)")
     @Mapping(target = "projetaPerdasPorValidade", ignore = true)
     @Mapping(target = "consideraBloqueioEstoqueInicial", ignore = true)
     @Mapping(target = "consideraDataLiberacaoEstoque", ignore = true)
@@ -148,7 +148,7 @@ public interface PerfilExecucaoSupplyPlanAutoMapper {
     @Mapping(target = "detailedPlanBucketSize", expression = "java(null)")
     @Mapping(target = "detailedPlanPlanningHorizonInBuckets", expression = "java(null)")
     @Mapping(target = "roundProductionAndSetupsToDetailedPlanBucket", expression = "java(false)")
-    @Mapping(target = "productiveCapacityType", expression = "java(com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva.HORAS_POR_DIA)")
+    @Mapping(target = "productiveCapacityType", expression = "java(com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile.TipoCapacidadeProdutiva.HORAS_POR_DIA)")
     @Mapping(target = "logisticsCapacityLevel", expression = "java(null)")
     @Mapping(source = "tipoPlanoTrabalho", target = "planTypeForWorkVersion")
     @Mapping(target = "penalizeUnmetDemand", expression = "java(false)")
@@ -158,7 +158,7 @@ public interface PerfilExecucaoSupplyPlanAutoMapper {
     @Mapping(target = "logisticsCostCurvesId", expression = "java(null)")
     @Mapping(target = "applyFreightCostCurves", expression = "java(false)")
     @Mapping(target = "applyLocationCostCurves", expression = "java(false)")
-    public PerfilExecucaoSupplyPlanDTO converte(PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan);
+    public PerfilExecucaoSupplyPlanDTO converte(SupplyPlanExecutionProfile perfilExecucaoSupplyPlan);
 
     @Mapping(source = "description", target = "descricao")
     @Mapping(target = "frotaIdsConsideradas", expression = "java(new java.util.HashSet<>())")
@@ -195,15 +195,15 @@ public interface PerfilExecucaoSupplyPlanAutoMapper {
     @Mapping(target = "enableLineSequencing", expression = "java(false)")
     @Mapping(target = "enableGreenfieldBrownfield", expression = "java(false)")
     @Mapping(target = "enforceSingleOriginPerEconomicGroupPeriod", ignore = true)
-    @Mapping(target = "tipoEstoqueInicial", expression = "java(PerfilExecucaoSupplyPlan.TipoEstoqueInicial.AGREGADO)")
+    @Mapping(target = "tipoEstoqueInicial", expression = "java(SupplyPlanExecutionProfile.TipoEstoqueInicial.AGREGADO)")
     @Mapping(target = "projetaPerdasPorValidade", ignore = true)
     @Mapping(target = "consideraBloqueioEstoqueInicial", ignore = true)
     @Mapping(target = "consideraDataLiberacaoEstoque", ignore = true)
     @Mapping(target = "incrementoPercentualPrioridadeRemessa", ignore = true)
-    public PerfilExecucaoSupplyPlan converte(PerfilExecucaoSupplyPlanDTO perfilExecucaoSupplyPlanDTO);
+    public SupplyPlanExecutionProfile converte(PerfilExecucaoSupplyPlanDTO perfilExecucaoSupplyPlanDTO);
         
-    public List<PerfilExecucaoSupplyPlanDTO> converteListaEntidadesParaDTOs(List<PerfilExecucaoSupplyPlan> perfilExecucaoSupplyPlanList);
+    public List<PerfilExecucaoSupplyPlanDTO> converteListaEntidadesParaDTOs(List<SupplyPlanExecutionProfile> perfilExecucaoSupplyPlanList);
     
-    public List<PerfilExecucaoSupplyPlan> converteListaDTOsParaEntidade(List<PerfilExecucaoSupplyPlanDTO> perfilExecucaoSupplyPlanDTOList);
+    public List<SupplyPlanExecutionProfile> converteListaDTOsParaEntidade(List<PerfilExecucaoSupplyPlanDTO> perfilExecucaoSupplyPlanDTOList);
     
 }

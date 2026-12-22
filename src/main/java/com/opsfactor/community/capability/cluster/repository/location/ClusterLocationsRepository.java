@@ -2,12 +2,12 @@ package com.opsfactor.community.capability.cluster.repository.location;
 
 import com.opsfactor.community.capability.cluster.repository.ClusterProfileRepository;
 import com.opsfactor.community.capability.cluster.repository.ClusterProfilePersistence;
-import com.opsfactor.community.capability.configuration.domain.cluster.PerfilClusterizacao;
+import com.opsfactor.community.capability.configuration.domain.cluster.ClusteringProfile;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.Query;
 
 import com.opsfactor.community.capability.cluster.domain.location.ClusterLocations;
-import com.opsfactor.community.capability.cluster.domain.produto.ClusterProdutos;
+import com.opsfactor.community.capability.cluster.domain.produto.MaterialCluster;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Repository;
 
@@ -73,7 +73,7 @@ public interface ClusterLocationsRepository extends ClusterProfileRepository<Clu
     @Deprecated
     default ClusterLocations findByDescricao(String descricao) {
 
-        return findByPerfilClusterizacaoIdAndDescricao(PerfilClusterizacao.ID_LEGADO, descricao);
+        return findByPerfilClusterizacaoIdAndDescricao(ClusteringProfile.ID_LEGADO, descricao);
 
     }
 

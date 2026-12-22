@@ -1,6 +1,6 @@
 package com.opsfactor.community.web.restcontroller.dataupload;
 
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaLocation;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.LocationCharacteristic;
 import com.opsfactor.community.capability.masterdata.classification.characteristic.integration.LocationCharacteristicIntegrationDataDto;
 import com.opsfactor.community.capability.masterdata.classification.characteristic.integration.LocationCharacteristicIntegrationService;
 import com.opsfactor.community.platform.integration.dto.IntegrationOptionsDto;
@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 @Tags({@Tag(name = "Master Data"), @Tag(name = "Location"), @Tag(name = "Characteristic")})
 @RestController
 public class LocationCharacteristicIntegrationController extends IntegrationControllerAbstract<
-        CaracteristicaLocation,
+        LocationCharacteristic,
         LocationCharacteristicIntegrationDataDto,
         LocationCharacteristicIntegrationDataDto.LocationCharacteristicPrimaryKeyIntegrationDTO,
         EmptyIntegrationDataFilter,

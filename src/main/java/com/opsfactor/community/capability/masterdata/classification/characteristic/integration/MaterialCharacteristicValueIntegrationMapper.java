@@ -1,11 +1,11 @@
 package com.opsfactor.community.capability.masterdata.classification.characteristic.integration;
 
 import com.opsfactor.community.platform.integration.mapper.IntegrationMapperInterface;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.platform.exception.MissingDependencyDataUploadException;
 import com.opsfactor.community.platform.utility.fileprocessing.ProcessedFileRow;
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaProduto;
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.ValorCaracteristicaProduto;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.MaterialCharacteristic;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.MaterialCharacteristicValue;
 import com.opsfactor.community.capability.masterdata.classification.characteristic.integration.MaterialCharacteristicValueIntegrationSupportData;
 import jakarta.annotation.Nullable;
 import org.springframework.stereotype.Component;
@@ -21,7 +21,7 @@ import java.util.Map;
 public class MaterialCharacteristicValueIntegrationMapper implements IntegrationMapperInterface<
         com.opsfactor.community.capability.masterdata.classification.characteristic.integration.MaterialCharacteristicValueIntegrationDataDto,
         com.opsfactor.community.capability.masterdata.classification.characteristic.integration.MaterialCharacteristicValueIntegrationDataDto.MaterialCharacteristicValuePrimaryKeyIntegrationDTO,
-        ValorCaracteristicaProduto,
+        MaterialCharacteristicValue,
         MaterialCharacteristicValueIntegrationSupportData> {
 
     /**
@@ -48,7 +48,7 @@ public class MaterialCharacteristicValueIntegrationMapper implements Integration
 
     @Override
     public com.opsfactor.community.capability.masterdata.classification.characteristic.integration.MaterialCharacteristicValueIntegrationDataDto getDtoWithoutPrimaryKeyFromEntity(
-            ValorCaracteristicaProduto entity) {
+            MaterialCharacteristicValue entity) {
 
         return com.opsfactor.community.capability.masterdata.classification.characteristic.integration.MaterialCharacteristicValueIntegrationDataDto.builder()
                 .characteristicValue(entity.getAtributo())
@@ -58,7 +58,7 @@ public class MaterialCharacteristicValueIntegrationMapper implements Integration
 
     @Override
     public com.opsfactor.community.capability.masterdata.classification.characteristic.integration.MaterialCharacteristicValueIntegrationDataDto.MaterialCharacteristicValuePrimaryKeyIntegrationDTO getPrimaryKeyDtoFromEntity(
-            ValorCaracteristicaProduto entity) {
+            MaterialCharacteristicValue entity) {
 
         return new com.opsfactor.community.capability.masterdata.classification.characteristic.integration.MaterialCharacteristicValueIntegrationDataDto.MaterialCharacteristicValuePrimaryKeyIntegrationDTO(
                 entity.getProduto().getId(),
@@ -67,17 +67,17 @@ public class MaterialCharacteristicValueIntegrationMapper implements Integration
     }
 
     @Override
-    public ValorCaracteristicaProduto createNewEntityWithPrimaryKeyFromPrimaryKeyDTO(
+    public MaterialCharacteristicValue createNewEntityWithPrimaryKeyFromPrimaryKeyDTO(
             com.opsfactor.community.capability.masterdata.classification.characteristic.integration.MaterialCharacteristicValueIntegrationDataDto.MaterialCharacteristicValuePrimaryKeyIntegrationDTO dto,
             MaterialCharacteristicValueIntegrationSupportData supportData) {
 
-        Produto material = getMaterial(dto, supportData);
-        CaracteristicaProduto caracteristicaProduto = getCaracteristicaProduto(dto, supportData);
+        Material material = getMaterial(dto, supportData);
+        MaterialCharacteristic caracteristicaProduto = getCaracteristicaProduto(dto, supportData);
 
-        ValorCaracteristicaProduto valorCaracteristicaProduto =
-                new ValorCaracteristicaProduto();
+        MaterialCharacteristicValue valorCaracteristicaProduto =
+                new MaterialCharacteristicValue();
         valorCaracteristicaProduto.setValorCaracteristicaProdutoCompositeKey(
-                new ValorCaracteristicaProduto.ValorCaracteristicaProdutoCompositeKey(
+                new MaterialCharacteristicValue.ValorCaracteristicaProdutoCompositeKey(
                         material,
                         caracteristicaProduto));
         return valorCaracteristicaProduto;
@@ -86,7 +86,7 @@ public class MaterialCharacteristicValueIntegrationMapper implements Integration
 
     @Override
     public void updateEntityNonPrimaryFieldsFromDTO(
-            ValorCaracteristicaProduto entity,
+            MaterialCharacteristicValue entity,
             com.opsfactor.community.capability.masterdata.classification.characteristic.integration.MaterialCharacteristicValueIntegrationDataDto dto,
             MaterialCharacteristicValueIntegrationSupportData supportData,
             @Nullable Map<String, MetodoAtualizacaoCampo> camposASobrecrever) {
@@ -100,7 +100,7 @@ public class MaterialCharacteristicValueIntegrationMapper implements Integration
 
     @Override
     public ProcessedFileRow convertEntityToProcessedFileRow(
-            ValorCaracteristicaProduto entity,
+            MaterialCharacteristicValue entity,
             MaterialCharacteristicValueIntegrationSupportData supportData) {
 
         ProcessedFileRow linhaArquivo = new ProcessedFileRow();
@@ -133,13 +133,13 @@ public class MaterialCharacteristicValueIntegrationMapper implements Integration
 
     }
 
-    private Produto getMaterial(
+    private Material getMaterial(
             com.opsfactor.community.capability.masterdata.classification.characteristic.integration.MaterialCharacteristicValueIntegrationDataDto.MaterialCharacteristicValuePrimaryKeyIntegrationDTO dto,
             MaterialCharacteristicValueIntegrationSupportData supportData) {
 
         validaPrimaryKeyESupportData(dto, supportData);
 
-        Produto material = supportData.materialPorId.get(dto.materialId);
+        Material material = supportData.materialPorId.get(dto.materialId);
         if (material == null) {
             throw new MissingDependencyDataUploadException(
                     "Material " + dto.materialId + " not found for material characteristic value",
@@ -149,13 +149,13 @@ public class MaterialCharacteristicValueIntegrationMapper implements Integration
 
     }
 
-    private CaracteristicaProduto getCaracteristicaProduto(
+    private MaterialCharacteristic getCaracteristicaProduto(
             com.opsfactor.community.capability.masterdata.classification.characteristic.integration.MaterialCharacteristicValueIntegrationDataDto.MaterialCharacteristicValuePrimaryKeyIntegrationDTO dto,
             MaterialCharacteristicValueIntegrationSupportData supportData) {
 
         validaPrimaryKeyESupportData(dto, supportData);
 
-        CaracteristicaProduto caracteristicaProduto =
+        MaterialCharacteristic caracteristicaProduto =
                 supportData.materialCharacteristicById.get(dto.materialCharacteristicId);
         if (caracteristicaProduto == null) {
             throw new MissingDependencyDataUploadException(

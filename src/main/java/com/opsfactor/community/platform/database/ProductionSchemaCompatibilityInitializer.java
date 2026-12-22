@@ -3,6 +3,7 @@ package com.opsfactor.community.platform.database;
 import org.springframework.beans.factory.InitializingBean;
 
 import javax.sql.DataSource;
+import java.io.IOException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -11,8 +12,10 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Properties;
 
 /**
  * Migrates the populated PostgreSQL production schema before Hibernate schema update.
@@ -38,6 +41,7 @@ public final class ProductionSchemaCompatibilityInitializer implements Initializ
     public void afterPropertiesSet() {
 
         try (Connection connection = dataSource.getConnection()) {
+            verifyTableNames(connection);
             if (!"PostgreSQL".equals(connection.getMetaData().getDatabaseProductName())) {
                 return;
             }
@@ -45,10 +49,10 @@ public final class ProductionSchemaCompatibilityInitializer implements Initializ
             try {
                 execute(connection, "SELECT pg_advisory_xact_lock(760343091)");
                 String schema = connection.getSchema();
-                migrateDiscriminator(connection, schema, "roteiro", "tipo_roteiro",
-                        "roteiro_multiplo_material", "roteiro_multiplo_id");
-                migrateDiscriminator(connection, schema, "lista_tecnica", "tipo_lista_tecnica",
-                        "lista_tecnica_multiplo_output", "lista_tecnica_multiplo_id");
+                migrateDiscriminator(connection, schema, "routing", "tipo_roteiro",
+                        "routing_output_material", "roteiro_multiplo_id");
+                migrateDiscriminator(connection, schema, "bill_of_materials", "tipo_lista_tecnica",
+                        "bill_of_materials_output", "lista_tecnica_multiplo_id");
                 migrateOperationCapacity(connection, schema);
                 retainProductionVersionDiscriminator(connection, schema);
                 connection.commit();
@@ -59,8 +63,47 @@ public final class ProductionSchemaCompatibilityInitializer implements Initializ
                                 + "Preserve the database and resolve the reported ambiguity before retrying. "
                                 + exception.getMessage(), exception);
             }
-        } catch (SQLException exception) {
+        } catch (SQLException | IOException exception) {
             throw new IllegalStateException("Could not initialize production schema compatibility", exception);
+        }
+
+    }
+
+    /**
+     * Hibernate update would create a second, empty table for a renamed entity. Read the
+     * active editions' manifests and inspect the current namespace once before any DDL.
+     * The operator applies the physical renames separately, preserving keys and counters.
+     */
+    private static void verifyTableNames(Connection connection) throws SQLException, IOException {
+
+        Properties renames = new Properties();
+        var manifests = ProductionSchemaCompatibilityInitializer.class.getClassLoader()
+                .getResources("META-INF/opsfactor/table-renames.properties");
+        while (manifests.hasMoreElements()) {
+            try (var stream = manifests.nextElement().openStream()) {
+                renames.load(stream);
+            }
+        }
+        if (renames.isEmpty()) {
+            throw new IllegalStateException("Missing table rename manifest");
+        }
+
+        String schema = connection.getSchema();
+        String catalog = connection.getCatalog();
+        try (ResultSet tables = connection.getMetaData().getTables(catalog, schema, "%",
+                new String[]{"TABLE", "SEQUENCE"})) {
+            while (tables.next()) {
+                // JDBC treats underscores in a schema pattern as wildcards.
+                String owner = tables.getString("TABLE_SCHEM");
+                if (schema != null && owner != null && !schema.equals(owner)) {
+                    continue;
+                }
+                String name = tables.getString("TABLE_NAME").toLowerCase(Locale.ROOT);
+                if (renames.containsKey(name)) {
+                    throw new IllegalStateException("Database upgrade required before startup. Found " + name
+                            + " (expected " + renames.getProperty(name) + "). Review the complete table rename manifest.");
+                }
+            }
         }
 
     }
@@ -131,20 +174,20 @@ public final class ProductionSchemaCompatibilityInitializer implements Initializ
     /** Transfers old operation-level bases and hours without overwriting already migrated values. */
     private static void migrateOperationCapacity(Connection connection, String schema) throws SQLException {
 
-        if (!tableExists(connection, schema, "roteiro") || !tableExists(connection, schema, "operacao_roteiro")
-                || !columnExists(connection, schema, "operacao_roteiro", "horas_por_quantidade_base")
-                || !columnExists(connection, schema, "operacao_roteiro", "quantidade_base")
-                || !columnExists(connection, schema, "operacao_roteiro", "unidade_medida_id")) {
+        if (!tableExists(connection, schema, "routing") || !tableExists(connection, schema, "routing_operation")
+                || !columnExists(connection, schema, "routing_operation", "horas_por_quantidade_base")
+                || !columnExists(connection, schema, "routing_operation", "quantidade_base")
+                || !columnExists(connection, schema, "routing_operation", "unidade_medida_id")) {
             return;
         }
-        ensureColumn(connection, schema, "roteiro", "quantidade_base", "double precision");
-        ensureColumn(connection, schema, "roteiro", "unidade_medida_quantidade_base_id", "varchar(255)");
-        ensureColumn(connection, schema, "operacao_roteiro", "tempo_por_quantidade_base", "double precision");
-        ensureColumn(connection, schema, "operacao_roteiro", "unidade_tempo_operacao", "varchar(1)");
+        ensureColumn(connection, schema, "routing", "quantidade_base", "double precision");
+        ensureColumn(connection, schema, "routing", "unidade_medida_quantidade_base_id", "varchar(255)");
+        ensureColumn(connection, schema, "routing_operation", "tempo_por_quantidade_base", "double precision");
+        ensureColumn(connection, schema, "routing_operation", "unidade_tempo_operacao", "varchar(1)");
         String query = "SELECT r.id, r.quantidade_base, r.unidade_medida_quantidade_base_id, o.posicao, "
                 + "o.quantidade_base, o.unidade_medida_id, o.horas_por_quantidade_base, "
-                + "o.tempo_por_quantidade_base, o.unidade_tempo_operacao FROM " + qualified(schema, "roteiro")
-                + " r JOIN " + qualified(schema, "operacao_roteiro") + " o ON o.roteiro_id = r.id "
+                + "o.tempo_por_quantidade_base, o.unidade_tempo_operacao FROM " + qualified(schema, "routing")
+                + " r JOIN " + qualified(schema, "routing_operation") + " o ON o.roteiro_id = r.id "
                 + "WHERE o.quantidade_base IS NOT NULL OR o.unidade_medida_id IS NOT NULL "
                 + "OR o.horas_por_quantidade_base IS NOT NULL ORDER BY r.id, o.posicao";
         Map<String, List<LegacyOperation>> operationsByRouting = new LinkedHashMap<>();
@@ -156,10 +199,10 @@ public final class ProductionSchemaCompatibilityInitializer implements Initializ
                 operationsByRouting.computeIfAbsent(operation.routingId(), ignored -> new ArrayList<>()).add(operation);
             }
         }
-        String routingSql = "UPDATE " + qualified(schema, "roteiro")
+        String routingSql = "UPDATE " + qualified(schema, "routing")
                 + " SET quantidade_base = COALESCE(quantidade_base, ?), "
                 + "unidade_medida_quantidade_base_id = COALESCE(unidade_medida_quantidade_base_id, ?) WHERE id = ?";
-        String operationSql = "UPDATE " + qualified(schema, "operacao_roteiro")
+        String operationSql = "UPDATE " + qualified(schema, "routing_operation")
                 + " SET tempo_por_quantidade_base = COALESCE(tempo_por_quantidade_base, ?), "
                 + "unidade_tempo_operacao = COALESCE(unidade_tempo_operacao, 'H') WHERE roteiro_id = ? AND posicao = ?";
         try (PreparedStatement routingUpdate = connection.prepareStatement(routingSql);
@@ -179,13 +222,13 @@ public final class ProductionSchemaCompatibilityInitializer implements Initializ
                         continue;
                     }
                     if (operation.duration() != null && operation.timeUnit() == null) {
-                        throw ambiguous("operacao_roteiro", operation.routingId() + "/" + operation.position(),
+                        throw ambiguous("routing_operation", operation.routingId() + "/" + operation.position(),
                                 "populated duration without an explicit time unit cannot be inferred from legacy hours");
                     }
                     if (operation.duration() == null && (operation.oldHours() == null
                             || !Double.isFinite(operation.oldHours()) || operation.oldHours() < 0
                             || (operation.timeUnit() != null && !operation.timeUnit().equals("H")))) {
-                        throw ambiguous("operacao_roteiro", operation.routingId() + "/" + operation.position(),
+                        throw ambiguous("routing_operation", operation.routingId() + "/" + operation.position(),
                                 "legacy hours cannot be copied into the partially configured duration/unit");
                     }
                     operationUpdate.setDouble(1, operation.duration() != null ? operation.duration() : operation.oldHours());
@@ -206,13 +249,13 @@ public final class ProductionSchemaCompatibilityInitializer implements Initializ
         LegacyOperation first = operations.getFirst();
         if (first.oldBase() == null || !Double.isFinite(first.oldBase()) || first.oldBase() <= 0
                 || first.oldUnit() == null || first.oldUnit().isBlank()) {
-            throw ambiguous("roteiro", first.routingId(), "legacy operation base quantity/unit is missing or invalid");
+            throw ambiguous("routing", first.routingId(), "legacy operation base quantity/unit is missing or invalid");
         }
         for (LegacyOperation operation : operations) {
             if (!Objects.equals(first.oldBase(), operation.oldBase()) || !Objects.equals(first.oldUnit(), operation.oldUnit())
                     || (operation.routingBase() != null && !Objects.equals(first.oldBase(), operation.routingBase()))
                     || (operation.routingUnit() != null && !Objects.equals(first.oldUnit(), operation.routingUnit()))) {
-                throw ambiguous("roteiro", first.routingId(), "legacy operation bases/units disagree with each other or the populated routing fields");
+                throw ambiguous("routing", first.routingId(), "legacy operation bases/units disagree with each other or the populated routing fields");
             }
         }
 
@@ -221,15 +264,15 @@ public final class ProductionSchemaCompatibilityInitializer implements Initializ
     /** Keeps obsolete labels (including the reserved inexistente row) while allowing concrete-entity inserts. */
     private static void retainProductionVersionDiscriminator(Connection connection, String schema) throws SQLException {
 
-        if (!columnExists(connection, schema, "versao_producao", "tipo_versao_producao")) {
+        if (!columnExists(connection, schema, "production_version", "tipo_versao_producao")) {
             return;
         }
         try (PreparedStatement query = connection.prepareStatement("SELECT column_default FROM information_schema.columns "
-                + "WHERE table_schema = ? AND table_name = 'versao_producao' AND column_name = 'tipo_versao_producao'")) {
+                + "WHERE table_schema = ? AND table_name = 'production_version' AND column_name = 'tipo_versao_producao'")) {
             query.setString(1, schema);
             try (ResultSet rows = query.executeQuery()) {
                 if (rows.next() && rows.getString(1) == null) {
-                    execute(connection, "ALTER TABLE " + qualified(schema, "versao_producao")
+                    execute(connection, "ALTER TABLE " + qualified(schema, "production_version")
                             + " ALTER COLUMN tipo_versao_producao SET DEFAULT 'simples'");
                 }
             }

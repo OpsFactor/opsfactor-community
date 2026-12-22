@@ -1,9 +1,9 @@
 package com.opsfactor.community.capability.demandplanning.demandplan.facade.mapper;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.demandplanning.configuration.domain.PerfilExecucaoDemandPlan;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.demandplanning.configuration.domain.DemandPlanningExecutionProfile;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlan;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlanItem;
 import com.opsfactor.community.capability.demandplanning.demandplan.facade.dto.DemandPlanDTO;
@@ -19,7 +19,7 @@ import java.time.LocalDateTime;
 /**
  * Contrato Community do mapper de Demand Plan completo.
  *
- * <p>O mapeamento detalhado precisa propagar `ParametrosGlobais` ate o mapper
+ * <p>O mapeamento detalhado precisa propagar `GlobalParameters` ate o mapper
  * de linha para resolver UOM fallback. Sem esse contexto, o MapStruct gera
  * linhas vazias porque nao consegue chamar `DemandPlanItemAutoMapper`.</p>
  */
@@ -34,7 +34,7 @@ public class DemandPlanAutoMapperCommunityContractTest {
                 getDemandPlanAutoMapperComDependencias()
                         .converte(
                                 demandPlan,
-                                new ParametrosGlobais());
+                                new GlobalParameters());
 
         Assertions.assertEquals(10L, demandPlanDTO.demandPlanId);
         Assertions.assertEquals("Plano Teste", demandPlanDTO.description);
@@ -71,7 +71,7 @@ public class DemandPlanAutoMapperCommunityContractTest {
 
     private DemandPlan getDemandPlanComLinha() {
 
-        PerfilExecucaoDemandPlan perfilExecucaoDemandPlan = new PerfilExecucaoDemandPlan();
+        DemandPlanningExecutionProfile perfilExecucaoDemandPlan = new DemandPlanningExecutionProfile();
         perfilExecucaoDemandPlan.setId("DP_PROFILE");
 
         DemandPlan demandPlan = new DemandPlan();
@@ -85,7 +85,7 @@ public class DemandPlanAutoMapperCommunityContractTest {
                 new DemandPlanItem.DemandPlanItemKey(
                         demandPlan,
                         new Location("LOC"),
-                        new Produto("MAT"),
+                        new Material("MAT"),
                         LocalDateTime.of(2026, 1, 31, 0, 0)));
         demandPlanItem.setQuantidadeBaseline(10.0d);
         demandPlanItem.setQuantidadeAjusteDemanda(2.0d);

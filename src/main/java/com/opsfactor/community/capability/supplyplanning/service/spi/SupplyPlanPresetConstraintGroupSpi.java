@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.supplyplanning.service.spi;
 
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.optimizer.presetconstraint.RestricaoPredefinidaGrupo;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.optimizer.presetconstraint.PresetConstraintGroup;
 
 /**
  * Resolve o cabeçalho de preset constraints selecionado ao criar um Supply
@@ -20,7 +20,7 @@ public interface SupplyPlanPresetConstraintGroupSpi {
      * @param presetConstraintGroupId identificador informado pelo payload da rodada.
      * @return cabeçalho persistido e válido para associação ao plano.
      */
-    RestricaoPredefinidaGrupo resolvePresetConstraintGroup(
+    PresetConstraintGroup resolvePresetConstraintGroup(
             String presetConstraintGroupId);
 
 }

@@ -1,13 +1,13 @@
 package com.opsfactor.community.capability.masterdata.classification.characteristic.integration.mapper;
 
 import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.Caracteristica;
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaLocation;
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaProduto;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.LocationCharacteristic;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.MaterialCharacteristic;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
 import com.opsfactor.community.capability.masterdata.network.location.integration.dto.LocationIntegrationDataDto;
 import com.opsfactor.community.capability.masterdata.network.location.integration.mapper.LocationIntegrationMapper;
 import com.opsfactor.community.capability.masterdata.network.location.integration.mapper.LocationIntegrationSupportData;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.masterdata.product.material.integration.dto.ProdutoIntegrationDataDto;
 import com.opsfactor.community.capability.masterdata.product.material.integration.mapper.ProdutoIntegrationMapper;
 import com.opsfactor.community.capability.masterdata.product.material.integration.mapper.ProdutoIntegrationSupportData;
@@ -27,13 +27,13 @@ public class MasterdataIntegrationCharacteristicOverrideTest {
     @Test
     public void materialMasterFileShouldRoundTripDynamicCharacteristicValues() {
 
-        CaracteristicaProduto materialCharacteristic = getMaterialCharacteristic();
+        MaterialCharacteristic materialCharacteristic = getMaterialCharacteristic();
         ProdutoIntegrationSupportData supportData = ProdutoIntegrationSupportData.builder()
                 .caracteristicaProdutoList(List.of(materialCharacteristic))
                 .unidadeMedidaMap(new HashMap<>())
                 .build();
         ProdutoIntegrationMapper mapper = new ProdutoIntegrationMapper();
-        Produto sourceMaterial = new Produto("MATERIAL_TEST");
+        Material sourceMaterial = new Material("MATERIAL_TEST");
         sourceMaterial.setValorCaracteristica(materialCharacteristic, "GREEN");
 
         ProcessedFileRow processedFileRow = mapper.convertEntityToProcessedFileRow(
@@ -42,7 +42,7 @@ public class MasterdataIntegrationCharacteristicOverrideTest {
         ProdutoIntegrationDataDto dto = mapper.getDtoWithoutPrimaryKeyFromProcessedFileRow(
                 processedFileRow,
                 supportData);
-        Produto targetMaterial = new Produto("MATERIAL_TEST");
+        Material targetMaterial = new Material("MATERIAL_TEST");
         mapper.updateEntityNonPrimaryFieldsFromDTO(targetMaterial, dto, supportData, null);
 
         Assertions.assertEquals("GREEN", processedFileRow.getColumnValueAsString(10));
@@ -56,7 +56,7 @@ public class MasterdataIntegrationCharacteristicOverrideTest {
     @Test
     public void locationMasterFileShouldRoundTripDynamicCharacteristicValues() {
 
-        CaracteristicaLocation locationCharacteristic = getLocationCharacteristic();
+        LocationCharacteristic locationCharacteristic = getLocationCharacteristic();
         LocationIntegrationSupportData supportData = LocationIntegrationSupportData.builder()
                 .caracteristicaLocationList(List.of(locationCharacteristic))
                 .unidadeMedidaMap(new HashMap<>())
@@ -83,9 +83,9 @@ public class MasterdataIntegrationCharacteristicOverrideTest {
 
     }
 
-    private CaracteristicaProduto getMaterialCharacteristic() {
+    private MaterialCharacteristic getMaterialCharacteristic() {
 
-        CaracteristicaProduto materialCharacteristic = new CaracteristicaProduto();
+        MaterialCharacteristic materialCharacteristic = new MaterialCharacteristic();
         materialCharacteristic.setId("COLOR");
         materialCharacteristic.setDescricao("Color");
         materialCharacteristic.setTipoCaracteristica(Caracteristica.TipoCaracteristica.CATEGORICO);
@@ -93,9 +93,9 @@ public class MasterdataIntegrationCharacteristicOverrideTest {
 
     }
 
-    private CaracteristicaLocation getLocationCharacteristic() {
+    private LocationCharacteristic getLocationCharacteristic() {
 
-        CaracteristicaLocation locationCharacteristic = new CaracteristicaLocation();
+        LocationCharacteristic locationCharacteristic = new LocationCharacteristic();
         locationCharacteristic.setId("CHANNEL");
         locationCharacteristic.setDescricao("Channel");
         locationCharacteristic.setTipoCaracteristica(Caracteristica.TipoCaracteristica.CATEGORICO);

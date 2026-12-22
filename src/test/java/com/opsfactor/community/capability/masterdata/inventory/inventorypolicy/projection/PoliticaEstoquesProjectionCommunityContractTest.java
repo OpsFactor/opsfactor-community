@@ -1,9 +1,9 @@
 package com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.projection;
 
-import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.PoliticaEstoques;
-import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.PoliticaEstoquesMaterialLocation;
+import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.InventoryPolicy;
+import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.MaterialLocationInventoryPolicy;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -18,7 +18,7 @@ class PoliticaEstoquesProjectionCommunityContractTest {
     @Test
     void getSNPFrequenciaReabastecimentoDiasShouldRemainNeutralEvenWithLegacyData() {
 
-        Produto material = new Produto("MAT_01");
+        Material material = new Material("MAT_01");
         Location location = new Location("LOC_01");
         PoliticaEstoquesProjectionTestavel politicaEstoquesProjectionTestavel =
                 new PoliticaEstoquesProjectionTestavel();
@@ -47,16 +47,16 @@ class PoliticaEstoquesProjectionCommunityContractTest {
 
         private void adicionaPoliticaLegadaComFrequencia(
                 int posicaoPeriodo,
-                Produto material,
+                Material material,
                 Location location,
                 Double frequenciaReabastecimentoDias) {
 
-            PoliticaEstoques politicaEstoques = new PoliticaEstoques();
+            InventoryPolicy politicaEstoques = new InventoryPolicy();
             politicaEstoques.setId("INV_POLICY_01");
 
-            PoliticaEstoquesMaterialLocation politicaEstoquesMaterialLocation =
-                    new PoliticaEstoquesMaterialLocation(
-                            new PoliticaEstoquesMaterialLocation.PoliticaEstoquesMaterialLocationCompositeKey(
+            MaterialLocationInventoryPolicy politicaEstoquesMaterialLocation =
+                    new MaterialLocationInventoryPolicy(
+                            new MaterialLocationInventoryPolicy.PoliticaEstoquesMaterialLocationCompositeKey(
                                     politicaEstoques,
                                     material,
                                     location));

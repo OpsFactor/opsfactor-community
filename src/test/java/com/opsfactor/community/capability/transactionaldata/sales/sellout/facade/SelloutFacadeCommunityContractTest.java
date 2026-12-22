@@ -2,7 +2,7 @@ package com.opsfactor.community.capability.transactionaldata.sales.sellout.facad
 
 import com.opsfactor.community.capability.transactionaldata.sales.sellout.facade.dto.SelloutReportParametrosDTO;
 import com.opsfactor.community.capability.masterdata.classification.characteristic.facade.dto.FiltroMaterialLocationDeCombinacaoCaracteristicasDTO;
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
 import com.opsfactor.community.capability.transactionaldata.sales.sellout.domain.Sellout;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjectionFactory;
@@ -198,7 +198,7 @@ public class SelloutFacadeCommunityContractTest {
         ReflectionTestUtils.setField(
                 cadastroEParametrosProjection,
                 "parametrosGlobais",
-                new ParametrosGlobais());
+                new GlobalParameters());
         return cadastroEParametrosProjection;
 
     }
@@ -209,7 +209,7 @@ public class SelloutFacadeCommunityContractTest {
         ReflectionTestUtils.setField(
                 unidadeMedidaProjection,
                 "parametrosGlobais",
-                new ParametrosGlobais());
+                new GlobalParameters());
         return unidadeMedidaProjection;
 
     }

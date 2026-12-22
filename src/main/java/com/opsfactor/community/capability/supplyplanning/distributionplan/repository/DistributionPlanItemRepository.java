@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.supplyplanning.distributionplan.repository;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.supplyplanning.distributionplan.domain.DistributionPlanItem;
 import com.opsfactor.community.capability.supplyplanning.distributionplan.domain.DistributionPlanItem.DistributionPlanItemKey;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
@@ -109,7 +109,7 @@ public interface DistributionPlanItemRepository extends JpaRepository<Distributi
             + "AND p IN :materiais")
     Collection<DistributionPlanItem> customFindBySupplyPlanEMateriaisDeLista(
             @Param("supplyPlan") SupplyPlan supplyPlan,
-            @Param("materiais") Collection<Produto> materiais);
+            @Param("materiais") Collection<Material> materiais);
 
     @Query("SELECT dpl FROM DistributionPlanItem dpl "
             + "LEFT JOIN FETCH dpl.key.supplyPlan sp "
@@ -123,7 +123,7 @@ public interface DistributionPlanItemRepository extends JpaRepository<Distributi
     Collection<DistributionPlanItem> customFindBySupplyPlanELocationsOrigemDeListaEMateriaisDeLista(
             @Param("supplyPlan") SupplyPlan supplyPlan,
             @Param("locationsOrigem") Collection<Location> locationsOrigem,
-            @Param("materiais") Collection<Produto> materiais);
+            @Param("materiais") Collection<Material> materiais);
 
     @Query("SELECT dpl FROM DistributionPlanItem dpl "
             + "LEFT JOIN FETCH dpl.key.supplyPlan sp "
@@ -138,7 +138,7 @@ public interface DistributionPlanItemRepository extends JpaRepository<Distributi
     Collection<DistributionPlanItem> customFindBySupplyPlanELocationsOrigemDestinoDeListaEMateriaisDeLista(
             @Param("supplyPlan") SupplyPlan supplyPlan,
             @Param("locationsOrigemOuDestino") Collection<Location> locationsOrigemOuDestino,
-            @Param("materiais") Collection<Produto> materiais);
+            @Param("materiais") Collection<Material> materiais);
 
     @Query("SELECT dpl FROM DistributionPlanItem dpl "
             + "LEFT JOIN FETCH dpl.key.supplyPlan sp "
@@ -172,10 +172,10 @@ public interface DistributionPlanItemRepository extends JpaRepository<Distributi
      * @return
      */
     List<DistributionPlanItem> findByKeySupplyPlanIdAndKeyLocationOrigemAndKeyProdutoIn(
-            Long supplyPlanId , Location locationOrigem, Collection<Produto> produtos);
+            Long supplyPlanId , Location locationOrigem, Collection<Material> produtos);
 
     List<DistributionPlanItem> findByKeySupplyPlanIdAndKeyLocationOrigemInAndKeyProdutoIn(
-            Long supplyPlanId , Collection<Location> locationsOrigem, Collection<Produto> produtos);
+            Long supplyPlanId , Collection<Location> locationsOrigem, Collection<Material> produtos);
 
     /**
      *
@@ -185,13 +185,13 @@ public interface DistributionPlanItemRepository extends JpaRepository<Distributi
      * @return
      */
     List<DistributionPlanItem> findByKeySupplyPlanIdAndKeyLocationDestinoAndKeyProdutoIn(
-            Long supplyPlanId , Location locationDestino, Collection<Produto> produtos);
+            Long supplyPlanId , Location locationDestino, Collection<Material> produtos);
 
     List<DistributionPlanItem> findByKeySupplyPlanIdAndKeyLocationDestinoInAndKeyProdutoIn(
-            Long supplyPlanId , Collection<Location> locationsDestino, Collection<Produto> produtos);
+            Long supplyPlanId , Collection<Location> locationsDestino, Collection<Material> produtos);
 
     List<DistributionPlanItem> findByKeySupplyPlanIdAndKeyLocationDestinoAndKeyLocationOrigemAndKeyProdutoIn(
-            Long supplyPlanId , Location locationDestino, Location locationOrigem, Collection<Produto> produtos);
+            Long supplyPlanId , Location locationDestino, Location locationOrigem, Collection<Material> produtos);
 
     Boolean existsByKeySupplyPlanId(Long supplyPlanId);
 
@@ -321,7 +321,7 @@ public interface DistributionPlanItemRepository extends JpaRepository<Distributi
             + "and line.key.dataExpedicao between :start and :end))")
     List<DistributionPlanItem> findPersistedMovementsInCell(
             @Param("planId") Long planId, @Param("location") Location location,
-            @Param("materials") Collection<Produto> materials, @Param("inbound") boolean inbound,
+            @Param("materials") Collection<Material> materials, @Param("inbound") boolean inbound,
             @Param("start") LocalDateTime start, @Param("end") LocalDateTime end);
 
 }

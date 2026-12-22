@@ -21,7 +21,7 @@ class RecursoProdutivoRepositoryQueryContractTest {
         Assertions.assertEquals(List.class, method.getReturnType());
 
         String query = method.getAnnotation(Query.class).value();
-        Assertions.assertTrue(query.contains("SELECT DISTINCT rp FROM RecursoProdutivo rp"));
+        Assertions.assertTrue(query.contains("SELECT DISTINCT rp FROM ProductionResource rp"));
         Assertions.assertTrue(query.contains("LEFT JOIN FETCH rp.location"));
 
     }

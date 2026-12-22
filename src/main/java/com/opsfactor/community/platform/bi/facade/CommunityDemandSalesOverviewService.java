@@ -1,8 +1,8 @@
 package com.opsfactor.community.platform.bi.facade;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlan;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlanItem;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
@@ -91,7 +91,7 @@ public class CommunityDemandSalesOverviewService {
         DemandPlan demandPlan = selectionDTO.demandPlanId() == null
                 ? null
                 : demandPlanningService.getDemandPlanDeId(selectionDTO.demandPlanId());
-        UnidadeMedida targetUnitOfMeasure = unidadeMedidaService.getUnidadeMedida(
+        UnitOfMeasure targetUnitOfMeasure = unidadeMedidaService.getUnidadeMedida(
                 selectionDTO.unitOfMeasureId());
         CadastroEParametrosProjection clusterAndParametersProjection =
                 cadastroEParametrosProjectionFactory.getParametrosProjectionCompletoDeCache();
@@ -136,7 +136,7 @@ public class CommunityDemandSalesOverviewService {
                         clusterAndParametersProjection,
                         clusterAndParametersProjection.getSNPUnidadeMedidaPadraoGlobal());
 
-        Map<Location, Map<Produto, Map<LocalDateTime, OverviewValues>>>
+        Map<Location, Map<Material, Map<LocalDateTime, OverviewValues>>>
                 valuesByLocationMaterialAndReferenceDate = new HashMap<>();
         addHistoricalSales(
                 valuesByLocationMaterialAndReferenceDate,
@@ -150,7 +150,7 @@ public class CommunityDemandSalesOverviewService {
         }
 
         Map<Location, Map<String, String>> locationCharacteristicValuesByLocation = new HashMap<>();
-        Map<Produto, Map<String, String>> materialCharacteristicValuesByMaterial = new HashMap<>();
+        Map<Material, Map<String, String>> materialCharacteristicValuesByMaterial = new HashMap<>();
         List<CommunityDemandSalesOverviewPeriodDTO> data =
                 valuesByLocationMaterialAndReferenceDate.entrySet().stream()
                 .flatMap(locationEntry -> locationEntry.getValue().entrySet().stream()
@@ -207,7 +207,7 @@ public class CommunityDemandSalesOverviewService {
      * the material/location scope used for the backend read.
      */
     private Map<String, String> getMaterialCharacteristicValues(
-            Produto material,
+            Material material,
             CadastroEParametrosProjection clusterAndParametersProjection) {
 
         Map<String, String> values = new LinkedHashMap<>();
@@ -247,7 +247,7 @@ public class CommunityDemandSalesOverviewService {
              * o produto cartesiano location x material apenas para descartar
              * DFUs inativas em seguida.
              */
-            for (Produto activeMaterial : clusterAndParametersProjection.getMateriaisAtivosEmLocation(location)) {
+            for (Material activeMaterial : clusterAndParametersProjection.getMateriaisAtivosEmLocation(location)) {
                 if (materialProjection.getMaterialSet().contains(activeMaterial)) {
                     activeDfus.add(new DFU(activeMaterial, location));
                 }
@@ -275,16 +275,16 @@ public class CommunityDemandSalesOverviewService {
 
     /** Consolida vendas usando a conversão já indexada pela Sales Projection. */
     private void addHistoricalSales(
-            Map<Location, Map<Produto, Map<LocalDateTime, OverviewValues>>>
+            Map<Location, Map<Material, Map<LocalDateTime, OverviewValues>>>
                     valuesByLocationMaterialAndReferenceDate,
             SalesProjectionLocationMaterialData salesProjection,
-            UnidadeMedida targetUnitOfMeasure) {
+            UnitOfMeasure targetUnitOfMeasure) {
 
-        Map<Location, Map<Produto, Set<LocalDateTime>>>
+        Map<Location, Map<Material, Set<LocalDateTime>>>
                 processedReferenceDatesByLocationAndMaterial = new HashMap<>();
         for (AggregatedByLocationMaterialUOMDate aggregatedSales : salesProjection.getSetSalesConsolidado()) {
             Location location = aggregatedSales.getLocation();
-            Produto material = aggregatedSales.getMaterial();
+            Material material = aggregatedSales.getMaterial();
             LocalDateTime referenceDate =
                     salesProjection.getCalendario().getUltimaDataHorarioPeriodo(
                             salesProjection.getCalendario().getPosicaoPeriodo(
@@ -318,10 +318,10 @@ public class CommunityDemandSalesOverviewService {
      * Demand Plan Projection, convertendo antes de qualquer soma.
      */
     private void addUnconstrainedPlan(
-            Map<Location, Map<Produto, Map<LocalDateTime, OverviewValues>>>
+            Map<Location, Map<Material, Map<LocalDateTime, OverviewValues>>>
                     valuesByLocationMaterialAndReferenceDate,
             DemandPlanningProjection demandPlanningProjection,
-            UnidadeMedida targetUnitOfMeasure) {
+            UnitOfMeasure targetUnitOfMeasure) {
 
         for (DemandPlanItem demandPlanItem : demandPlanningProjection.getTodosDemandPlanItems()) {
             /*

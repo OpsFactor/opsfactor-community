@@ -4,8 +4,8 @@ import com.opsfactor.community.platform.integration.mapper.IntegrationMapperInte
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
 import com.opsfactor.community.platform.exception.MissingDependencyDataUploadException;
 import com.opsfactor.community.platform.utility.fileprocessing.ProcessedFileRow;
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaLocation;
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.ValorCaracteristicaLocation;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.LocationCharacteristic;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.LocationCharacteristicValue;
 import com.opsfactor.community.capability.masterdata.classification.characteristic.integration.LocationCharacteristicValueIntegrationSupportData;
 import jakarta.annotation.Nullable;
 import org.springframework.stereotype.Component;
@@ -21,7 +21,7 @@ import java.util.Map;
 public class LocationCharacteristicValueIntegrationMapper implements IntegrationMapperInterface<
         com.opsfactor.community.capability.masterdata.classification.characteristic.integration.LocationCharacteristicValueIntegrationDataDto,
         com.opsfactor.community.capability.masterdata.classification.characteristic.integration.LocationCharacteristicValueIntegrationDataDto.LocationCharacteristicValuePrimaryKeyIntegrationDTO,
-        ValorCaracteristicaLocation,
+        LocationCharacteristicValue,
         LocationCharacteristicValueIntegrationSupportData> {
 
     /**
@@ -48,7 +48,7 @@ public class LocationCharacteristicValueIntegrationMapper implements Integration
 
     @Override
     public com.opsfactor.community.capability.masterdata.classification.characteristic.integration.LocationCharacteristicValueIntegrationDataDto getDtoWithoutPrimaryKeyFromEntity(
-            ValorCaracteristicaLocation entity) {
+            LocationCharacteristicValue entity) {
 
         return com.opsfactor.community.capability.masterdata.classification.characteristic.integration.LocationCharacteristicValueIntegrationDataDto.builder()
                 .characteristicValue(entity.getAtributo())
@@ -58,7 +58,7 @@ public class LocationCharacteristicValueIntegrationMapper implements Integration
 
     @Override
     public com.opsfactor.community.capability.masterdata.classification.characteristic.integration.LocationCharacteristicValueIntegrationDataDto.LocationCharacteristicValuePrimaryKeyIntegrationDTO getPrimaryKeyDtoFromEntity(
-            ValorCaracteristicaLocation entity) {
+            LocationCharacteristicValue entity) {
 
         return new com.opsfactor.community.capability.masterdata.classification.characteristic.integration.LocationCharacteristicValueIntegrationDataDto.LocationCharacteristicValuePrimaryKeyIntegrationDTO(
                 entity.getLocation().getId(),
@@ -67,17 +67,17 @@ public class LocationCharacteristicValueIntegrationMapper implements Integration
     }
 
     @Override
-    public ValorCaracteristicaLocation createNewEntityWithPrimaryKeyFromPrimaryKeyDTO(
+    public LocationCharacteristicValue createNewEntityWithPrimaryKeyFromPrimaryKeyDTO(
             com.opsfactor.community.capability.masterdata.classification.characteristic.integration.LocationCharacteristicValueIntegrationDataDto.LocationCharacteristicValuePrimaryKeyIntegrationDTO dto,
             LocationCharacteristicValueIntegrationSupportData supportData) {
 
         Location location = getLocation(dto, supportData);
-        CaracteristicaLocation caracteristicaLocation = getCaracteristicaLocation(dto, supportData);
+        LocationCharacteristic caracteristicaLocation = getCaracteristicaLocation(dto, supportData);
 
-        ValorCaracteristicaLocation valorCaracteristicaLocation =
-                new ValorCaracteristicaLocation();
+        LocationCharacteristicValue valorCaracteristicaLocation =
+                new LocationCharacteristicValue();
         valorCaracteristicaLocation.setValorCaracteristicaLocationCompositeKey(
-                new ValorCaracteristicaLocation.ValorCaracteristicaLocationCompositeKey(
+                new LocationCharacteristicValue.ValorCaracteristicaLocationCompositeKey(
                         location,
                         caracteristicaLocation));
         return valorCaracteristicaLocation;
@@ -86,7 +86,7 @@ public class LocationCharacteristicValueIntegrationMapper implements Integration
 
     @Override
     public void updateEntityNonPrimaryFieldsFromDTO(
-            ValorCaracteristicaLocation entity,
+            LocationCharacteristicValue entity,
             com.opsfactor.community.capability.masterdata.classification.characteristic.integration.LocationCharacteristicValueIntegrationDataDto dto,
             LocationCharacteristicValueIntegrationSupportData supportData,
             @Nullable Map<String, MetodoAtualizacaoCampo> camposASobrecrever) {
@@ -100,7 +100,7 @@ public class LocationCharacteristicValueIntegrationMapper implements Integration
 
     @Override
     public ProcessedFileRow convertEntityToProcessedFileRow(
-            ValorCaracteristicaLocation entity,
+            LocationCharacteristicValue entity,
             LocationCharacteristicValueIntegrationSupportData supportData) {
 
         ProcessedFileRow linhaArquivo = new ProcessedFileRow();
@@ -149,13 +149,13 @@ public class LocationCharacteristicValueIntegrationMapper implements Integration
 
     }
 
-    private CaracteristicaLocation getCaracteristicaLocation(
+    private LocationCharacteristic getCaracteristicaLocation(
             com.opsfactor.community.capability.masterdata.classification.characteristic.integration.LocationCharacteristicValueIntegrationDataDto.LocationCharacteristicValuePrimaryKeyIntegrationDTO dto,
             LocationCharacteristicValueIntegrationSupportData supportData) {
 
         validaPrimaryKeyESupportData(dto, supportData);
 
-        CaracteristicaLocation caracteristicaLocation =
+        LocationCharacteristic caracteristicaLocation =
                 supportData.locationCharacteristicById.get(dto.locationCharacteristicId);
         if (caracteristicaLocation == null) {
             throw new MissingDependencyDataUploadException(

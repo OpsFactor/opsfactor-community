@@ -1,8 +1,8 @@
 package com.opsfactor.community.capability.demandplanning.demandplan.facade.mapper;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlan;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlanItem;
 import com.opsfactor.community.capability.demandplanning.demandplan.facade.dto.DemandPlanItemDTO;
@@ -31,7 +31,7 @@ public class DemandPlanItemAutoMapperCommunityContractTest {
                 Mappers.getMapper(DemandPlanItemAutoMapper.class)
                         .converte(
                                 demandPlanItem,
-                                new ParametrosGlobais());
+                                new GlobalParameters());
 
         Assertions.assertEquals("LOC", demandPlanItemDTO.locationId);
         Assertions.assertEquals("MAT", demandPlanItemDTO.materialId);
@@ -62,7 +62,7 @@ public class DemandPlanItemAutoMapperCommunityContractTest {
                 new DemandPlanItem.DemandPlanItemKey(
                         new DemandPlan(),
                         new Location("LOC"),
-                        new Produto("MAT"),
+                        new Material("MAT"),
                         LocalDateTime.of(2026, 1, 1, 0, 0)));
 
         demandPlanItem.setQuantidadeBaseline(10.0d);

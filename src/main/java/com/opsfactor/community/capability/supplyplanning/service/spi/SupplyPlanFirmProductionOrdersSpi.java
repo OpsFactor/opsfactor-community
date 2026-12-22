@@ -9,7 +9,7 @@ import com.opsfactor.community.capability.supplyplanning.supplyplan.projection.S
  * <p>O Community nao possui fonte transacional de ordens de producao e, sem
  * implementacao deste SPI, preserva a projection recebida sem alteracao. O
  * Enterprise pode enriquecer a mesma fotografia antes que heuristico e
- * optimizer a reabram como {@code ProductionPlanLinha}, sem relacao JPA
+ * optimizer a reabram como {@code ProductionPlanItem}, sem relacao JPA
  * inversa nem tipo privado no modulo aberto.</p>
  */
 public interface SupplyPlanFirmProductionOrdersSpi {

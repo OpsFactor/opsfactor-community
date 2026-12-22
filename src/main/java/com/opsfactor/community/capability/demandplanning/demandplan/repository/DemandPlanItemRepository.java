@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.demandplanning.demandplan.repository;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlan;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlanItem;
 import com.opsfactor.community.capability.transactionaldata.common.aggregation.projection.AggregatedByLocationMaterialUOMDate;
@@ -59,7 +59,7 @@ public interface DemandPlanItemRepository extends JpaRepository<DemandPlanItem,D
             "AND dp.id = :demandPlanId " +
             "AND p IN :produtoCollection")
     List<DemandPlanItem> customFindByDemandPlanItemKeyDemandPlanIdAndDemandPlanItemKeyLocationInAndDemandPlanItemKeyProdutoIn(
-            Long demandPlanId, Collection<Location> locationCollection, Collection<Produto> produtoCollection);
+            Long demandPlanId, Collection<Location> locationCollection, Collection<Material> produtoCollection);
     
     @Query("SELECT dpl FROM DemandPlanItem dpl " +
             "INNER JOIN FETCH dpl.key.demandPlan dp " + 
@@ -70,7 +70,7 @@ public interface DemandPlanItemRepository extends JpaRepository<DemandPlanItem,D
             "AND p IN :produtoCollection " + 
             "AND dpl.key.dataReferencia = :dataReferencia")
     List<DemandPlanItem> customFindByDemandPlanItemKeyDemandPlanIdAndDemandPlanItemKeyLocationInAndDemandPlanItemKeyProdutoInAndDemandPlanItemKeyDataReferencia(
-            Long demandPlanId, Collection<Location> locationCollection, Collection<Produto> produtoCollection, LocalDateTime dataReferencia);
+            Long demandPlanId, Collection<Location> locationCollection, Collection<Material> produtoCollection, LocalDateTime dataReferencia);
 
     @Query("SELECT dpl FROM DemandPlanItem dpl " +
             "INNER JOIN FETCH dpl.key.demandPlan dp " +
@@ -83,7 +83,7 @@ public interface DemandPlanItemRepository extends JpaRepository<DemandPlanItem,D
     List<DemandPlanItem> customFindByDemandPlanItemKeyDemandPlanIdAndDemandPlanItemKeyLocationInAndDemandPlanItemKeyProdutoInAndDemandPlanItemKeyDataReferenciaBetween(
             Long demandPlanId,
             Collection<Location> locationCollection,
-            Collection<Produto> produtoCollection,
+            Collection<Material> produtoCollection,
             LocalDateTime dataReferenciaInicial,
             LocalDateTime dataReferenciaFinal);
 
@@ -103,7 +103,7 @@ public interface DemandPlanItemRepository extends JpaRepository<DemandPlanItem,D
     List<DemandPlanItem> customFindByDemandPlanItemKeyDemandPlanIdAndDemandPlanItemKeyLocationInAndDemandPlanItemKeyProdutoInAndDemandPlanItemKeyDataReferenciaIn(
             Long demandPlanId,
             Collection<Location> locationCollection,
-            Collection<Produto> produtoCollection,
+            Collection<Material> produtoCollection,
             Collection<LocalDateTime> dataReferenciaCollection);
 
     /**
@@ -153,7 +153,7 @@ public interface DemandPlanItemRepository extends JpaRepository<DemandPlanItem,D
             "WHERE dp.id = :demandPlanId " +
             "AND p = :produto")
     Collection<DemandPlanItem> customFindByDemandPlanItemKeyDemandPlanIdAndDemandPlanItemKeyProduto(
-            Long demandPlanId, Produto produto);
+            Long demandPlanId, Material produto);
     
     @Query("select max(dpl.key.dataReferencia) FROM DemandPlanItem dpl " +
             "WHERE dpl.key.demandPlan.id = :demandPlanId")
@@ -211,7 +211,7 @@ public interface DemandPlanItemRepository extends JpaRepository<DemandPlanItem,D
             @Param("dataInicio") LocalDateTime dataInicio, 
             @Param("dataFim") LocalDateTime dataFim, 
             @Param("locations") Collection<Location> locations,
-            @Param("produtos") Collection<Produto> produtos);
+            @Param("produtos") Collection<Material> produtos);
 
     @Query("SELECT dpl.key.produto AS material, "
             + "dpl.key.location AS location, "
@@ -245,7 +245,7 @@ public interface DemandPlanItemRepository extends JpaRepository<DemandPlanItem,D
             @Param("dataInicio") LocalDateTime dataInicio, 
             @Param("dataFim") LocalDateTime dataFim, 
             @Param("locations") Collection<Location> locations,
-            @Param("produtos") Collection<Produto> produtos);
+            @Param("produtos") Collection<Material> produtos);
 
     @Query("SELECT dpl.key.produto AS material, "
             + "dpl.key.location AS location, "
@@ -279,7 +279,7 @@ public interface DemandPlanItemRepository extends JpaRepository<DemandPlanItem,D
             @Param("dataInicio") LocalDateTime dataInicio, 
             @Param("dataFim") LocalDateTime dataFim, 
             @Param("locations") Collection<Location> locations,
-            @Param("produtos") Collection<Produto> produtos);
+            @Param("produtos") Collection<Material> produtos);
 
     @Query("SELECT dpl.key.produto AS material, "
             + "dpl.key.location AS location, "

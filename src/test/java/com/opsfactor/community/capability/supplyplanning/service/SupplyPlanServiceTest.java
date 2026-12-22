@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.supplyplanning.service;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.VersaoMalha;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.SupplyNetworkVersion;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlan;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
@@ -122,17 +122,17 @@ public class SupplyPlanServiceTest {
     public void setUpDados() {
         // ATUALIZAÇÃO PRODUTOS
         jdbcTemplate.update(
-            "INSERT INTO produto (id, descricao) VALUES ('FG100','Finished Good 100');\n" +
-            "INSERT INTO produto (id, descricao) VALUES ('FG101','Finished Good 101');\n" +
-            "INSERT INTO produto (id, descricao) VALUES ('FG102','Finished Good 102');\n" +
-            "INSERT INTO produto (id, descricao) VALUES ('FG103','Finished Good 103');\n" +
-            "INSERT INTO produto (id, descricao) VALUES ('WP200','Work in Process 200');\n" +
-            "INSERT INTO produto (id, descricao) VALUES ('WP201','Work in Process 201');\n" +
-            "INSERT INTO produto (id, descricao) VALUES ('WP202','Work in Process 202');\n" +
-            "INSERT INTO produto (id, descricao) VALUES ('RM300','Raw Material 300');\n" +
-            "INSERT INTO produto (id, descricao) VALUES ('RM301','Raw Material 301');\n" +
-            "INSERT INTO produto (id, descricao) VALUES ('RM302','Raw Material 302');\n" +
-            "INSERT INTO produto (id, descricao) VALUES ('RM303','Raw Material 303');");
+            "INSERT INTO material (id, descricao) VALUES ('FG100','Finished Good 100');\n" +
+            "INSERT INTO material (id, descricao) VALUES ('FG101','Finished Good 101');\n" +
+            "INSERT INTO material (id, descricao) VALUES ('FG102','Finished Good 102');\n" +
+            "INSERT INTO material (id, descricao) VALUES ('FG103','Finished Good 103');\n" +
+            "INSERT INTO material (id, descricao) VALUES ('WP200','Work in Process 200');\n" +
+            "INSERT INTO material (id, descricao) VALUES ('WP201','Work in Process 201');\n" +
+            "INSERT INTO material (id, descricao) VALUES ('WP202','Work in Process 202');\n" +
+            "INSERT INTO material (id, descricao) VALUES ('RM300','Raw Material 300');\n" +
+            "INSERT INTO material (id, descricao) VALUES ('RM301','Raw Material 301');\n" +
+            "INSERT INTO material (id, descricao) VALUES ('RM302','Raw Material 302');\n" +
+            "INSERT INTO material (id, descricao) VALUES ('RM303','Raw Material 303');");
         
         // ATUALIZAÇÃO CLUSTERS LOCATIONS
         jdbcTemplate.update(
@@ -168,21 +168,21 @@ public class SupplyPlanServiceTest {
         
         // ATUALIZAÇÃO DAS VERSOES DE MALHA E LINHAS TRANSPORTE
         jdbcTemplate.update(
-            "INSERT INTO versao_malha (id, descricao) VALUES ('VERSAO_MALHA_01','Versão Malha 01')");     
+            "INSERT INTO supply_network_version (id, descricao) VALUES ('VERSAO_MALHA_01','Versão Malha 01')");
         
         jdbcTemplate.update(
-            "INSERT INTO linha_transporte (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade) VALUES ('VERSAO_MALHA_01', 'DC01','STO01','1','1');\n" +
-            "INSERT INTO linha_transporte (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade) VALUES ('VERSAO_MALHA_01', 'DC01','STO02','2','1');\n" +
-            "INSERT INTO linha_transporte (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade) VALUES ('VERSAO_MALHA_01', 'DC01','STO03','2','1');\n" +
-            "INSERT INTO linha_transporte (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade) VALUES ('VERSAO_MALHA_01', 'DC01','STO04','1','1');\n" +
-            "INSERT INTO linha_transporte (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade) VALUES ('VERSAO_MALHA_01', 'DC02','STO01','2','1');\n" +
-            "INSERT INTO linha_transporte (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade) VALUES ('VERSAO_MALHA_01', 'DC02','STO02','3','1');\n" +
-            "INSERT INTO linha_transporte (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade) VALUES ('VERSAO_MALHA_01', 'DC02','STO03','3','1');\n" +
-            "INSERT INTO linha_transporte (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade) VALUES ('VERSAO_MALHA_01', 'DC02','STO04','7','2');\n" +
-            "INSERT INTO linha_transporte (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade) VALUES ('VERSAO_MALHA_01', 'DC03','STO04','1','1');\n" +
-            "INSERT INTO linha_transporte (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade) VALUES ('VERSAO_MALHA_01', 'FAC01','DC01','4','1');\n" +
-            "INSERT INTO linha_transporte (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade) VALUES ('VERSAO_MALHA_01', 'FAC02','DC02','10','1');\n" +
-            "INSERT INTO linha_transporte (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade) VALUES ('VERSAO_MALHA_01', 'FAC03','DC03','7','1');");
+            "INSERT INTO transportation_lane (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade) VALUES ('VERSAO_MALHA_01', 'DC01','STO01','1','1');\n" +
+            "INSERT INTO transportation_lane (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade) VALUES ('VERSAO_MALHA_01', 'DC01','STO02','2','1');\n" +
+            "INSERT INTO transportation_lane (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade) VALUES ('VERSAO_MALHA_01', 'DC01','STO03','2','1');\n" +
+            "INSERT INTO transportation_lane (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade) VALUES ('VERSAO_MALHA_01', 'DC01','STO04','1','1');\n" +
+            "INSERT INTO transportation_lane (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade) VALUES ('VERSAO_MALHA_01', 'DC02','STO01','2','1');\n" +
+            "INSERT INTO transportation_lane (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade) VALUES ('VERSAO_MALHA_01', 'DC02','STO02','3','1');\n" +
+            "INSERT INTO transportation_lane (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade) VALUES ('VERSAO_MALHA_01', 'DC02','STO03','3','1');\n" +
+            "INSERT INTO transportation_lane (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade) VALUES ('VERSAO_MALHA_01', 'DC02','STO04','7','2');\n" +
+            "INSERT INTO transportation_lane (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade) VALUES ('VERSAO_MALHA_01', 'DC03','STO04','1','1');\n" +
+            "INSERT INTO transportation_lane (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade) VALUES ('VERSAO_MALHA_01', 'FAC01','DC01','4','1');\n" +
+            "INSERT INTO transportation_lane (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade) VALUES ('VERSAO_MALHA_01', 'FAC02','DC02','10','1');\n" +
+            "INSERT INTO transportation_lane (versao_malha_id, location_origem_id, location_destino_id,lead_time_dias,prioridade) VALUES ('VERSAO_MALHA_01', 'FAC03','DC03','7','1');");
         
         // ATUALIZAÇÃO DO DEMAND PLAN
         jdbcTemplate.update(
@@ -192,7 +192,7 @@ public class SupplyPlanServiceTest {
              * a factory Community materializa defaults quando nao ha linhas
              * especificas cadastradas para o perfil.
              */
-            "INSERT INTO perfil_execucao_demand_plan (id, descricao,tamanho_bucket,tipo_documento_venda,perfil_clusterizacao_id) VALUES ('Perfil DP Teste','Perfil DP Teste','2','0','LEGADO');\n" +
+            "INSERT INTO demand_planning_execution_profile (id, descricao,tamanho_bucket,tipo_documento_venda,perfil_clusterizacao_id) VALUES ('Perfil DP Teste','Perfil DP Teste','2','0','LEGADO');\n" +
             "INSERT INTO demand_plan (id, descricao,data_inicio_plano,tamanho_bucket,perfil_execucao_demand_plan_id,perfil_clusterizacao_origem_id) VALUES ('1','Demand Plan 01','2020-1-1','2','Perfil DP Teste','LEGADO');");
         jdbcTemplate.update(
             "INSERT INTO demand_plan_item (demand_plan_id,location_id, produto_id,data_referencia,quantidade_baseline) VALUES ('1','STO01','FG100','2020-1-31','5');\n" +
@@ -246,116 +246,116 @@ public class SupplyPlanServiceTest {
         
         // ATUALIZAÇÃO DO ESTOQUE
         jdbcTemplate.update(
-            "INSERT INTO estoque (location_id,produto_id, data_referencia,quantidade) VALUES ('STO01','FG100','2019-12-31','3');\n" +
-            "INSERT INTO estoque (location_id,produto_id, data_referencia,quantidade) VALUES ('STO01','FG101','2019-12-31','3');\n" +
-            "INSERT INTO estoque (location_id,produto_id, data_referencia,quantidade) VALUES ('STO01','FG102','2019-12-31','3');\n" +
-            "INSERT INTO estoque (location_id,produto_id, data_referencia,quantidade) VALUES ('STO01','FG103','2019-12-31','3');\n" +
-            "INSERT INTO estoque (location_id,produto_id, data_referencia,quantidade) VALUES ('STO02','FG100','2019-12-31','7');\n" +
-            "INSERT INTO estoque (location_id,produto_id, data_referencia,quantidade) VALUES ('STO02','FG101','2019-12-31','7');\n" +
-            "INSERT INTO estoque (location_id,produto_id, data_referencia,quantidade) VALUES ('STO02','FG102','2019-12-31','7');\n" +
-            "INSERT INTO estoque (location_id,produto_id, data_referencia,quantidade) VALUES ('STO02','FG103','2019-12-31','7');\n" +
-            "INSERT INTO estoque (location_id,produto_id, data_referencia,quantidade) VALUES ('STO03','FG100','2019-12-31','9');\n" +
-            "INSERT INTO estoque (location_id,produto_id, data_referencia,quantidade) VALUES ('STO03','FG101','2019-12-31','9');\n" +
-            "INSERT INTO estoque (location_id,produto_id, data_referencia,quantidade) VALUES ('STO03','FG102','2019-12-31','9');\n" +
-            "INSERT INTO estoque (location_id,produto_id, data_referencia,quantidade) VALUES ('STO03','FG103','2019-12-31','9');\n" +
-            "INSERT INTO estoque (location_id,produto_id, data_referencia,quantidade) VALUES ('STO04','FG100','2019-12-31','12');\n" +
-            "INSERT INTO estoque (location_id,produto_id, data_referencia,quantidade) VALUES ('STO04','FG101','2019-12-31','12');\n" +
-            "INSERT INTO estoque (location_id,produto_id, data_referencia,quantidade) VALUES ('STO04','FG102','2019-12-31','12');\n" +
-            "INSERT INTO estoque (location_id,produto_id, data_referencia,quantidade) VALUES ('STO04','FG103','2019-12-31','12');\n" +
-            "INSERT INTO estoque (location_id,produto_id, data_referencia,quantidade) VALUES ('DC01','FG100','2019-12-31','4');\n" +
-            "INSERT INTO estoque (location_id,produto_id, data_referencia,quantidade) VALUES ('DC01','FG101','2019-12-31','4');\n" +
-            "INSERT INTO estoque (location_id,produto_id, data_referencia,quantidade) VALUES ('DC02','FG102','2019-12-31','5');\n" +
-            "INSERT INTO estoque (location_id,produto_id, data_referencia,quantidade) VALUES ('DC02','FG103','2019-12-31','5');\n" +
-            "INSERT INTO estoque (location_id,produto_id, data_referencia,quantidade) VALUES ('DC03','FG100','2019-12-31','6');\n" +
-            "INSERT INTO estoque (location_id,produto_id, data_referencia,quantidade) VALUES ('DC03','FG101','2019-12-31','6');");
+            "INSERT INTO stock (location_id,produto_id, data_referencia,quantidade) VALUES ('STO01','FG100','2019-12-31','3');\n" +
+            "INSERT INTO stock (location_id,produto_id, data_referencia,quantidade) VALUES ('STO01','FG101','2019-12-31','3');\n" +
+            "INSERT INTO stock (location_id,produto_id, data_referencia,quantidade) VALUES ('STO01','FG102','2019-12-31','3');\n" +
+            "INSERT INTO stock (location_id,produto_id, data_referencia,quantidade) VALUES ('STO01','FG103','2019-12-31','3');\n" +
+            "INSERT INTO stock (location_id,produto_id, data_referencia,quantidade) VALUES ('STO02','FG100','2019-12-31','7');\n" +
+            "INSERT INTO stock (location_id,produto_id, data_referencia,quantidade) VALUES ('STO02','FG101','2019-12-31','7');\n" +
+            "INSERT INTO stock (location_id,produto_id, data_referencia,quantidade) VALUES ('STO02','FG102','2019-12-31','7');\n" +
+            "INSERT INTO stock (location_id,produto_id, data_referencia,quantidade) VALUES ('STO02','FG103','2019-12-31','7');\n" +
+            "INSERT INTO stock (location_id,produto_id, data_referencia,quantidade) VALUES ('STO03','FG100','2019-12-31','9');\n" +
+            "INSERT INTO stock (location_id,produto_id, data_referencia,quantidade) VALUES ('STO03','FG101','2019-12-31','9');\n" +
+            "INSERT INTO stock (location_id,produto_id, data_referencia,quantidade) VALUES ('STO03','FG102','2019-12-31','9');\n" +
+            "INSERT INTO stock (location_id,produto_id, data_referencia,quantidade) VALUES ('STO03','FG103','2019-12-31','9');\n" +
+            "INSERT INTO stock (location_id,produto_id, data_referencia,quantidade) VALUES ('STO04','FG100','2019-12-31','12');\n" +
+            "INSERT INTO stock (location_id,produto_id, data_referencia,quantidade) VALUES ('STO04','FG101','2019-12-31','12');\n" +
+            "INSERT INTO stock (location_id,produto_id, data_referencia,quantidade) VALUES ('STO04','FG102','2019-12-31','12');\n" +
+            "INSERT INTO stock (location_id,produto_id, data_referencia,quantidade) VALUES ('STO04','FG103','2019-12-31','12');\n" +
+            "INSERT INTO stock (location_id,produto_id, data_referencia,quantidade) VALUES ('DC01','FG100','2019-12-31','4');\n" +
+            "INSERT INTO stock (location_id,produto_id, data_referencia,quantidade) VALUES ('DC01','FG101','2019-12-31','4');\n" +
+            "INSERT INTO stock (location_id,produto_id, data_referencia,quantidade) VALUES ('DC02','FG102','2019-12-31','5');\n" +
+            "INSERT INTO stock (location_id,produto_id, data_referencia,quantidade) VALUES ('DC02','FG103','2019-12-31','5');\n" +
+            "INSERT INTO stock (location_id,produto_id, data_referencia,quantidade) VALUES ('DC03','FG100','2019-12-31','6');\n" +
+            "INSERT INTO stock (location_id,produto_id, data_referencia,quantidade) VALUES ('DC03','FG101','2019-12-31','6');");
                 
         // ATUALIZAÇÃO DAS LISTAS TÉCNICAS
         jdbcTemplate.update(
-            "INSERT INTO lista_tecnica (id, tipo_lista_tecnica, material_output_id,descricao, location_id, quantidade) VALUES ('LT100-FAC01','simples','FG100','LT FG100','FAC01',1);\n" +
-            "INSERT INTO lista_tecnica (id, tipo_lista_tecnica, material_output_id,descricao, location_id, quantidade) VALUES ('LT100-FAC03','simples','FG100','LT FG100','FAC03',1);\n" +
-            "INSERT INTO lista_tecnica (id, tipo_lista_tecnica, material_output_id,descricao, location_id, quantidade) VALUES ('LT101-FAC01','simples','FG101','LT FG101','FAC01',1);\n" +
-            "INSERT INTO lista_tecnica (id, tipo_lista_tecnica, material_output_id,descricao, location_id, quantidade) VALUES ('LT101-FAC03','simples','FG101','LT FG101','FAC03',1);\n" +
-            "INSERT INTO lista_tecnica (id, tipo_lista_tecnica, material_output_id,descricao, location_id, quantidade) VALUES ('LT102-FAC02','simples','FG102','LT FG102','FAC02',1);\n" +
-            "INSERT INTO lista_tecnica (id, tipo_lista_tecnica, material_output_id,descricao, location_id, quantidade) VALUES ('LT103-FAC02','simples','FG103','LT FG103','FAC02',1);\n" +
+            "INSERT INTO bill_of_materials (id, tipo_lista_tecnica, material_output_id,descricao, location_id, quantidade) VALUES ('LT100-FAC01','simples','FG100','LT FG100','FAC01',1);\n" +
+            "INSERT INTO bill_of_materials (id, tipo_lista_tecnica, material_output_id,descricao, location_id, quantidade) VALUES ('LT100-FAC03','simples','FG100','LT FG100','FAC03',1);\n" +
+            "INSERT INTO bill_of_materials (id, tipo_lista_tecnica, material_output_id,descricao, location_id, quantidade) VALUES ('LT101-FAC01','simples','FG101','LT FG101','FAC01',1);\n" +
+            "INSERT INTO bill_of_materials (id, tipo_lista_tecnica, material_output_id,descricao, location_id, quantidade) VALUES ('LT101-FAC03','simples','FG101','LT FG101','FAC03',1);\n" +
+            "INSERT INTO bill_of_materials (id, tipo_lista_tecnica, material_output_id,descricao, location_id, quantidade) VALUES ('LT102-FAC02','simples','FG102','LT FG102','FAC02',1);\n" +
+            "INSERT INTO bill_of_materials (id, tipo_lista_tecnica, material_output_id,descricao, location_id, quantidade) VALUES ('LT103-FAC02','simples','FG103','LT FG103','FAC02',1);\n" +
 //            "INSERT INTO lista_tecnica (id, material_output_id,descricao) VALUES ('LT200','WP200','LT WP200');\n" +
-            "INSERT INTO lista_tecnica (id, tipo_lista_tecnica, material_output_id,descricao, location_id, quantidade) VALUES ('LT201-FAC02','simples','WP201','LT WP201','FAC02',1);\n" +
-            "INSERT INTO lista_tecnica (id, tipo_lista_tecnica, material_output_id,descricao, location_id, quantidade) VALUES ('LT202-SUP01','simples','WP202','LT WP202','SUP01',1);\n" +
-            "INSERT INTO lista_tecnica (id, tipo_lista_tecnica, material_output_id,descricao, location_id, quantidade) VALUES ('LT303-FAC02','simples','RM303','LT RM303','FAC02',1);\n" +
-            "INSERT INTO lista_tecnica (id, tipo_lista_tecnica, material_output_id,descricao, location_id, quantidade) VALUES ('LT301-SUP01','simples','RM301','LT RM301 : sem componentes','SUP01',1);\n" +
-            "INSERT INTO lista_tecnica (id, tipo_lista_tecnica, material_output_id,descricao, location_id, quantidade) VALUES ('LT302-SUP01','simples','RM302','LT RM302 : sem componentes','SUP01',1);");
+            "INSERT INTO bill_of_materials (id, tipo_lista_tecnica, material_output_id,descricao, location_id, quantidade) VALUES ('LT201-FAC02','simples','WP201','LT WP201','FAC02',1);\n" +
+            "INSERT INTO bill_of_materials (id, tipo_lista_tecnica, material_output_id,descricao, location_id, quantidade) VALUES ('LT202-SUP01','simples','WP202','LT WP202','SUP01',1);\n" +
+            "INSERT INTO bill_of_materials (id, tipo_lista_tecnica, material_output_id,descricao, location_id, quantidade) VALUES ('LT303-FAC02','simples','RM303','LT RM303','FAC02',1);\n" +
+            "INSERT INTO bill_of_materials (id, tipo_lista_tecnica, material_output_id,descricao, location_id, quantidade) VALUES ('LT301-SUP01','simples','RM301','LT RM301 : sem componentes','SUP01',1);\n" +
+            "INSERT INTO bill_of_materials (id, tipo_lista_tecnica, material_output_id,descricao, location_id, quantidade) VALUES ('LT302-SUP01','simples','RM302','LT RM302 : sem componentes','SUP01',1);");
         jdbcTemplate.update(
-            "INSERT INTO lista_tecnica_componente (lista_tecnica_id, material_componente_id,quantidade) VALUES ('LT100-FAC01','WP200','2');\n" +
-            "INSERT INTO lista_tecnica_componente (lista_tecnica_id, material_componente_id,quantidade) VALUES ('LT100-FAC03','WP200','2');\n" +
-            "INSERT INTO lista_tecnica_componente (lista_tecnica_id, material_componente_id,quantidade) VALUES ('LT101-FAC01','WP200','2');\n" +
-            "INSERT INTO lista_tecnica_componente (lista_tecnica_id, material_componente_id,quantidade) VALUES ('LT101-FAC03','WP200','2');\n" +
-            "INSERT INTO lista_tecnica_componente (lista_tecnica_id, material_componente_id,quantidade) VALUES ('LT102-FAC02','WP201','3');\n" +
-            "INSERT INTO lista_tecnica_componente (lista_tecnica_id, material_componente_id,quantidade) VALUES ('LT103-FAC02','WP202','1.2');\n" +
+            "INSERT INTO bill_of_materials_component (lista_tecnica_id, material_componente_id,quantidade) VALUES ('LT100-FAC01','WP200','2');\n" +
+            "INSERT INTO bill_of_materials_component (lista_tecnica_id, material_componente_id,quantidade) VALUES ('LT100-FAC03','WP200','2');\n" +
+            "INSERT INTO bill_of_materials_component (lista_tecnica_id, material_componente_id,quantidade) VALUES ('LT101-FAC01','WP200','2');\n" +
+            "INSERT INTO bill_of_materials_component (lista_tecnica_id, material_componente_id,quantidade) VALUES ('LT101-FAC03','WP200','2');\n" +
+            "INSERT INTO bill_of_materials_component (lista_tecnica_id, material_componente_id,quantidade) VALUES ('LT102-FAC02','WP201','3');\n" +
+            "INSERT INTO bill_of_materials_component (lista_tecnica_id, material_componente_id,quantidade) VALUES ('LT103-FAC02','WP202','1.2');\n" +
 //            "INSERT INTO lista_tecnica_componente (lista_tecnica_id, material_componente_id,quantidade) VALUES ('LT200','RM301','1');\n" +
-            "INSERT INTO lista_tecnica_componente (lista_tecnica_id, material_componente_id,quantidade) VALUES ('LT201-FAC02','RM302','1');\n" +
-            "INSERT INTO lista_tecnica_componente (lista_tecnica_id, material_componente_id,quantidade) VALUES ('LT202-SUP01','RM303','2');\n" +
-            "INSERT INTO lista_tecnica_componente (lista_tecnica_id, material_componente_id,quantidade) VALUES ('LT303-FAC02','RM302','1');\n" +
-            "INSERT INTO lista_tecnica_componente (lista_tecnica_id, material_componente_id,quantidade) VALUES ('LT303-FAC02','RM301','0.5');");
+            "INSERT INTO bill_of_materials_component (lista_tecnica_id, material_componente_id,quantidade) VALUES ('LT201-FAC02','RM302','1');\n" +
+            "INSERT INTO bill_of_materials_component (lista_tecnica_id, material_componente_id,quantidade) VALUES ('LT202-SUP01','RM303','2');\n" +
+            "INSERT INTO bill_of_materials_component (lista_tecnica_id, material_componente_id,quantidade) VALUES ('LT303-FAC02','RM302','1');\n" +
+            "INSERT INTO bill_of_materials_component (lista_tecnica_id, material_componente_id,quantidade) VALUES ('LT303-FAC02','RM301','0.5');");
         
         
         // ATUALIZAÇÃO DOS RECURSOS PRODUTIVOS
         jdbcTemplate.update(
-            "INSERT INTO recurso_produtivo (id, location_id,descricao) VALUES ('RP001','FAC01','Resource 01 - FAC01');\n" +
-            "INSERT INTO recurso_produtivo (id, location_id,descricao) VALUES ('RP002','FAC01','Resource 02 - FAC01');\n" +
-            "INSERT INTO recurso_produtivo (id, location_id,descricao) VALUES ('RP003','FAC02','Resource 01 - FAC02');\n" +
-            "INSERT INTO recurso_produtivo (id, location_id,descricao) VALUES ('RP004','FAC03','Resource 01 - FAC03');\n" +
-            "INSERT INTO recurso_produtivo (id, location_id,descricao) VALUES ('RP005','SUP01','Resource 01 - SUP001');");
+            "INSERT INTO production_resource (id, location_id,descricao) VALUES ('RP001','FAC01','Resource 01 - FAC01');\n" +
+            "INSERT INTO production_resource (id, location_id,descricao) VALUES ('RP002','FAC01','Resource 02 - FAC01');\n" +
+            "INSERT INTO production_resource (id, location_id,descricao) VALUES ('RP003','FAC02','Resource 01 - FAC02');\n" +
+            "INSERT INTO production_resource (id, location_id,descricao) VALUES ('RP004','FAC03','Resource 01 - FAC03');\n" +
+            "INSERT INTO production_resource (id, location_id,descricao) VALUES ('RP005','SUP01','Resource 01 - SUP001');");
         
         // ATUALIZAÇÃO DAS RECEITAS DE PRODUÇÃO
         jdbcTemplate.update(
-            "INSERT INTO roteiro (id, tipo_roteiro, descricao, prioridade, location_id, material_output_id) VALUES ('1','simples','FG100 - FAC01 - Recurso 1','1','FAC01','FG100');\n" +
-            "INSERT INTO roteiro (id, tipo_roteiro, descricao, prioridade, location_id, material_output_id) VALUES ('2','simples','FG100 - FAC01 - Recurso 2','2','FAC01','FG100');\n" +
-            "INSERT INTO roteiro (id, tipo_roteiro, descricao, prioridade, location_id, material_output_id) VALUES ('3','simples','FG100 - FAC03 - Recurso 1','1','FAC03','FG100');\n" +
-            "INSERT INTO roteiro (id, tipo_roteiro, descricao, prioridade, location_id, material_output_id) VALUES ('4','simples','FG101 - FAC01 - Recurso 1','1','FAC01','FG101');\n" +
-            "INSERT INTO roteiro (id, tipo_roteiro, descricao, prioridade, location_id, material_output_id) VALUES ('5','simples','FG101 - FAC03 - Recurso 1','1','FAC03','FG101');\n" +
-            "INSERT INTO roteiro (id, tipo_roteiro, descricao, prioridade, location_id, material_output_id) VALUES ('6','simples','FG102 - FAC02 - Recurso1','1','FAC02','FG102');\n" +
-            "INSERT INTO roteiro (id, tipo_roteiro, descricao, prioridade, location_id, material_output_id) VALUES ('7','simples','FG103 - FAC02 - Recurso1','1','FAC02','FG103');\n" +
-            "INSERT INTO roteiro (id, tipo_roteiro, descricao, prioridade, location_id, material_output_id) VALUES ('8','simples','RM301 - SUP01 - Recurso 1','1','SUP01','RM301');\n" +
-            "INSERT INTO roteiro (id, tipo_roteiro, descricao, prioridade, location_id, material_output_id) VALUES ('9','simples','RM302 - SUP01 - Recurso 1','1','SUP01','RM302');\n" +
-            "INSERT INTO roteiro (id, tipo_roteiro, descricao, prioridade, location_id, material_output_id) VALUES ('10','simples','RM303 - FAC02 - Recurso 1','1','FAC02','RM303');\n" +
-            "INSERT INTO roteiro (id, tipo_roteiro, descricao, prioridade, location_id, material_output_id) VALUES ('11','simples','WP202 - SUP01 - Recurso 1','1','SUP01','WP202');\n" +
-            "INSERT INTO roteiro (id, tipo_roteiro, descricao, prioridade, location_id, material_output_id) VALUES ('12','simples','WP201 - FAC02 - Recurso 1','1','FAC02','WP201');");
+            "INSERT INTO routing (id, tipo_roteiro, descricao, prioridade, location_id, material_output_id) VALUES ('1','simples','FG100 - FAC01 - Recurso 1','1','FAC01','FG100');\n" +
+            "INSERT INTO routing (id, tipo_roteiro, descricao, prioridade, location_id, material_output_id) VALUES ('2','simples','FG100 - FAC01 - Recurso 2','2','FAC01','FG100');\n" +
+            "INSERT INTO routing (id, tipo_roteiro, descricao, prioridade, location_id, material_output_id) VALUES ('3','simples','FG100 - FAC03 - Recurso 1','1','FAC03','FG100');\n" +
+            "INSERT INTO routing (id, tipo_roteiro, descricao, prioridade, location_id, material_output_id) VALUES ('4','simples','FG101 - FAC01 - Recurso 1','1','FAC01','FG101');\n" +
+            "INSERT INTO routing (id, tipo_roteiro, descricao, prioridade, location_id, material_output_id) VALUES ('5','simples','FG101 - FAC03 - Recurso 1','1','FAC03','FG101');\n" +
+            "INSERT INTO routing (id, tipo_roteiro, descricao, prioridade, location_id, material_output_id) VALUES ('6','simples','FG102 - FAC02 - Recurso1','1','FAC02','FG102');\n" +
+            "INSERT INTO routing (id, tipo_roteiro, descricao, prioridade, location_id, material_output_id) VALUES ('7','simples','FG103 - FAC02 - Recurso1','1','FAC02','FG103');\n" +
+            "INSERT INTO routing (id, tipo_roteiro, descricao, prioridade, location_id, material_output_id) VALUES ('8','simples','RM301 - SUP01 - Recurso 1','1','SUP01','RM301');\n" +
+            "INSERT INTO routing (id, tipo_roteiro, descricao, prioridade, location_id, material_output_id) VALUES ('9','simples','RM302 - SUP01 - Recurso 1','1','SUP01','RM302');\n" +
+            "INSERT INTO routing (id, tipo_roteiro, descricao, prioridade, location_id, material_output_id) VALUES ('10','simples','RM303 - FAC02 - Recurso 1','1','FAC02','RM303');\n" +
+            "INSERT INTO routing (id, tipo_roteiro, descricao, prioridade, location_id, material_output_id) VALUES ('11','simples','WP202 - SUP01 - Recurso 1','1','SUP01','WP202');\n" +
+            "INSERT INTO routing (id, tipo_roteiro, descricao, prioridade, location_id, material_output_id) VALUES ('12','simples','WP201 - FAC02 - Recurso 1','1','FAC02','WP201');");
         jdbcTemplate.update(
-            "INSERT INTO operacao_roteiro (posicao,roteiro_id,recurso_produtivo_id,tempo_por_quantidade_base,unidade_tempo_operacao) VALUES ('3','1','RP001','36','H');\n" +
-            "INSERT INTO operacao_roteiro (posicao,roteiro_id,recurso_produtivo_id,tempo_por_quantidade_base,unidade_tempo_operacao) VALUES ('3','2','RP002','36','H');\n" +
-            "INSERT INTO operacao_roteiro (posicao,roteiro_id,recurso_produtivo_id,tempo_por_quantidade_base,unidade_tempo_operacao) VALUES ('3','3','RP004','36','H');\n" +
-            "INSERT INTO operacao_roteiro (posicao,roteiro_id,recurso_produtivo_id,tempo_por_quantidade_base,unidade_tempo_operacao) VALUES ('3','4','RP001','36','H');\n" +
-            "INSERT INTO operacao_roteiro (posicao,roteiro_id,recurso_produtivo_id,tempo_por_quantidade_base,unidade_tempo_operacao) VALUES ('3','5','RP004','36','H');\n" +
-            "INSERT INTO operacao_roteiro (posicao,roteiro_id,recurso_produtivo_id,tempo_por_quantidade_base,unidade_tempo_operacao) VALUES ('1','6','RP003','36','H');\n" +
-            "INSERT INTO operacao_roteiro (posicao,roteiro_id,recurso_produtivo_id,tempo_por_quantidade_base,unidade_tempo_operacao) VALUES ('1','7','RP003','36','H');\n" +
-            "INSERT INTO operacao_roteiro (posicao,roteiro_id,recurso_produtivo_id,tempo_por_quantidade_base,unidade_tempo_operacao) VALUES ('1','1','RP002','36','H');\n" +
-            "INSERT INTO operacao_roteiro (posicao,roteiro_id,recurso_produtivo_id,tempo_por_quantidade_base,unidade_tempo_operacao) VALUES ('1','2','RP002','36','H');\n" +
-            "INSERT INTO operacao_roteiro (posicao,roteiro_id,recurso_produtivo_id,tempo_por_quantidade_base,unidade_tempo_operacao) VALUES ('1','3','RP004','36','H');\n" +
-            "INSERT INTO operacao_roteiro (posicao,roteiro_id,recurso_produtivo_id,tempo_por_quantidade_base,unidade_tempo_operacao) VALUES ('2','4','RP002','36','H');\n" +
-            "INSERT INTO operacao_roteiro (posicao,roteiro_id,recurso_produtivo_id,tempo_por_quantidade_base,unidade_tempo_operacao) VALUES ('2','5','RP004','36','H');\n" +
-            "INSERT INTO operacao_roteiro (posicao,roteiro_id,recurso_produtivo_id,tempo_por_quantidade_base,unidade_tempo_operacao) VALUES ('1','8','RP005','36','H');\n" +
-            "INSERT INTO operacao_roteiro (posicao,roteiro_id,recurso_produtivo_id,tempo_por_quantidade_base,unidade_tempo_operacao) VALUES ('1','9','RP005','36','H');\n" +
-            "INSERT INTO operacao_roteiro (posicao,roteiro_id,recurso_produtivo_id,tempo_por_quantidade_base,unidade_tempo_operacao) VALUES ('1','10','RP003','36','H');\n" +
-            "INSERT INTO operacao_roteiro (posicao,roteiro_id,recurso_produtivo_id,tempo_por_quantidade_base,unidade_tempo_operacao) VALUES ('1','11','RP005','36','H');\n" +
-            "INSERT INTO operacao_roteiro (posicao,roteiro_id,recurso_produtivo_id,tempo_por_quantidade_base,unidade_tempo_operacao) VALUES ('1','12','RP003','36','H');");
+            "INSERT INTO routing_operation (posicao,roteiro_id,recurso_produtivo_id,tempo_por_quantidade_base,unidade_tempo_operacao) VALUES ('3','1','RP001','36','H');\n" +
+            "INSERT INTO routing_operation (posicao,roteiro_id,recurso_produtivo_id,tempo_por_quantidade_base,unidade_tempo_operacao) VALUES ('3','2','RP002','36','H');\n" +
+            "INSERT INTO routing_operation (posicao,roteiro_id,recurso_produtivo_id,tempo_por_quantidade_base,unidade_tempo_operacao) VALUES ('3','3','RP004','36','H');\n" +
+            "INSERT INTO routing_operation (posicao,roteiro_id,recurso_produtivo_id,tempo_por_quantidade_base,unidade_tempo_operacao) VALUES ('3','4','RP001','36','H');\n" +
+            "INSERT INTO routing_operation (posicao,roteiro_id,recurso_produtivo_id,tempo_por_quantidade_base,unidade_tempo_operacao) VALUES ('3','5','RP004','36','H');\n" +
+            "INSERT INTO routing_operation (posicao,roteiro_id,recurso_produtivo_id,tempo_por_quantidade_base,unidade_tempo_operacao) VALUES ('1','6','RP003','36','H');\n" +
+            "INSERT INTO routing_operation (posicao,roteiro_id,recurso_produtivo_id,tempo_por_quantidade_base,unidade_tempo_operacao) VALUES ('1','7','RP003','36','H');\n" +
+            "INSERT INTO routing_operation (posicao,roteiro_id,recurso_produtivo_id,tempo_por_quantidade_base,unidade_tempo_operacao) VALUES ('1','1','RP002','36','H');\n" +
+            "INSERT INTO routing_operation (posicao,roteiro_id,recurso_produtivo_id,tempo_por_quantidade_base,unidade_tempo_operacao) VALUES ('1','2','RP002','36','H');\n" +
+            "INSERT INTO routing_operation (posicao,roteiro_id,recurso_produtivo_id,tempo_por_quantidade_base,unidade_tempo_operacao) VALUES ('1','3','RP004','36','H');\n" +
+            "INSERT INTO routing_operation (posicao,roteiro_id,recurso_produtivo_id,tempo_por_quantidade_base,unidade_tempo_operacao) VALUES ('2','4','RP002','36','H');\n" +
+            "INSERT INTO routing_operation (posicao,roteiro_id,recurso_produtivo_id,tempo_por_quantidade_base,unidade_tempo_operacao) VALUES ('2','5','RP004','36','H');\n" +
+            "INSERT INTO routing_operation (posicao,roteiro_id,recurso_produtivo_id,tempo_por_quantidade_base,unidade_tempo_operacao) VALUES ('1','8','RP005','36','H');\n" +
+            "INSERT INTO routing_operation (posicao,roteiro_id,recurso_produtivo_id,tempo_por_quantidade_base,unidade_tempo_operacao) VALUES ('1','9','RP005','36','H');\n" +
+            "INSERT INTO routing_operation (posicao,roteiro_id,recurso_produtivo_id,tempo_por_quantidade_base,unidade_tempo_operacao) VALUES ('1','10','RP003','36','H');\n" +
+            "INSERT INTO routing_operation (posicao,roteiro_id,recurso_produtivo_id,tempo_por_quantidade_base,unidade_tempo_operacao) VALUES ('1','11','RP005','36','H');\n" +
+            "INSERT INTO routing_operation (posicao,roteiro_id,recurso_produtivo_id,tempo_por_quantidade_base,unidade_tempo_operacao) VALUES ('1','12','RP003','36','H');");
         jdbcTemplate.update(
-            "INSERT INTO versao_producao (id,location_id,roteiro_id,lista_tecnica_id,prioridade,ativo) VALUES ('VP-1','FAC01','1','LT100-FAC01','1',true);\n" +
-            "INSERT INTO versao_producao (id,location_id,roteiro_id,lista_tecnica_id,prioridade,ativo) VALUES ('VP-2','FAC01','2','LT100-FAC01','2',true);\n" +
-            "INSERT INTO versao_producao (id,location_id,roteiro_id,lista_tecnica_id,prioridade,ativo) VALUES ('VP-3','FAC03','3','LT100-FAC03','1',true);\n" +
-            "INSERT INTO versao_producao (id,location_id,roteiro_id,lista_tecnica_id,prioridade,ativo) VALUES ('VP-4','FAC01','4','LT101-FAC01','1',true);\n" +
-            "INSERT INTO versao_producao (id,location_id,roteiro_id,lista_tecnica_id,prioridade,ativo) VALUES ('VP-5','FAC03','5','LT101-FAC03','1',true);\n" +
-            "INSERT INTO versao_producao (id,location_id,roteiro_id,lista_tecnica_id,prioridade,ativo) VALUES ('VP-6','FAC02','6','LT102-FAC02','1',true);\n" +
-            "INSERT INTO versao_producao (id,location_id,roteiro_id,lista_tecnica_id,prioridade,ativo) VALUES ('VP-7','FAC02','7','LT103-FAC02','1',true);\n" +
-            "INSERT INTO versao_producao (id,location_id,roteiro_id,lista_tecnica_id,prioridade,ativo) VALUES ('VP-8','SUP01','8','LT301-SUP01','1',true);\n" +
-            "INSERT INTO versao_producao (id,location_id,roteiro_id,lista_tecnica_id,prioridade,ativo) VALUES ('VP-9','SUP01','9','LT302-SUP01','1',true);\n" +
-            "INSERT INTO versao_producao (id,location_id,roteiro_id,lista_tecnica_id,prioridade,ativo) VALUES ('VP-10','FAC02','10','LT303-FAC02','1',true);\n" +
-            "INSERT INTO versao_producao (id,location_id,roteiro_id,lista_tecnica_id,prioridade,ativo) VALUES ('VP-11','SUP01','11','LT202-SUP01','1',true);\n" +
-            "INSERT INTO versao_producao (id,location_id,roteiro_id,lista_tecnica_id,prioridade,ativo) VALUES ('VP-12','FAC02','12','LT201-FAC02','1',true);");
+            "INSERT INTO production_version (id,location_id,roteiro_id,lista_tecnica_id,prioridade,ativo) VALUES ('VP-1','FAC01','1','LT100-FAC01','1',true);\n" +
+            "INSERT INTO production_version (id,location_id,roteiro_id,lista_tecnica_id,prioridade,ativo) VALUES ('VP-2','FAC01','2','LT100-FAC01','2',true);\n" +
+            "INSERT INTO production_version (id,location_id,roteiro_id,lista_tecnica_id,prioridade,ativo) VALUES ('VP-3','FAC03','3','LT100-FAC03','1',true);\n" +
+            "INSERT INTO production_version (id,location_id,roteiro_id,lista_tecnica_id,prioridade,ativo) VALUES ('VP-4','FAC01','4','LT101-FAC01','1',true);\n" +
+            "INSERT INTO production_version (id,location_id,roteiro_id,lista_tecnica_id,prioridade,ativo) VALUES ('VP-5','FAC03','5','LT101-FAC03','1',true);\n" +
+            "INSERT INTO production_version (id,location_id,roteiro_id,lista_tecnica_id,prioridade,ativo) VALUES ('VP-6','FAC02','6','LT102-FAC02','1',true);\n" +
+            "INSERT INTO production_version (id,location_id,roteiro_id,lista_tecnica_id,prioridade,ativo) VALUES ('VP-7','FAC02','7','LT103-FAC02','1',true);\n" +
+            "INSERT INTO production_version (id,location_id,roteiro_id,lista_tecnica_id,prioridade,ativo) VALUES ('VP-8','SUP01','8','LT301-SUP01','1',true);\n" +
+            "INSERT INTO production_version (id,location_id,roteiro_id,lista_tecnica_id,prioridade,ativo) VALUES ('VP-9','SUP01','9','LT302-SUP01','1',true);\n" +
+            "INSERT INTO production_version (id,location_id,roteiro_id,lista_tecnica_id,prioridade,ativo) VALUES ('VP-10','FAC02','10','LT303-FAC02','1',true);\n" +
+            "INSERT INTO production_version (id,location_id,roteiro_id,lista_tecnica_id,prioridade,ativo) VALUES ('VP-11','SUP01','11','LT202-SUP01','1',true);\n" +
+            "INSERT INTO production_version (id,location_id,roteiro_id,lista_tecnica_id,prioridade,ativo) VALUES ('VP-12','FAC02','12','LT201-FAC02','1',true);");
 
         // PERFIL DE EXECUÇÃO SUPPLY PLANNING
         jdbcTemplate.update(
-            "INSERT INTO perfil_calendario (id,tipo_perfil_calendario,tamanho_bucket_base,numero_periodos_bucket_base) VALUES ('CALENDARIO_MENSAL_TESTE','SIMPLES','MENSAL','12');\n" +
-            "UPDATE perfil_execucao_demand_plan SET perfil_calendario_id='CALENDARIO_MENSAL_TESTE' WHERE id='Perfil DP Teste';\n" +
-            "INSERT INTO perfil_execucao_supply_plan (id,modo_execucao,salva_inventory_plan,perfil_calendario_id) VALUES ('Perfil Heuristico','0','1','CALENDARIO_MENSAL_TESTE');");
+            "INSERT INTO calendar_profile (id,tipo_perfil_calendario,tamanho_bucket_base,numero_periodos_bucket_base) VALUES ('CALENDARIO_MENSAL_TESTE','SIMPLES','MENSAL','12');\n" +
+            "UPDATE demand_planning_execution_profile SET perfil_calendario_id='CALENDARIO_MENSAL_TESTE' WHERE id='Perfil DP Teste';\n" +
+            "INSERT INTO supply_plan_execution_profile (id,modo_execucao,salva_inventory_plan,perfil_calendario_id) VALUES ('Perfil Heuristico','0','1','CALENDARIO_MENSAL_TESTE');");
         
         // POLITICA OPERACIONAL DE ESTOQUES / SAFETY STOCK
         jdbcTemplate.update(
@@ -365,10 +365,10 @@ public class SupplyPlanServiceTest {
              * operacionais de material/location e nao deve receber colunas
              * antigas de modelo de reposicao/estoque de seguranca.
              */
-            "INSERT INTO politica_estoques (id, prioridade) VALUES ('POLITICA_TESTE','1');\n" +
-            "INSERT INTO perfil_execucao_politica_estoques (perfil_execucao_supply_plan_id,politica_estoques_id) VALUES ('Perfil Heuristico','POLITICA_TESTE');\n" +
-            "INSERT INTO politica_estoques_material_location (politica_estoques_id,location_id,material_id,modelo_reabastecimento,calculo_safety_stock,estoque_seguranca_drp_ou_target_kanban) VALUES ('POLITICA_TESTE','STO01','FG100','0','0','15');\n" +
-            "INSERT INTO politica_estoques_material_location (politica_estoques_id,location_id,material_id,modelo_reabastecimento,calculo_safety_stock,estoque_seguranca_drp_ou_target_kanban) VALUES ('POLITICA_TESTE','STO01','FG101','0','0','45');");
+            "INSERT INTO inventory_policy (id, prioridade) VALUES ('POLITICA_TESTE','1');\n" +
+            "INSERT INTO supply_plan_execution_profile_inventory_policy (perfil_execucao_supply_plan_id,politica_estoques_id) VALUES ('Perfil Heuristico','POLITICA_TESTE');\n" +
+            "INSERT INTO material_location_inventory_policy (politica_estoques_id,location_id,material_id,modelo_reabastecimento,calculo_safety_stock,estoque_seguranca_drp_ou_target_kanban) VALUES ('POLITICA_TESTE','STO01','FG100','0','0','15');\n" +
+            "INSERT INTO material_location_inventory_policy (politica_estoques_id,location_id,material_id,modelo_reabastecimento,calculo_safety_stock,estoque_seguranca_drp_ou_target_kanban) VALUES ('POLITICA_TESTE','STO01','FG101','0','0','45');");
         
     }
     
@@ -380,7 +380,7 @@ public class SupplyPlanServiceTest {
         
         CadastroEParametrosProjection cadastroEParametrosProjection = cadastroEParametrosProjectionFactory.getParametrosProjectionCompletoDeCache();
         
-        VersaoMalha versaoMalha = versaoMalhaRepository.findById("VERSAO_MALHA_01").get();
+        SupplyNetworkVersion versaoMalha = versaoMalhaRepository.findById("VERSAO_MALHA_01").get();
         
         SupplyNetworkProjection supplyNetworkProjection = supplyNetworkProjectionFactory.getSupplyNetworkProjectionCompletoDeCache();
         
@@ -402,7 +402,7 @@ public class SupplyPlanServiceTest {
         
         CadastroEParametrosProjection cadastroEParametrosProjection = cadastroEParametrosProjectionFactory.getParametrosProjectionCompletoDeCache();
         
-        VersaoMalha versaoMalha = versaoMalhaRepository.findById("VERSAO_MALHA_01").get();
+        SupplyNetworkVersion versaoMalha = versaoMalhaRepository.findById("VERSAO_MALHA_01").get();
         
         SupplyNetworkProjection supplyNetworkProjection = supplyNetworkProjectionFactory.getSupplyNetworkProjectionCompletoDeCache();
         

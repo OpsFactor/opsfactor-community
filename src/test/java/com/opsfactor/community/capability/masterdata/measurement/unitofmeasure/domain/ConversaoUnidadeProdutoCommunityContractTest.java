@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain;
 
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.platform.exception.UnitOfMeasureConversionException;
 import jakarta.annotation.Nullable;
 import org.junit.jupiter.api.Assertions;
@@ -24,18 +24,18 @@ class ConversaoUnidadeProdutoCommunityContractTest {
     @Test
     void materialConversionWithoutOwnQuantityShouldFallbackToDefaultConversionWhenDefaultsAreProvided() {
 
-        UnidadeMedida unidadeMedidaOrigem = new UnidadeMedida("KG");
-        UnidadeMedida unidadeMedidaDestino = new UnidadeMedida("UN");
-        Produto material = new Produto("MAT-1");
+        UnitOfMeasure unidadeMedidaOrigem = new UnitOfMeasure("KG");
+        UnitOfMeasure unidadeMedidaDestino = new UnitOfMeasure("UN");
+        Material material = new Material("MAT-1");
 
-        ConversaoUnidadeProduto conversaoUnidadeProdutoSemRazaoPropria = new ConversaoUnidadeProduto(
-                new ConversaoUnidadeProduto.ConversaoUnidadeProdutoCompositeKey(
+        MaterialUnitOfMeasureConversion conversaoUnidadeProdutoSemRazaoPropria = new MaterialUnitOfMeasureConversion(
+                new MaterialUnitOfMeasureConversion.ConversaoUnidadeProdutoCompositeKey(
                         material,
                         unidadeMedidaOrigem,
                         unidadeMedidaDestino));
 
-        ConversaoUnidade conversaoUnidadePadrao = new ConversaoUnidade(
-                new ConversaoUnidade.ConversaoUnidadeCompositeKey(
+        UnitOfMeasureConversion conversaoUnidadePadrao = new UnitOfMeasureConversion(
+                new UnitOfMeasureConversion.ConversaoUnidadeCompositeKey(
                         unidadeMedidaOrigem,
                         unidadeMedidaDestino));
         conversaoUnidadePadrao.setQuantidadeUnidadeOrigem(1.0);
@@ -58,12 +58,12 @@ class ConversaoUnidadeProdutoCommunityContractTest {
     @Test
     void materialConversionWithoutOwnQuantityShouldFailExplicitlyWhenConsumedAsOwnConversion() {
 
-        UnidadeMedida unidadeMedidaOrigem = new UnidadeMedida("KG");
-        UnidadeMedida unidadeMedidaDestino = new UnidadeMedida("UN");
-        Produto material = new Produto("MAT-1");
+        UnitOfMeasure unidadeMedidaOrigem = new UnitOfMeasure("KG");
+        UnitOfMeasure unidadeMedidaDestino = new UnitOfMeasure("UN");
+        Material material = new Material("MAT-1");
 
-        ConversaoUnidadeProduto conversaoUnidadeProdutoSemRazaoPropria = new ConversaoUnidadeProduto(
-                new ConversaoUnidadeProduto.ConversaoUnidadeProdutoCompositeKey(
+        MaterialUnitOfMeasureConversion conversaoUnidadeProdutoSemRazaoPropria = new MaterialUnitOfMeasureConversion(
+                new MaterialUnitOfMeasureConversion.ConversaoUnidadeProdutoCompositeKey(
                         material,
                         unidadeMedidaOrigem,
                         unidadeMedidaDestino));
@@ -81,12 +81,12 @@ class ConversaoUnidadeProdutoCommunityContractTest {
     @Test
     void materialConversionWithoutOwnQuantityShouldRejectMissingDefaultConversions() {
 
-        UnidadeMedida unidadeMedidaOrigem = new UnidadeMedida("KG");
-        UnidadeMedida unidadeMedidaDestino = new UnidadeMedida("UN");
-        Produto material = new Produto("MAT-1");
+        UnitOfMeasure unidadeMedidaOrigem = new UnitOfMeasure("KG");
+        UnitOfMeasure unidadeMedidaDestino = new UnitOfMeasure("UN");
+        Material material = new Material("MAT-1");
 
-        ConversaoUnidadeProduto conversaoUnidadeProdutoSemRazaoPropria = new ConversaoUnidadeProduto(
-                new ConversaoUnidadeProduto.ConversaoUnidadeProdutoCompositeKey(
+        MaterialUnitOfMeasureConversion conversaoUnidadeProdutoSemRazaoPropria = new MaterialUnitOfMeasureConversion(
+                new MaterialUnitOfMeasureConversion.ConversaoUnidadeProdutoCompositeKey(
                         material,
                         unidadeMedidaOrigem,
                         unidadeMedidaDestino));
@@ -106,14 +106,14 @@ class ConversaoUnidadeProdutoCommunityContractTest {
     void materialOwnRatioResolversShouldDeclareNullableContracts() throws NoSuchMethodException {
 
         Method getQuantidadeUnidadeDestinoPorUnidadeOrigemPropriaOuNullMethod =
-                ConversaoUnidadeProduto.class.getDeclaredMethod(
+                MaterialUnitOfMeasureConversion.class.getDeclaredMethod(
                         "getQuantidadeUnidadeDestinoPorUnidadeOrigemPropriaOuNull");
         Method getQuantidadeUnidadeDestinoPorUnidadeOrigemMethod =
-                ConversaoUnidadeProduto.class.getDeclaredMethod(
+                MaterialUnitOfMeasureConversion.class.getDeclaredMethod(
                         "getQuantidadeUnidadeDestinoPorUnidadeOrigem",
-                        Produto.class,
-                        UnidadeMedida.class,
-                        UnidadeMedida.class,
+                        Material.class,
+                        UnitOfMeasure.class,
+                        UnitOfMeasure.class,
                         Collection.class,
                         Collection.class);
 
@@ -135,11 +135,11 @@ class ConversaoUnidadeProdutoCommunityContractTest {
     @Test
     void materialConversionShouldFailExplicitlyWhenDeprecatedAndCanonicalRatiosConflict() {
 
-        ConversaoUnidadeProduto conversaoUnidadeProduto = new ConversaoUnidadeProduto(
-                new ConversaoUnidadeProduto.ConversaoUnidadeProdutoCompositeKey(
-                        new Produto("MAT-1"),
-                        new UnidadeMedida("KG"),
-                        new UnidadeMedida("UN")));
+        MaterialUnitOfMeasureConversion conversaoUnidadeProduto = new MaterialUnitOfMeasureConversion(
+                new MaterialUnitOfMeasureConversion.ConversaoUnidadeProdutoCompositeKey(
+                        new Material("MAT-1"),
+                        new UnitOfMeasure("KG"),
+                        new UnitOfMeasure("UN")));
         conversaoUnidadeProduto.setQuantidadeUnidadeDestinoPorUnidadeOrigem(2.0);
         conversaoUnidadeProduto.setQuantidadeUnidadeOrigem(1.0);
         conversaoUnidadeProduto.setQuantidadeUnidadeDestino(3.0);

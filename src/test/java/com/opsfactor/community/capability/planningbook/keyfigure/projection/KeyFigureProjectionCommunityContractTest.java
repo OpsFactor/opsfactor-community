@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.planningbook.keyfigure.projection;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.platform.projection.inmemorybi.applied.BIProjectionMaterialLocationPeriodo;
 import com.opsfactor.community.capability.planningbook.keyfigure.domain.KeyFigureInterface;
 import com.opsfactor.community.capability.planningbook.keyfigure.domain.KeyFigureStandard;
@@ -147,9 +147,9 @@ class KeyFigureProjectionCommunityContractTest {
 
     }
 
-    private static Produto getMaterialValido() {
+    private static Material getMaterialValido() {
 
-        return new Produto("MAT_01", "Material 01");
+        return new Material("MAT_01", "Material 01");
 
     }
 

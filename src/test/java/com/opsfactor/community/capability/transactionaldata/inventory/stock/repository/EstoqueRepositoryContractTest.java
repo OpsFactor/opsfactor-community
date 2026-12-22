@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.transactionaldata.inventory.stock.repository;
 
-import com.opsfactor.community.capability.transactionaldata.inventory.stock.domain.Estoque;
+import com.opsfactor.community.capability.transactionaldata.inventory.stock.domain.Stock;
 import com.opsfactor.community.capability.transactionaldata.common.aggregation.projection.AggregatedByLocationMaterialUOM;
 import com.opsfactor.community.capability.transactionaldata.common.aggregation.projection.AggregatedByLocationMaterialUOMDate;
 import com.opsfactor.community.capability.transactionaldata.common.aggregation.projection.AggregatedByMaterialUOM;
@@ -58,10 +58,10 @@ class EstoqueRepositoryContractTest {
         ParameterizedType jpaRepositoryType = resolveJpaRepositoryType();
 
         Assertions.assertEquals(
-                Estoque.class,
+                Stock.class,
                 jpaRepositoryType.getActualTypeArguments()[0]);
         Assertions.assertEquals(
-                Estoque.EstoqueCompositeKey.class,
+                Stock.EstoqueCompositeKey.class,
                 jpaRepositoryType.getActualTypeArguments()[1]);
 
     }
@@ -109,7 +109,7 @@ class EstoqueRepositoryContractTest {
         Assertions.assertEquals(List.class, entityLookupMethod.getReturnType());
         ParameterizedType parameterizedReturnType = (ParameterizedType) entityLookupMethod.getGenericReturnType();
         Assertions.assertEquals(
-                Estoque.class,
+                Stock.class,
                 parameterizedReturnType.getActualTypeArguments()[0]);
 
     }

@@ -44,7 +44,7 @@ class PerfilExecucaoSupplyPlanRepositoryQueryContractTest {
 
         String query = method.getAnnotation(Query.class).value();
         Assertions.assertTrue(
-                query.contains("SELECT DISTINCT pesp FROM PerfilExecucaoSupplyPlan pesp"));
+                query.contains("SELECT DISTINCT pesp FROM SupplyPlanExecutionProfile pesp"));
         Assertions.assertTrue(
                 query.contains("LEFT JOIN FETCH pesp.setPerfilExecucaoPoliticaEstoques pepe"));
         Assertions.assertTrue(

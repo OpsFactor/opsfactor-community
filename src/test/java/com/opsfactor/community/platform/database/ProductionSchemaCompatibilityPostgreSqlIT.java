@@ -120,9 +120,9 @@ class ProductionSchemaCompatibilityPostgreSqlIT {
 
         legacySchema();
         migrate();
-        assertThat(columnExists("roteiro", "tipo_roteiro")).isTrue();
-        assertThat(columnExists("lista_tecnica", "tipo_lista_tecnica")).isTrue();
-        assertThat(scalar("SELECT count(*) FROM roteiro")).isEqualTo("0");
+        assertThat(columnExists("routing", "tipo_roteiro")).isTrue();
+        assertThat(columnExists("bill_of_materials", "tipo_lista_tecnica")).isTrue();
+        assertThat(scalar("SELECT count(*) FROM routing")).isEqualTo("0");
 
     }
 
@@ -131,23 +131,23 @@ class ProductionSchemaCompatibilityPostgreSqlIT {
 
         populatedLegacySchema();
         migrate();
-        assertThat(scalar("SELECT tipo_roteiro FROM roteiro WHERE id='R1'")).isEqualTo("simples");
-        assertThat(scalar("SELECT tipo_lista_tecnica FROM lista_tecnica WHERE id='B1'")).isEqualTo("simples");
-        assertThat(scalar("SELECT quantidade_base || ':' || unidade_medida_quantidade_base_id FROM roteiro"))
+        assertThat(scalar("SELECT tipo_roteiro FROM routing WHERE id='R1'")).isEqualTo("simples");
+        assertThat(scalar("SELECT tipo_lista_tecnica FROM bill_of_materials WHERE id='B1'")).isEqualTo("simples");
+        assertThat(scalar("SELECT quantidade_base || ':' || unidade_medida_quantidade_base_id FROM routing"))
                 .isEqualTo("1:TON");
-        assertThat(rows("SELECT posicao || ':' || tempo_por_quantidade_base || ':' || unidade_tempo_operacao FROM operacao_roteiro ORDER BY posicao"))
+        assertThat(rows("SELECT posicao || ':' || tempo_por_quantidade_base || ':' || unidade_tempo_operacao FROM routing_operation ORDER BY posicao"))
                 .containsExactly("10:1.25:H", "20:0.800000011920929:H");
         List<String> beforeSecondRun = snapshot();
         migrate();
         assertThat(snapshot()).containsExactlyElementsOf(beforeSecondRun);
-        assertThat(scalar("SELECT count(*) FROM versao_producao WHERE roteiro_id='R1' AND lista_tecnica_id='B1'"))
+        assertThat(scalar("SELECT count(*) FROM production_version WHERE roteiro_id='R1' AND lista_tecnica_id='B1'"))
                 .isEqualTo("1");
         assertThat(scalar("SELECT value FROM demand_preservation WHERE id='DP_MONTHLY_TUTORIAL'"))
                 .isEqualTo("123.45");
-        assertThat(scalar("SELECT tipo_versao_producao FROM versao_producao WHERE id='DEFAULT_PRODUCTION_VERSION'"))
+        assertThat(scalar("SELECT tipo_versao_producao FROM production_version WHERE id='DEFAULT_PRODUCTION_VERSION'"))
                 .isEqualTo("inexistente");
-        sql("INSERT INTO versao_producao (id,roteiro_id,lista_tecnica_id) VALUES ('NEW_VERSION','R1','B1')");
-        assertThat(scalar("SELECT tipo_versao_producao FROM versao_producao WHERE id='NEW_VERSION'"))
+        sql("INSERT INTO production_version (id,roteiro_id,lista_tecnica_id) VALUES ('NEW_VERSION','R1','B1')");
+        assertThat(scalar("SELECT tipo_versao_producao FROM production_version WHERE id='NEW_VERSION'"))
                 .isEqualTo("simples");
 
     }
@@ -156,23 +156,23 @@ class ProductionSchemaCompatibilityPostgreSqlIT {
     void mixedSchemaClassifiesOnlyUnambiguousMissingLabelsAndPreservesExistingMultiple() throws Exception {
 
         legacySchema();
-        sql("ALTER TABLE roteiro ALTER COLUMN material_output_id DROP NOT NULL",
-                "ALTER TABLE lista_tecnica ALTER COLUMN material_output_id DROP NOT NULL",
-                "ALTER TABLE roteiro ADD COLUMN tipo_roteiro varchar(31)",
-                "ALTER TABLE lista_tecnica ADD COLUMN tipo_lista_tecnica varchar(31)",
-                "CREATE TABLE roteiro_multiplo_material (roteiro_multiplo_id varchar(50), material_id varchar(50))",
-                "CREATE TABLE lista_tecnica_multiplo_output (lista_tecnica_multiplo_id varchar(50), material_output_id varchar(50))",
-                "INSERT INTO roteiro(id,material_output_id,tipo_roteiro) VALUES ('S','M',NULL),('M',NULL,NULL),('KNOWN',NULL,'multiplo')",
-                "INSERT INTO roteiro_multiplo_material VALUES ('M','M1'),('M','M2'),('KNOWN','M1')",
-                "INSERT INTO lista_tecnica(id,material_output_id,tipo_lista_tecnica) VALUES ('S','M',NULL),('M',NULL,NULL)",
-                "INSERT INTO lista_tecnica_multiplo_output VALUES ('M','M1'),('M','M2')");
+        sql("ALTER TABLE routing ALTER COLUMN material_output_id DROP NOT NULL",
+                "ALTER TABLE bill_of_materials ALTER COLUMN material_output_id DROP NOT NULL",
+                "ALTER TABLE routing ADD COLUMN tipo_roteiro varchar(31)",
+                "ALTER TABLE bill_of_materials ADD COLUMN tipo_lista_tecnica varchar(31)",
+                "CREATE TABLE routing_output_material (roteiro_multiplo_id varchar(50), material_id varchar(50))",
+                "CREATE TABLE bill_of_materials_output (lista_tecnica_multiplo_id varchar(50), material_output_id varchar(50))",
+                "INSERT INTO routing(id,material_output_id,tipo_roteiro) VALUES ('S','M',NULL),('M',NULL,NULL),('KNOWN',NULL,'multiplo')",
+                "INSERT INTO routing_output_material VALUES ('M','M1'),('M','M2'),('KNOWN','M1')",
+                "INSERT INTO bill_of_materials(id,material_output_id,tipo_lista_tecnica) VALUES ('S','M',NULL),('M',NULL,NULL)",
+                "INSERT INTO bill_of_materials_output VALUES ('M','M1'),('M','M2')");
         migrate();
-        assertThat(rows("SELECT id || ':' || tipo_roteiro FROM roteiro ORDER BY id"))
+        assertThat(rows("SELECT id || ':' || tipo_roteiro FROM routing ORDER BY id"))
                 .containsExactly("KNOWN:multiplo", "M:multiplo", "S:simples");
-        assertThat(rows("SELECT id || ':' || tipo_lista_tecnica FROM lista_tecnica ORDER BY id"))
+        assertThat(rows("SELECT id || ':' || tipo_lista_tecnica FROM bill_of_materials ORDER BY id"))
                 .containsExactly("M:multiplo", "S:simples");
         migrate();
-        assertThat(scalar("SELECT count(*) FROM roteiro_multiplo_material")).isEqualTo("3");
+        assertThat(scalar("SELECT count(*) FROM routing_output_material")).isEqualTo("3");
 
     }
 
@@ -180,17 +180,17 @@ class ProductionSchemaCompatibilityPostgreSqlIT {
     void missingDiscriminatorWithSingleChildRollsBackAllPreviousDdlAndRows() throws Exception {
 
         populatedLegacySchema();
-        sql("ALTER TABLE lista_tecnica ALTER COLUMN material_output_id DROP NOT NULL",
-                "UPDATE lista_tecnica SET material_output_id=NULL",
-                "CREATE TABLE lista_tecnica_multiplo_output (lista_tecnica_multiplo_id varchar(50), material_output_id varchar(50))",
-                "INSERT INTO lista_tecnica_multiplo_output VALUES ('B1','M1')");
+        sql("ALTER TABLE bill_of_materials ALTER COLUMN material_output_id DROP NOT NULL",
+                "UPDATE bill_of_materials SET material_output_id=NULL",
+                "CREATE TABLE bill_of_materials_output (lista_tecnica_multiplo_id varchar(50), material_output_id varchar(50))",
+                "INSERT INTO bill_of_materials_output VALUES ('B1','M1')");
         assertThatThrownBy(this::migrate).isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("rolled back").hasMessageContaining("B1").hasMessageContaining("child outputs=1");
-        assertThat(columnExists("roteiro", "tipo_roteiro")).isFalse();
-        assertThat(columnExists("lista_tecnica", "tipo_lista_tecnica")).isFalse();
-        assertThat(scalar("SELECT is_nullable FROM information_schema.columns WHERE table_schema=current_schema() AND table_name='roteiro' AND column_name='material_output_id'"))
+        assertThat(columnExists("routing", "tipo_roteiro")).isFalse();
+        assertThat(columnExists("bill_of_materials", "tipo_lista_tecnica")).isFalse();
+        assertThat(scalar("SELECT is_nullable FROM information_schema.columns WHERE table_schema=current_schema() AND table_name='routing' AND column_name='material_output_id'"))
                 .isEqualTo("NO");
-        assertThat(scalar("SELECT count(*) FROM versao_producao")).isEqualTo("2");
+        assertThat(scalar("SELECT count(*) FROM production_version")).isEqualTo("2");
 
     }
 
@@ -198,10 +198,10 @@ class ProductionSchemaCompatibilityPostgreSqlIT {
     void outputInBothHeaderAndChildrenIsAmbiguous() throws Exception {
 
         populatedLegacySchema();
-        sql("CREATE TABLE roteiro_multiplo_material (roteiro_multiplo_id varchar(50), material_id varchar(50))",
-                "INSERT INTO roteiro_multiplo_material VALUES ('R1','M1'),('R1','M2')");
+        sql("CREATE TABLE routing_output_material (roteiro_multiplo_id varchar(50), material_id varchar(50))",
+                "INSERT INTO routing_output_material VALUES ('R1','M1'),('R1','M2')");
         assertThatThrownBy(this::migrate).hasMessageContaining("Ambiguous").hasMessageContaining("R1");
-        assertThat(columnExists("roteiro", "tipo_roteiro")).isFalse();
+        assertThat(columnExists("routing", "tipo_roteiro")).isFalse();
 
     }
 
@@ -209,11 +209,11 @@ class ProductionSchemaCompatibilityPostgreSqlIT {
     void divergentLegacyBasesAbortWithoutChangingCapacityOrDiscriminators() throws Exception {
 
         populatedLegacySchema();
-        sql("UPDATE operacao_roteiro SET quantidade_base=2 WHERE posicao=20");
+        sql("UPDATE routing_operation SET quantidade_base=2 WHERE posicao=20");
         assertThatThrownBy(this::migrate).hasMessageContaining("bases/units disagree").hasMessageContaining("R1");
-        assertThat(columnExists("roteiro", "tipo_roteiro")).isFalse();
-        assertThat(columnExists("operacao_roteiro", "tempo_por_quantidade_base")).isFalse();
-        assertThat(rows("SELECT quantidade_base::text FROM operacao_roteiro ORDER BY posicao")).containsExactly("1", "2");
+        assertThat(columnExists("routing", "tipo_roteiro")).isFalse();
+        assertThat(columnExists("routing_operation", "tempo_por_quantidade_base")).isFalse();
+        assertThat(rows("SELECT quantidade_base::text FROM routing_operation ORDER BY posicao")).containsExactly("1", "2");
 
     }
 
@@ -222,12 +222,12 @@ class ProductionSchemaCompatibilityPostgreSqlIT {
 
         populatedLegacySchema();
         migrate();
-        sql("UPDATE roteiro SET quantidade_base=99,unidade_medida_quantidade_base_id='KG'",
-                "UPDATE operacao_roteiro SET tempo_por_quantidade_base=7,unidade_tempo_operacao='M'");
+        sql("UPDATE routing SET quantidade_base=99,unidade_medida_quantidade_base_id='KG'",
+                "UPDATE routing_operation SET tempo_por_quantidade_base=7,unidade_tempo_operacao='M'");
         migrate();
-        assertThat(scalar("SELECT quantidade_base || ':' || unidade_medida_quantidade_base_id FROM roteiro"))
+        assertThat(scalar("SELECT quantidade_base || ':' || unidade_medida_quantidade_base_id FROM routing"))
                 .isEqualTo("99:KG");
-        assertThat(scalar("SELECT count(*) FROM operacao_roteiro WHERE tempo_por_quantidade_base=7 AND unidade_tempo_operacao='M'"))
+        assertThat(scalar("SELECT count(*) FROM routing_operation WHERE tempo_por_quantidade_base=7 AND unidade_tempo_operacao='M'"))
                 .isEqualTo("2");
 
     }
@@ -236,12 +236,12 @@ class ProductionSchemaCompatibilityPostgreSqlIT {
     void populatedDurationWithoutUnitAlwaysRollsBackWithoutInferringHours() throws Exception {
 
         populatedLegacySchema();
-        sql("ALTER TABLE operacao_roteiro ADD COLUMN tempo_por_quantidade_base double precision",
-                "UPDATE operacao_roteiro SET tempo_por_quantidade_base=7 WHERE posicao=20");
+        sql("ALTER TABLE routing_operation ADD COLUMN tempo_por_quantidade_base double precision",
+                "UPDATE routing_operation SET tempo_por_quantidade_base=7 WHERE posicao=20");
         assertThatThrownBy(this::migrate).hasMessageContaining("without an explicit time unit").hasMessageContaining("R1/20");
-        assertThat(columnExists("roteiro", "tipo_roteiro")).isFalse();
-        assertThat(columnExists("operacao_roteiro", "unidade_tempo_operacao")).isFalse();
-        assertThat(scalar("SELECT tempo_por_quantidade_base::text FROM operacao_roteiro WHERE posicao=20")).isEqualTo("7");
+        assertThat(columnExists("routing", "tipo_roteiro")).isFalse();
+        assertThat(columnExists("routing_operation", "unidade_tempo_operacao")).isFalse();
+        assertThat(scalar("SELECT tempo_por_quantidade_base::text FROM routing_operation WHERE posicao=20")).isEqualTo("7");
 
     }
 
@@ -249,12 +249,12 @@ class ProductionSchemaCompatibilityPostgreSqlIT {
     void missingDurationWithMinutesIsAmbiguousAndRollsBack() throws Exception {
 
         populatedLegacySchema();
-        sql("ALTER TABLE operacao_roteiro ADD COLUMN unidade_tempo_operacao varchar(1)",
-                "UPDATE operacao_roteiro SET unidade_tempo_operacao='M' WHERE posicao=20");
+        sql("ALTER TABLE routing_operation ADD COLUMN unidade_tempo_operacao varchar(1)",
+                "UPDATE routing_operation SET unidade_tempo_operacao='M' WHERE posicao=20");
         assertThatThrownBy(this::migrate).hasMessageContaining("partially configured duration/unit");
-        assertThat(columnExists("roteiro", "tipo_roteiro")).isFalse();
-        assertThat(columnExists("operacao_roteiro", "tempo_por_quantidade_base")).isFalse();
-        assertThat(scalar("SELECT unidade_tempo_operacao FROM operacao_roteiro WHERE posicao=20")).isEqualTo("M");
+        assertThat(columnExists("routing", "tipo_roteiro")).isFalse();
+        assertThat(columnExists("routing_operation", "tempo_por_quantidade_base")).isFalse();
+        assertThat(scalar("SELECT unidade_tempo_operacao FROM routing_operation WHERE posicao=20")).isEqualTo("M");
 
     }
 
@@ -262,11 +262,11 @@ class ProductionSchemaCompatibilityPostgreSqlIT {
     void missingLegacyHoursDoesNotBecomeADefaultCapacity() throws Exception {
 
         populatedLegacySchema();
-        sql("UPDATE operacao_roteiro SET horas_por_quantidade_base=NULL WHERE posicao=20");
+        sql("UPDATE routing_operation SET horas_por_quantidade_base=NULL WHERE posicao=20");
         assertThatThrownBy(this::migrate).hasMessageContaining("legacy hours cannot be copied");
-        assertThat(columnExists("roteiro", "tipo_roteiro")).isFalse();
-        assertThat(columnExists("operacao_roteiro", "tempo_por_quantidade_base")).isFalse();
-        assertThat(scalar("SELECT count(*) FROM operacao_roteiro WHERE horas_por_quantidade_base IS NULL")).isEqualTo("1");
+        assertThat(columnExists("routing", "tipo_roteiro")).isFalse();
+        assertThat(columnExists("routing_operation", "tempo_por_quantidade_base")).isFalse();
+        assertThat(scalar("SELECT count(*) FROM routing_operation WHERE horas_por_quantidade_base IS NULL")).isEqualTo("1");
 
     }
 
@@ -274,11 +274,11 @@ class ProductionSchemaCompatibilityPostgreSqlIT {
     void divergentLegacyUnitsDoNotSelectAnArbitraryRoutingUnit() throws Exception {
 
         populatedLegacySchema();
-        sql("UPDATE operacao_roteiro SET unidade_medida_id='KG' WHERE posicao=20");
+        sql("UPDATE routing_operation SET unidade_medida_id='KG' WHERE posicao=20");
         assertThatThrownBy(this::migrate).hasMessageContaining("bases/units disagree");
-        assertThat(columnExists("roteiro", "tipo_roteiro")).isFalse();
-        assertThat(columnExists("roteiro", "unidade_medida_quantidade_base_id")).isFalse();
-        assertThat(rows("SELECT unidade_medida_id FROM operacao_roteiro ORDER BY posicao")).containsExactly("TON", "KG");
+        assertThat(columnExists("routing", "tipo_roteiro")).isFalse();
+        assertThat(columnExists("routing", "unidade_medida_quantidade_base_id")).isFalse();
+        assertThat(rows("SELECT unidade_medida_id FROM routing_operation ORDER BY posicao")).containsExactly("TON", "KG");
 
     }
 
@@ -286,11 +286,11 @@ class ProductionSchemaCompatibilityPostgreSqlIT {
     void explicitHoursWithMissingDurationMigratesOnlyTheDuration() throws Exception {
 
         populatedLegacySchema();
-        sql("ALTER TABLE operacao_roteiro ADD COLUMN unidade_tempo_operacao varchar(1)",
-                "UPDATE operacao_roteiro SET unidade_tempo_operacao='H'");
+        sql("ALTER TABLE routing_operation ADD COLUMN unidade_tempo_operacao varchar(1)",
+                "UPDATE routing_operation SET unidade_tempo_operacao='H'");
         migrate();
-        assertThat(scalar("SELECT tempo_por_quantidade_base::text FROM operacao_roteiro WHERE posicao=10")).isEqualTo("1.25");
-        assertThat(scalar("SELECT count(*) FROM operacao_roteiro WHERE unidade_tempo_operacao='H'")).isEqualTo("2");
+        assertThat(scalar("SELECT tempo_por_quantidade_base::text FROM routing_operation WHERE posicao=10")).isEqualTo("1.25");
+        assertThat(scalar("SELECT count(*) FROM routing_operation WHERE unidade_tempo_operacao='H'")).isEqualTo("2");
 
     }
 
@@ -298,9 +298,9 @@ class ProductionSchemaCompatibilityPostgreSqlIT {
     void unknownExistingDiscriminatorFailsWithoutReplacingIt() throws Exception {
 
         populatedLegacySchema();
-        sql("ALTER TABLE roteiro ADD COLUMN tipo_roteiro varchar(31)", "UPDATE roteiro SET tipo_roteiro='unknown'");
+        sql("ALTER TABLE routing ADD COLUMN tipo_roteiro varchar(31)", "UPDATE routing SET tipo_roteiro='unknown'");
         assertThatThrownBy(this::migrate).hasMessageContaining("unknown discriminator");
-        assertThat(scalar("SELECT tipo_roteiro FROM roteiro")).isEqualTo("unknown");
+        assertThat(scalar("SELECT tipo_roteiro FROM routing")).isEqualTo("unknown");
 
     }
 
@@ -312,10 +312,10 @@ class ProductionSchemaCompatibilityPostgreSqlIT {
 
     private void legacySchema() throws Exception {
 
-        sql("CREATE TABLE roteiro (id varchar(50) PRIMARY KEY,material_output_id varchar(50) NOT NULL)",
-                "CREATE TABLE lista_tecnica (id varchar(50) PRIMARY KEY,material_output_id varchar(50) NOT NULL)",
-                "CREATE TABLE operacao_roteiro (roteiro_id varchar(50) REFERENCES roteiro(id),posicao int,quantidade_base real,unidade_medida_id varchar(50),horas_por_quantidade_base real,PRIMARY KEY(roteiro_id,posicao))",
-                "CREATE TABLE versao_producao (id varchar(50) PRIMARY KEY,tipo_versao_producao varchar(31) NOT NULL,roteiro_id varchar(50) REFERENCES roteiro(id),lista_tecnica_id varchar(50) REFERENCES lista_tecnica(id))",
+        sql("CREATE TABLE routing (id varchar(50) PRIMARY KEY,material_output_id varchar(50) NOT NULL)",
+                "CREATE TABLE bill_of_materials (id varchar(50) PRIMARY KEY,material_output_id varchar(50) NOT NULL)",
+                "CREATE TABLE routing_operation (roteiro_id varchar(50) REFERENCES routing(id),posicao int,quantidade_base real,unidade_medida_id varchar(50),horas_por_quantidade_base real,PRIMARY KEY(roteiro_id,posicao))",
+                "CREATE TABLE production_version (id varchar(50) PRIMARY KEY,tipo_versao_producao varchar(31) NOT NULL,roteiro_id varchar(50) REFERENCES routing(id),lista_tecnica_id varchar(50) REFERENCES bill_of_materials(id))",
                 "CREATE TABLE demand_preservation (id varchar(50) PRIMARY KEY,value numeric)");
 
     }
@@ -323,17 +323,17 @@ class ProductionSchemaCompatibilityPostgreSqlIT {
     private void populatedLegacySchema() throws Exception {
 
         legacySchema();
-        sql("INSERT INTO roteiro VALUES ('R1','M1')", "INSERT INTO lista_tecnica VALUES ('B1','M1')",
-                "INSERT INTO operacao_roteiro VALUES ('R1',10,1,'TON',1.25),('R1',20,1,'TON',0.8)",
-                "INSERT INTO versao_producao VALUES ('DEFAULT_PRODUCTION_VERSION','inexistente',NULL,NULL),('V1','simples','R1','B1')",
+        sql("INSERT INTO routing VALUES ('R1','M1')", "INSERT INTO bill_of_materials VALUES ('B1','M1')",
+                "INSERT INTO routing_operation VALUES ('R1',10,1,'TON',1.25),('R1',20,1,'TON',0.8)",
+                "INSERT INTO production_version VALUES ('DEFAULT_PRODUCTION_VERSION','inexistente',NULL,NULL),('V1','simples','R1','B1')",
                 "INSERT INTO demand_preservation VALUES ('DP_MONTHLY_TUTORIAL',123.45)");
 
     }
 
     private List<String> snapshot() throws Exception {
 
-        return rows("SELECT row_to_json(r)::text FROM roteiro r UNION ALL SELECT row_to_json(o)::text FROM operacao_roteiro o "
-                + "UNION ALL SELECT row_to_json(b)::text FROM lista_tecnica b UNION ALL SELECT row_to_json(v)::text FROM versao_producao v "
+        return rows("SELECT row_to_json(r)::text FROM routing r UNION ALL SELECT row_to_json(o)::text FROM routing_operation o "
+                + "UNION ALL SELECT row_to_json(b)::text FROM bill_of_materials b UNION ALL SELECT row_to_json(v)::text FROM production_version v "
                 + "UNION ALL SELECT row_to_json(d)::text FROM demand_preservation d ORDER BY 1");
 
     }

@@ -1,9 +1,9 @@
 package com.opsfactor.community.capability.supplyplanning.supplyplan.integration.service;
 
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.DemandaDiretaConsideradaLinha;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.ConsideredDirectDemandItem;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.integration.dto.FulfilledDemandIntegrationDataDto;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.repository.DemandaDiretaConsideradaLinhaRepository;
@@ -28,7 +28,7 @@ public class FulfilledDemandIntegrationServiceTest {
 
         LocalDateTime referenceDate = LocalDateTime.of(2027, 2, 28, 23, 59, 59);
         SupplyPlan supplyPlan = supplyPlan(2L);
-        DemandaDiretaConsideradaLinha directDemandLine = directDemandLine(
+        ConsideredDirectDemandItem directDemandLine = directDemandLine(
                 supplyPlan,
                 referenceDate,
                 120D,
@@ -79,7 +79,7 @@ public class FulfilledDemandIntegrationServiceTest {
         DemandaDiretaConsideradaLinhaRepository directDemandLineRepository =
                 Mockito.mock(DemandaDiretaConsideradaLinhaRepository.class);
         Mockito.when(supplyPlanRepository.findById(2L)).thenReturn(Optional.of(supplyPlan));
-        DemandaDiretaConsideradaLinha directDemandLine = directDemandLine(
+        ConsideredDirectDemandItem directDemandLine = directDemandLine(
                 supplyPlan,
                 LocalDateTime.of(2027, 2, 28, 23, 59, 59),
                 100D,
@@ -109,7 +109,7 @@ public class FulfilledDemandIntegrationServiceTest {
     }
 
     /** Mocks one joined repository row, preserving the line-level physical UOM. */
-    private DemandaDiretaConsideradaLinha directDemandLine(
+    private ConsideredDirectDemandItem directDemandLine(
             SupplyPlan supplyPlan,
             LocalDateTime referenceDate,
             double unconstrainedDemand,
@@ -117,12 +117,12 @@ public class FulfilledDemandIntegrationServiceTest {
 
         Location location = new Location("PAPER_MILL");
         location.setDescricao("Paper Mill");
-        Produto material = new Produto("FG_COPY_A4");
+        Material material = new Material("FG_COPY_A4");
         material.setDescricao("Copy Paper A4");
-        UnidadeMedida unitOfMeasure = Mockito.mock(UnidadeMedida.class);
+        UnitOfMeasure unitOfMeasure = Mockito.mock(UnitOfMeasure.class);
         Mockito.when(unitOfMeasure.getId()).thenReturn("MT");
-        DemandaDiretaConsideradaLinha directDemandLine =
-                Mockito.mock(DemandaDiretaConsideradaLinha.class);
+        ConsideredDirectDemandItem directDemandLine =
+                Mockito.mock(ConsideredDirectDemandItem.class);
         Mockito.when(directDemandLine.getSupplyPlan()).thenReturn(supplyPlan);
         Mockito.when(directDemandLine.getLocation()).thenReturn(location);
         Mockito.when(directDemandLine.getMaterial()).thenReturn(material);

@@ -7,7 +7,7 @@ import lombok.Data;
  * Serie simulada em nivel material/location, unico nivel exibido e ajustavel
  * no Community.
  *
- * <p>A entidade persistida ainda chama o material de `Produto`, mas o payload
+ * <p>A entidade persistida ainda chama o material de `Material`, mas o payload
  * publico da simulacao deve usar `materialId` para ficar alinhado ao novo front
  * e ao restante dos DTOs Community.</p>
  */
@@ -22,7 +22,7 @@ public class SimulatedDemandPlanMaterialLocationDTO {
 
     /**
      * Material da DFU simulada. O nome publico evita `productId` mesmo enquanto
-     * a entidade fisica ainda se chama `Produto`.
+     * a entidade fisica ainda se chama `Material`.
      */
     public String materialId;
 

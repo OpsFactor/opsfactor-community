@@ -1,10 +1,10 @@
 package com.opsfactor.community.capability.supplyplanning.distributionplan.domain;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.VersaoMalha;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.SupplyNetworkVersion;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.projection.SupplyNetworkProjection;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.projection.UnidadeMedidaProjection;
@@ -85,7 +85,7 @@ public class DistributionPlanItem {
         
         @NonNull // torna campo obrigatório e parâmetro do construtor gerado pelo @Data (lombok)
         @ManyToOne(optional = false)
-        private Produto produto;
+        private Material produto;
         
         @NonNull // null check pelo lombok : também usado para definir campos obrigatórios no construtor lombok
         private LocalDateTime dataExpedicao;
@@ -101,7 +101,7 @@ public class DistributionPlanItem {
     
     @Getter(AccessLevel.NONE)
     @ManyToOne
-    private UnidadeMedida unidadeMedida;
+    private UnitOfMeasure unidadeMedida;
 
     @Deprecated
     @Getter(AccessLevel.NONE)
@@ -213,7 +213,7 @@ public class DistributionPlanItem {
      */
     public DistributionPlanItem(
             SupplyPlan supplyPlan,
-            Produto material,
+            Material material,
             Location locationOrigem, Location locationDestino, 
             Calendario calendario,
             ReferenciaPeriodo referenciaPeriodo,
@@ -236,7 +236,7 @@ public class DistributionPlanItem {
     
     public DistributionPlanItem(
             SupplyPlan supplyPlan,
-            Produto produto,
+            Material produto,
             Location locationDestino, Location locationOrigem, 
             LocalDate dataExpedicao, LocalDate dataRecebimento) {
         
@@ -249,15 +249,15 @@ public class DistributionPlanItem {
         return key.getLocationDestino();
     }
     
-    public Produto getProduto() {
+    public Material getProduto() {
         return key.getProduto();
     }
     
-    public VersaoMalha getVersaoMalha() {
+    public SupplyNetworkVersion getVersaoMalha() {
         return getSupplyPlan().getVersaoMalha();
     }
     
-    public UnidadeMedida getUnidadeMedida(ParametrosGlobais parametrosGlobais) {
+    public UnitOfMeasure getUnidadeMedida(GlobalParameters parametrosGlobais) {
         return (unidadeMedida == null) ? parametrosGlobais.getUnidadeMedidaPadraoSNP() : unidadeMedida;
     }
     
@@ -567,10 +567,10 @@ public class DistributionPlanItem {
     public double getQuantidadeNaUnidadeMedidaTarget(
             FirmePlanejado firmePlanejado,
             TipoPlano tipoPlano,
-            UnidadeMedida unidadeMedidaTarget,
+            UnitOfMeasure unidadeMedidaTarget,
             UnidadeMedidaProjection unidadeMedidaProjection) {
 
-        ParametrosGlobais parametrosGlobais = unidadeMedidaProjection.getParametrosGlobais();
+        GlobalParameters parametrosGlobais = unidadeMedidaProjection.getParametrosGlobais();
         return unidadeMedidaProjection.getConversaoParaUnidadeDestino(getProduto(), getUnidadeMedida(parametrosGlobais), unidadeMedidaTarget)
                 * getQuantidade(firmePlanejado, tipoPlano);
         
@@ -578,7 +578,7 @@ public class DistributionPlanItem {
     
     public double getQuantidadeAtendimentoCarteiraNaUnidadeMedidaTarget(
             FirmePlanejado firmePlanejado, TipoPlano tipoPlano,
-            UnidadeMedida unidadeMedidaTarget, UnidadeMedidaProjection unidadeMedidaProjection) {
+            UnitOfMeasure unidadeMedidaTarget, UnidadeMedidaProjection unidadeMedidaProjection) {
         
         return unidadeMedidaProjection.getConversaoParaUnidadeDestino(getProduto(), unidadeMedidaTarget, unidadeMedidaTarget) 
                 * getParcelaParaAtendimentoIndiretoDemandaDireta(firmePlanejado, tipoPlano);
@@ -595,7 +595,7 @@ public class DistributionPlanItem {
     public double getQuantidadeAtendimentoDemandaDiretaNaUnidadeMedidaTarget(
             FirmePlanejado firmePlanejado,
             TipoPlano tipoPlano,
-            UnidadeMedida unidadeMedidaTarget,
+            UnitOfMeasure unidadeMedidaTarget,
             UnidadeMedidaProjection unidadeMedidaProjection) {
 
         return getQuantidadeAtendimentoCarteiraNaUnidadeMedidaTarget(
@@ -690,12 +690,12 @@ public class DistributionPlanItem {
     
     public void setQuantidadeEmUnidadeMedida(
             double valor, 
-            UnidadeMedida unidadeMedidaValor,
+            UnitOfMeasure unidadeMedidaValor,
             FirmePlanejado firmePlanejado,
             TipoPlano tipoPlano, 
             UnidadeMedidaProjection unidadeMedidaProjection) {
 
-        ParametrosGlobais parametrosGlobais = unidadeMedidaProjection.getParametrosGlobais();
+        GlobalParameters parametrosGlobais = unidadeMedidaProjection.getParametrosGlobais();
         double conversaoParaUnidadeMedidaPadraoOrigem = unidadeMedidaProjection.getConversaoParaUnidadeDestino(
                 getProduto(),
                 unidadeMedidaValor,
@@ -722,8 +722,8 @@ public class DistributionPlanItem {
             CadastroEParametrosProjection cadastroEParametrosProjection,
             UnidadeMedidaProjection unidadeMedidaProjection) {
 
-        ParametrosGlobais parametrosGlobais = unidadeMedidaProjection.getParametrosGlobais();
-        UnidadeMedida unidadeMedidaPadraoOrigem = cadastroEParametrosProjection.getSNPUnidadeMedidaPadrao(
+        GlobalParameters parametrosGlobais = unidadeMedidaProjection.getParametrosGlobais();
+        UnitOfMeasure unidadeMedidaPadraoOrigem = cadastroEParametrosProjection.getSNPUnidadeMedidaPadrao(
                 getProduto(),
                 getLocationOrigem());
         double conversaoParaUnidadeMedidaPadraoOrigem = unidadeMedidaProjection.getConversaoParaUnidadeDestino(
@@ -741,8 +741,8 @@ public class DistributionPlanItem {
             CadastroEParametrosProjection cadastroEParametrosProjection,
             UnidadeMedidaProjection unidadeMedidaProjection) {
 
-        ParametrosGlobais parametrosGlobais = unidadeMedidaProjection.getParametrosGlobais();
-        UnidadeMedida unidadeMedidaPadraoDestino = cadastroEParametrosProjection.getSNPUnidadeMedidaPadrao(
+        GlobalParameters parametrosGlobais = unidadeMedidaProjection.getParametrosGlobais();
+        UnitOfMeasure unidadeMedidaPadraoDestino = cadastroEParametrosProjection.getSNPUnidadeMedidaPadrao(
                 getProduto(),
                 getLocationDestino());
         double conversaoParaUnidadeMedidaPadraoDestino = unidadeMedidaProjection.getConversaoParaUnidadeDestino(
@@ -767,8 +767,8 @@ public class DistributionPlanItem {
      */
     public static Pair<Integer,Integer> getPosicaoPeriodosExpedicaoERecebimentoDeReferencia (
             ReferenciaPeriodo referenciaPeriodo, Calendario calendario, int posicaoPeriodoReferencia,
-            VersaoMalha versaoMalha,
-            Produto material, Location locationOrigem, Location locationDestino,
+            SupplyNetworkVersion versaoMalha,
+            Material material, Location locationOrigem, Location locationDestino,
             SupplyNetworkProjection supplyNetworkProjection) {
         
         // ReferenciaPeriodo = consumo capacidade : periodoExpedicao = periodoReferencia
@@ -807,8 +807,8 @@ public class DistributionPlanItem {
      */
     public static Pair<LocalDateTime,LocalDateTime> getDatasExpedicaoERecebimentoDeReferencia (
             ReferenciaPeriodo referenciaPeriodo, Calendario calendario, int posicaoPeriodoReferencia,
-            VersaoMalha versaoMalha,
-            Produto material, Location locationOrigem, Location locationDestino,
+            SupplyNetworkVersion versaoMalha,
+            Material material, Location locationOrigem, Location locationDestino,
             SupplyNetworkProjection supplyNetworkProjection) {
         
         Pair<Integer,Integer> periodosExpedicaoERecebimento = getPosicaoPeriodosExpedicaoERecebimentoDeReferencia(
@@ -828,7 +828,7 @@ public class DistributionPlanItem {
     public double getQuantidadeNaUnidadeMedidaTarget(
             ToDoubleFunction<DistributionPlanItem> extratorQuantidade,
             UnidadeMedidaProjection unidadeMedidaProjection,
-            UnidadeMedida unidadeMedidaTarget) {
+            UnitOfMeasure unidadeMedidaTarget) {
         
         return unidadeMedidaProjection.funcaoGetQuantidadeNaUnidadeTarget(
                 extratorQuantidade, 

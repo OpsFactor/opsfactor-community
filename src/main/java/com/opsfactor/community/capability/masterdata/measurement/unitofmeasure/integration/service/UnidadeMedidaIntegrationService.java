@@ -4,7 +4,7 @@ import com.opsfactor.community.platform.integration.validation.IntegrationFieldV
 
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.integration.dto.UnidadeMedidaDataUploadDTO;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.integration.mapper.UnidadeMedidaIntegrationAutoMapper;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.repository.UnidadeMedidaRepository;
 import com.opsfactor.community.platform.integration.service.IntegrationPersistenceValidation;
 import com.opsfactor.community.platform.exception.DataUploadException;
@@ -50,7 +50,7 @@ public class UnidadeMedidaIntegrationService {
      */
     public List<UnidadeMedidaDataUploadDTO> getDTOList() {
 
-        List<UnidadeMedida> unidadeMedidaList =
+        List<UnitOfMeasure> unidadeMedidaList =
                 unidadeMedidaRepository.findAll();
         return unidadeMedidaDataUploadAutoMapper.converteColecaoEntidadesParaListaDTO(unidadeMedidaList);
 
@@ -61,7 +61,7 @@ public class UnidadeMedidaIntegrationService {
      */
     public List<List<Object>> getFile() {
 
-        List<UnidadeMedida> unidadeMedidaList =
+        List<UnitOfMeasure> unidadeMedidaList =
                 unidadeMedidaRepository.findAll();
         return unidadeMedidaDataUploadAutoMapper.converteColecaoEntidadesParaArquivo(unidadeMedidaList);
 
@@ -96,16 +96,16 @@ public class UnidadeMedidaIntegrationService {
 
         validaDtoList(dtoList);
 
-        Map<String, UnidadeMedida> entidadesExistentesPorId =
+        Map<String, UnitOfMeasure> entidadesExistentesPorId =
                 getUnidadeMedidaMapObrigatorio(unidadeMedidaRepository.findAll());
 
-        List<UnidadeMedida> entidadesASalvar = new ArrayList<>();
-        List<UnidadeMedida> entidadesARemover = new ArrayList<>();
+        List<UnitOfMeasure> entidadesASalvar = new ArrayList<>();
+        List<UnitOfMeasure> entidadesARemover = new ArrayList<>();
         for (UnidadeMedidaDataUploadDTO dto : dtoList) {
 
             // busca unidade medida (entidade) existente ou cria nova unidade medida
-            UnidadeMedida unidadeMedida = Optional.ofNullable(entidadesExistentesPorId.get(dto.id))
-                    .orElse(new UnidadeMedida(dto.id));
+            UnitOfMeasure unidadeMedida = Optional.ofNullable(entidadesExistentesPorId.get(dto.id))
+                    .orElse(new UnitOfMeasure(dto.id));
 
             unidadeMedida.setDescricao(dto.description);
 
@@ -205,14 +205,14 @@ public class UnidadeMedidaIntegrationService {
      * <p>Ids duplicados no snapshot indicam quebra estrutural do repository ou
      * cache e devem falhar antes de salvar uma entidade ambigua.</p>
      */
-    private Map<String, UnidadeMedida> getUnidadeMedidaMapObrigatorio(
-            List<UnidadeMedida> unidadeMedidaList) {
+    private Map<String, UnitOfMeasure> getUnidadeMedidaMapObrigatorio(
+            List<UnitOfMeasure> unidadeMedidaList) {
 
-        List<UnidadeMedida> unidadeMedidaListValidada =
+        List<UnitOfMeasure> unidadeMedidaListValidada =
                 unidadeMedidaList;
-        Map<String, UnidadeMedida> unidadeMedidaPorId = new LinkedHashMap<>();
+        Map<String, UnitOfMeasure> unidadeMedidaPorId = new LinkedHashMap<>();
 
-        for (UnidadeMedida unidadeMedida : unidadeMedidaListValidada) {
+        for (UnitOfMeasure unidadeMedida : unidadeMedidaListValidada) {
             if (unidadeMedidaPorId.put(unidadeMedida.getId(), unidadeMedida) != null) {
                 throw new DataUploadException("Unit of Measure snapshot returned duplicated id " + unidadeMedida.getId() + ".");
             }

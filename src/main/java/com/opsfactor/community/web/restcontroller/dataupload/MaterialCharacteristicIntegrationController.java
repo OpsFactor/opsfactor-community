@@ -1,6 +1,6 @@
 package com.opsfactor.community.web.restcontroller.dataupload;
 
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaProduto;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.MaterialCharacteristic;
 import com.opsfactor.community.capability.masterdata.classification.characteristic.integration.MaterialCharacteristicIntegrationDataDto;
 import com.opsfactor.community.capability.masterdata.classification.characteristic.integration.MaterialCharacteristicIntegrationService;
 import com.opsfactor.community.platform.integration.dto.IntegrationOptionsDto;
@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 @Tags({@Tag(name = "Master Data"), @Tag(name = "Material"), @Tag(name = "Characteristic")})
 @RestController
 public class MaterialCharacteristicIntegrationController extends IntegrationControllerAbstract<
-        CaracteristicaProduto,
+        MaterialCharacteristic,
         MaterialCharacteristicIntegrationDataDto,
         MaterialCharacteristicIntegrationDataDto.MaterialCharacteristicPrimaryKeyIntegrationDTO,
         EmptyIntegrationDataFilter,

@@ -1,8 +1,8 @@
 package com.opsfactor.community.capability.configuration.projection.parametros;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosProdutoLocation;
+import com.opsfactor.community.capability.configuration.domain.MaterialLocationParameters;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.platform.utility.Constantes;
 import java.time.LocalDateTime;
 import java.util.Map;
@@ -18,18 +18,18 @@ class CadastroEParametrosProjectionReferenceLocationCommunityTest {
     @Test
     void projectionShouldReadParametersFromTheDirectReferenceOnly() {
 
-        Produto material = new Produto("MAT-01");
+        Material material = new Material("MAT-01");
         Location requestedLocation = new Location("LOC-REQUESTED");
         Location referenceLocation = new Location("LOC-REFERENCE");
         Location chainedReferenceLocation = new Location("LOC-CHAINED");
         requestedLocation.setReferenceLocationForProductLocationParameters(referenceLocation);
         referenceLocation.setReferenceLocationForProductLocationParameters(chainedReferenceLocation);
 
-        ParametrosProdutoLocation referenceParameters = getParameters(
+        MaterialLocationParameters referenceParameters = getParameters(
                 material,
                 referenceLocation,
                 Constantes.StatusProduto.NOVO);
-        ParametrosProdutoLocation chainedReferenceParameters = getParameters(
+        MaterialLocationParameters chainedReferenceParameters = getParameters(
                 material,
                 chainedReferenceLocation,
                 Constantes.StatusProduto.DESCONTINUADO);
@@ -58,14 +58,14 @@ class CadastroEParametrosProjectionReferenceLocationCommunityTest {
 
     }
 
-    private ParametrosProdutoLocation getParameters(
-            Produto material,
+    private MaterialLocationParameters getParameters(
+            Material material,
             Location location,
             Constantes.StatusProduto statusProduto) {
 
-        ParametrosProdutoLocation parametrosProdutoLocation =
-                new ParametrosProdutoLocation(
-                        new ParametrosProdutoLocation.ParametrosProdutoLocationCompositeKey(
+        MaterialLocationParameters parametrosProdutoLocation =
+                new MaterialLocationParameters(
+                        new MaterialLocationParameters.ParametrosProdutoLocationCompositeKey(
                                 material,
                                 location));
         parametrosProdutoLocation.setEstagioCicloVida(statusProduto);

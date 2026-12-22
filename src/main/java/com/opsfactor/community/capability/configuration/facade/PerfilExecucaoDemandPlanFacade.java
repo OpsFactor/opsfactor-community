@@ -1,13 +1,13 @@
 package com.opsfactor.community.capability.configuration.facade;
 
 import com.opsfactor.community.capability.demandplanning.configuration.facade.dto.PerfilExecucaoDemandPlanDTO;
-import com.opsfactor.community.capability.configuration.domain.cluster.PerfilClusterizacao;
+import com.opsfactor.community.capability.configuration.domain.cluster.ClusteringProfile;
 import com.opsfactor.community.capability.configuration.repository.cluster.PerfilClusterizacaoRepository;
-import com.opsfactor.community.capability.masterdata.calendar.profile.domain.PerfilCalendarioSimples;
+import com.opsfactor.community.capability.masterdata.calendar.profile.domain.SimpleCalendarProfile;
 import com.opsfactor.community.capability.masterdata.calendar.profile.repository.PerfilCalendarioSimplesRepository;
 import com.opsfactor.community.capability.demandplanning.configuration.facade.mapper.PerfilExecucaoDemandPlanAutoMapper;
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.demandplanning.configuration.domain.PerfilExecucaoDemandPlan;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.demandplanning.configuration.domain.DemandPlanningExecutionProfile;
 import com.opsfactor.community.capability.demandplanning.configuration.repository.PerfilExecucaoDemandPlanRepository;
 import com.opsfactor.community.capability.configuration.service.ParametrosGlobaisService;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.service.UnidadeMedidaService;
@@ -41,12 +41,12 @@ public class PerfilExecucaoDemandPlanFacade {
     private PerfilCalendarioSimplesRepository perfilCalendarioSimplesRepository;
 
     /** Resolve por tipo, impedindo um calendário não homogêneo também no Enterprise. */
-    protected PerfilCalendarioSimples resolvePerfilCalendarioDemandPlan(String calendarProfileId) {
+    protected SimpleCalendarProfile resolvePerfilCalendarioDemandPlan(String calendarProfileId) {
 
         if (calendarProfileId == null || calendarProfileId.isBlank()) {
             throw new IllegalArgumentException("Demand Planning requires calendarProfileId.");
         }
-        PerfilCalendarioSimples perfilCalendario = perfilCalendarioSimplesRepository.findById(calendarProfileId)
+        SimpleCalendarProfile perfilCalendario = perfilCalendarioSimplesRepository.findById(calendarProfileId)
                 .orElseThrow(() -> new IllegalArgumentException("Simple calendar profile not found: " + calendarProfileId));
         perfilCalendario.validarEstrutura();
         return perfilCalendario;
@@ -99,9 +99,9 @@ public class PerfilExecucaoDemandPlanFacade {
          * quebrado, nao ausencia valida de perfis; ausencia valida e lista
          * vazia.
          */
-        Collection<PerfilExecucaoDemandPlan> perfilExecucaoDemandPlanCollection =
+        Collection<DemandPlanningExecutionProfile> perfilExecucaoDemandPlanCollection =
                 perfilExecucaoDemandPlanRepository.customFindAll();
-        ParametrosGlobais parametrosGlobais =
+        GlobalParameters parametrosGlobais =
                 parametrosGlobaisService.getParametrosGlobais();
 
         return convertePerfilExecucaoDemandPlanDTOListCommunity(
@@ -120,8 +120,8 @@ public class PerfilExecucaoDemandPlanFacade {
      * ou regression tree.</p>
      */
     private List<PerfilExecucaoDemandPlanDTO> convertePerfilExecucaoDemandPlanDTOListCommunity(
-            Collection<PerfilExecucaoDemandPlan> perfilExecucaoDemandPlanCollection,
-            ParametrosGlobais parametrosGlobais) {
+            Collection<DemandPlanningExecutionProfile> perfilExecucaoDemandPlanCollection,
+            GlobalParameters parametrosGlobais) {
 
         List<PerfilExecucaoDemandPlanDTO> perfilExecucaoDemandPlanDTOList =
                 perfilExecucaoDemandPlanAutoMapper.converteListaEntidadesParaDtoList(
@@ -145,13 +145,13 @@ public class PerfilExecucaoDemandPlanFacade {
         validaPayloadBasePerfilExecucaoDemandPlan(perfilExecucaoDemandPlanDTO);
         validaConfiguracoesEnterpriseCommunity(perfilExecucaoDemandPlanDTO);
 
-        PerfilExecucaoDemandPlan perfilExecucaoDemandPlan =
+        DemandPlanningExecutionProfile perfilExecucaoDemandPlan =
                 getPerfilExecucaoDemandPlanParaSave(perfilExecucaoDemandPlanDTO.id);
 
         // Uma referência gerenciada evita persistir novamente o token inicial.
         // Qualquer vínculo antigo a outra definição é neutralizado no save CE.
         perfilExecucaoDemandPlan.setPerfilClusterizacao(
-                perfilClusterizacaoRepository.getReferenceById(PerfilClusterizacao.ID_LEGADO));
+                perfilClusterizacaoRepository.getReferenceById(ClusteringProfile.ID_LEGADO));
         perfilExecucaoDemandPlan.setTipoDocumentoVenda(Constantes.TipoDocumentoVenda.SELLOUT);
         perfilExecucaoDemandPlan.setDescricao(perfilExecucaoDemandPlanDTO.description);
         perfilExecucaoDemandPlan.setPerfilCalendario(resolvePerfilCalendarioDemandPlan(perfilExecucaoDemandPlanDTO.calendarProfileId));
@@ -173,7 +173,7 @@ public class PerfilExecucaoDemandPlanFacade {
          * silencioso quando a persistencia ou um stub futuro devolver snapshot
          * nulo/incompleto.
          */
-        PerfilExecucaoDemandPlan perfilExecucaoDemandPlanSalvo =
+        DemandPlanningExecutionProfile perfilExecucaoDemandPlanSalvo =
                 perfilExecucaoDemandPlanRepository.save(perfilExecucaoDemandPlan);
         validaPerfilExecucaoDemandPlanSalvoCommunity(perfilExecucaoDemandPlanSalvo);
 
@@ -246,10 +246,10 @@ public class PerfilExecucaoDemandPlanFacade {
      * Resolve a entidade existente ou cria a entidade nova com a chave funcional
      * ja validada.
      */
-    private PerfilExecucaoDemandPlan getPerfilExecucaoDemandPlanParaSave(
+    private DemandPlanningExecutionProfile getPerfilExecucaoDemandPlanParaSave(
             String perfilExecucaoDemandPlanId) {
 
-        Optional<PerfilExecucaoDemandPlan> optionalPerfilExecucaoDemandPlan =
+        Optional<DemandPlanningExecutionProfile> optionalPerfilExecucaoDemandPlan =
                 perfilExecucaoDemandPlanRepository.findById(perfilExecucaoDemandPlanId);
         if (optionalPerfilExecucaoDemandPlan == null) {
             throw new IllegalStateException(
@@ -258,7 +258,7 @@ public class PerfilExecucaoDemandPlanFacade {
         }
 
         return optionalPerfilExecucaoDemandPlan
-                .orElse(new PerfilExecucaoDemandPlan(perfilExecucaoDemandPlanId));
+                .orElse(new DemandPlanningExecutionProfile(perfilExecucaoDemandPlanId));
 
     }
 
@@ -278,7 +278,7 @@ public class PerfilExecucaoDemandPlanFacade {
      * persistencia para separar payload Enterprise de snapshot quebrado.</p>
      */
     private void validaPerfilExecucaoDemandPlanSalvoCommunity(
-            PerfilExecucaoDemandPlan perfilExecucaoDemandPlanSalvo) {
+            DemandPlanningExecutionProfile perfilExecucaoDemandPlanSalvo) {
 
         if (perfilExecucaoDemandPlanSalvo == null) {
             throw new IllegalStateException(

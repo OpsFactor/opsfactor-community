@@ -1,9 +1,9 @@
 package com.opsfactor.community.capability.supplyplanning.distributionplan.integration;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.supplyplanning.distributionplan.domain.DistributionPlanItem;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import jakarta.annotation.Nullable;
@@ -35,14 +35,14 @@ public class DistributionPlanIntegrationValidation {
      * Valida parametros globais antes de resolver a UOM padrao SNP usada como
      * fallback pelas linhas sem UOM propria.
      */
-    public static UnidadeMedida validaUnidadeMedidaPadraoSnp(
-            ParametrosGlobais parametrosGlobais) {
+    public static UnitOfMeasure validaUnidadeMedidaPadraoSnp(
+            GlobalParameters parametrosGlobais) {
 
         if (parametrosGlobais == null) {
             throw new IllegalStateException(
                     "Global parameters are required to export Distribution Plan.");
         }
-        UnidadeMedida unidadeMedidaPadraoSnp = parametrosGlobais.getUnidadeMedidaPadraoSNP();
+        UnitOfMeasure unidadeMedidaPadraoSnp = parametrosGlobais.getUnidadeMedidaPadraoSNP();
         if (unidadeMedidaPadraoSnp == null || isBlank(unidadeMedidaPadraoSnp.getId())) {
             throw new IllegalStateException(
                     "Default SNP unit of measure is required to export Distribution Plan.");
@@ -77,7 +77,7 @@ public class DistributionPlanIntegrationValidation {
         SupplyPlan supplyPlan = distributionPlanItem.getSupplyPlan();
         Location originLocation = distributionPlanItem.getLocationOrigem();
         Location destinationLocation = distributionPlanItem.getLocationDestino();
-        Produto material = distributionPlanItem.getProduto();
+        Material material = distributionPlanItem.getProduto();
         LocalDateTime plannedDeliveryDate = distributionPlanItem.getDataRecebimento();
         LocalDateTime suggestedOrderEmissionDate = distributionPlanItem.getDataExpedicao();
 

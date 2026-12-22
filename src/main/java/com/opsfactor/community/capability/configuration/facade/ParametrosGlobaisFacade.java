@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.configuration.facade;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
 import com.opsfactor.community.capability.configuration.service.ParametrosGlobaisService;
 import com.opsfactor.community.capability.demandplanning.forecast.configuration.DemandPlanningModelCatalog;
 import com.opsfactor.community.platform.exception.RequiresEnterpriseVersionException;
@@ -32,7 +32,7 @@ public class ParametrosGlobaisFacade {
     /**
      * Retorna os parametros globais ja saneados pelo service de modelo.
      */
-    public ParametrosGlobais getParametrosGlobais() {
+    public GlobalParameters getParametrosGlobais() {
 
         return parametrosGlobaisService.getParametrosGlobais();
 
@@ -42,7 +42,7 @@ public class ParametrosGlobaisFacade {
      * Valida o recorte Community antes de persistir alteracoes vindas da tela
      * de Global Parameters.
      */
-    public ParametrosGlobais saveParametrosGlobais(ParametrosGlobais parametrosGlobais) {
+    public GlobalParameters saveParametrosGlobais(GlobalParameters parametrosGlobais) {
 
         validaParametrosGlobaisCommunity(parametrosGlobais);
         parametrosGlobais = parametrosGlobaisService.saveParametrosGlobais(parametrosGlobais);
@@ -57,7 +57,7 @@ public class ParametrosGlobaisFacade {
      * fronteira de front service precisa falhar explicitamente quando uma tela
      * antiga ou um payload manual tenta ativar uma opcao bloqueada.
      */
-    private void validaParametrosGlobaisCommunity(ParametrosGlobais parametrosGlobais) {
+    private void validaParametrosGlobaisCommunity(GlobalParameters parametrosGlobais) {
 
         if (parametrosGlobais == null) {
             /*

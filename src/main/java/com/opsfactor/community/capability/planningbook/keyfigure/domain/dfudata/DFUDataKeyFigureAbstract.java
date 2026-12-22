@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.planningbook.keyfigure.domain.dfudata;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.planningbook.keyfigure.domain.KeyFigureInterface;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
@@ -27,7 +27,7 @@ public abstract class DFUDataKeyFigureAbstract {
     /**
      * Material da DFU.
      */
-    private Produto produto;
+    private Material produto;
 
     /**
      * Location da DFU.

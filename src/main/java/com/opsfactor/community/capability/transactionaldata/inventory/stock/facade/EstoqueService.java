@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.transactionaldata.inventory.stock.facade;
 
-import com.opsfactor.community.capability.transactionaldata.inventory.stock.domain.Estoque;
+import com.opsfactor.community.capability.transactionaldata.inventory.stock.domain.Stock;
 import com.opsfactor.community.capability.transactionaldata.inventory.stock.repository.EstoqueRepository;
 import com.opsfactor.community.capability.transactionaldata.inventory.stock.facade.dto.EstoqueDTO;
 import java.time.LocalDateTime;
@@ -35,10 +35,10 @@ public class EstoqueService {
 
 
         List<EstoqueDTO> estoqueDTOList = new ArrayList<>();
-        Collection<Estoque> estoqueCollection =
+        Collection<Stock> estoqueCollection =
                 estoqueRepository.findByLastMaterial(materialId);
 
-        for (Estoque estoque : estoqueCollection) {
+        for (Stock estoque : estoqueCollection) {
             validaEstoqueUltimoMaterialCommunity(estoque, materialId);
             EstoqueDTO estoqueDTO = new EstoqueDTO();
             estoqueDTO.setReference_date(estoque.getDataReferencia());
@@ -78,7 +78,7 @@ public class EstoqueService {
      * entidade.</p>
      */
     private void validaEstoqueUltimoMaterialCommunity(
-            Estoque estoque,
+            Stock estoque,
             String materialId) {
 
         if (estoque == null) {

@@ -3,7 +3,7 @@ package com.opsfactor.community.capability.configuration.user.projection;
 import com.opsfactor.community.capability.configuration.user.domain.ConfiguredView;
 import com.opsfactor.community.capability.configuration.user.domain.ConfiguredViewCharacteristicFilter;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.configuration.user.repository.ConfiguredViewRepository;
 import jakarta.persistence.NoResultException;
@@ -31,7 +31,7 @@ public class ConfiguredViewProjectionFactoryCommunityContractTest {
     @Test
     public void getConfiguredViewProjectionShouldStartWithMaterialLocationScopeCommunity() throws Exception {
 
-        Produto material = new Produto("M1");
+        Material material = new Material("M1");
         Location location = new Location("L1");
 
         CadastroEParametrosProjection cadastroEParametrosProjection = new CadastroEParametrosProjection();
@@ -62,8 +62,8 @@ public class ConfiguredViewProjectionFactoryCommunityContractTest {
     @Test
     public void getConfiguredViewProjectionShouldApplyPersistedMaterialAndLocationIdFiltersCommunity() throws Exception {
 
-        Produto materialMantido = new Produto("M1");
-        Produto materialRemovido = new Produto("M2");
+        Material materialMantido = new Material("M1");
+        Material materialRemovido = new Material("M2");
         Location locationMantida = new Location("L1");
         Location locationRemovida = new Location("L2");
         CadastroEParametrosProjection cadastroEParametrosProjection = getCadastroEParametrosProjection(
@@ -93,7 +93,7 @@ public class ConfiguredViewProjectionFactoryCommunityContractTest {
     @Test
     public void getConfiguredViewProjectionShouldApplyPublicLocationAttributeFiltersCommunity() throws Exception {
 
-        Produto material = new Produto("M1");
+        Material material = new Material("M1");
         Location locationBrazil = new Location("L-BR");
         locationBrazil.setPais("Brazil");
         Location locationChile = new Location("L-CL");
@@ -123,8 +123,8 @@ public class ConfiguredViewProjectionFactoryCommunityContractTest {
     @Test
     public void getConfiguredViewProjectionShouldReflectAdHocDfuFiltersInTechnicalGroupsCommunity() throws Exception {
 
-        Produto materialMantido = new Produto("M1");
-        Produto materialFiltrado = new Produto("M2");
+        Material materialMantido = new Material("M1");
+        Material materialFiltrado = new Material("M2");
         Location locationMantida = new Location("L1");
         Location locationFiltrada = new Location("L2");
 
@@ -168,7 +168,7 @@ public class ConfiguredViewProjectionFactoryCommunityContractTest {
         ConfiguredViewProjectionFactory configuredViewProjectionFactory =
                 new ConfiguredViewProjectionFactory();
         CadastroEParametrosProjection cadastroEParametrosProjection = new CadastroEParametrosProjection();
-        setField(cadastroEParametrosProjection, "materialSet", Set.of(new Produto("M1")));
+        setField(cadastroEParametrosProjection, "materialSet", Set.of(new Material("M1")));
         setField(cadastroEParametrosProjection, "locationSet", Set.of(new Location("L1")));
 
         /*
@@ -214,7 +214,7 @@ public class ConfiguredViewProjectionFactoryCommunityContractTest {
                 new CadastroEParametrosProjection();
         CadastroEParametrosProjection cadastroEParametrosProjectionSemLocations =
                 new CadastroEParametrosProjection();
-        setField(cadastroEParametrosProjectionSemLocations, "materialSet", Set.of(new Produto("M1")));
+        setField(cadastroEParametrosProjectionSemLocations, "materialSet", Set.of(new Material("M1")));
 
         IllegalArgumentException materiaisAusentesException = Assertions.assertThrows(
                 IllegalArgumentException.class,
@@ -242,7 +242,7 @@ public class ConfiguredViewProjectionFactoryCommunityContractTest {
         ConfiguredViewProjectionFactory configuredViewProjectionFactory =
                 new ConfiguredViewProjectionFactory();
 
-        Set<Produto> materialSetComItemNulo = new HashSet<>();
+        Set<Material> materialSetComItemNulo = new HashSet<>();
         materialSetComItemNulo.add(null);
         CadastroEParametrosProjection projectionComMaterialNulo = getCadastroEParametrosProjection(
                 materialSetComItemNulo,
@@ -258,7 +258,7 @@ public class ConfiguredViewProjectionFactoryCommunityContractTest {
                 materialNuloException.getMessage());
 
         CadastroEParametrosProjection projectionComMaterialSemId = getCadastroEParametrosProjection(
-                Set.of(new Produto(" ")),
+                Set.of(new Material(" ")),
                 Set.of(new Location("L1", "Location 1")));
         IllegalArgumentException materialSemIdException = Assertions.assertThrows(
                 IllegalArgumentException.class,
@@ -269,9 +269,9 @@ public class ConfiguredViewProjectionFactoryCommunityContractTest {
                 "Material id is required in cluster and parameters projection for Planning Book projection.",
                 materialSemIdException.getMessage());
 
-        Set<Produto> materialSetComDuplicidade = Collections.newSetFromMap(new IdentityHashMap<>());
-        materialSetComDuplicidade.add(new Produto("M1"));
-        materialSetComDuplicidade.add(new Produto("M1"));
+        Set<Material> materialSetComDuplicidade = Collections.newSetFromMap(new IdentityHashMap<>());
+        materialSetComDuplicidade.add(new Material("M1"));
+        materialSetComDuplicidade.add(new Material("M1"));
         CadastroEParametrosProjection projectionComMaterialDuplicado = getCadastroEParametrosProjection(
                 materialSetComDuplicidade,
                 Set.of(new Location("L1", "Location 1")));
@@ -287,7 +287,7 @@ public class ConfiguredViewProjectionFactoryCommunityContractTest {
         Set<Location> locationSetComItemNulo = new HashSet<>();
         locationSetComItemNulo.add(null);
         CadastroEParametrosProjection projectionComLocationNula = getCadastroEParametrosProjection(
-                Set.of(new Produto("M1")),
+                Set.of(new Material("M1")),
                 locationSetComItemNulo);
         IllegalArgumentException locationNulaException = Assertions.assertThrows(
                 IllegalArgumentException.class,
@@ -299,7 +299,7 @@ public class ConfiguredViewProjectionFactoryCommunityContractTest {
                 locationNulaException.getMessage());
 
         CadastroEParametrosProjection projectionComLocationSemId = getCadastroEParametrosProjection(
-                Set.of(new Produto("M1")),
+                Set.of(new Material("M1")),
                 Set.of(new Location(" ", "Location 1")));
         IllegalArgumentException locationSemIdException = Assertions.assertThrows(
                 IllegalArgumentException.class,
@@ -314,7 +314,7 @@ public class ConfiguredViewProjectionFactoryCommunityContractTest {
         locationSetComDuplicidade.add(new Location("L1", "Location 1"));
         locationSetComDuplicidade.add(new Location("L1", "Location 1"));
         CadastroEParametrosProjection projectionComLocationDuplicada = getCadastroEParametrosProjection(
-                Set.of(new Produto("M1")),
+                Set.of(new Material("M1")),
                 locationSetComDuplicidade);
         IllegalArgumentException locationDuplicadaException = Assertions.assertThrows(
                 IllegalArgumentException.class,
@@ -376,7 +376,7 @@ public class ConfiguredViewProjectionFactoryCommunityContractTest {
     }
 
     private CadastroEParametrosProjection getCadastroEParametrosProjection(
-            Set<Produto> materialSet,
+            Set<Material> materialSet,
             Set<Location> locationSet) throws Exception {
 
         CadastroEParametrosProjection cadastroEParametrosProjection = new CadastroEParametrosProjection();

@@ -1,8 +1,8 @@
 package com.opsfactor.community.capability.masterdata.demand.dfu.projection;
 
 import com.opsfactor.community.capability.cluster.domain.location.ClusterLocations;
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaLocation;
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.LocationCharacteristic;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
 import com.opsfactor.community.capability.masterdata.network.location.domain.LocationAbstract;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
@@ -125,7 +125,7 @@ public class LocationProjectionFactory {
         validaCadastroEParametrosProjection(cadastroEParametrosProjection);
         validaLocations(candidateLocations);
 
-        Map<CaracteristicaLocation, Set<String>> valuesByLocationCharacteristic =
+        Map<LocationCharacteristic, Set<String>> valuesByLocationCharacteristic =
                 resolveLocationCharacteristicValues(
                         valuesByLocationCharacteristicId,
                         cadastroEParametrosProjection);
@@ -163,7 +163,7 @@ public class LocationProjectionFactory {
      * @param cadastroEParametrosProjection 
      */
     public static LocationProjection getLocationProjectionDePerfilExecucaoSupplyPlan(
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             CadastroEParametrosProjection cadastroEParametrosProjection) {
 
         if (perfilExecucaoSupplyPlan == null) {
@@ -275,7 +275,7 @@ public class LocationProjectionFactory {
      * Resolve ids de características no mapa indexado do snapshot e descarta
      * somente dimensões com seleção vazia, que não restringem o escopo.
      */
-    private static Map<CaracteristicaLocation, Set<String>> resolveLocationCharacteristicValues(
+    private static Map<LocationCharacteristic, Set<String>> resolveLocationCharacteristicValues(
             Map<String, ? extends Collection<String>> valuesByLocationCharacteristicId,
             CadastroEParametrosProjection cadastroEParametrosProjection) {
 
@@ -283,7 +283,7 @@ public class LocationProjectionFactory {
             return Map.of();
         }
 
-        Map<CaracteristicaLocation, Set<String>> resolvedValues = new LinkedHashMap<>();
+        Map<LocationCharacteristic, Set<String>> resolvedValues = new LinkedHashMap<>();
         for (Map.Entry<String, ? extends Collection<String>> entry :
                 valuesByLocationCharacteristicId.entrySet()) {
             if (entry.getValue() == null) {
@@ -294,7 +294,7 @@ public class LocationProjectionFactory {
                 continue;
             }
 
-            CaracteristicaLocation locationCharacteristic =
+            LocationCharacteristic locationCharacteristic =
                     cadastroEParametrosProjection.getCaracteristicaLocationDeId(entry.getKey());
             Set<String> selectedValues = new LinkedHashSet<>();
             for (String selectedValue : entry.getValue()) {
@@ -317,7 +317,7 @@ public class LocationProjectionFactory {
      */
     private static boolean matchesAllLocationCharacteristics(
             Location location,
-            Map<CaracteristicaLocation, Set<String>> valuesByLocationCharacteristic) {
+            Map<LocationCharacteristic, Set<String>> valuesByLocationCharacteristic) {
 
         return valuesByLocationCharacteristic.entrySet().stream()
                 .allMatch(entry -> entry.getKey()

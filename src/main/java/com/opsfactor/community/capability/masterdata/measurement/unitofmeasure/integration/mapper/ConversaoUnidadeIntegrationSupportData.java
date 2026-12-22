@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.integration.mapper;
 
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import lombok.Builder;
 
 import java.util.Map;
@@ -10,5 +10,5 @@ import java.util.Map;
  */
 @Builder
 public class ConversaoUnidadeIntegrationSupportData {
-    public Map<String, UnidadeMedida> uomPorId;
+    public Map<String, UnitOfMeasure> uomPorId;
 }

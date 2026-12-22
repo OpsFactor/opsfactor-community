@@ -3,15 +3,15 @@ package com.opsfactor.community.capability.supplyplanning.service;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.platform.utility.Constantes;
 import com.opsfactor.community.capability.demandplanning.demandplan.projection.DemandPlanningProjection;
-import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.DemandaDiretaConsideradaLinha;
+import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.ConsideredDirectDemandItem;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.projection.DemandaDiretaConsideradaProjection;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.LocationProjection;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.LocationProjectionFactory;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.MaterialProjection;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.MaterialProjectionFactory;
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.calendar.PerfilCalendarioSimplesSupplyPlan;
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.calendar.SupplyPlanSimpleCalendarProfile;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.projection.PoliticaEstoquesProjection;
 import com.opsfactor.community.capability.masterdata.calendar.temporalsplit.projection.SplitTemporalProjectionPorDfu;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.projection.SupplyNetworkProjection;
@@ -33,13 +33,13 @@ class SupplyPlanServiceDirectDemandPreparationTest {
 
         SupplyPlanService service = spy(new SupplyPlanService());
         SupplyPlan plan = new SupplyPlan();
-        PerfilExecucaoSupplyPlan profile = new PerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile profile = new SupplyPlanExecutionProfile();
         plan.setPerfilExecucaoSupplyPlan(profile);
         plan.setDataInicioPlano(LocalDateTime.of(2027, 1, 1, 0, 0));
-        plan.setPerfilCalendarioSupplyPlan(new PerfilCalendarioSimplesSupplyPlan(
+        plan.setPerfilCalendarioSupplyPlan(new SupplyPlanSimpleCalendarProfile(
                 plan, Constantes.TamanhoBucket.ANUAL, 1));
         CadastroEParametrosProjection parameters = mock(CadastroEParametrosProjection.class);
-        when(parameters.getParametrosGlobais()).thenReturn(new ParametrosGlobais());
+        when(parameters.getParametrosGlobais()).thenReturn(new GlobalParameters());
         when(parameters.getLocationsAtivas()).thenReturn(Set.of());
         SupplyNetworkProjection network = mock(SupplyNetworkProjection.class);
         when(network.getCadastroEParametrosProjection()).thenReturn(parameters);
@@ -69,7 +69,7 @@ class SupplyPlanServiceDirectDemandPreparationTest {
         SupplyPlan plan = new SupplyPlan();
         plan.setId(42L);
         DemandaDiretaConsideradaProjection prepared = mock(DemandaDiretaConsideradaProjection.class);
-        List<DemandaDiretaConsideradaLinha> rows = List.of(mock(DemandaDiretaConsideradaLinha.class));
+        List<ConsideredDirectDemandItem> rows = List.of(mock(ConsideredDirectDemandItem.class));
         when(prepared.getAllDemandaDiretaConsideradaLinha()).thenReturn(rows);
         doReturn(prepared).when(service).preparaDemandaDiretaConsiderada(plan, null, null, null, null, null, null);
         doNothing().when(service).saveDemandaDiretaConsideradaLinhaCollection(rows, false);

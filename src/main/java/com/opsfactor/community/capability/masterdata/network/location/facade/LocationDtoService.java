@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.masterdata.network.location.facade;
 
-import com.opsfactor.community.capability.configuration.domain.cluster.PerfilClusterizacao;
+import com.opsfactor.community.capability.configuration.domain.cluster.ClusteringProfile;
 
 import com.opsfactor.community.capability.masterdata.network.location.facade.dto.LocationDTO;
 import com.opsfactor.community.capability.masterdata.network.location.facade.mapper.LocationMapper;
@@ -118,7 +118,7 @@ public class LocationDtoService {
      */
     public List<LocationDTO> getLocationsDeClusterLocationsId(Long clusterLocationsId) {
 
-        ClusterizacaoProjection clusterizacaoProjection = clusterizacaoProjectionFactory.getClusterizacaoProjectionDeCache(PerfilClusterizacao.ID_LEGADO);
+        ClusterizacaoProjection clusterizacaoProjection = clusterizacaoProjectionFactory.getClusterizacaoProjectionDeCache(ClusteringProfile.ID_LEGADO);
         return clusterizacaoProjection.getLocationsDeClusterLocationsId(clusterLocationsId).stream()
                 .map(locationMapper::convertLocationDtoWithoutCharacteristics)
                 .sorted(Comparator.comparing(LocationDTO::getId))

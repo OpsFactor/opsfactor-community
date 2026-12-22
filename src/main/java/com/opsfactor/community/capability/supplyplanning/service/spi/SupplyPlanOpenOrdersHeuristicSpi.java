@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.supplyplanning.service.spi;
 
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.LocationProjection;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.MaterialProjection;
@@ -25,7 +25,7 @@ public interface SupplyPlanOpenOrdersHeuristicSpi {
      */
     void materializaEntradasECarteiraParaNovoPlanoHeuristico(
             SupplyPlan supplyPlan,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             SupplyNetworkProjection supplyNetworkProjection,
             PoliticaEstoquesProjection politicaEstoquesProjection,
             MaterialProjection materialProjection,
@@ -37,7 +37,7 @@ public interface SupplyPlanOpenOrdersHeuristicSpi {
      */
     default Runnable preparaEntradasComPublicacaoDeRemessas(
             SupplyPlan supplyPlan,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             SupplyNetworkProjection supplyNetworkProjection,
             PoliticaEstoquesProjection politicaEstoquesProjection,
             MaterialProjection materialProjection,
@@ -64,7 +64,7 @@ public interface SupplyPlanOpenOrdersHeuristicSpi {
      */
     void materializaCarteiraParaDemandaDiretaHeuristica(
             SupplyPlan supplyPlan,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             SupplyNetworkProjection supplyNetworkProjection,
             PoliticaEstoquesProjection politicaEstoquesProjection,
             MaterialProjection materialProjection,

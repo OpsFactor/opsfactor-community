@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.supplyplanning.inventoryplan.projection;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.projection.PoliticaEstoquesProjection;
 import com.opsfactor.community.platform.utility.Constantes;
 import org.junit.jupiter.api.Assertions;
@@ -25,7 +25,7 @@ class SafetyStockProjectionCommunityContractTest {
     @Test
     void quantityCalculationShouldReadQuantityDirectlyFromInventoryPolicy() {
 
-        Produto material = new Produto("MAT-01");
+        Material material = new Material("MAT-01");
         Location location = new Location("LOC-01");
         SafetyStockProjection safetyStockProjection = new SafetyStockProjection(
                 location,
@@ -41,7 +41,7 @@ class SafetyStockProjectionCommunityContractTest {
     @Test
     void daysCalculationShouldReadPreviouslyResolvedPhysicalQuantity() {
 
-        Produto material = new Produto("MAT-02");
+        Material material = new Material("MAT-02");
         Location location = new Location("LOC-02");
         SafetyStockProjection safetyStockProjection = new SafetyStockProjection(
                 location,
@@ -57,7 +57,7 @@ class SafetyStockProjectionCommunityContractTest {
     @Test
     void missingCalculationModelShouldFailBeforeSwitchingPhysicalQuantitySource() {
 
-        Produto material = new Produto("MAT-03");
+        Material material = new Material("MAT-03");
         Location location = new Location("LOC-03");
         SafetyStockProjection safetyStockProjection = new SafetyStockProjection(
                 location,
@@ -172,7 +172,7 @@ class SafetyStockProjectionCommunityContractTest {
         @Override
         public Constantes.SNPCalculoSafetyStock getSNPModeloCalculoSafetyStock(
                 int posicaoPeriodo,
-                Produto material,
+                Material material,
                 Location location) {
 
             return snpCalculoSafetyStock;
@@ -182,7 +182,7 @@ class SafetyStockProjectionCommunityContractTest {
         @Override
         public double getSNPEstoqueSegurancaDrpOuTargetKanban(
                 int posicaoPeriodo,
-                Produto material,
+                Material material,
                 Location location) {
 
             return estoqueSeguranca;

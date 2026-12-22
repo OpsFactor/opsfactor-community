@@ -4,11 +4,11 @@ import com.opsfactor.community.capability.planningbook.facade.dto.GroupDTO;
 import com.opsfactor.community.capability.planningbook.facade.dto.PlanningBookDTO;
 import com.opsfactor.community.capability.planningbook.facade.dto.specializedkeyfigure.KeyFigureDTOPadrao;
 import com.opsfactor.community.capability.planningbook.domain.PlanningBookDfuScope;
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
 import com.opsfactor.community.capability.configuration.user.domain.ConfiguredView;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.DFU;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.FiltroDFUProjection;
 import com.opsfactor.community.capability.planningbook.keyfigure.domain.EditMode;
@@ -77,13 +77,13 @@ class PlanningBookServiceCommunityContractTest {
         configuredView.setPermiteAlteracaoHorizonteCongelado(true);
         configuredView.setExibeVendaMediaHistorica(false);
 
-        ParametrosGlobais parametrosGlobais = Mockito.mock(ParametrosGlobais.class);
+        GlobalParameters parametrosGlobais = Mockito.mock(GlobalParameters.class);
         CadastroEParametrosProjection cadastroEParametrosProjection =
                 Mockito.mock(CadastroEParametrosProjection.class);
         Mockito.when(cadastroEParametrosProjection.getParametrosGlobais())
                 .thenReturn(parametrosGlobais);
 
-        UnidadeMedida unidadeMedida = new UnidadeMedida("UN");
+        UnitOfMeasure unidadeMedida = new UnitOfMeasure("UN");
         ConfiguredViewProjection configuredViewProjection =
                 Mockito.mock(ConfiguredViewProjection.class);
         Mockito.when(configuredViewProjection.getConfiguredView())
@@ -97,8 +97,8 @@ class PlanningBookServiceCommunityContractTest {
         Mockito.when(configuredViewProjection.getErroAtualizacaoPorDetalheSelecao())
                 .thenReturn(null);
 
-        Produto materialA = getMaterial("MAT-A", "Material A");
-        Produto materialB = getMaterial("MAT-B", "Material B");
+        Material materialA = getMaterial("MAT-A", "Material A");
+        Material materialB = getMaterial("MAT-B", "Material B");
         Location locationA = getLocation("LOC-A", "Location A");
         Location locationB = getLocation("LOC-B", "Location B");
         DFU dfuA = new DFU(materialA, locationA);
@@ -215,9 +215,9 @@ class PlanningBookServiceCommunityContractTest {
 
     }
 
-    private static Produto getMaterial(String id, String descricao) {
+    private static Material getMaterial(String id, String descricao) {
 
-        Produto material = new Produto();
+        Material material = new Material();
         material.setId(id);
         material.setDescricao(descricao);
         return material;

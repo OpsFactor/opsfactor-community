@@ -1,8 +1,8 @@
 package com.opsfactor.community.capability.demandplanning.demandplan.projection;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.demandplanning.configuration.projection.forecast.ParametrosAgregacaoForecast;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.LocationProjection;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.MaterialProjection;
@@ -49,7 +49,7 @@ public abstract class DemandPlanForecastProjectionFactory {
             List<DemandPlanForecastProjectionMaterialLocation> demandPlanForecastProjectionMaterialLocationDesagregadosList,
             Constantes.DPNivelAgregacao materialAggregationType,
             Constantes.DPNivelAgregacao locationAggregationType,
-            UnidadeMedida unidadeMedida,
+            UnitOfMeasure unidadeMedida,
             boolean preencheHorizonteForecastComDemandaHistorica) {
 
         validaDemandPlanForecastProjectionMaterialLocationDesagregadosList(
@@ -111,11 +111,11 @@ public abstract class DemandPlanForecastProjectionFactory {
             case TOP_DOWN:
                 switch (materialAggregationType) {
                     case BOTTOM_UP:
-                        Set<Produto> materiais = getMateriaisParaAgregacaoPorMaterial(
+                        Set<Material> materiais = getMateriaisParaAgregacaoPorMaterial(
                                 materialProjection,
                                 somenteDfusAtivos);
                         // Um DemandPlanForecastProjection agregado por material, consolidando todas as locations da unidade.
-                        for (Produto material : materiais) {
+                        for (Material material : materiais) {
 
                             // Defesa simetrica ao ramo por location: uma projection quebrada nao deve reintroduzir material inativo em execucao active-only.
                             if (somenteDfusAtivos && !material.getAtivo()) continue;
@@ -216,7 +216,7 @@ public abstract class DemandPlanForecastProjectionFactory {
      */
     private static DemandPlanForecastProjectionAgregado criaDemandPlanForecastProjectionAgregado(
             CalendarioSimples calendario,
-            UnidadeMedida unidadeMedida,
+            UnitOfMeasure unidadeMedida,
             boolean preencheHorizonteForecastComDemandaHistorica) {
 
         if (calendario == null) {
@@ -289,7 +289,7 @@ public abstract class DemandPlanForecastProjectionFactory {
 
     }
 
-    private static Set<Produto> getMateriaisParaAgregacaoPorMaterial(
+    private static Set<Material> getMateriaisParaAgregacaoPorMaterial(
             MaterialProjection materialProjection,
             boolean somenteDfusAtivos) {
 
@@ -304,7 +304,7 @@ public abstract class DemandPlanForecastProjectionFactory {
                     "materialProjection e obrigatorio para forecast BOTTOM_UP/TOP_DOWN");
         }
 
-        Set<Produto> materiais =
+        Set<Material> materiais =
                 somenteDfusAtivos ? materialProjection.getMateriaisAtivos() : materialProjection.getMaterialSet();
         validaMateriaisParaAgregacaoForecast(
                 materiais,
@@ -355,7 +355,7 @@ public abstract class DemandPlanForecastProjectionFactory {
      * factories Enterprise futuras alinhadas ao mesmo contrato.</p>
      */
     private static void validaMateriaisParaAgregacaoForecast(
-            Collection<Produto> materiais,
+            Collection<Material> materiais,
             String combinacaoAgregacao) {
 
         if (materiais == null) {
@@ -365,7 +365,7 @@ public abstract class DemandPlanForecastProjectionFactory {
         }
 
         int index = 0;
-        for (Produto material : materiais) {
+        for (Material material : materiais) {
             if (material == null) {
                 throw new IllegalStateException(
                         "MaterialProjection retornou material nulo no indice "

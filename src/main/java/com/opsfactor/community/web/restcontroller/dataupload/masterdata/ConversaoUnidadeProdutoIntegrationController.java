@@ -2,7 +2,7 @@ package com.opsfactor.community.web.restcontroller.dataupload.masterdata;
 
 import com.opsfactor.community.platform.integration.dto.IntegrationOptionsDto;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.integration.dto.ConversaoUnidadeProdutoIntegrationDataDto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.ConversaoUnidadeProduto;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.MaterialUnitOfMeasureConversion;
 import com.opsfactor.community.platform.integration.service.EmptyIntegrationDataFilter;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.integration.service.ConversaoUnidadeProdutoIntegrationService;
 import com.opsfactor.community.web.restcontroller.dataupload.IntegrationControllerAbstract;
@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
         @Tag(name = "Unit of Measure")
 })
 @RestController
-public class ConversaoUnidadeProdutoIntegrationController extends IntegrationControllerAbstract<ConversaoUnidadeProduto, ConversaoUnidadeProdutoIntegrationDataDto, ConversaoUnidadeProdutoIntegrationDataDto.ConversaoUnidadeProdutoPrimaryKeyIntegrationDTO, EmptyIntegrationDataFilter, ConversaoUnidadeProdutoIntegrationService, IntegrationOptionsDto> {
+public class ConversaoUnidadeProdutoIntegrationController extends IntegrationControllerAbstract<MaterialUnitOfMeasureConversion, ConversaoUnidadeProdutoIntegrationDataDto, ConversaoUnidadeProdutoIntegrationDataDto.ConversaoUnidadeProdutoPrimaryKeyIntegrationDTO, EmptyIntegrationDataFilter, ConversaoUnidadeProdutoIntegrationService, IntegrationOptionsDto> {
 
     @Override
     protected String getSubPath() {

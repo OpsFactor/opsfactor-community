@@ -1,12 +1,12 @@
 package com.opsfactor.community.capability.supplyplanning.supplyplan.service;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.production.productionresource.domain.RecursoProdutivo;
-import com.opsfactor.community.capability.masterdata.production.productionversion.domain.VersaoProducao;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.production.productionresource.domain.ProductionResource;
+import com.opsfactor.community.capability.masterdata.production.productionversion.domain.ProductionVersion;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.DFU;
@@ -50,7 +50,7 @@ class SupplyPlanningModificacoesServiceCommunityContractTest {
                         null,
                         null,
                         0,
-                        Set.of(new Produto("MAT"))));
+                        Set.of(new Material("MAT"))));
 
         Assertions.assertTrue(
                 illegalArgumentException.getMessage().contains(
@@ -79,8 +79,8 @@ class SupplyPlanningModificacoesServiceCommunityContractTest {
                         null,
                         0,
                         Set.of(
-                                new Produto("MAT-1"),
-                                new Produto("MAT-2"))));
+                                new Material("MAT-1"),
+                                new Material("MAT-2"))));
 
         Assertions.assertTrue(
                 illegalArgumentException.getMessage().contains(
@@ -97,7 +97,7 @@ class SupplyPlanningModificacoesServiceCommunityContractTest {
 
         SupplyPlanningModificacoesService supplyPlanningModificacoesService =
                 new SupplyPlanningModificacoesService();
-        UnidadeMedida unidadeMedida = new UnidadeMedida("UN");
+        UnitOfMeasure unidadeMedida = new UnitOfMeasure("UN");
 
         IllegalArgumentException tipoPlanoAusenteException = Assertions.assertThrows(
                 IllegalArgumentException.class,
@@ -109,7 +109,7 @@ class SupplyPlanningModificacoesServiceCommunityContractTest {
                         unidadeMedida,
                         null,
                         0,
-                        Set.of(new Produto("MAT"))));
+                        Set.of(new Material("MAT"))));
         IllegalArgumentException unidadeMedidaAusenteException = Assertions.assertThrows(
                 IllegalArgumentException.class,
                 () -> supplyPlanningModificacoesService.modificaSupplyPlan(
@@ -120,7 +120,7 @@ class SupplyPlanningModificacoesServiceCommunityContractTest {
                         null,
                         null,
                         0,
-                        Set.of(new Produto("MAT"))));
+                        Set.of(new Material("MAT"))));
         IllegalArgumentException projectionAusenteException = Assertions.assertThrows(
                 IllegalArgumentException.class,
                 () -> supplyPlanningModificacoesService.modificaSupplyPlan(
@@ -131,7 +131,7 @@ class SupplyPlanningModificacoesServiceCommunityContractTest {
                         unidadeMedida,
                         null,
                         0,
-                        Set.of(new Produto("MAT"))));
+                        Set.of(new Material("MAT"))));
 
         Assertions.assertEquals(
                 "Supply Planning target plan type is required for Community Planning Book modification.",
@@ -150,12 +150,12 @@ class SupplyPlanningModificacoesServiceCommunityContractTest {
 
         SupplyPlanningModificacoesService supplyPlanningModificacoesService =
                 new SupplyPlanningModificacoesService();
-        UnidadeMedida unidadeMedida = new UnidadeMedida("UN");
-        Set<Produto> materiaisComItemNulo = new LinkedHashSet<>();
-        Set<Produto> materiaisComIdAusente = new LinkedHashSet<>();
-        materiaisComItemNulo.add(new Produto("MAT"));
+        UnitOfMeasure unidadeMedida = new UnitOfMeasure("UN");
+        Set<Material> materiaisComItemNulo = new LinkedHashSet<>();
+        Set<Material> materiaisComIdAusente = new LinkedHashSet<>();
+        materiaisComItemNulo.add(new Material("MAT"));
         materiaisComItemNulo.add(null);
-        materiaisComIdAusente.add(new Produto());
+        materiaisComIdAusente.add(new Material());
 
         IllegalArgumentException materiaisAusentesException = Assertions.assertThrows(
                 IllegalArgumentException.class,
@@ -227,18 +227,18 @@ class SupplyPlanningModificacoesServiceCommunityContractTest {
         locationsComItemNulo.add(new Location("LOC"));
         locationsComItemNulo.add(null);
         locationsComIdAusente.add(new Location());
-        Set<Produto> materiaisComItemNulo = new LinkedHashSet<>();
-        Set<Produto> materiaisComIdAusente = new LinkedHashSet<>();
-        materiaisComItemNulo.add(new Produto("MAT"));
+        Set<Material> materiaisComItemNulo = new LinkedHashSet<>();
+        Set<Material> materiaisComIdAusente = new LinkedHashSet<>();
+        materiaisComItemNulo.add(new Material("MAT"));
         materiaisComItemNulo.add(null);
-        materiaisComIdAusente.add(new Produto());
+        materiaisComIdAusente.add(new Material());
 
         IllegalArgumentException locationsAusentesException = Assertions.assertThrows(
                 IllegalArgumentException.class,
                 () -> supplyPlanningModificacoesService.atualizaESalvaInventoryPlanLinhasDeDFUsDependentes(
                         Constantes.TipoPlano.PLANO_TRABALHO,
                         (Set<Location>) null,
-                        Set.of(new Produto("MAT")),
+                        Set.of(new Material("MAT")),
                         null,
                         null,
                         null,
@@ -251,7 +251,7 @@ class SupplyPlanningModificacoesServiceCommunityContractTest {
                 () -> supplyPlanningModificacoesService.atualizaESalvaInventoryPlanLinhasDeDFUsDependentes(
                         Constantes.TipoPlano.PLANO_TRABALHO,
                         locationsComItemNulo,
-                        Set.of(new Produto("MAT")),
+                        Set.of(new Material("MAT")),
                         null,
                         null,
                         null,
@@ -277,7 +277,7 @@ class SupplyPlanningModificacoesServiceCommunityContractTest {
                 () -> supplyPlanningModificacoesService.atualizaESalvaInventoryPlanLinhasDeDFUsDependentes(
                         Constantes.TipoPlano.PLANO_TRABALHO,
                         locationsComIdAusente,
-                        Set.of(new Produto("MAT")),
+                        Set.of(new Material("MAT")),
                         null,
                         null,
                         null,
@@ -303,7 +303,7 @@ class SupplyPlanningModificacoesServiceCommunityContractTest {
                 () -> supplyPlanningModificacoesService.atualizaESalvaInventoryPlanLinhasDeDFUsDependentes(
                         Constantes.TipoPlano.PLANO_TRABALHO,
                         Set.of(),
-                        Set.of(new Produto("MAT")),
+                        Set.of(new Material("MAT")),
                         null,
                         null,
                         null,
@@ -336,9 +336,9 @@ class SupplyPlanningModificacoesServiceCommunityContractTest {
                 new SupplyPlanningModificacoesService();
         Set<DFU> dfusComItemNulo = new LinkedHashSet<>();
         Set<DFU> dfusComMaterialSemId = new LinkedHashSet<>();
-        dfusComItemNulo.add(new DFU(new Produto("MAT"), new Location("LOC")));
+        dfusComItemNulo.add(new DFU(new Material("MAT"), new Location("LOC")));
         dfusComItemNulo.add(null);
-        dfusComMaterialSemId.add(new DFU(new Produto(), new Location("LOC")));
+        dfusComMaterialSemId.add(new DFU(new Material(), new Location("LOC")));
 
         IllegalArgumentException dfusAusentesException = Assertions.assertThrows(
                 IllegalArgumentException.class,
@@ -395,9 +395,9 @@ class SupplyPlanningModificacoesServiceCommunityContractTest {
     @Test
     void productionResourceAdjustmentShouldRejectMissingViableProductionVersionBeforePersistence() {
 
-        Produto material = new Produto("MAT-RESOURCE");
+        Material material = new Material("MAT-RESOURCE");
         Location location = new Location("LOC-RESOURCE");
-        RecursoProdutivo recursoProdutivo = new RecursoProdutivo();
+        ProductionResource recursoProdutivo = new ProductionResource();
         recursoProdutivo.setId("RESOURCE-01");
         SupplyPlanningProjection supplyPlanningProjection = getSupplyPlanningProjectionForProductionResourceAdjustment(
                 location);
@@ -409,7 +409,7 @@ class SupplyPlanningModificacoesServiceCommunityContractTest {
                 () -> supplyPlanningModificacoesService.modificaProductionPlanParaRecursoProdutivo(
                         Constantes.TipoPlano.PLANO_TRABALHO,
                         10.0d,
-                        new UnidadeMedida("UN"),
+                        new UnitOfMeasure("UN"),
                         supplyPlanningProjection,
                         new PoliticaEstoquesProjection(),
                         0,
@@ -428,15 +428,15 @@ class SupplyPlanningModificacoesServiceCommunityContractTest {
     void productionResourceAdjustmentShouldRejectBrokenInputsBeforeProjectionUse() {
 
         Location location = new Location("LOC-RESOURCE");
-        Produto material = new Produto("MAT-RESOURCE");
-        RecursoProdutivo recursoProdutivo = new RecursoProdutivo();
+        Material material = new Material("MAT-RESOURCE");
+        ProductionResource recursoProdutivo = new ProductionResource();
         recursoProdutivo.setId("RESOURCE-01");
-        UnidadeMedida unidadeMedida = new UnidadeMedida("UN");
+        UnitOfMeasure unidadeMedida = new UnitOfMeasure("UN");
         SupplyPlanningProjection supplyPlanningProjection = getSupplyPlanningProjectionForProductionResourceAdjustment(
                 location);
         SupplyPlanningProjection supplyPlanningProjectionSemSupplyPlan = new SupplyPlanningProjection(
                 null,
-                new PerfilExecucaoSupplyPlan(),
+                new SupplyPlanExecutionProfile(),
                 new FakeSupplyNetworkProjection(),
                 null,
                 null,
@@ -509,7 +509,7 @@ class SupplyPlanningModificacoesServiceCommunityContractTest {
                         supplyPlanningProjection,
                         new PoliticaEstoquesProjection(),
                         0,
-                        new RecursoProdutivo(),
+                        new ProductionResource(),
                         material),
                 "Productive resource with id is required for Community production resource adjustment.");
         assertIllegalArgumentMessage(
@@ -521,7 +521,7 @@ class SupplyPlanningModificacoesServiceCommunityContractTest {
                         new PoliticaEstoquesProjection(),
                         0,
                         recursoProdutivo,
-                        new Produto()),
+                        new Material()),
                 "Material with id is required for Community production resource adjustment.");
         assertIllegalArgumentMessage(
                 () -> supplyPlanningModificacoesService.modificaProductionPlanParaRecursoProdutivo(
@@ -545,7 +545,7 @@ class SupplyPlanningModificacoesServiceCommunityContractTest {
 
         return new SupplyPlanningProjection(
                 supplyPlan,
-                new PerfilExecucaoSupplyPlan(),
+                new SupplyPlanExecutionProfile(),
                 new FakeSupplyNetworkProjection(),
                 null,
                 null,
@@ -584,11 +584,11 @@ class SupplyPlanningModificacoesServiceCommunityContractTest {
         }
 
         @Override
-        public Optional<VersaoProducao> getVersaoProducaoViavelPrioritaria(
+        public Optional<ProductionVersion> getVersaoProducaoViavelPrioritaria(
                 Location location,
-                Produto material,
+                Material material,
                 boolean consideraVersoesProducaoParalelas,
-                Collection<Produto> possiveisMateriaisInput) {
+                Collection<Material> possiveisMateriaisInput) {
 
             return Optional.empty();
 
@@ -600,7 +600,7 @@ class SupplyPlanningModificacoesServiceCommunityContractTest {
 
         private FakeCadastroEParametrosProjection() {
 
-            parametrosGlobais = new ParametrosGlobais();
+            parametrosGlobais = new GlobalParameters();
 
         }
 

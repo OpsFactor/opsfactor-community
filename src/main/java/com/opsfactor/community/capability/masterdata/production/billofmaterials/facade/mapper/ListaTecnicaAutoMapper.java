@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.masterdata.production.billofmaterials.facade.mapper;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.ListaTecnica;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.BillOfMaterials;
 import com.opsfactor.community.capability.masterdata.production.billofmaterials.facade.dto.ListaTecnicaDTO;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -22,9 +22,9 @@ public interface ListaTecnicaAutoMapper {
     @Mapping(expression = "java(listaTecnica.getUnidadeMedidaMaterialOutput(parametrosGlobais).getId())", target = "outputUnitOfMeasureId")
     @Mapping(source = "listaTecnica.quantidadeCadastrdo", target = "outputQuantity")
     @Mapping(source = "listaTecnica.ativo", target = "active")
-    public ListaTecnicaDTO converte(ListaTecnica listaTecnica, ParametrosGlobais parametrosGlobais);
+    public ListaTecnicaDTO converte(BillOfMaterials listaTecnica, GlobalParameters parametrosGlobais);
         
-    default public List<ListaTecnicaDTO> converteListaEntidadeParaListaDTO(List<ListaTecnica> listaTecnicaList, ParametrosGlobais parametrosGlobais) {
+    default public List<ListaTecnicaDTO> converteListaEntidadeParaListaDTO(List<BillOfMaterials> listaTecnicaList, GlobalParameters parametrosGlobais) {
         return listaTecnicaList.stream().map(x -> converte(x, parametrosGlobais)).collect(Collectors.toList());
     }
         

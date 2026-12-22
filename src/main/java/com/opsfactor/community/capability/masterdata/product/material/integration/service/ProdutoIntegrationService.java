@@ -3,10 +3,10 @@ package com.opsfactor.community.capability.masterdata.product.material.integrati
 import com.opsfactor.community.capability.masterdata.product.material.integration.dto.ProdutoIntegrationDataDto;
 import com.opsfactor.community.capability.masterdata.product.material.integration.mapper.ProdutoIntegrationMapper;
 import com.opsfactor.community.capability.masterdata.product.material.integration.mapper.ProdutoIntegrationSupportData;
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaProduto;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.MaterialCharacteristic;
 import com.opsfactor.community.capability.masterdata.classification.characteristic.repository.CaracteristicaMaterialRepository;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.masterdata.product.material.repository.ProdutoRepository;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.repository.UnidadeMedidaRepository;
 import com.opsfactor.community.platform.integration.service.EmptyIntegrationDataFilter;
@@ -23,12 +23,12 @@ import static com.opsfactor.community.platform.integration.service.IntegrationSu
 /**
  * Service de integracao do cadastro basico de materiais Community.
  *
- * <p>A entidade fisica ainda se chama {@link Produto}, mas esta borda publica
+ * <p>A entidade fisica ainda se chama {@link Material}, mas esta borda publica
  * usa material. Caracteristicas, filtros/agregadores, pricing e atributos
  * economicos permanecem em capabilities Enterprise.</p>
  */
 @Component
-public class ProdutoIntegrationService implements IntegrationServiceInterface<ProdutoIntegrationDataDto, ProdutoIntegrationDataDto.ProdutoPrimaryKeyIntegrationDTO, Produto, ProdutoIntegrationSupportData, ProdutoIntegrationMapper,EmptyIntegrationDataFilter> {
+public class ProdutoIntegrationService implements IntegrationServiceInterface<ProdutoIntegrationDataDto, ProdutoIntegrationDataDto.ProdutoPrimaryKeyIntegrationDTO, Material, ProdutoIntegrationSupportData, ProdutoIntegrationMapper,EmptyIntegrationDataFilter> {
 
     /**
      * Repository de unidade de medida usado para validar e resolver a UOM base
@@ -62,7 +62,7 @@ public class ProdutoIntegrationService implements IntegrationServiceInterface<Pr
     }
 
     @Override
-    public List<Produto> saveEntityList(Collection<Produto> entityList) {
+    public List<Material> saveEntityList(Collection<Material> entityList) {
         if (!entityList.isEmpty()) {
             validaSavedEntityCollection(
                     produtoRepository.saveAll(entityList),
@@ -74,7 +74,7 @@ public class ProdutoIntegrationService implements IntegrationServiceInterface<Pr
     }
 
     @Override
-    public void removeEntityList(Collection<Produto> entityList) {
+    public void removeEntityList(Collection<Material> entityList) {
         /*
          * Caracteristicas de material nao existem como carga nem como
          * repository Community. Se houver valores dependentes no banco, a base
@@ -93,14 +93,14 @@ public class ProdutoIntegrationService implements IntegrationServiceInterface<Pr
                  */
                 .unidadeMedidaMap(getMapaPorIdObrigatorio(
                         unidadeMedidaRepository.findAll(),
-                        UnidadeMedida::getId,
+                        UnitOfMeasure::getId,
                         "Unit of Measure snapshot"))
                 .caracteristicaProdutoList(getMapaPorIdObrigatorio(
                         caracteristicaMaterialRepository.findAll(),
-                        CaracteristicaProduto::getId,
+                        MaterialCharacteristic::getId,
                         "Material Characteristic snapshot")
                         .values().stream()
-                        .sorted(Comparator.comparing(CaracteristicaProduto::getId))
+                        .sorted(Comparator.comparing(MaterialCharacteristic::getId))
                         .toList())
                 .build();
     }
@@ -111,7 +111,7 @@ public class ProdutoIntegrationService implements IntegrationServiceInterface<Pr
     }
 
     @Override
-    public Collection<Produto> getPersistedEntityCollectionFromPrimaryKeyDtoCollection(Collection<ProdutoIntegrationDataDto.ProdutoPrimaryKeyIntegrationDTO> dtoBatchList) {
+    public Collection<Material> getPersistedEntityCollectionFromPrimaryKeyDtoCollection(Collection<ProdutoIntegrationDataDto.ProdutoPrimaryKeyIntegrationDTO> dtoBatchList) {
         Collection<ProdutoIntegrationDataDto.ProdutoPrimaryKeyIntegrationDTO> produtoPrimaryKeyCollection =
                 validaProdutoPrimaryKeyCollection(dtoBatchList);
         Set<String> idsInBatch = produtoPrimaryKeyCollection.stream()
@@ -127,7 +127,7 @@ public class ProdutoIntegrationService implements IntegrationServiceInterface<Pr
     }
 
     @Override
-    public Collection<Produto> getAllPersistedEntities() {
+    public Collection<Material> getAllPersistedEntities() {
 
         /*
          * O download completo usa o mapper para acessar as UOMs operacionais
@@ -147,13 +147,13 @@ public class ProdutoIntegrationService implements IntegrationServiceInterface<Pr
             ProdutoIntegrationDataDto.MaterialDeactivationFilterIntegrationDTO filtroMateriaisADesativar) {
 
         if (filtroMateriaisADesativar != null && filtroMateriaisADesativar.id != null && !filtroMateriaisADesativar.id.isEmpty()) {
-            List<Produto> materialList = produtoRepository.findAllById(
+            List<Material> materialList = produtoRepository.findAllById(
                     filtroMateriaisADesativar.id);
             if (materialList.isEmpty()) return;
             materialList.forEach(material -> material.setAtivo(false));
             produtoRepository.saveAll(materialList);
         } else {
-            List<Produto> materiais = produtoRepository.findAll();
+            List<Material> materiais = produtoRepository.findAll();
             if (materiais.isEmpty()) return;
             materiais.forEach(material -> material.setAtivo(false));
             produtoRepository.saveAll(materiais);

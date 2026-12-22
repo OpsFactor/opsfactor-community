@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.transactionaldata.sales.saleshistory.projection;
 
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.transactionaldata.common.aggregation.projection.AggregatedByMaterialUOMDate;
 import com.pivovarit.function.ThrowingFunction;
 import lombok.AccessLevel;
@@ -31,7 +31,7 @@ public class SalesProjectionMaterialData extends SalesProjectionAbstract {
      */
     @Builder.Default
     @Getter(AccessLevel.NONE)
-    private Map<Produto,Map<LocalDate,Set<AggregatedByMaterialUOMDate>>> mapaVendasAgregadasPorPeriodo = new HashMap<>();
+    private Map<Material,Map<LocalDate,Set<AggregatedByMaterialUOMDate>>> mapaVendasAgregadasPorPeriodo = new HashMap<>();
     
     public void addSalesAgregado(AggregatedByMaterialUOMDate aggregatedByMaterialUOMDate) {
 
@@ -52,7 +52,7 @@ public class SalesProjectionMaterialData extends SalesProjectionAbstract {
 
     }
     
-    public Set<AggregatedByMaterialUOMDate> getSetSalesAgregado(Produto produto, LocalDate data) {
+    public Set<AggregatedByMaterialUOMDate> getSetSalesAgregado(Material produto, LocalDate data) {
         if (!mapaVendasAgregadasPorPeriodo.containsKey(produto)
                 || !mapaVendasAgregadasPorPeriodo.get(produto).containsKey(data)) {
             return new HashSet<>();
@@ -61,10 +61,10 @@ public class SalesProjectionMaterialData extends SalesProjectionAbstract {
     }
     
     // SALES QUANTIDADE POR MATERIAL / PERIODO
-    public Float getQuantidadeSales(Produto produto, int posicaoPeriodo, UnidadeMedida unidadeMedida) {
+    public Float getQuantidadeSales(Material produto, int posicaoPeriodo, UnitOfMeasure unidadeMedida) {
         return getQuantidadeSales(produto, calendario.getUltimaDataPeriodo(posicaoPeriodo), unidadeMedida);
     }
-    public Float getQuantidadeSales(Produto produto, LocalDate data, UnidadeMedida unidadeMedida) {
+    public Float getQuantidadeSales(Material produto, LocalDate data, UnitOfMeasure unidadeMedida) {
         return (float) getSetSalesAgregado(produto, data).stream()
                 .map(ThrowingFunction.unchecked(x -> x.getTotalQuantity() * conversaoUnidadeMedidaProjection.getConversaoParaUnidadeDestino(produto, x.getUom(), unidadeMedida)))
                 .mapToDouble(x -> x)

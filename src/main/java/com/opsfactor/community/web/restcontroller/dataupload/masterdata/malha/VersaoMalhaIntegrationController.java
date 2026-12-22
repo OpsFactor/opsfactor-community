@@ -2,7 +2,7 @@ package com.opsfactor.community.web.restcontroller.dataupload.masterdata.malha;
 
 import com.opsfactor.community.platform.integration.dto.IntegrationOptionsDto;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.integration.dto.VersaoMalhaIntegrationDataDto;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.VersaoMalha;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.SupplyNetworkVersion;
 import com.opsfactor.community.platform.integration.service.EmptyIntegrationDataFilter;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.integration.service.VersaoMalhaIntegrationService;
 import com.opsfactor.community.web.restcontroller.dataupload.IntegrationControllerAbstract;
@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 public class VersaoMalhaIntegrationController extends IntegrationControllerAbstract<
-        VersaoMalha,
+        SupplyNetworkVersion,
         VersaoMalhaIntegrationDataDto,
         VersaoMalhaIntegrationDataDto.VersaoMalhaPrimaryKeyIntegrationDTO,
         EmptyIntegrationDataFilter,

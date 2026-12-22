@@ -3,9 +3,9 @@ package com.opsfactor.community.capability.configuration.facade;
 import com.opsfactor.community.capability.supplyplanning.configuration.facade.dto.PerfilExecucaoSupplyPlanDTO;
 import com.opsfactor.community.capability.masterdata.calendar.profile.facade.PerfilCalendarioFacade;
 import com.opsfactor.community.capability.supplyplanning.configuration.facade.mapper.PerfilExecucaoSupplyPlanAutoMapper;
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoPoliticaEstoques;
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
-import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.PoliticaEstoques;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfileInventoryPolicy;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
+import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.InventoryPolicy;
 import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.repository.PoliticaEstoquesRepository;
 import com.opsfactor.community.capability.supplyplanning.configuration.repository.PerfilExecucaoSupplyPlanRepository;
 import com.opsfactor.community.platform.exception.RequiresEnterpriseVersionException;
@@ -70,7 +70,7 @@ public class PerfilExecucaoSupplyPlanFacade {
      */
     public Set<PerfilExecucaoSupplyPlanDTO> getPerfilExecucaoSupplyPlanDTOSet() {
 
-        List<PerfilExecucaoSupplyPlan> perfilExecucaoSupplyPlanList =
+        List<SupplyPlanExecutionProfile> perfilExecucaoSupplyPlanList =
                 perfilExecucaoSupplyPlanRepository.customFindAll();
         validaPerfilExecucaoSupplyPlanListCarregadoCommunity(perfilExecucaoSupplyPlanList);
 
@@ -88,7 +88,7 @@ public class PerfilExecucaoSupplyPlanFacade {
      * Process Chain no seletor de execution engine.</p>
      */
     private Set<PerfilExecucaoSupplyPlanDTO> convertePerfilExecucaoSupplyPlanDTOSetCommunity(
-            List<PerfilExecucaoSupplyPlan> perfilExecucaoSupplyPlanList) {
+            List<SupplyPlanExecutionProfile> perfilExecucaoSupplyPlanList) {
 
         List<PerfilExecucaoSupplyPlanDTO> perfilExecucaoSupplyPlanDTOList =
                 perfilExecucaoSupplyPlanAutoMapper.converteListaEntidadesParaDTOs(
@@ -138,17 +138,17 @@ public class PerfilExecucaoSupplyPlanFacade {
             throw new IllegalArgumentException("Supply Planning requires calendarProfileId.");
         }
 
-        List<PoliticaEstoques> politicaEstoquesList = politicaEstoquesRepository.findAll();
+        List<InventoryPolicy> politicaEstoquesList = politicaEstoquesRepository.findAll();
         validaSnapshotPoliticasEstoqueCommunity(politicaEstoquesList);
-        Map<String,PoliticaEstoques> mapaPoliticasEstoques = politicaEstoquesList.stream()
+        Map<String,InventoryPolicy> mapaPoliticasEstoques = politicaEstoquesList.stream()
                 .collect(Collectors.toMap(x -> x.getId(), x -> x));
-        Set<PoliticaEstoques> politicaEstoquesSet = perfilExecucaoSupplyPlanDTO.getInventoryPolicyIdSet().stream()
+        Set<InventoryPolicy> politicaEstoquesSet = perfilExecucaoSupplyPlanDTO.getInventoryPolicyIdSet().stream()
                 .map(politicaEstoquesId -> getPoliticaEstoquesCommunity(
                         politicaEstoquesId,
                         mapaPoliticasEstoques))
                 .collect(Collectors.toSet());
 
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = perfilExecucaoSupplyPlanAutoMapper.converte(perfilExecucaoSupplyPlanDTO);
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = perfilExecucaoSupplyPlanAutoMapper.converte(perfilExecucaoSupplyPlanDTO);
         if (perfilExecucaoSupplyPlan == null) {
             throw new IllegalStateException("Supply Planning execution profile mapper returned null entity.");
         }
@@ -172,10 +172,10 @@ public class PerfilExecucaoSupplyPlanFacade {
                         perfilExecucaoSupplyPlan.setProfitLossPriceSource(perfilPersistido.getProfitLossPriceSource());
                     }
                 });
-        for (PoliticaEstoques politicaEstoques : politicaEstoquesSet) {
+        for (InventoryPolicy politicaEstoques : politicaEstoquesSet) {
             perfilExecucaoSupplyPlan.getSetPerfilExecucaoPoliticaEstoques().add(
-                    new PerfilExecucaoPoliticaEstoques(
-                            new PerfilExecucaoPoliticaEstoques.PerfilExecucaoPoliticaEstoquesCompositeKey(
+                    new SupplyPlanExecutionProfileInventoryPolicy(
+                            new SupplyPlanExecutionProfileInventoryPolicy.PerfilExecucaoPoliticaEstoquesCompositeKey(
                                     perfilExecucaoSupplyPlan, politicaEstoques)));
         }
 
@@ -187,7 +187,7 @@ public class PerfilExecucaoSupplyPlanFacade {
          * reintroduzido pelo mapper/repository deixaria a falha aparecer apenas
          * na proxima execucao de Supply Planning.
          */
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlanSalvo =
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlanSalvo =
                 perfilExecucaoSupplyPlanRepository.save(perfilExecucaoSupplyPlan);
         validaPerfilExecucaoSupplyPlanSalvoCommunity(perfilExecucaoSupplyPlanSalvo);
 
@@ -238,7 +238,7 @@ public class PerfilExecucaoSupplyPlanFacade {
      * selecionaveis pelo front Community.</p>
      */
     private void validaPerfilExecucaoSupplyPlanListCarregadoCommunity(
-            List<PerfilExecucaoSupplyPlan> perfilExecucaoSupplyPlanList) {
+            List<SupplyPlanExecutionProfile> perfilExecucaoSupplyPlanList) {
 
         if (perfilExecucaoSupplyPlanList == null) {
             throw new IllegalStateException("Supply Planning execution profile list snapshot is required.");
@@ -246,7 +246,7 @@ public class PerfilExecucaoSupplyPlanFacade {
 
         Set<String> perfilExecucaoSupplyPlanIds = new HashSet<>();
         int index = 0;
-        for (PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan : perfilExecucaoSupplyPlanList) {
+        for (SupplyPlanExecutionProfile perfilExecucaoSupplyPlan : perfilExecucaoSupplyPlanList) {
             if (perfilExecucaoSupplyPlan == null) {
                 throw new IllegalStateException(
                         "Supply Planning execution profile at index " + index + " is required in list snapshot.");
@@ -262,7 +262,7 @@ public class PerfilExecucaoSupplyPlanFacade {
                                 + perfilExecucaoSupplyPlan.getId()
                                 + ".");
             }
-            if (!PerfilExecucaoSupplyPlan.ModoExecucao.HEURISTICO.equals(
+            if (!SupplyPlanExecutionProfile.ModoExecucao.HEURISTICO.equals(
                     perfilExecucaoSupplyPlan.getModoExecucao())) {
                 throw new IllegalStateException(
                         "Supply Planning execution profile at index " + index + " must be heuristic in Community.");
@@ -306,7 +306,7 @@ public class PerfilExecucaoSupplyPlanFacade {
                                 + perfilExecucaoSupplyPlanDTO.getId()
                                 + ".");
             }
-            if (!PerfilExecucaoSupplyPlan.ModoExecucao.HEURISTICO.equals(
+            if (!SupplyPlanExecutionProfile.ModoExecucao.HEURISTICO.equals(
                     perfilExecucaoSupplyPlanDTO.getExecutionModel())) {
                 throw new IllegalStateException(
                         "Supply Planning execution profile DTO at index " + index + " must be heuristic in Community.");
@@ -367,7 +367,7 @@ public class PerfilExecucaoSupplyPlanFacade {
      * composta quebrada no vinculo do perfil com safety stock.</p>
      */
     private void validaSnapshotPoliticasEstoqueCommunity(
-            List<PoliticaEstoques> politicaEstoquesList) {
+            List<InventoryPolicy> politicaEstoquesList) {
 
         if (politicaEstoquesList == null) {
             throw new IllegalStateException(
@@ -376,7 +376,7 @@ public class PerfilExecucaoSupplyPlanFacade {
 
         Set<String> politicaEstoquesIds = new HashSet<>();
         for (int index = 0; index < politicaEstoquesList.size(); index++) {
-            PoliticaEstoques politicaEstoques = politicaEstoquesList.get(index);
+            InventoryPolicy politicaEstoques = politicaEstoquesList.get(index);
             if (politicaEstoques == null) {
                 throw new IllegalStateException(
                         "Supply Planning inventory policy repository returned null item at index "
@@ -409,15 +409,15 @@ public class PerfilExecucaoSupplyPlanFacade {
      * excecao JPA tardia e pouco diagnostica. Falhamos antes de criar a chave
      * composta para deixar claro que o payload aponta para cadastro ausente.</p>
      */
-    private PoliticaEstoques getPoliticaEstoquesCommunity(
+    private InventoryPolicy getPoliticaEstoquesCommunity(
             String politicaEstoquesId,
-            Map<String, PoliticaEstoques> mapaPoliticasEstoques) {
+            Map<String, InventoryPolicy> mapaPoliticasEstoques) {
 
         if (politicaEstoquesId == null || politicaEstoquesId.isBlank()) {
             throw new IllegalArgumentException("Supply Planning inventory policy id is required.");
         }
 
-        PoliticaEstoques politicaEstoques = mapaPoliticasEstoques.get(politicaEstoquesId);
+        InventoryPolicy politicaEstoques = mapaPoliticasEstoques.get(politicaEstoquesId);
         if (politicaEstoques == null) {
             throw new IllegalArgumentException(
                     "Supply Planning inventory policy not found: " + politicaEstoquesId);
@@ -438,7 +438,7 @@ public class PerfilExecucaoSupplyPlanFacade {
      * deixar o erro surgir tardiamente no runtime de Supply Planning.</p>
      */
     private void validaPerfilExecucaoSupplyPlanSalvoCommunity(
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlanSalvo) {
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlanSalvo) {
 
         if (perfilExecucaoSupplyPlanSalvo == null) {
             throw new IllegalStateException(
@@ -449,7 +449,7 @@ public class PerfilExecucaoSupplyPlanFacade {
             throw new IllegalStateException(
                     "Saved Supply Planning execution profile id is required after Community profile persistence.");
         }
-        if (!PerfilExecucaoSupplyPlan.ModoExecucao.HEURISTICO.equals(
+        if (!SupplyPlanExecutionProfile.ModoExecucao.HEURISTICO.equals(
                 perfilExecucaoSupplyPlanSalvo.getModoExecucao())) {
             throw new IllegalStateException(
                     "Saved Supply Planning execution profile must remain heuristic in Community.");
@@ -480,7 +480,7 @@ public class PerfilExecucaoSupplyPlanFacade {
     private void validaFrotasEOtimizadorInteligenciaArtificialCommunity(PerfilExecucaoSupplyPlanDTO perfilExecucaoSupplyPlanDTO) {
 
         if (perfilExecucaoSupplyPlanDTO.getAiOptimizer() != null
-                && !PerfilExecucaoSupplyPlan.OtimizadorInteligenciaArtificial.DESABILITADO
+                && !SupplyPlanExecutionProfile.OtimizadorInteligenciaArtificial.DESABILITADO
                 .equals(perfilExecucaoSupplyPlanDTO.getAiOptimizer())) {
             throw new RequiresEnterpriseVersionException("AI optimizer");
         }
@@ -544,7 +544,7 @@ public class PerfilExecucaoSupplyPlanFacade {
     private void validaModoExecucaoCommunity(PerfilExecucaoSupplyPlanDTO perfilExecucaoSupplyPlanDTO) {
 
         if (perfilExecucaoSupplyPlanDTO.getExecutionModel() != null
-                && !PerfilExecucaoSupplyPlan.ModoExecucao.HEURISTICO
+                && !SupplyPlanExecutionProfile.ModoExecucao.HEURISTICO
                 .equals(perfilExecucaoSupplyPlanDTO.getExecutionModel())) {
             throw new RequiresEnterpriseVersionException("Supply Planning execution engine");
         }
@@ -636,7 +636,7 @@ public class PerfilExecucaoSupplyPlanFacade {
         validaBooleanEnterprise(perfilExecucaoSupplyPlanDTO.getAllowStockAtTransshipmentPoints(), "Supply Planning stock at transshipment points");
 
         if (perfilExecucaoSupplyPlanDTO.getProductiveCapacityType() != null
-                && !PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva.HORAS_POR_DIA
+                && !SupplyPlanExecutionProfile.TipoCapacidadeProdutiva.HORAS_POR_DIA
                 .equals(perfilExecucaoSupplyPlanDTO.getProductiveCapacityType())) {
             throw new RequiresEnterpriseVersionException("Supply Planning production capacity type");
         }
@@ -718,7 +718,7 @@ public class PerfilExecucaoSupplyPlanFacade {
         validaNumeroEnterprise(perfilExecucaoSupplyPlanDTO.getFirmOrderCogsIncentivePercentage(), "Supply Planning firm orders optimization");
         validaNumeroEnterprise(perfilExecucaoSupplyPlanDTO.getSafetyStockGapPercentualCost(), "Supply Planning safety-stock gap cost");
         if (perfilExecucaoSupplyPlanDTO.getTipoEstoqueInicial()
-                == PerfilExecucaoSupplyPlan.TipoEstoqueInicial.SEGMENTADO_POR_LOTES) {
+                == SupplyPlanExecutionProfile.TipoEstoqueInicial.SEGMENTADO_POR_LOTES) {
             throw new RequiresEnterpriseVersionException("Supply Planning lot-level initial stock");
         }
         validaBooleanEnterprise(perfilExecucaoSupplyPlanDTO.getProjetaPerdasPorValidade(), "Supply Planning shelf-life writeoff");
@@ -757,7 +757,7 @@ public class PerfilExecucaoSupplyPlanFacade {
      * mapper Community ja grava defaults neutros para os campos compartilhados
      * que precisam continuar existindo para o overlay Enterprise.</p>
      */
-    private void normalizaParametrosModeloOtimizadoCommunity(PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan) {
+    private void normalizaParametrosModeloOtimizadoCommunity(SupplyPlanExecutionProfile perfilExecucaoSupplyPlan) {
 
     }
 
@@ -770,7 +770,7 @@ public class PerfilExecucaoSupplyPlanFacade {
      * transicionais de pedidos que ainda precisem ser neutralizados apos a
      * conversao do DTO.</p>
      */
-    private void normalizaPedidosTransacionaisCommunity(PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan) {
+    private void normalizaPedidosTransacionaisCommunity(SupplyPlanExecutionProfile perfilExecucaoSupplyPlan) {
 
     }
 
@@ -782,7 +782,7 @@ public class PerfilExecucaoSupplyPlanFacade {
      * <p>O tipo de capacidade produtiva tambem nao e mais persistido: o getter
      * da entidade Community retorna sempre {@code HORAS_POR_DIA}.</p>
      */
-    private void normalizaCapacidadesEConstraintsCommunity(PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan) {
+    private void normalizaCapacidadesEConstraintsCommunity(SupplyPlanExecutionProfile perfilExecucaoSupplyPlan) {
 
     }
 
@@ -793,7 +793,7 @@ public class PerfilExecucaoSupplyPlanFacade {
      * safety-stock fair share ficam bloqueados em
      * {@link #validaParametrosModeloOtimizadoCommunity(PerfilExecucaoSupplyPlanDTO)}.
      */
-    private void normalizaFairShareCommunity(PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan) {
+    private void normalizaFairShareCommunity(SupplyPlanExecutionProfile perfilExecucaoSupplyPlan) {
 
         perfilExecucaoSupplyPlan.setAplicaFairShareDemandaDireta(true);
 
@@ -808,7 +808,7 @@ public class PerfilExecucaoSupplyPlanFacade {
     }
 
     private void validaModeloDemandaDiretaCommunity(
-            PerfilExecucaoSupplyPlan.ModeloMajoracaoDemandaDireta modeloMajoracaoDemandaDireta,
+            SupplyPlanExecutionProfile.ModeloMajoracaoDemandaDireta modeloMajoracaoDemandaDireta,
             String featureName) {
 
         /*
@@ -817,7 +817,7 @@ public class PerfilExecucaoSupplyPlanFacade {
          * qualquer combinacao com carteira/client orders pertence ao Enterprise.
          */
         if (modeloMajoracaoDemandaDireta != null
-                && !modeloMajoracaoDemandaDireta.equals(PerfilExecucaoSupplyPlan.ModeloMajoracaoDemandaDireta.SOMENTE_FORECAST)) {
+                && !modeloMajoracaoDemandaDireta.equals(SupplyPlanExecutionProfile.ModeloMajoracaoDemandaDireta.SOMENTE_FORECAST)) {
             throw new RequiresEnterpriseVersionException(featureName);
         }
 

@@ -15,10 +15,10 @@ class ConversaoUnidadeCommunityContractTest {
     @Test
     void globalConversionWithoutQuantityShouldFailExplicitly() {
 
-        ConversaoUnidade conversaoUnidadeSemRazao = new ConversaoUnidade(
-                new ConversaoUnidade.ConversaoUnidadeCompositeKey(
-                        new UnidadeMedida("KG"),
-                        new UnidadeMedida("UN")));
+        UnitOfMeasureConversion conversaoUnidadeSemRazao = new UnitOfMeasureConversion(
+                new UnitOfMeasureConversion.ConversaoUnidadeCompositeKey(
+                        new UnitOfMeasure("KG"),
+                        new UnitOfMeasure("UN")));
 
         /*
          * A projection de UOM consome conversoes globais diretamente. Cadastro
@@ -39,7 +39,7 @@ class ConversaoUnidadeCommunityContractTest {
     void globalOwnRatioResolverShouldDeclareNullableContract() throws NoSuchMethodException {
 
         Method getQuantidadeUnidadeDestinoPorUnidadeOrigemOuNullMethod =
-                ConversaoUnidade.class.getDeclaredMethod(
+                UnitOfMeasureConversion.class.getDeclaredMethod(
                         "getQuantidadeUnidadeDestinoPorUnidadeOrigemOuNull");
 
         /*
@@ -56,10 +56,10 @@ class ConversaoUnidadeCommunityContractTest {
     @Test
     void globalConversionShouldFailExplicitlyWhenDeprecatedAndCanonicalRatiosConflict() {
 
-        ConversaoUnidade conversaoUnidade = new ConversaoUnidade(
-                new ConversaoUnidade.ConversaoUnidadeCompositeKey(
-                        new UnidadeMedida("KG"),
-                        new UnidadeMedida("UN")));
+        UnitOfMeasureConversion conversaoUnidade = new UnitOfMeasureConversion(
+                new UnitOfMeasureConversion.ConversaoUnidadeCompositeKey(
+                        new UnitOfMeasure("KG"),
+                        new UnitOfMeasure("UN")));
         conversaoUnidade.setQuantidadeUnidadeDestinoPorUnidadeOrigem(2.0);
         conversaoUnidade.setQuantidadeUnidadeOrigem(1.0);
         conversaoUnidade.setQuantidadeUnidadeDestino(3.0);

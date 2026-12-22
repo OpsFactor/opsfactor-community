@@ -13,7 +13,7 @@ import com.opsfactor.community.platform.scheduler.services.Task;
 import com.opsfactor.community.platform.utility.Constantes.ModoExecucaoProcesso;
 import com.opsfactor.community.platform.scheduler.domain.ScheduledTaskAbstract;
 import com.opsfactor.community.platform.scheduler.domain.ScheduledTaskExecution;
-import com.opsfactor.community.platform.scheduler.domain.ScheduledTaskImediato;
+import com.opsfactor.community.platform.scheduler.domain.ImmediateScheduledTask;
 import com.opsfactor.community.platform.scheduler.facade.dto.TaskSchedulingDTO;
 import com.opsfactor.community.platform.scheduler.exception.TaskSchedulingException;
 import com.opsfactor.community.platform.scheduler.repository.ScheduledTaskAbstractRepository;
@@ -99,7 +99,7 @@ public class TaskSchedulingService {
      * garantindo que payloads de front/legado nao ativem filas ou batch por
      * acidente.</p>
      */
-    public <A,S,T extends Task<A,S>> ScheduledTaskImediato criaSalvaEExecutaScheduledTaskImediatoComTask(
+    public <A,S,T extends Task<A,S>> ImmediateScheduledTask criaSalvaEExecutaScheduledTaskImediatoComTask(
             Class<T> classeTask, String tipoProcesso,
             String scheduledTaskId, String userId, String descricao, String timeZoneId,
             ModoExecucaoProcesso modoExecucaoProcesso,
@@ -146,7 +146,7 @@ public class TaskSchedulingService {
      * {@code ASYNC}/{@code BATCH} nao devem chegar sequer ao lookup de timezone,
      * pois esses modos pertencem ao overlay Enterprise.</p>
      */
-    public <A,S,T extends Task<A,S>> ScheduledTaskImediato criaSalvaEExecutaScheduledTaskImediatoComTask(
+    public <A,S,T extends Task<A,S>> ImmediateScheduledTask criaSalvaEExecutaScheduledTaskImediatoComTask(
             Class<T> classeTask, String tipoProcesso,
             String userId, String descricao, String timeZoneId,
             ModoExecucaoProcesso modoExecucaoProcesso,
@@ -169,7 +169,7 @@ public class TaskSchedulingService {
      * status antes de disparar a rotina. O {@code beanServico} gravado e o nome
      * do service Spring associado ao tipo generico da {@link Task}.</p>
      */
-    public <A,S,T extends Task<A,S>> ScheduledTaskImediato criaScheduledTaskImediato(
+    public <A,S,T extends Task<A,S>> ImmediateScheduledTask criaScheduledTaskImediato(
             Class<T> classeTask, String tipoProcesso, String scheduledTaskId, String userId, String descricao,
             String timeZoneId, A dtoParametros) throws JsonProcessingException {
 
@@ -177,7 +177,7 @@ public class TaskSchedulingService {
 
         validaScheduledTaskImediatoAindaNaoExiste(scheduledTaskId);
 
-        ScheduledTaskImediato scheduledTaskImediato = new ScheduledTaskImediato(scheduledTaskId);
+        ImmediateScheduledTask scheduledTaskImediato = new ImmediateScheduledTask(scheduledTaskId);
 
         scheduledTaskImediato.setAtivo(true);
         scheduledTaskImediato.setUserId(userId);
@@ -189,7 +189,7 @@ public class TaskSchedulingService {
         scheduledTaskImediato.setHorarioCriacao(scheduledTaskImediato.getDataHorarioAtualNoTimeZone());
         scheduledTaskImediato.setConfiguracoesExecucaoJson(getParametrosComoStringJson(dtoParametros));
 
-        ScheduledTaskImediato scheduledTaskImediatoSalvo =
+        ImmediateScheduledTask scheduledTaskImediatoSalvo =
                 scheduledTaskImediatoRepository.save(scheduledTaskImediato);
         validaScheduledTaskImediatoSalvoCommunity(scheduledTaskImediatoSalvo);
         return scheduledTaskImediatoSalvo;
@@ -199,7 +199,7 @@ public class TaskSchedulingService {
     /**
      * Cria task imediata gerando automaticamente o identificador tecnico.
      */
-    public <A,S,T extends Task<A,S>> ScheduledTaskImediato criaScheduledTaskImediato(
+    public <A,S,T extends Task<A,S>> ImmediateScheduledTask criaScheduledTaskImediato(
             Class<T> classeTask, String tipoProcesso, String userId, String descricao, String timeZoneId,
             A dtoParametros) throws JsonProcessingException {
 
@@ -212,7 +212,7 @@ public class TaskSchedulingService {
      * Resolve dinamicamente a classe da task por nome totalmente qualificado e
      * cria o registro imediato correspondente.
      */
-    public <A,S,T extends Task<A,S>> ScheduledTaskImediato criaScheduledTaskImediato(
+    public <A,S,T extends Task<A,S>> ImmediateScheduledTask criaScheduledTaskImediato(
             String classeTaskComoString, String tipoProcesso, String scheduledTaskId, String userId, String descricao,
             String timeZoneId, A dtoParametros) throws ClassNotFoundException, JsonProcessingException {
 
@@ -226,7 +226,7 @@ public class TaskSchedulingService {
      * Resolve dinamicamente a classe da task por nome e gera automaticamente o
      * identificador tecnico da task imediata.
      */
-    public <A,S,T extends Task<A,S>> ScheduledTaskImediato criaScheduledTaskImediato(
+    public <A,S,T extends Task<A,S>> ImmediateScheduledTask criaScheduledTaskImediato(
             String classeTaskComoString, String tipoProcesso, String userId, String descricao, String timeZoneId,
             A dtoParametros) throws ClassNotFoundException, JsonProcessingException {
 
@@ -245,7 +245,7 @@ public class TaskSchedulingService {
      * service funcional resolvido no contexto Spring. Nenhum estado de rodada
      * fica guardado em beans singleton.</p>
      */
-    public <A,S,T extends Task<A,S>> ScheduledTaskImediato criaSalvaEExecutaScheduledTaskImediatoSincronoComTask(
+    public <A,S,T extends Task<A,S>> ImmediateScheduledTask criaSalvaEExecutaScheduledTaskImediatoSincronoComTask(
             Class<T> classeTask, String tipoProcesso, String scheduledTaskId, String userId, String descricao,
             String timeZoneId, A dtoParametros) throws ReflectiveOperationException, JsonProcessingException {
 
@@ -260,7 +260,7 @@ public class TaskSchedulingService {
          */
         S servico = resolveServicoTask(classeServico);
 
-        ScheduledTaskImediato scheduledTaskImediato = criaScheduledTaskImediato(
+        ImmediateScheduledTask scheduledTaskImediato = criaScheduledTaskImediato(
                 classeTask, tipoProcesso, scheduledTaskId, userId, descricao, timeZoneId, dtoParametros);
 
         Task<A,S> task;
@@ -308,7 +308,7 @@ public class TaskSchedulingService {
      */
     private void validaResultadoTaskSincrona(
             Task<?, ?> task,
-            ScheduledTaskImediato scheduledTaskImediato) {
+            ImmediateScheduledTask scheduledTaskImediato) {
 
         ScheduledTaskExecution scheduledTaskExecution =
                 task.getLastScheduledTaskExecution();
@@ -424,7 +424,7 @@ public class TaskSchedulingService {
 
         validaScheduledTaskImediatoAindaNaoExiste(scheduledTaskId);
 
-        ScheduledTaskImediato scheduledTaskImediato = new ScheduledTaskImediato(scheduledTaskId);
+        ImmediateScheduledTask scheduledTaskImediato = new ImmediateScheduledTask(scheduledTaskId);
 
         scheduledTaskImediato.setAtivo(true);
         scheduledTaskImediato.setUserId(userId);
@@ -484,7 +484,7 @@ public class TaskSchedulingService {
      * uma mensagem de sucesso/erro)
      */
     @Nullable
-    private String executeInstantTaskSameThread(ScheduledTaskImediato scheduledTaskImediato, Supplier<String> tarefaAExecutar) {
+    private String executeInstantTaskSameThread(ImmediateScheduledTask scheduledTaskImediato, Supplier<String> tarefaAExecutar) {
 
         if (scheduledTaskImediato == null) {
             throw new IllegalArgumentException("Scheduled instant task is required for synchronous supplier execution.");
@@ -511,7 +511,7 @@ public class TaskSchedulingService {
      * Valida a rotina funcional recebida para execucao sincronizada.
      *
      * <p>Supplier nulo e erro de contrato do caller. No Community essa falha
-     * deve acontecer antes de criar `ScheduledTaskImediato`, porque nao existe
+     * deve acontecer antes de criar `ImmediateScheduledTask`, porque nao existe
      * worker/queue posterior capaz de recuperar ou completar a execucao.</p>
      */
     private void validaSupplierExecucaoSincrona(Supplier<String> tarefaAExecutar) {
@@ -533,7 +533,7 @@ public class TaskSchedulingService {
      */
     private void validaScheduledTaskImediatoAindaNaoExiste(String scheduledTaskId) {
 
-        Optional<ScheduledTaskImediato> optionalScheduledTaskImediato =
+        Optional<ImmediateScheduledTask> optionalScheduledTaskImediato =
                 scheduledTaskImediatoRepository.customFindById(scheduledTaskId);
 
         if (optionalScheduledTaskImediato.isPresent()) {
@@ -705,7 +705,7 @@ public class TaskSchedulingService {
      * criar execucao filha ou devolver sucesso para a API.</p>
      */
     private void validaScheduledTaskImediatoSalvoCommunity(
-            ScheduledTaskImediato scheduledTaskImediato) {
+            ImmediateScheduledTask scheduledTaskImediato) {
 
         validaScheduledTaskAbstractSalvaCommunity(scheduledTaskImediato);
 

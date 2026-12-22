@@ -5,7 +5,7 @@ import lombok.Data;
 /**
  * DTO publico dos parametros operacionais de material expostos pelo Community.
  *
- * <p>A entidade fisica ainda se chama `Produto` por compatibilidade de schema,
+ * <p>A entidade fisica ainda se chama `Material` por compatibilidade de schema,
  * mas a superficie REST nova usa a nomenclatura funcional material.</p>
  */
 @Data

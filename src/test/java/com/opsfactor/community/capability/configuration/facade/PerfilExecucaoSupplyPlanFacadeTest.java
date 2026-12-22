@@ -3,14 +3,14 @@ package com.opsfactor.community.capability.configuration.facade;
 import java.util.Optional;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.mockito.Mockito;
-import com.opsfactor.community.capability.masterdata.calendar.profile.domain.PerfilCalendarioSimples;
+import com.opsfactor.community.capability.masterdata.calendar.profile.domain.SimpleCalendarProfile;
 import com.opsfactor.community.capability.masterdata.calendar.profile.facade.PerfilCalendarioFacade;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.opsfactor.community.capability.supplyplanning.configuration.facade.dto.PerfilExecucaoSupplyPlanDTO;
 import com.opsfactor.community.capability.supplyplanning.configuration.facade.mapper.PerfilExecucaoSupplyPlanAutoMapper;
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
-import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.PoliticaEstoques;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
+import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.InventoryPolicy;
 import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.repository.PoliticaEstoquesRepository;
 import com.opsfactor.community.capability.supplyplanning.configuration.repository.PerfilExecucaoSupplyPlanRepository;
 import com.opsfactor.community.platform.exception.RequiresEnterpriseVersionException;
@@ -147,7 +147,7 @@ public class PerfilExecucaoSupplyPlanFacadeTest {
                 "Supply Planning execution profile list snapshot is required.",
                 nullSetException.getMessage());
 
-        List<PerfilExecucaoSupplyPlan> perfilExecucaoSupplyPlanListComItemNulo =
+        List<SupplyPlanExecutionProfile> perfilExecucaoSupplyPlanListComItemNulo =
                 new ArrayList<>();
         perfilExecucaoSupplyPlanListComItemNulo.add(null);
         PerfilExecucaoSupplyPlanFacade serviceComItemNulo =
@@ -163,7 +163,7 @@ public class PerfilExecucaoSupplyPlanFacadeTest {
 
         PerfilExecucaoSupplyPlanFacade serviceComPerfilSemId =
                 criaPerfilExecucaoSupplyPlanFrontServiceParaListagem(
-                        List.of(new PerfilExecucaoSupplyPlan()));
+                        List.of(new SupplyPlanExecutionProfile()));
 
         IllegalStateException missingIdException = Assertions.assertThrows(
                 IllegalStateException.class,
@@ -172,9 +172,9 @@ public class PerfilExecucaoSupplyPlanFacadeTest {
                 "Supply Planning execution profile at index 0 has no id in list snapshot.",
                 missingIdException.getMessage());
 
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlanDuplicadoA =
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlanDuplicadoA =
                 criaPerfilExecucaoSupplyPlanParaTeste("supply-profile");
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlanDuplicadoB =
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlanDuplicadoB =
                 criaPerfilExecucaoSupplyPlanParaTeste("supply-profile");
         PerfilExecucaoSupplyPlanFacade serviceComPerfilDuplicado =
                 criaPerfilExecucaoSupplyPlanFrontServiceParaListagem(
@@ -189,9 +189,9 @@ public class PerfilExecucaoSupplyPlanFacadeTest {
                 "Supply Planning execution profile list snapshot has duplicated id supply-profile.",
                 duplicatedIdException.getMessage());
 
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlanOtimizador =
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlanOtimizador =
                 criaPerfilExecucaoSupplyPlanParaTeste("supply-profile");
-        perfilExecucaoSupplyPlanOtimizador.setModoExecucao(PerfilExecucaoSupplyPlan.ModoExecucao.OTIMIZADOR);
+        perfilExecucaoSupplyPlanOtimizador.setModoExecucao(SupplyPlanExecutionProfile.ModoExecucao.OTIMIZADOR);
         PerfilExecucaoSupplyPlanFacade serviceComPerfilEnterprise =
                 criaPerfilExecucaoSupplyPlanFrontServiceParaListagem(
                         List.of(perfilExecucaoSupplyPlanOtimizador));
@@ -209,7 +209,7 @@ public class PerfilExecucaoSupplyPlanFacadeTest {
     public void getPerfilExecucaoSupplyPlanDTOSetShouldRejectBrokenMapperSnapshotsBeforeReturning()
             throws Exception {
 
-        List<PerfilExecucaoSupplyPlan> perfilExecucaoSupplyPlanList =
+        List<SupplyPlanExecutionProfile> perfilExecucaoSupplyPlanList =
                 List.of(criaPerfilExecucaoSupplyPlanParaTeste("supply-profile"));
 
         PerfilExecucaoSupplyPlanFacade serviceComDTOSetNulo =
@@ -273,7 +273,7 @@ public class PerfilExecucaoSupplyPlanFacadeTest {
 
         PerfilExecucaoSupplyPlanDTO perfilExecucaoSupplyPlanDTOOptimizer =
                 criaPerfilExecucaoSupplyPlanDTOListagemParaTeste("supply-profile");
-        perfilExecucaoSupplyPlanDTOOptimizer.setExecutionModel(PerfilExecucaoSupplyPlan.ModoExecucao.OTIMIZADOR);
+        perfilExecucaoSupplyPlanDTOOptimizer.setExecutionModel(SupplyPlanExecutionProfile.ModoExecucao.OTIMIZADOR);
         PerfilExecucaoSupplyPlanFacade serviceComDTOEnterprise =
                 criaPerfilExecucaoSupplyPlanFrontServiceParaListagem(
                         perfilExecucaoSupplyPlanList,
@@ -309,7 +309,7 @@ public class PerfilExecucaoSupplyPlanFacadeTest {
         PerfilExecucaoSupplyPlanFacade perfilExecucaoSupplyPlanFrontService = createCalendarConfiguredFacade();
         PerfilExecucaoSupplyPlanDTO perfilExecucaoSupplyPlanDTO = createCalendarConfiguredDto();
         perfilExecucaoSupplyPlanDTO.setId("supply-profile");
-        perfilExecucaoSupplyPlanDTO.setExecutionModel(PerfilExecucaoSupplyPlan.ModoExecucao.OTIMIZADOR);
+        perfilExecucaoSupplyPlanDTO.setExecutionModel(SupplyPlanExecutionProfile.ModoExecucao.OTIMIZADOR);
 
         /*
          * Nao injetamos mapper/repositories de proposito: payload Enterprise deve
@@ -441,7 +441,7 @@ public class PerfilExecucaoSupplyPlanFacadeTest {
                 "Supply Planning inventory policy repository returned null list.",
                 listaNulaException.getMessage());
 
-        List<PoliticaEstoques> politicaEstoquesListComItemNulo = new ArrayList<>();
+        List<InventoryPolicy> politicaEstoquesListComItemNulo = new ArrayList<>();
         politicaEstoquesListComItemNulo.add(null);
         PerfilExecucaoSupplyPlanFacade serviceComItemNulo =
                 createCalendarConfiguredFacade();
@@ -467,7 +467,7 @@ public class PerfilExecucaoSupplyPlanFacadeTest {
                 "politicaEstoquesRepository",
                 createPoliticaEstoquesRepositoryProxy(
                         new AtomicInteger(0),
-                        List.of(new PoliticaEstoques())));
+                        List.of(new InventoryPolicy())));
 
         IllegalStateException policySemIdException = Assertions.assertThrows(
                 IllegalStateException.class,
@@ -477,9 +477,9 @@ public class PerfilExecucaoSupplyPlanFacadeTest {
                 "Supply Planning inventory policy repository returned item without id at index 0.",
                 policySemIdException.getMessage());
 
-        PoliticaEstoques politicaEstoquesUm = new PoliticaEstoques();
+        InventoryPolicy politicaEstoquesUm = new InventoryPolicy();
         politicaEstoquesUm.setId("INV_POLICY_01");
-        PoliticaEstoques politicaEstoquesDois = new PoliticaEstoques();
+        InventoryPolicy politicaEstoquesDois = new InventoryPolicy();
         politicaEstoquesDois.setId("INV_POLICY_01");
         PerfilExecucaoSupplyPlanFacade serviceComPolicyDuplicada =
                 createCalendarConfiguredFacade();
@@ -503,7 +503,7 @@ public class PerfilExecucaoSupplyPlanFacadeTest {
     @Test
     public void savePerfilExecucaoSupplyPlanDTOShouldRejectNullSavedSnapshotAfterRepository() throws Exception {
 
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlanMapeado =
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlanMapeado =
                 criaPerfilExecucaoSupplyPlanParaTeste("supply-profile");
         PerfilExecucaoSupplyPlanFacade perfilExecucaoSupplyPlanFrontService =
                 criaPerfilExecucaoSupplyPlanFrontServiceParaSaveSnapshotTest(
@@ -531,9 +531,9 @@ public class PerfilExecucaoSupplyPlanFacadeTest {
     @Test
     public void savePerfilExecucaoSupplyPlanDTOShouldRejectBrokenSavedSnapshotAfterRepository() throws Exception {
 
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlanMapeado =
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlanMapeado =
                 criaPerfilExecucaoSupplyPlanParaTeste("supply-profile");
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlanSalvoSemId =
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlanSalvoSemId =
                 criaPerfilExecucaoSupplyPlanParaTeste(" ");
         PerfilExecucaoSupplyPlanFacade serviceComSnapshotSemId =
                 criaPerfilExecucaoSupplyPlanFrontServiceParaSaveSnapshotTest(
@@ -550,10 +550,10 @@ public class PerfilExecucaoSupplyPlanFacadeTest {
                 "Saved Supply Planning execution profile id is required after Community profile persistence.",
                 missingIdException.getMessage());
 
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlanSalvoComOptimizer =
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlanSalvoComOptimizer =
                 criaPerfilExecucaoSupplyPlanParaTeste("supply-profile");
         perfilExecucaoSupplyPlanSalvoComOptimizer.setModoExecucao(
-                PerfilExecucaoSupplyPlan.ModoExecucao.OTIMIZADOR);
+                SupplyPlanExecutionProfile.ModoExecucao.OTIMIZADOR);
         PerfilExecucaoSupplyPlanFacade serviceComModoEnterprise =
                 criaPerfilExecucaoSupplyPlanFrontServiceParaSaveSnapshotTest(
                         perfilExecucaoSupplyPlanMapeado,
@@ -639,7 +639,7 @@ public class PerfilExecucaoSupplyPlanFacadeTest {
 
         PerfilExecucaoSupplyPlanFacade perfilExecucaoSupplyPlanFrontService = createCalendarConfiguredFacade();
         PerfilExecucaoSupplyPlanDTO perfilExecucaoSupplyPlanDTO = createCalendarConfiguredDto();
-        perfilExecucaoSupplyPlanDTO.setExecutionModel(PerfilExecucaoSupplyPlan.ModoExecucao.HEURISTICO);
+        perfilExecucaoSupplyPlanDTO.setExecutionModel(SupplyPlanExecutionProfile.ModoExecucao.HEURISTICO);
 
         invokeValidation(
                 perfilExecucaoSupplyPlanFrontService,
@@ -653,7 +653,7 @@ public class PerfilExecucaoSupplyPlanFacadeTest {
 
         PerfilExecucaoSupplyPlanFacade perfilExecucaoSupplyPlanFrontService = createCalendarConfiguredFacade();
         PerfilExecucaoSupplyPlanDTO perfilExecucaoSupplyPlanDTO = createCalendarConfiguredDto();
-        perfilExecucaoSupplyPlanDTO.setExecutionModel(PerfilExecucaoSupplyPlan.ModoExecucao.OTIMIZADOR);
+        perfilExecucaoSupplyPlanDTO.setExecutionModel(SupplyPlanExecutionProfile.ModoExecucao.OTIMIZADOR);
 
         assertRequiresEnterpriseVersionException(
                 perfilExecucaoSupplyPlanFrontService,
@@ -667,7 +667,7 @@ public class PerfilExecucaoSupplyPlanFacadeTest {
 
         PerfilExecucaoSupplyPlanFacade perfilExecucaoSupplyPlanFrontService = createCalendarConfiguredFacade();
         PerfilExecucaoSupplyPlanDTO perfilExecucaoSupplyPlanDTO = createCalendarConfiguredDto();
-        perfilExecucaoSupplyPlanDTO.setExecutionModel(PerfilExecucaoSupplyPlan.ModoExecucao.PROCESS_CHAIN);
+        perfilExecucaoSupplyPlanDTO.setExecutionModel(SupplyPlanExecutionProfile.ModoExecucao.PROCESS_CHAIN);
 
         assertRequiresEnterpriseVersionException(
                 perfilExecucaoSupplyPlanFrontService,
@@ -682,9 +682,9 @@ public class PerfilExecucaoSupplyPlanFacadeTest {
         PerfilExecucaoSupplyPlanFacade perfilExecucaoSupplyPlanFrontService = createCalendarConfiguredFacade();
         PerfilExecucaoSupplyPlanDTO perfilExecucaoSupplyPlanDTO = createCalendarConfiguredDto();
         perfilExecucaoSupplyPlanDTO.setCustomerOrdersAndForecastReconciliationModelForProjectedInventory(
-                PerfilExecucaoSupplyPlan.ModeloMajoracaoDemandaDireta.SOMENTE_FORECAST);
+                SupplyPlanExecutionProfile.ModeloMajoracaoDemandaDireta.SOMENTE_FORECAST);
         perfilExecucaoSupplyPlanDTO.setCustomerOrdersAndForecastReconciliationModelForSafetyStock(
-                PerfilExecucaoSupplyPlan.ModeloMajoracaoDemandaDireta.SOMENTE_FORECAST);
+                SupplyPlanExecutionProfile.ModeloMajoracaoDemandaDireta.SOMENTE_FORECAST);
 
         invokeValidation(
                 perfilExecucaoSupplyPlanFrontService,
@@ -699,7 +699,7 @@ public class PerfilExecucaoSupplyPlanFacadeTest {
         PerfilExecucaoSupplyPlanFacade perfilExecucaoSupplyPlanFrontService = createCalendarConfiguredFacade();
         PerfilExecucaoSupplyPlanDTO perfilExecucaoSupplyPlanDTO = createCalendarConfiguredDto();
         perfilExecucaoSupplyPlanDTO.setCustomerOrdersAndForecastReconciliationModelForProjectedInventory(
-                PerfilExecucaoSupplyPlan.ModeloMajoracaoDemandaDireta.PLANO_DEMANDA_MAIS_CARTEIRA);
+                SupplyPlanExecutionProfile.ModeloMajoracaoDemandaDireta.PLANO_DEMANDA_MAIS_CARTEIRA);
 
         assertRequiresEnterpriseVersionException(
                 perfilExecucaoSupplyPlanFrontService,
@@ -761,7 +761,7 @@ public class PerfilExecucaoSupplyPlanFacadeTest {
                 perfilExecucaoSupplyPlanDTO -> perfilExecucaoSupplyPlanDTO.setCustomerOrderHorizonInDays(30),
                 perfilExecucaoSupplyPlanDTO -> perfilExecucaoSupplyPlanDTO.setCustomerOrderMetDemandImpactCoefficient(1.0d),
                 perfilExecucaoSupplyPlanDTO -> perfilExecucaoSupplyPlanDTO.setCustomerOrdersAndForecastReconciliationModelForSafetyStock(
-                        PerfilExecucaoSupplyPlan.ModeloMajoracaoDemandaDireta.PLANO_DEMANDA_MAIS_CARTEIRA))) {
+                        SupplyPlanExecutionProfile.ModeloMajoracaoDemandaDireta.PLANO_DEMANDA_MAIS_CARTEIRA))) {
             assertValidationRejectsEnterpriseParameter(
                     "validaPedidosTransacionaisCommunity",
                     perfilExecucaoSupplyPlanDTOConsumer);
@@ -788,7 +788,7 @@ public class PerfilExecucaoSupplyPlanFacadeTest {
 
         PerfilExecucaoSupplyPlanFacade perfilExecucaoSupplyPlanFrontService = createCalendarConfiguredFacade();
         PerfilExecucaoSupplyPlanDTO perfilExecucaoSupplyPlanDTO = createCalendarConfiguredDto();
-        perfilExecucaoSupplyPlanDTO.setAiOptimizer(PerfilExecucaoSupplyPlan.OtimizadorInteligenciaArtificial.SNP);
+        perfilExecucaoSupplyPlanDTO.setAiOptimizer(SupplyPlanExecutionProfile.OtimizadorInteligenciaArtificial.SNP);
 
         assertRequiresEnterpriseVersionException(
                 perfilExecucaoSupplyPlanFrontService,
@@ -930,7 +930,7 @@ public class PerfilExecucaoSupplyPlanFacadeTest {
 
         PerfilExecucaoSupplyPlanFacade perfilExecucaoSupplyPlanFrontService = createCalendarConfiguredFacade();
         PerfilExecucaoSupplyPlanDTO perfilExecucaoSupplyPlanDTO = createCalendarConfiguredDto();
-        perfilExecucaoSupplyPlanDTO.setProductiveCapacityType(PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva.HORAS_POR_DIA);
+        perfilExecucaoSupplyPlanDTO.setProductiveCapacityType(SupplyPlanExecutionProfile.TipoCapacidadeProdutiva.HORAS_POR_DIA);
 
         invokeValidation(
                 perfilExecucaoSupplyPlanFrontService,
@@ -944,7 +944,7 @@ public class PerfilExecucaoSupplyPlanFacadeTest {
 
         PerfilExecucaoSupplyPlanFacade perfilExecucaoSupplyPlanFrontService = createCalendarConfiguredFacade();
         PerfilExecucaoSupplyPlanDTO perfilExecucaoSupplyPlanDTO = createCalendarConfiguredDto();
-        perfilExecucaoSupplyPlanDTO.setProductiveCapacityType(PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva.ALOCACAO_TURNOS);
+        perfilExecucaoSupplyPlanDTO.setProductiveCapacityType(SupplyPlanExecutionProfile.TipoCapacidadeProdutiva.ALOCACAO_TURNOS);
 
         assertRequiresEnterpriseVersionException(
                 perfilExecucaoSupplyPlanFrontService,
@@ -958,7 +958,7 @@ public class PerfilExecucaoSupplyPlanFacadeTest {
 
         PerfilExecucaoSupplyPlanFacade perfilExecucaoSupplyPlanFrontService = createCalendarConfiguredFacade();
         PerfilExecucaoSupplyPlanDTO perfilExecucaoSupplyPlanDTO = createCalendarConfiguredDto();
-        perfilExecucaoSupplyPlanDTO.setLogisticsCapacityLevel(PerfilExecucaoSupplyPlan.TipoCapacidadeLogistica.NIVEL_LOCATION_DATA);
+        perfilExecucaoSupplyPlanDTO.setLogisticsCapacityLevel(SupplyPlanExecutionProfile.TipoCapacidadeLogistica.NIVEL_LOCATION_DATA);
 
         assertRequiresEnterpriseVersionException(
                 perfilExecucaoSupplyPlanFrontService,
@@ -1085,7 +1085,7 @@ public class PerfilExecucaoSupplyPlanFacadeTest {
         PerfilExecucaoSupplyPlanFacade perfilExecucaoSupplyPlanFrontService = createCalendarConfiguredFacade();
         PerfilExecucaoSupplyPlanDTO perfilExecucaoSupplyPlanDTO = createCalendarConfiguredDto();
         perfilExecucaoSupplyPlanDTO.setTaxApportionmentModel(
-                PerfilExecucaoSupplyPlan.ModoApuracaoImpostos.APURACAO_ICMS);
+                SupplyPlanExecutionProfile.ModoApuracaoImpostos.APURACAO_ICMS);
 
         assertRequiresEnterpriseVersionException(
                 perfilExecucaoSupplyPlanFrontService,
@@ -1119,7 +1119,7 @@ public class PerfilExecucaoSupplyPlanFacadeTest {
                 perfilExecucaoSupplyPlanDTO -> perfilExecucaoSupplyPlanDTO.setCustomerDemandPrioritizationModelId("customer-priority"),
                 perfilExecucaoSupplyPlanDTO -> perfilExecucaoSupplyPlanDTO.setSafetyStockPrioritizationModelId("safety-stock-priority"),
                 perfilExecucaoSupplyPlanDTO -> perfilExecucaoSupplyPlanDTO.setObjectiveFunctionTemporalImpactDecayModel(
-                        PerfilExecucaoSupplyPlan.ModeloDecaimentoImpactoTemporal.EXPONENCIAL),
+                        SupplyPlanExecutionProfile.ModeloDecaimentoImpactoTemporal.EXPONENCIAL),
                 perfilExecucaoSupplyPlanDTO -> perfilExecucaoSupplyPlanDTO.setMaximumOptimizerExecutionTime(60L),
                 perfilExecucaoSupplyPlanDTO -> perfilExecucaoSupplyPlanDTO.setSoftTargetMaximumPercentPenalty(0.1d),
                 perfilExecucaoSupplyPlanDTO -> perfilExecucaoSupplyPlanDTO.setSoftTargetDeviationAmplitudeAsTargetPercent(0.2d),
@@ -1258,7 +1258,7 @@ public class PerfilExecucaoSupplyPlanFacadeTest {
     public void normalizaFairShareCommunityShouldForceDirectDemandFairShare() throws Exception {
 
         PerfilExecucaoSupplyPlanFacade perfilExecucaoSupplyPlanFrontService = createCalendarConfiguredFacade();
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
         perfilExecucaoSupplyPlan.setAplicaFairShareDemandaDireta(false);
 
         invokeNormalization(
@@ -1334,11 +1334,11 @@ public class PerfilExecucaoSupplyPlanFacadeTest {
     private static void invokeNormalization(
             PerfilExecucaoSupplyPlanFacade perfilExecucaoSupplyPlanFrontService,
             String methodName,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan) throws Exception {
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan) throws Exception {
 
         Method normalizationMethod = PerfilExecucaoSupplyPlanFacade.class.getDeclaredMethod(
                 methodName,
-                PerfilExecucaoSupplyPlan.class);
+                SupplyPlanExecutionProfile.class);
         normalizationMethod.setAccessible(true);
         normalizationMethod.invoke(
                 perfilExecucaoSupplyPlanFrontService,
@@ -1362,13 +1362,13 @@ public class PerfilExecucaoSupplyPlanFacadeTest {
 
         return createPoliticaEstoquesRepositoryProxy(
                 findAllCallCount,
-                List.<PoliticaEstoques>of());
+                List.<InventoryPolicy>of());
 
     }
 
     private static PoliticaEstoquesRepository createPoliticaEstoquesRepositoryProxy(
             AtomicInteger findAllCallCount,
-            List<PoliticaEstoques> politicaEstoquesList) {
+            List<InventoryPolicy> politicaEstoquesList) {
 
         return (PoliticaEstoquesRepository) Proxy.newProxyInstance(
                 PoliticaEstoquesRepository.class.getClassLoader(),
@@ -1395,8 +1395,8 @@ public class PerfilExecucaoSupplyPlanFacadeTest {
     }
 
     private static PerfilExecucaoSupplyPlanFacade criaPerfilExecucaoSupplyPlanFrontServiceParaSaveSnapshotTest(
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlanMapeado,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlanSalvo) throws Exception {
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlanMapeado,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlanSalvo) throws Exception {
 
         PerfilExecucaoSupplyPlanFacade perfilExecucaoSupplyPlanFrontService =
                 createCalendarConfiguredFacade();
@@ -1420,7 +1420,7 @@ public class PerfilExecucaoSupplyPlanFacadeTest {
     }
 
     private static PerfilExecucaoSupplyPlanFacade criaPerfilExecucaoSupplyPlanFrontServiceParaListagem(
-            List<PerfilExecucaoSupplyPlan> perfilExecucaoSupplyPlanList) throws Exception {
+            List<SupplyPlanExecutionProfile> perfilExecucaoSupplyPlanList) throws Exception {
 
         PerfilExecucaoSupplyPlanFacade perfilExecucaoSupplyPlanFrontService =
                 createCalendarConfiguredFacade();
@@ -1433,7 +1433,7 @@ public class PerfilExecucaoSupplyPlanFacadeTest {
     }
 
     private static PerfilExecucaoSupplyPlanFacade criaPerfilExecucaoSupplyPlanFrontServiceParaListagem(
-            List<PerfilExecucaoSupplyPlan> perfilExecucaoSupplyPlanList,
+            List<SupplyPlanExecutionProfile> perfilExecucaoSupplyPlanList,
             List<PerfilExecucaoSupplyPlanDTO> perfilExecucaoSupplyPlanDTOList) throws Exception {
 
         PerfilExecucaoSupplyPlanFacade perfilExecucaoSupplyPlanFrontService =
@@ -1447,7 +1447,7 @@ public class PerfilExecucaoSupplyPlanFacadeTest {
     }
 
     private static PerfilExecucaoSupplyPlanRepository createPerfilExecucaoSupplyPlanRepositoryListProxy(
-            List<PerfilExecucaoSupplyPlan> perfilExecucaoSupplyPlanList) {
+            List<SupplyPlanExecutionProfile> perfilExecucaoSupplyPlanList) {
 
         return (PerfilExecucaoSupplyPlanRepository) Proxy.newProxyInstance(
                 PerfilExecucaoSupplyPlanRepository.class.getClassLoader(),
@@ -1473,7 +1473,7 @@ public class PerfilExecucaoSupplyPlanFacadeTest {
     }
 
     private static PerfilExecucaoSupplyPlanRepository createPerfilExecucaoSupplyPlanRepositoryProxy(
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlanSalvo) {
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlanSalvo) {
 
         return (PerfilExecucaoSupplyPlanRepository) Proxy.newProxyInstance(
                 PerfilExecucaoSupplyPlanRepository.class.getClassLoader(),
@@ -1502,7 +1502,7 @@ public class PerfilExecucaoSupplyPlanFacadeTest {
     }
 
     private static PerfilExecucaoSupplyPlanAutoMapper createPerfilExecucaoSupplyPlanAutoMapperProxy(
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlanMapeado) {
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlanMapeado) {
 
         return (PerfilExecucaoSupplyPlanAutoMapper) Proxy.newProxyInstance(
                 PerfilExecucaoSupplyPlanAutoMapper.class.getClassLoader(),
@@ -1596,15 +1596,15 @@ public class PerfilExecucaoSupplyPlanFacadeTest {
 
         PerfilExecucaoSupplyPlanDTO perfilExecucaoSupplyPlanDTO = createCalendarConfiguredDto();
         perfilExecucaoSupplyPlanDTO.setId(id);
-        perfilExecucaoSupplyPlanDTO.setExecutionModel(PerfilExecucaoSupplyPlan.ModoExecucao.HEURISTICO);
+        perfilExecucaoSupplyPlanDTO.setExecutionModel(SupplyPlanExecutionProfile.ModoExecucao.HEURISTICO);
         perfilExecucaoSupplyPlanDTO.setInventoryPolicyIdSet(Set.of());
         return perfilExecucaoSupplyPlanDTO;
 
     }
 
-    private static PerfilExecucaoSupplyPlan criaPerfilExecucaoSupplyPlanParaTeste(String id) {
+    private static SupplyPlanExecutionProfile criaPerfilExecucaoSupplyPlanParaTeste(String id) {
 
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
         perfilExecucaoSupplyPlan.setId(id);
         return perfilExecucaoSupplyPlan;
 
@@ -1639,19 +1639,19 @@ public class PerfilExecucaoSupplyPlanFacadeTest {
         }
 
         return switch (fieldName) {
-            case "executionModel" -> PerfilExecucaoSupplyPlan.ModoExecucao.OTIMIZADOR;
-            case "aiOptimizer" -> PerfilExecucaoSupplyPlan.OtimizadorInteligenciaArtificial.SNP;
+            case "executionModel" -> SupplyPlanExecutionProfile.ModoExecucao.OTIMIZADOR;
+            case "aiOptimizer" -> SupplyPlanExecutionProfile.OtimizadorInteligenciaArtificial.SNP;
             case "customerOrdersAndForecastReconciliationModelForProjectedInventory",
                     "customerOrdersAndForecastReconciliationModelForSafetyStock" ->
-                    PerfilExecucaoSupplyPlan.ModeloMajoracaoDemandaDireta.PLANO_DEMANDA_MAIS_CARTEIRA;
+                    SupplyPlanExecutionProfile.ModeloMajoracaoDemandaDireta.PLANO_DEMANDA_MAIS_CARTEIRA;
             case "demandConsolidationMode" ->
-                    PerfilExecucaoSupplyPlan.ModoPropagacaoDemanda.PROPAGACAO_DEMANDA_LOCATIONS_INTERNAS;
+                    SupplyPlanExecutionProfile.ModoPropagacaoDemanda.PROPAGACAO_DEMANDA_LOCATIONS_INTERNAS;
             case "objectiveFunctionTemporalImpactDecayModel" ->
-                    PerfilExecucaoSupplyPlan.ModeloDecaimentoImpactoTemporal.EXPONENCIAL;
+                    SupplyPlanExecutionProfile.ModeloDecaimentoImpactoTemporal.EXPONENCIAL;
             case "salesMeasure" -> Constantes.TipoQuantidadeValor.GROSS;
-            case "taxApportionmentModel" -> PerfilExecucaoSupplyPlan.ModoApuracaoImpostos.APURACAO_ICMS;
-            case "productiveCapacityType" -> PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva.QUANTIDADE_POR_UOM;
-            case "logisticsCapacityLevel" -> PerfilExecucaoSupplyPlan.TipoCapacidadeLogistica.NIVEL_LOCATION_DATA;
+            case "taxApportionmentModel" -> SupplyPlanExecutionProfile.ModoApuracaoImpostos.APURACAO_ICMS;
+            case "productiveCapacityType" -> SupplyPlanExecutionProfile.TipoCapacidadeProdutiva.QUANTIDADE_POR_UOM;
+            case "logisticsCapacityLevel" -> SupplyPlanExecutionProfile.TipoCapacidadeLogistica.NIVEL_LOCATION_DATA;
             case "detailedPlanBucketSize" -> Constantes.TamanhoBucket.HORARIO;
             default -> null;
         };
@@ -1673,7 +1673,7 @@ public class PerfilExecucaoSupplyPlanFacadeTest {
         PerfilExecucaoSupplyPlanFacade facade = new PerfilExecucaoSupplyPlanFacade();
         PerfilCalendarioFacade calendarFacade = Mockito.mock(PerfilCalendarioFacade.class);
         Mockito.when(calendarFacade.obterPerfilCompleto(Mockito.anyString())).thenReturn(
-                new PerfilCalendarioSimples("CALENDAR_TEST", Constantes.TamanhoBucket.MENSAL, 12));
+                new SimpleCalendarProfile("CALENDAR_TEST", Constantes.TamanhoBucket.MENSAL, 12));
         ReflectionTestUtils.setField(facade, "perfilCalendarioFacade", calendarFacade);
         return facade;
 

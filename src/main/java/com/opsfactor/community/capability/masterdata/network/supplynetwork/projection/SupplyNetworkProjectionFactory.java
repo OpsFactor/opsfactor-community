@@ -2,23 +2,23 @@ package com.opsfactor.community.capability.masterdata.network.supplynetwork.proj
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
 import com.opsfactor.community.capability.masterdata.network.location.domain.LocationAbstract;
-import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.ListaTecnica;
-import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.ListaTecnicaMultiplo;
+import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.BillOfMaterials;
+import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.MultiOutputBillOfMaterials;
 import com.opsfactor.community.capability.masterdata.production.billofmaterials.repository.ListaTecnicaMultiploRepository;
 import com.opsfactor.community.capability.masterdata.production.billofmaterials.repository.ListaTecnicaRepository;
-import com.opsfactor.community.capability.masterdata.production.operation.domain.OperacaoRoteiro;
-import com.opsfactor.community.capability.masterdata.production.productionresource.domain.RecursoProdutivo;
+import com.opsfactor.community.capability.masterdata.production.operation.domain.RoutingOperation;
+import com.opsfactor.community.capability.masterdata.production.productionresource.domain.ProductionResource;
 import com.opsfactor.community.capability.masterdata.production.productionresource.repository.RecursoProdutivoRepository;
-import com.opsfactor.community.capability.masterdata.production.productionversion.domain.VersaoProducao;
+import com.opsfactor.community.capability.masterdata.production.productionversion.domain.ProductionVersion;
 import com.opsfactor.community.capability.masterdata.production.productionversion.repository.VersaoProducaoRepository;
-import com.opsfactor.community.capability.masterdata.production.routing.domain.Roteiro;
-import com.opsfactor.community.capability.masterdata.production.routing.domain.RoteiroMultiplo;
+import com.opsfactor.community.capability.masterdata.production.routing.domain.Routing;
+import com.opsfactor.community.capability.masterdata.production.routing.domain.MultiMaterialRouting;
 import com.opsfactor.community.capability.masterdata.production.routing.repository.RoteiroMultiploRepository;
 import com.opsfactor.community.capability.masterdata.production.routing.repository.RoteiroRepository;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.LinhaTransporte;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.LinhaTransporteProduto;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.VersaoMalha;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.TransportationLane;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.TransportationLaneMaterial;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.SupplyNetworkVersion;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjectionFactory;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.projection.UnidadeMedidaProjection;
@@ -131,7 +131,7 @@ public class SupplyNetworkProjectionFactory {
 
     public void populaSupplyNetworkProjectionComLinhasTransporte(
             SupplyNetworkProjection supplyNetworkProjection,
-            VersaoMalha versaoMalha) {
+            SupplyNetworkVersion versaoMalha) {
 
         populaSupplyNetworkProjectionComLinhasTransporte(
                 supplyNetworkProjection, versaoMalha, null, null);
@@ -151,7 +151,7 @@ public class SupplyNetworkProjectionFactory {
      */
     public void populaSupplyNetworkProjectionComLinhasTransporte(
             SupplyNetworkProjection supplyNetworkProjection,
-            VersaoMalha versaoMalha,
+            SupplyNetworkVersion versaoMalha,
             Set<Location> locationsOrigemFiltradas,
             Set<Location> locationsDestinoFiltradas) {
 
@@ -166,10 +166,10 @@ public class SupplyNetworkProjectionFactory {
      */
     public void populaSupplyNetworkProjectionComLinhasTransporte(
             SupplyNetworkProjection supplyNetworkProjection,
-            VersaoMalha versaoMalha,
+            SupplyNetworkVersion versaoMalha,
             Set<Location> locationsOrigemFiltradas,
             Set<Location> locationsDestinoFiltradas,
-            @Nullable Set<Produto> materiaisFiltrados) {
+            @Nullable Set<Material> materiaisFiltrados) {
 
         if (supplyNetworkProjection.mapaVersaoMalhaPorId == null) {
             supplyNetworkProjection.mapaVersaoMalhaPorId = new HashMap<>();
@@ -181,7 +181,7 @@ public class SupplyNetworkProjectionFactory {
         if (supplyNetworkProjection.mapaLinhaTransporteProdutoPorLinhaTransporteEProduto == null) supplyNetworkProjection.mapaLinhaTransporteProdutoPorLinhaTransporteEProduto = new HashMap<>();
 
         Set<Location> locationsAtivasSet = supplyNetworkProjection.cadastroEParametrosProjection.getLocationsAtivas();
-        Set<Produto> materiaisAtivosSet = supplyNetworkProjection.cadastroEParametrosProjection.getMateriaisAtivos();
+        Set<Material> materiaisAtivosSet = supplyNetworkProjection.cadastroEParametrosProjection.getMateriaisAtivos();
 
         Set<Location> locationsOrigemFiltradasCopia = new HashSet(locationsAtivasSet);
         if ((locationsOrigemFiltradas != null && !locationsOrigemFiltradas.isEmpty())) {
@@ -192,20 +192,20 @@ public class SupplyNetworkProjectionFactory {
             locationsDestinoFiltradasCopia.retainAll(locationsDestinoFiltradas);
         }
 
-        List<LinhaTransporte> linhaTransporteList =
+        List<TransportationLane> linhaTransporteList =
                 linhaTransporteRepository.findByLinhaTransporteCompositeKeyVersaoAndLinhaTransporteCompositeKeyLocationOrigemInAndLinhaTransporteCompositeKeyLocationDestinoIn(
                                 versaoMalha,
                                 locationsOrigemFiltradasCopia,
                                 locationsDestinoFiltradasCopia);
         validaLinhasTransporte(linhaTransporteList);
 
-        List<LinhaTransporteProduto> linhaTransporteProdutoSet =
+        List<TransportationLaneMaterial> linhaTransporteProdutoSet =
                 materiaisFiltrados == null
                         ? linhaTransporteProdutoRepository.customFindAll()
                         : linhaTransporteProdutoRepository
                                 .findByLinhaTransporteProdutoCompositeKeyVersaoIdInAndLinhaTransporteProdutoCompositeKeyProdutoIdInAndLinhaTransporteProdutoCompositeKeyLocationOrigemIdInAndLinhaTransporteProdutoCompositeKeyLocationDestinoIdIn(
                                         List.of(versaoMalha.getId()),
-                                        materiaisFiltrados.stream().map(Produto::getId).toList(),
+                                        materiaisFiltrados.stream().map(Material::getId).toList(),
                                         locationsOrigemFiltradasCopia.stream().map(Location::getId).toList(),
                                         locationsDestinoFiltradasCopia.stream().map(Location::getId).toList());
         adicionaLinhasTransporteAosMapas(
@@ -221,42 +221,42 @@ public class SupplyNetworkProjectionFactory {
 
     private void adicionaLinhasTransporteAosMapas(
             SupplyNetworkProjection supplyNetworkProjection,
-            VersaoMalha versaoMalha,
-            Collection<LinhaTransporte> linhaTransporteSetAAdicionar,
-            Collection<LinhaTransporteProduto> linhaTransporteProdutoSetAAdicionar) {
+            SupplyNetworkVersion versaoMalha,
+            Collection<TransportationLane> linhaTransporteSetAAdicionar,
+            Collection<TransportationLaneMaterial> linhaTransporteProdutoSetAAdicionar) {
 
         // adiciona linhas transporte ativas ou não
         supplyNetworkProjection.mapaLinhaTransporteSetPorVersaoMalha
                 .computeIfAbsent(versaoMalha, vm -> new HashSet<>())
                 .addAll(linhaTransporteSetAAdicionar);
 
-        Set<LinhaTransporte> linhaTransporteAtivaSetAAdicionar = linhaTransporteSetAAdicionar
+        Set<TransportationLane> linhaTransporteAtivaSetAAdicionar = linhaTransporteSetAAdicionar
                 .stream()
                 .filter(linhaTransporte -> linhaTransporte.getAtivo())
                 .collect(Collectors.toSet());
 
-        for (LinhaTransporte linhaTransporte : linhaTransporteAtivaSetAAdicionar) {
+        for (TransportationLane linhaTransporte : linhaTransporteAtivaSetAAdicionar) {
             supplyNetworkProjection.mapaLinhaTransporteInboundAtivaSetPorLocation
                     .computeIfAbsent(versaoMalha, vm -> new HashMap<>())
                     .computeIfAbsent(linhaTransporte.getLocationDestino(), loc -> new HashSet<>())
                     .add(linhaTransporte);
         }
 
-        for (LinhaTransporte linhaTransporte : linhaTransporteAtivaSetAAdicionar) {
+        for (TransportationLane linhaTransporte : linhaTransporteAtivaSetAAdicionar) {
             supplyNetworkProjection.mapaLinhaTransporteOutboundAtivaSetPorLocation
                     .computeIfAbsent(versaoMalha, vm -> new HashMap<>())
                     .computeIfAbsent(linhaTransporte.getLocationOrigem(), loc -> new HashSet<>())
                     .add(linhaTransporte);
         }
 
-        Set<Produto> materiaisAtivosSet = supplyNetworkProjection.cadastroEParametrosProjection.getMateriaisAtivos();
-        Set<LinhaTransporteProduto> linhaTransporteProdutoAtivasEmLinhasTransporteAtivasSet = linhaTransporteProdutoSetAAdicionar
+        Set<Material> materiaisAtivosSet = supplyNetworkProjection.cadastroEParametrosProjection.getMateriaisAtivos();
+        Set<TransportationLaneMaterial> linhaTransporteProdutoAtivasEmLinhasTransporteAtivasSet = linhaTransporteProdutoSetAAdicionar
                 .stream()
                 .filter(x -> linhaTransporteAtivaSetAAdicionar == null || linhaTransporteAtivaSetAAdicionar.contains(x.getLinhaTransporte()))
                 .filter(x -> materiaisAtivosSet == null || materiaisAtivosSet.contains(x.getProduto()))
                 .collect(Collectors.toSet());
 
-        for (LinhaTransporteProduto linhaTransporteProdutoAtiva : linhaTransporteProdutoAtivasEmLinhasTransporteAtivasSet) {
+        for (TransportationLaneMaterial linhaTransporteProdutoAtiva : linhaTransporteProdutoAtivasEmLinhasTransporteAtivasSet) {
             supplyNetworkProjection.mapaLinhaTransporteProdutoPorLinhaTransporteEProduto
                     .computeIfAbsent(versaoMalha, vm -> new HashMap<>())
                     .computeIfAbsent(linhaTransporteProdutoAtiva.getLinhaTransporte(), loc -> new HashMap<>())
@@ -279,40 +279,40 @@ public class SupplyNetworkProjectionFactory {
             Set<Location> locationsFiltradas) {
 
         Set<Location> locationsAtivasSet = supplyNetworkProjection.cadastroEParametrosProjection.getLocationsAtivas();
-        Set<Produto> materiaisAtivosSet = supplyNetworkProjection.cadastroEParametrosProjection.getMateriaisAtivos();
+        Set<Material> materiaisAtivosSet = supplyNetworkProjection.cadastroEParametrosProjection.getMateriaisAtivos();
 
         Set<Location> locationsFiltradasCopia = new HashSet(locationsAtivasSet);
         if ((locationsFiltradas != null && !locationsFiltradas.isEmpty())) {
             locationsFiltradasCopia.retainAll(locationsFiltradas);
         }
 
-        List<RecursoProdutivo> recursoProdutivoList = recursoProdutivoRepository.customFindByLocationIn(locationsFiltradasCopia);
+        List<ProductionResource> recursoProdutivoList = recursoProdutivoRepository.customFindByLocationIn(locationsFiltradasCopia);
         validaEntidadesComId(
                 recursoProdutivoList,
-                RecursoProdutivo::getId,
+                ProductionResource::getId,
                 "Production resource repository",
                 "production resource");
 
-        Set<RecursoProdutivo> recursoProdutivoAtivoSet = recursoProdutivoList
+        Set<ProductionResource> recursoProdutivoAtivoSet = recursoProdutivoList
                 .stream()
                 .filter(x -> x.getAtivo())
                 .collect(Collectors.toSet());
 
         supplyNetworkProjection.mapaRecursosProdutivos = recursoProdutivoAtivoSet.stream()
-                .collect(Collectors.toMap(RecursoProdutivo::getId, x -> x));
+                .collect(Collectors.toMap(ProductionResource::getId, x -> x));
         supplyNetworkProjection.mapaRecursoProdutivoAtivoSetPorLocation = recursoProdutivoAtivoSet.stream()
-                .collect(Collectors.groupingBy(RecursoProdutivo::getLocation, Collectors.toSet()));
+                .collect(Collectors.groupingBy(ProductionResource::getLocation, Collectors.toSet()));
 
         // LISTAS TECNICAS -------------------
-        Map<String, ListaTecnicaMultiplo> listaTecnicaMultiploPorId = listaTecnicaMultiploRepository
+        Map<String, MultiOutputBillOfMaterials> listaTecnicaMultiploPorId = listaTecnicaMultiploRepository
                 .customFindAllByLocationInFetchOutputs(locationsFiltradasCopia)
                 .stream()
-                .collect(Collectors.toMap(ListaTecnicaMultiplo::getId, Function.identity()));
-        List<ListaTecnica> listaTecnicaList = listaTecnicaRepository
+                .collect(Collectors.toMap(MultiOutputBillOfMaterials::getId, Function.identity()));
+        List<BillOfMaterials> listaTecnicaList = listaTecnicaRepository
                 .customFindAllByLocationInFetchListaTecnicaComponente(locationsFiltradasCopia)
                 .stream()
                 .map(listaTecnica -> {
-                    ListaTecnicaMultiplo listaTecnicaMultiplo = listaTecnicaMultiploPorId.get(listaTecnica.getId());
+                    MultiOutputBillOfMaterials listaTecnicaMultiplo = listaTecnicaMultiploPorId.get(listaTecnica.getId());
                     return listaTecnicaMultiplo == null ? listaTecnica : listaTecnicaMultiplo;
                 })
                 // Preserva co-outputs inativos para diagnóstico; a viabilidade continua exigindo todos ativos.
@@ -320,24 +320,24 @@ public class SupplyNetworkProjectionFactory {
                 .toList();
         validaEntidadesComId(
                 listaTecnicaList,
-                ListaTecnica::getId,
+                BillOfMaterials::getId,
                 "BOM repository",
                 "bill of materials");
         supplyNetworkProjection.mapaListasTecnicas = listaTecnicaList.stream()
-                .collect(Collectors.toMap(ListaTecnica::getId, x -> x));
+                .collect(Collectors.toMap(BillOfMaterials::getId, x -> x));
         supplyNetworkProjection.mapaComponentesPorListaTecnicaId = listaTecnicaList.stream()
                 .collect(Collectors.toMap(
-                        ListaTecnica::getId,
+                        BillOfMaterials::getId,
                         listaTecnica -> Set.copyOf(
                                 listaTecnica.getListaTecnicaComponenteSet())));
         supplyNetworkProjection.mapaMateriaisInputPorListaTecnicaId = listaTecnicaList.stream()
                 .collect(Collectors.toMap(
-                        ListaTecnica::getId,
+                        BillOfMaterials::getId,
                         listaTecnica -> listaTecnica.getListaTecnicaComponenteSet().stream()
                                 .map(componente -> componente.getMaterialComponente())
                                 .collect(Collectors.toUnmodifiableSet())));
 
-        Set<ListaTecnica> listasTecnicasViaveisSet = listaTecnicaList.stream()
+        Set<BillOfMaterials> listasTecnicasViaveisSet = listaTecnicaList.stream()
                 .filter(x -> x.getAtivo())
                 .filter(x -> x.getMateriaisOutput().stream().allMatch(materialOutput ->
                         supplyNetworkProjection.cadastroEParametrosProjection.isDfuAtiva(
@@ -355,15 +355,15 @@ public class SupplyNetworkProjectionFactory {
                 listasTecnicasViaveisSet);
 
         // ROTEIROS ------------------------------
-        Map<String, RoteiroMultiplo> roteiroMultiploPorId = roteiroMultiploRepository
+        Map<String, MultiMaterialRouting> roteiroMultiploPorId = roteiroMultiploRepository
                 .customFindAllByLocationInFetchMateriaisOutput(locationsFiltradasCopia)
                 .stream()
-                .collect(Collectors.toMap(RoteiroMultiplo::getId, Function.identity()));
-        List<Roteiro> roteiroList = roteiroRepository
+                .collect(Collectors.toMap(MultiMaterialRouting::getId, Function.identity()));
+        List<Routing> roteiroList = roteiroRepository
                 .customFindAllByLocationInFetchOperacaoRoteiroSet(locationsFiltradasCopia)
                 .stream()
                 .map(roteiro -> {
-                    RoteiroMultiplo roteiroMultiplo = roteiroMultiploPorId.get(roteiro.getId());
+                    MultiMaterialRouting roteiroMultiplo = roteiroMultiploPorId.get(roteiro.getId());
                     return roteiroMultiplo == null ? roteiro : roteiroMultiplo;
                 })
                 // Um output ativo mantém o mestre completo no snapshot, inclusive seus bloqueios.
@@ -371,16 +371,16 @@ public class SupplyNetworkProjectionFactory {
                 .toList();
         validaEntidadesComId(
                 roteiroList,
-                Roteiro::getId,
+                Routing::getId,
                 "Routing repository",
                 "routing");
         supplyNetworkProjection.mapaRoteiros = roteiroList.stream()
-                .collect(Collectors.toMap(Roteiro::getId, x -> x));
+                .collect(Collectors.toMap(Routing::getId, x -> x));
         supplyNetworkProjection.mapaOperacoesPorRoteiroId = roteiroList.stream()
                 .collect(Collectors.toMap(
-                        Roteiro::getId,
+                        Routing::getId,
                         roteiro -> Set.copyOf(roteiro.getOperacaoRoteiroSet())));
-        Set<Roteiro> roteirosViaveisSet = roteiroList.stream()
+        Set<Routing> roteirosViaveisSet = roteiroList.stream()
                 .filter(x -> x.getAtivo())
                 .filter(x -> x.getMateriaisOutput().stream().allMatch(materialOutput ->
                         !supplyNetworkProjection.getListasTecnicasViaveis(
@@ -404,10 +404,10 @@ public class SupplyNetworkProjectionFactory {
         supplyNetworkProjection.versaoProducaoInexistente = versaoProducaoService.getOuPersisteVersaoProducaoInexistente();
 
         // VERSOES PRODUCAO ----------------------------------------------------
-        Set<VersaoProducao> versaoProducaoAbstractSet = new HashSet<>();
+        Set<ProductionVersion> versaoProducaoAbstractSet = new HashSet<>();
 
         // VERSOES PRODUCAO PERSISTIDAS ---------------------------------------
-        List<VersaoProducao> versaoProducaoList = versaoProducaoRepository
+        List<ProductionVersion> versaoProducaoList = versaoProducaoRepository
                 .customFindAllByLocationIn(locationsFiltradasCopia)
                 .stream()
                 // Não confundir versão com co-output inativo com ausência de cadastro produtivo.
@@ -415,7 +415,7 @@ public class SupplyNetworkProjectionFactory {
                 .toList();
         validaEntidadesComId(
                 versaoProducaoList,
-                VersaoProducao::getId,
+                ProductionVersion::getId,
                 "Production version repository",
                 "production version");
 
@@ -426,8 +426,8 @@ public class SupplyNetworkProjectionFactory {
          * produto cartesiano que surgiria ao buscar operacoes e componentes
          * na mesma consulta da versao.
          */
-        for (VersaoProducao versaoProducao : versaoProducaoList) {
-            Roteiro roteiroCanonico = supplyNetworkProjection.mapaRoteiros.get(
+        for (ProductionVersion versaoProducao : versaoProducaoList) {
+            Routing roteiroCanonico = supplyNetworkProjection.mapaRoteiros.get(
                     versaoProducao.getRoteiro().getId());
             if (roteiroCanonico == null) {
                 throw new IllegalStateException(
@@ -437,7 +437,7 @@ public class SupplyNetworkProjectionFactory {
                                 + versaoProducao.getRoteiro().getId());
             }
 
-            ListaTecnica listaTecnicaCanonica = supplyNetworkProjection.mapaListasTecnicas.get(
+            BillOfMaterials listaTecnicaCanonica = supplyNetworkProjection.mapaListasTecnicas.get(
                     versaoProducao.getListaTecnica().getId());
             if (listaTecnicaCanonica == null) {
                 throw new IllegalStateException(
@@ -462,7 +462,7 @@ public class SupplyNetworkProjectionFactory {
          * podem depender de uma varredura restrita às versões hoje viáveis.
          */
         supplyNetworkProjection.mapaVersaoProducaoPorId = versaoProducaoList.stream()
-                .collect(Collectors.toMap(VersaoProducao::getId, versaoProducao -> versaoProducao));
+                .collect(Collectors.toMap(ProductionVersion::getId, versaoProducao -> versaoProducao));
         supplyNetworkProjection.mapaVersaoProducaoPorId.put(
                 supplyNetworkProjection.versaoProducaoInexistente.getId(),
                 supplyNetworkProjection.versaoProducaoInexistente);
@@ -474,22 +474,22 @@ public class SupplyNetworkProjectionFactory {
         supplyNetworkProjection.mapaVersaoProducaoViavelSetPorRecursoProdutivo = new HashMap<>();
 
         // VERSOES PRODUCAO TEMPORARIAS (COMBINACOES ROTEIRO/LT VALIDAS MAS SEM VERSAO DEFINIDA. 1 ROTEIRO + 1 LT) -------------------
-        Set<VersaoProducao> versaoProducaoTemporariaSet = new HashSet<>();
+        Set<ProductionVersion> versaoProducaoTemporariaSet = new HashSet<>();
         for (Location location : locationsFiltradasCopia) {
-            for (Produto material : materiaisAtivosSet) {
-                List<VersaoProducao> versoesProducao = supplyNetworkProjection.getVersoesProducaoSimplesViaveis(location, material, null);
+            for (Material material : materiaisAtivosSet) {
+                List<ProductionVersion> versoesProducao = supplyNetworkProjection.getVersoesProducaoSimplesViaveis(location, material, null);
 
                 // se consideram todos os roteiros/listas técnicas para que também se criem versões de produção inviáveis (usado por relatórios de inspeção de viabilidade de abastecimento)
-                Set<Roteiro> roteiros = FuncoesMap.getElementoDeNestedMap(supplyNetworkProjection.mapaRoteiroSetPorLocationMaterial, Set.class, location, material).orElse(new HashSet<>());
-                Set<ListaTecnica> listasTecnicas = FuncoesMap.getElementoDeNestedMap(supplyNetworkProjection.mapaListaTecnicaSetPorLocationMaterial, Set.class, location, material).orElse(new HashSet<>());
+                Set<Routing> roteiros = FuncoesMap.getElementoDeNestedMap(supplyNetworkProjection.mapaRoteiroSetPorLocationMaterial, Set.class, location, material).orElse(new HashSet<>());
+                Set<BillOfMaterials> listasTecnicas = FuncoesMap.getElementoDeNestedMap(supplyNetworkProjection.mapaListaTecnicaSetPorLocationMaterial, Set.class, location, material).orElse(new HashSet<>());
 
-                for (Roteiro roteiro : roteiros) {
+                for (Routing roteiro : roteiros) {
                     if (!roteiro.getHabilitadoParaUsoSemVersaoProducao()) continue;
-                    for (ListaTecnica listaTecnica : listasTecnicas) {
+                    for (BillOfMaterials listaTecnica : listasTecnicas) {
                         if (!listaTecnica.getHabilitadoParaUsoSemVersaoProducao()) continue;
                         // somente se adiciona um roteiro temporário se não houver uma versão de produção com a combinação roteiro / LT
                         if (!versoesProducao.stream().anyMatch(x -> x.getRoteiro().equals(roteiro) && x.getListaTecnica().equals(listaTecnica))) {
-                            VersaoProducao versaoProducaoTemporaria = new VersaoProducao(
+                            ProductionVersion versaoProducaoTemporaria = new ProductionVersion(
                                     null, location,
                                     Math.max(roteiro.getPrioridade(), listaTecnica.getPrioridade()), // prioridade
                                     roteiro, listaTecnica);
@@ -503,14 +503,14 @@ public class SupplyNetworkProjectionFactory {
         versaoProducaoAbstractSet.addAll(versaoProducaoTemporariaSet);
 
         // MAPAS COM VERSOES PRODUCAO PRODUCAO VIAVEIS
-        for (VersaoProducao versaoProducaoAbstract : versaoProducaoAbstractSet) {
+        for (ProductionVersion versaoProducaoAbstract : versaoProducaoAbstractSet) {
 
             Location location = versaoProducaoAbstract.getLocation();
 
             // sempre adiciona versoes de producao ao mapaVersaoProducaoSetPorLocationMaterial,
             // mesmo que inativas ou inviáveis
-            Set<Produto> materiaisOutput = supplyNetworkProjection.getMateriaisOutput(versaoProducaoAbstract);
-            for (Produto materialOutput : materiaisOutput) {
+            Set<Material> materiaisOutput = supplyNetworkProjection.getMateriaisOutput(versaoProducaoAbstract);
+            for (Material materialOutput : materiaisOutput) {
                 FuncoesMap.getOrAddElementoDeNestedMap(
                         supplyNetworkProjection.mapaVersaoProducaoSetPorLocationMaterial,
                         Set.class,
@@ -527,9 +527,9 @@ public class SupplyNetworkProjectionFactory {
              * canônicas. Especializações de múltiplos outputs pertencem ao
              * Enterprise e não alteram este contrato base.
              */
-            Roteiro roteiro = supplyNetworkProjection.getRoteiroProjetado(
+            Routing roteiro = supplyNetworkProjection.getRoteiroProjetado(
                     versaoProducaoAbstract);
-            ListaTecnica listaTecnica = supplyNetworkProjection.getListaTecnicaProjetada(
+            BillOfMaterials listaTecnica = supplyNetworkProjection.getListaTecnicaProjetada(
                     versaoProducaoAbstract);
             boolean possuiRoteiroInviavel =
                     !supplyNetworkProjection.verificaSeRoteiroEViavel(roteiro);
@@ -538,7 +538,7 @@ public class SupplyNetworkProjectionFactory {
 
             if (possuiRoteiroInviavel || possuiListaTecnicaInviavel) continue;
 
-            for (Produto materialOutput : materiaisOutput) {
+            for (Material materialOutput : materiaisOutput) {
                 FuncoesMap.getOrAddElementoDeNestedMap(
                         supplyNetworkProjection.mapaVersaoProducaoViavelSetPorLocationMaterial,
                         Set.class,
@@ -547,7 +547,7 @@ public class SupplyNetworkProjectionFactory {
                         .add(versaoProducaoAbstract);
             }
 
-            for (RecursoProdutivo recursoProdutivo :
+            for (ProductionResource recursoProdutivo :
                     supplyNetworkProjection.getRecursosProdutivos(roteiro)) {
                 supplyNetworkProjection.mapaVersaoProducaoViavelSetPorRecursoProdutivo
                         .computeIfAbsent(recursoProdutivo, x -> new HashSet<>())
@@ -560,11 +560,11 @@ public class SupplyNetworkProjectionFactory {
         FuncoesMap.flattenMapToKeyListAndValueStream(supplyNetworkProjection.mapaVersaoProducaoViavelSetPorLocationMaterial)
                 .forEach(x -> {
                     Location location = (Location) x.getValue0().get(0);
-                    Produto produto = (Produto) x.getValue0().get(1);
+                    Material produto = (Material) x.getValue0().get(1);
 
-                    Set<VersaoProducao> versaoProducaoAbstractSetMaterialLocation = (Set<VersaoProducao>) x.getValue1();
+                    Set<ProductionVersion> versaoProducaoAbstractSetMaterialLocation = (Set<ProductionVersion>) x.getValue1();
 
-                    VersaoProducao versaoProducaoAbstractPrioritario = versaoProducaoAbstractSetMaterialLocation.stream()
+                    ProductionVersion versaoProducaoAbstractPrioritario = versaoProducaoAbstractSetMaterialLocation.stream()
                             .sorted(Comparator.comparing(y -> y.getPrioridade()))
                             .findFirst()
                             .orElseThrow(() -> new IllegalStateException(
@@ -613,7 +613,7 @@ public class SupplyNetworkProjectionFactory {
                 cadastroEParametrosProjection);
 
         // popula linhas de transporte para cada versão malha disponível
-        List<VersaoMalha> versaoMalhaList = versaoMalhaRepository.customFindAll();
+        List<SupplyNetworkVersion> versaoMalhaList = versaoMalhaRepository.customFindAll();
         validaVersaoMalhaList(versaoMalhaList);
 
         supplyNetworkProjection.mapaVersaoMalhaPorId = versaoMalhaList.stream()
@@ -649,11 +649,11 @@ public class SupplyNetworkProjectionFactory {
      * tornam ambigua a selecao de linhas de transporte e precisam falhar antes
      * do `Collectors.toMap(...)` emitir uma mensagem generica.</p>
      */
-    private void validaVersaoMalhaList(List<VersaoMalha> versaoMalhaList) {
+    private void validaVersaoMalhaList(List<SupplyNetworkVersion> versaoMalhaList) {
 
         Set<String> versaoMalhaIds = new HashSet<>();
         for (int indice = 0; indice < versaoMalhaList.size(); indice++) {
-            VersaoMalha versaoMalha = versaoMalhaList.get(indice);
+            SupplyNetworkVersion versaoMalha = versaoMalhaList.get(indice);
 
             if (versaoMalha.getId() == null || versaoMalha.getId().isBlank()) {
                 throw new IllegalStateException(
@@ -679,12 +679,12 @@ public class SupplyNetworkProjectionFactory {
      * com a mesma versao de malha, origem e destino nao sejam colapsadas por
      * `Set` antes de a factory acusar a fotografia ambigua.</p>
      */
-    private void validaLinhasTransporte(Collection<LinhaTransporte> linhaTransporteCollection) {
+    private void validaLinhasTransporte(Collection<TransportationLane> linhaTransporteCollection) {
 
-        Set<LinhaTransporte.LinhaTransporteCompositeKey> chavesLinhaTransporte =
+        Set<TransportationLane.LinhaTransporteCompositeKey> chavesLinhaTransporte =
                 new HashSet<>();
         int indice = 0;
-        for (LinhaTransporte linhaTransporte : linhaTransporteCollection) {
+        for (TransportationLane linhaTransporte : linhaTransporteCollection) {
             if (linhaTransporte.getLinhaTransporteCompositeKey() == null
                     || linhaTransporte.getVersaoMalha() == null
                     || linhaTransporte.getLocationOrigem() == null
@@ -706,7 +706,7 @@ public class SupplyNetworkProjectionFactory {
                                 + " for Supply Network Projection.");
             }
 
-            LinhaTransporte.LinhaTransporteCompositeKey chaveLinhaTransporte =
+            TransportationLane.LinhaTransporteCompositeKey chaveLinhaTransporte =
                     linhaTransporte.getLinhaTransporteCompositeKey();
             if (!chavesLinhaTransporte.add(chaveLinhaTransporte)) {
                 throw new IllegalStateException(
@@ -787,24 +787,24 @@ public class SupplyNetworkProjectionFactory {
                         || location.getTipoLocation().equals(LocationAbstract.TipoLocation.REGIAO_COMERCIAL))
                 .collect(Collectors.toSet());
 
-        for (VersaoMalha versaoMalha : supplyNetworkProjection.getTodasVersoesMalha()) {
+        for (SupplyNetworkVersion versaoMalha : supplyNetworkProjection.getTodasVersoesMalha()) {
             if (versaoMalha.getLocationOrigemPadraoClientes() == null) continue;
 
-            List<LinhaTransporte> linhasTransporteAAdicionar = new ArrayList<>();
-            List<LinhaTransporteProduto> linhasTransporteProdutoAAdicionar = new ArrayList<>();
+            List<TransportationLane> linhasTransporteAAdicionar = new ArrayList<>();
+            List<TransportationLaneMaterial> linhasTransporteProdutoAAdicionar = new ArrayList<>();
 
             Location locationOrigemPadraoClientes = cadastroEParametrosProjection.getLocationPersistida(versaoMalha.getLocationOrigemPadraoClientes().getId());
             boolean locationOrigemPadraoClientesIsInterna = locationOrigemPadraoClientes.getTipoLocation().equals(LocationAbstract.TipoLocation.INTERNA);
 
             for (Location locationClienteOuRegiaoComercial : locationsClienteERegiaoComercialAtivas) {
-                List<LinhaTransporte> linhasTransporteInbound = supplyNetworkProjection.getLinhasTransporteAtivasInboundOrdenadasPorPrioridade(versaoMalha, locationClienteOuRegiaoComercial, null);
+                List<TransportationLane> linhasTransporteInbound = supplyNetworkProjection.getLinhasTransporteAtivasInboundOrdenadasPorPrioridade(versaoMalha, locationClienteOuRegiaoComercial, null);
                 boolean regiaoComercialSemLinhaInboundInterna = locationClienteOuRegiaoComercial.getTipoLocation().equals(LocationAbstract.TipoLocation.REGIAO_COMERCIAL)
                         && locationOrigemPadraoClientesIsInterna
                         && linhasTransporteInbound.stream().noneMatch(linhaTransporte -> linhaTransporte.getLocationOrigem().getTipoLocation().equals(LocationAbstract.TipoLocation.INTERNA));
 
                 // 1a hipotese : não há nenhuma linha de transporte : criar uma habilitada para todos os materiais
                 if (linhasTransporteInbound.isEmpty()) {
-                    LinhaTransporte linhaTransporteTemporaria = new LinhaTransporte(new LinhaTransporte.LinhaTransporteCompositeKey(
+                    TransportationLane linhaTransporteTemporaria = new TransportationLane(new TransportationLane.LinhaTransporteCompositeKey(
                             versaoMalha,
                             locationOrigemPadraoClientes,
                             locationClienteOuRegiaoComercial));
@@ -827,12 +827,12 @@ public class SupplyNetworkProjectionFactory {
                 // 3a hipotese : temos linhas de transporte ativas para apenas alguns produtos.
                 // 1 : criar linha de transporte da origem primaria (se não houver)
                 // 2 : habilitar produtos que não estejam mapeados em outras linhas de transporte
-                LinhaTransporte linhaTransporteDeOrigemPadraoClientes = linhasTransporteInbound
+                TransportationLane linhaTransporteDeOrigemPadraoClientes = linhasTransporteInbound
                         .stream()
                         .filter(linhaTransporte -> linhaTransporte.getLocationOrigem().equals(locationOrigemPadraoClientes))
                         .findFirst()
                         .orElseGet(() -> {
-                            LinhaTransporte linhaTransporteTemporaria = new LinhaTransporte(new LinhaTransporte.LinhaTransporteCompositeKey(
+                            TransportationLane linhaTransporteTemporaria = new TransportationLane(new TransportationLane.LinhaTransporteCompositeKey(
                                     versaoMalha,
                                     locationOrigemPadraoClientes,
                                     locationClienteOuRegiaoComercial));
@@ -842,13 +842,13 @@ public class SupplyNetworkProjectionFactory {
                             return linhaTransporteTemporaria;
                         });
 
-                Map<Produto, Boolean> produtoTemAlgumaLinhaTransporteProdutoAtivaInbound =
+                Map<Material, Boolean> produtoTemAlgumaLinhaTransporteProdutoAtivaInbound =
                         supplyNetworkProjection
                                 .getLinhasTransporteProdutoAtivasInbound(versaoMalha, locationClienteOuRegiaoComercial, null)
                                 .stream()
-                                .filter(LinhaTransporteProduto::getAtivo)
+                                .filter(TransportationLaneMaterial::getAtivo)
                                 .collect(Collectors.toMap(
-                                        LinhaTransporteProduto::getProduto,
+                                        TransportationLaneMaterial::getProduto,
                                         ltp -> ltp.getAtivo(),
                                         (a, b) -> a || b // merge: se ao menos 1 produto ativo em linha transporte produto, mantém true
                                 ));
@@ -867,7 +867,7 @@ public class SupplyNetworkProjectionFactory {
                  */
                 linhaTransporteDeOrigemPadraoClientes.setHabilitadoProdutosNaoCadastradosLinhaTransporte(true);
 
-                Map<Produto, LinhaTransporteProduto> linhaTransporteProdutoPorProdutoNaOrigemPadrao =
+                Map<Material, TransportationLaneMaterial> linhaTransporteProdutoPorProdutoNaOrigemPadrao =
                         supplyNetworkProjection.mapaLinhaTransporteProdutoPorLinhaTransporteEProduto
                                 .getOrDefault(versaoMalha, new HashMap<>())
                                 .getOrDefault(linhaTransporteDeOrigemPadraoClientes, new HashMap<>());
@@ -879,13 +879,13 @@ public class SupplyNetworkProjectionFactory {
                                 .containsKey(linhaTransporteProduto.getProduto()))
                         .forEach(linhaTransporteProduto -> linhaTransporteProduto.setAtivo(true));
 
-                for (Produto produtoJaMapeadoEmAlgumaLinhaInbound : produtoTemAlgumaLinhaTransporteProdutoAtivaInbound.keySet()) {
+                for (Material produtoJaMapeadoEmAlgumaLinhaInbound : produtoTemAlgumaLinhaTransporteProdutoAtivaInbound.keySet()) {
                     if (linhaTransporteProdutoPorProdutoNaOrigemPadrao.containsKey(produtoJaMapeadoEmAlgumaLinhaInbound)) {
                         continue;
                     }
 
-                    LinhaTransporteProduto linhaTransporteProdutoBloqueioOrigemPadrao = new LinhaTransporteProduto(
-                            new LinhaTransporteProduto.LinhaTransporteProdutoCompositeKey(
+                    TransportationLaneMaterial linhaTransporteProdutoBloqueioOrigemPadrao = new TransportationLaneMaterial(
+                            new TransportationLaneMaterial.LinhaTransporteProdutoCompositeKey(
                                     linhaTransporteDeOrigemPadraoClientes,
                                     produtoJaMapeadoEmAlgumaLinhaInbound));
                     linhaTransporteProdutoBloqueioOrigemPadrao.setAtivo(false);
@@ -910,23 +910,23 @@ public class SupplyNetworkProjectionFactory {
                 .stream()
                 .filter(location -> location.getTipoLocation().equals(LocationAbstract.TipoLocation.INTERNA))
                 .collect(Collectors.toSet());
-        Set<Produto> materiaisComCadastroProdutivoEmLocationsInternas =
+        Set<Material> materiaisComCadastroProdutivoEmLocationsInternas =
                 getMateriaisComCadastroProdutivoEmLocationsInternas(
                         supplyNetworkProjection,
                         locationsInternasAtivas);
 
-        for (VersaoMalha versaoMalha : supplyNetworkProjection.getTodasVersoesMalha()) {
+        for (SupplyNetworkVersion versaoMalha : supplyNetworkProjection.getTodasVersoesMalha()) {
             if (versaoMalha.getLocationOrigemPadraoMateriasPrimas() == null) continue;
 
-            List<LinhaTransporte> linhasTransporteAAdicionar = new ArrayList<>();
-            List<LinhaTransporteProduto> linhasTransporteProdutoAAdicionar = new ArrayList<>();
-            Map<Location, LinhaTransporte> linhaTransporteOrigemPadraoPorLocationInterna = new HashMap<>();
+            List<TransportationLane> linhasTransporteAAdicionar = new ArrayList<>();
+            List<TransportationLaneMaterial> linhasTransporteProdutoAAdicionar = new ArrayList<>();
+            Map<Location, TransportationLane> linhaTransporteOrigemPadraoPorLocationInterna = new HashMap<>();
 
             Location locationOrigemPadraoMateriasPrimas = cadastroEParametrosProjection.getLocationPersistida(
                     versaoMalha.getLocationOrigemPadraoMateriasPrimas().getId());
 
             for (Location locationInterna : locationsInternasAtivas) {
-                Set<Produto> materiasPrimasSemOrigem = cadastroEParametrosProjection
+                Set<Material> materiasPrimasSemOrigem = cadastroEParametrosProjection
                         .getMateriaisAtivosEmLocation(locationInterna)
                         .stream()
                         .filter(material -> !materiaisComCadastroProdutivoEmLocationsInternas.contains(material))
@@ -938,7 +938,7 @@ public class SupplyNetworkProjectionFactory {
 
                 if (materiasPrimasSemOrigem.isEmpty()) continue;
 
-                LinhaTransporte linhaTransporteOrigemPadraoMateriasPrimas =
+                TransportationLane linhaTransporteOrigemPadraoMateriasPrimas =
                         linhaTransporteOrigemPadraoPorLocationInterna.computeIfAbsent(
                                 locationInterna,
                                 location -> getOuCriaLinhaTransporteOrigemPadraoMateriasPrimas(
@@ -948,14 +948,14 @@ public class SupplyNetworkProjectionFactory {
                                         location,
                                         linhasTransporteAAdicionar));
 
-                for (Produto materiaPrimaSemOrigem : materiasPrimasSemOrigem) {
-                    LinhaTransporteProduto linhaTransporteProduto = supplyNetworkProjection
+                for (Material materiaPrimaSemOrigem : materiasPrimasSemOrigem) {
+                    TransportationLaneMaterial linhaTransporteProduto = supplyNetworkProjection
                             .getLinhaTransporteMaterial(
                                     linhaTransporteOrigemPadraoMateriasPrimas,
                                     materiaPrimaSemOrigem)
                             .orElseGet(() -> {
-                                LinhaTransporteProduto linhaTransporteProdutoNova = new LinhaTransporteProduto(
-                                        new LinhaTransporteProduto.LinhaTransporteProdutoCompositeKey(
+                                TransportationLaneMaterial linhaTransporteProdutoNova = new TransportationLaneMaterial(
+                                        new TransportationLaneMaterial.LinhaTransporteProdutoCompositeKey(
                                                 linhaTransporteOrigemPadraoMateriasPrimas,
                                                 materiaPrimaSemOrigem));
                                 linhasTransporteProdutoAAdicionar.add(linhaTransporteProdutoNova);
@@ -980,14 +980,14 @@ public class SupplyNetworkProjectionFactory {
         }
     }
 
-    private LinhaTransporte getOuCriaLinhaTransporteOrigemPadraoMateriasPrimas(
+    private TransportationLane getOuCriaLinhaTransporteOrigemPadraoMateriasPrimas(
             SupplyNetworkProjection supplyNetworkProjection,
-            VersaoMalha versaoMalha,
+            SupplyNetworkVersion versaoMalha,
             Location locationOrigemPadraoMateriasPrimas,
             Location locationInterna,
-            List<LinhaTransporte> linhasTransporteAAdicionar) {
+            List<TransportationLane> linhasTransporteAAdicionar) {
 
-        Optional<LinhaTransporte> linhaTransporteExistente = supplyNetworkProjection
+        Optional<TransportationLane> linhaTransporteExistente = supplyNetworkProjection
                 .getLinhaTransporteEntreOrigemEDestino(
                         versaoMalha,
                         locationOrigemPadraoMateriasPrimas,
@@ -1002,8 +1002,8 @@ public class SupplyNetworkProjectionFactory {
                 })
                 .orElseGet(() -> {
 
-                    LinhaTransporte linhaTransporteTemporaria = new LinhaTransporte(
-                            new LinhaTransporte.LinhaTransporteCompositeKey(
+                    TransportationLane linhaTransporteTemporaria = new TransportationLane(
+                            new TransportationLane.LinhaTransporteCompositeKey(
                                     versaoMalha,
                                     locationOrigemPadraoMateriasPrimas,
                                     locationInterna));
@@ -1017,11 +1017,11 @@ public class SupplyNetworkProjectionFactory {
                 });
     }
 
-    private Set<Produto> getMateriaisComCadastroProdutivoEmLocationsInternas(
+    private Set<Material> getMateriaisComCadastroProdutivoEmLocationsInternas(
             SupplyNetworkProjection supplyNetworkProjection,
             Set<Location> locationsInternasAtivas) {
 
-        Set<Produto> materiaisComCadastroProdutivoEmLocationsInternas = new HashSet<>();
+        Set<Material> materiaisComCadastroProdutivoEmLocationsInternas = new HashSet<>();
 
         for (Location locationInterna : locationsInternasAtivas) {
             materiaisComCadastroProdutivoEmLocationsInternas.addAll(
@@ -1042,7 +1042,7 @@ public class SupplyNetworkProjectionFactory {
     }
 
     @Nullable
-    private Integer getLeadTimeDiasInteiroLocationOrigemPadraoMateriasPrimas(VersaoMalha versaoMalha) {
+    private Integer getLeadTimeDiasInteiroLocationOrigemPadraoMateriasPrimas(SupplyNetworkVersion versaoMalha) {
 
         Double leadTimeDiasLocationOrigemPadraoMateriasPrimas =
                 versaoMalha.getLeadTimeDiasLocationOrigemPadraoMateriasPrimas();
@@ -1061,12 +1061,12 @@ public class SupplyNetworkProjectionFactory {
     }
 
     /** Indexa uma lista técnica em cada um dos outputs físicos do pacote. */
-    private Map<Location, Map<Produto, Set<ListaTecnica>>> getListaTecnicaPorLocationEMaterial(
-            Collection<ListaTecnica> listaTecnicaCollection) {
+    private Map<Location, Map<Material, Set<BillOfMaterials>>> getListaTecnicaPorLocationEMaterial(
+            Collection<BillOfMaterials> listaTecnicaCollection) {
 
-        Map<Location, Map<Produto, Set<ListaTecnica>>> resultado = new HashMap<>();
-        for (ListaTecnica listaTecnica : listaTecnicaCollection) {
-            for (Produto materialOutput : listaTecnica.getMateriaisOutput()) {
+        Map<Location, Map<Material, Set<BillOfMaterials>>> resultado = new HashMap<>();
+        for (BillOfMaterials listaTecnica : listaTecnicaCollection) {
+            for (Material materialOutput : listaTecnica.getMateriaisOutput()) {
                 resultado
                         .computeIfAbsent(listaTecnica.getLocation(), location -> new HashMap<>())
                         .computeIfAbsent(materialOutput, material -> new HashSet<>())
@@ -1078,12 +1078,12 @@ public class SupplyNetworkProjectionFactory {
     }
 
     /** Indexa um roteiro em cada material produzido e em todos os seus recursos. */
-    private Map<Location, Map<Produto, Set<Roteiro>>> getRoteiroPorLocationEMaterial(
-            Collection<Roteiro> roteiroCollection) {
+    private Map<Location, Map<Material, Set<Routing>>> getRoteiroPorLocationEMaterial(
+            Collection<Routing> roteiroCollection) {
 
-        Map<Location, Map<Produto, Set<Roteiro>>> resultado = new HashMap<>();
-        for (Roteiro roteiro : roteiroCollection) {
-            for (Produto materialOutput : roteiro.getMateriaisOutput()) {
+        Map<Location, Map<Material, Set<Routing>>> resultado = new HashMap<>();
+        for (Routing roteiro : roteiroCollection) {
+            for (Material materialOutput : roteiro.getMateriaisOutput()) {
                 resultado
                         .computeIfAbsent(roteiro.getLocation(), location -> new HashMap<>())
                         .computeIfAbsent(materialOutput, material -> new HashSet<>())
@@ -1095,13 +1095,13 @@ public class SupplyNetworkProjectionFactory {
     }
 
     /** Indexa o mesmo pacote em todos os recursos/operações e outputs associados. */
-    private Map<RecursoProdutivo, Map<Produto, Set<Roteiro>>> getRoteiroPorRecursoEMaterial(
-            Collection<Roteiro> roteiroCollection) {
+    private Map<ProductionResource, Map<Material, Set<Routing>>> getRoteiroPorRecursoEMaterial(
+            Collection<Routing> roteiroCollection) {
 
-        Map<RecursoProdutivo, Map<Produto, Set<Roteiro>>> resultado = new HashMap<>();
-        for (Roteiro roteiro : roteiroCollection) {
-            for (OperacaoRoteiro operacaoRoteiro : roteiro.getOperacaoRoteiroSet()) {
-                for (Produto materialOutput : roteiro.getMateriaisOutput()) {
+        Map<ProductionResource, Map<Material, Set<Routing>>> resultado = new HashMap<>();
+        for (Routing roteiro : roteiroCollection) {
+            for (RoutingOperation operacaoRoteiro : roteiro.getOperacaoRoteiroSet()) {
+                for (Material materialOutput : roteiro.getMateriaisOutput()) {
                     resultado
                             .computeIfAbsent(operacaoRoteiro.getRecursoProdutivo(), recurso -> new HashMap<>())
                             .computeIfAbsent(materialOutput, material -> new HashSet<>())

@@ -1,17 +1,17 @@
 package com.opsfactor.community.capability.supplyplanning.service.heuristic;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
 import com.opsfactor.community.capability.supplyplanning.distributionplan.repository.DistributionPlanItemRepository;
 import com.opsfactor.community.capability.supplyplanning.inventoryplan.repository.InventoryPlanLinhaRepository;
 import com.opsfactor.community.capability.supplyplanning.productionplan.repository.ProductionPlanLinhaRepository;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.repository.DemandaDiretaConsideradaLinhaRepository;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.repository.SupplyPlanRepository;
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan.ModoExecucao;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile.ModoExecucao;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.VersaoMalha;
-import com.opsfactor.community.capability.masterdata.production.productionresource.domain.RecursoProdutivo;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.SupplyNetworkVersion;
+import com.opsfactor.community.capability.masterdata.production.productionresource.domain.ProductionResource;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjectionFactory;
@@ -170,7 +170,7 @@ public class ConstrainedPlanService {
         validaSupplyPlanSnapshotConstrainedPlanningCommunity(
                 supplyPlan,
                 supplyPlanId);
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = supplyPlan.getPerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = supplyPlan.getPerfilExecucaoSupplyPlan();
 
         validaPerfilHeuristicoConstrainedPlanningCommunity(perfilExecucaoSupplyPlan);
 
@@ -194,7 +194,7 @@ public class ConstrainedPlanService {
      * pertencem ao repositorio privado.</p>
      */
     private void validaPerfilHeuristicoConstrainedPlanningCommunity(
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan) {
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan) {
 
         if (perfilExecucaoSupplyPlan == null) {
             throw new IllegalStateException("Constrained Supply Planning execution profile is null.");
@@ -245,16 +245,16 @@ public class ConstrainedPlanService {
      * Calcula fair share da disponibilidade limitada de estoque
      * Atualiza o plano DP com a demanda efetivamente atendida
      */
-    private void restringePlano(SupplyPlan supplyPlan, PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan) {
+    private void restringePlano(SupplyPlan supplyPlan, SupplyPlanExecutionProfile perfilExecucaoSupplyPlan) {
 
         log.info("Extraindo dados para restrição do supply plan " + supplyPlan.getId());
         
-        VersaoMalha versaoMalha = supplyPlan.getVersaoMalha();
+        SupplyNetworkVersion versaoMalha = supplyPlan.getVersaoMalha();
 
         CadastroEParametrosProjection cadastroEParametrosProjection =
                 parametrosProjectionFactory.getParametrosProjectionCompletoDeCache();
                
-        ParametrosGlobais parametrosGlobais =
+        GlobalParameters parametrosGlobais =
                 cadastroEParametrosProjection.getParametrosGlobais();
         
         PoliticaEstoquesProjection politicaEstoquesProjection =
@@ -324,7 +324,7 @@ public class ConstrainedPlanService {
      */
     /** Applies the optional private scope while preserving Community fallback. */
     private MaterialProjection getMaterialProjectionComEscopoEnterprise(
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             CadastroEParametrosProjection cadastroEParametrosProjection,
             MaterialProjection materialProjectionCommunity) {
 
@@ -356,7 +356,7 @@ public class ConstrainedPlanService {
      */
     public void restringePlano(
             SupplyPlan supplyPlan,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             Calendario calendario,
             SupplyNetworkProjection supplyNetworkProjection,
             BIProjectionCapacidadeProdutiva biProjectionCapacidadeProdutiva,
@@ -384,7 +384,7 @@ public class ConstrainedPlanService {
      */
     public void restringePlano(
             SupplyPlan supplyPlan,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             Calendario calendario,
             SupplyNetworkProjection supplyNetworkProjection,
             BIProjectionCapacidadeProdutiva biProjectionCapacidadeProdutiva,
@@ -451,7 +451,7 @@ public class ConstrainedPlanService {
             // guardará o consumo acumulado por recurso/período a cada etapa das iterações
             // importante pois podem haver diversas passagens pelo recurso em diferentes momentos da iteração de DFUs
             // a princípio se assume que o consumo de capacidade acumulado é de 0 horas: o valor é atualizado após cada iteração
-            Map<RecursoProdutivo, Map<Integer,Double>> consumoCapacidadeProducaoAcumuladoPorLocationPeriodo = new HashMap<>();
+            Map<ProductionResource, Map<Integer,Double>> consumoCapacidadeProducaoAcumuladoPorLocationPeriodo = new HashMap<>();
             
             // RODADA FORNECEDORES -> PONTAS(DEMANDA) : restringe com base em insumos, cap. produtiva e cap. outbound
             // restringe outbound
@@ -469,7 +469,7 @@ public class ConstrainedPlanService {
                     log.info("Restringindo Supply Plan no sentido fornecedores -> demanda " + supplyPlan.getId() + " para Location " + location.getId());
 
                     // CRIA PROJECTION
-                    Set<Produto> produtosLowLevelCodeLocation = lowLevelCode.getMateriaisLowLevelCodeEmLocation(posicaoLowLevelCode, location);
+                    Set<Material> produtosLowLevelCodeLocation = lowLevelCode.getMateriaisLowLevelCodeEmLocation(posicaoLowLevelCode, location);
                     MaterialProjection materialProjectionMateriaisLowLevelCodeLocation = MaterialProjectionFactory.getProjectionSetMateriais(
                             produtosLowLevelCodeLocation, cadastroEParametrosProjection);
 
@@ -503,7 +503,7 @@ public class ConstrainedPlanService {
                     if (perfilExecucaoSupplyPlan.getConsideraRestricaoProducao(location)) {
                         
                         // 100% dos materiais, não apenas os materiais low level code atual
-                        Set<Produto> todosMateriaisAtivosLocation = lowLevelCode
+                        Set<Material> todosMateriaisAtivosLocation = lowLevelCode
                                 .getMaterialProjection()
                                 .getMateriaisAtivosEmLocation(location);
                         
@@ -557,7 +557,7 @@ public class ConstrainedPlanService {
                     // de ordens firmes/planejadas que sofreram restrição e reprojetam-se os estoques
                     if (restricaoProducaoAplicada && perfilExecucaoSupplyPlan.getSalvaInventoryPlan()) {
                         // Gerar supply planning projection para insumos : corte de 
-                        Set<Produto> materiaisInputEmProducaoComRestricao = supplyPlanningProjection.getProductionPlanLinhaOutput(i).stream()
+                        Set<Material> materiaisInputEmProducaoComRestricao = supplyPlanningProjection.getProductionPlanLinhaOutput(i).stream()
                                 .filter(x -> x.getQuantidadeOrdemFirmeProducaoRestrita() + x.getQuantidadeOrdemPlanejadaProducaoRestrita()
                                         < x.getQuantidadeOrdemFirmeProducaoIrrestrita() + x.getQuantidadeOrdemPlanejadaProducaoIrrestrita())
                                 .map(x -> x.getMateriaisInput(supplyNetworkProjection))
@@ -674,7 +674,7 @@ public class ConstrainedPlanService {
      */
     private SupplyPlanningProjection getSupplyPlanningProjection(
             SupplyPlan supplyPlan,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             Location location,
             SupplyNetworkProjection supplyNetworkProjection,
             PoliticaEstoquesProjection politicaEstoquesProjection,
@@ -724,7 +724,7 @@ public class ConstrainedPlanService {
             return;
         }
 
-        Set<Produto> materiaisInput = supplyPlanningProjection
+        Set<Material> materiaisInput = supplyPlanningProjection
                 .getProductionPlanLinhaOutput(posicaoPeriodo)
                 .stream()
                 .flatMap(productionPlanLinha -> productionPlanLinha
@@ -753,7 +753,7 @@ public class ConstrainedPlanService {
      */
     private void validaEntradasProjectionAwareConstrainedPlanningCommunity(
             SupplyPlan supplyPlan,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             Calendario calendario,
             SupplyNetworkProjection supplyNetworkProjection,
             BIProjectionCapacidadeProdutiva biProjectionCapacidadeProdutiva,
@@ -811,7 +811,7 @@ public class ConstrainedPlanService {
      * capacidade por data pertencem ao Enterprise porque dependem de tabelas e
      * projections removidas deste modulo.</p>
      */
-    private void validaRestricoesLogisticasCommunity(PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan) {
+    private void validaRestricoesLogisticasCommunity(SupplyPlanExecutionProfile perfilExecucaoSupplyPlan) {
 
         boolean possuiRestricaoLogistica = perfilExecucaoSupplyPlan.getConsideraRestricaoArmazenagem()
                 || perfilExecucaoSupplyPlan.getConsideraRestricaoInbound()

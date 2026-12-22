@@ -1,8 +1,8 @@
 package com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.integration.mapper;
 
-import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.PoliticaEstoques;
+import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.InventoryPolicy;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 
 import java.util.Map;
 
@@ -18,12 +18,12 @@ public class PoliticaEstoquesMaterialLocationIntegrationSupportData {
     /**
      * Politicas operacionais disponiveis por id.
      */
-    public Map<String, PoliticaEstoques> mapaPoliticaEstoquesPorId;
+    public Map<String, InventoryPolicy> mapaPoliticaEstoquesPorId;
 
     /**
      * Materiais Community disponiveis por id.
      */
-    public Map<String, Produto> mapaMaterialPorId;
+    public Map<String, Material> mapaMaterialPorId;
 
     /**
      * Locations Community disponiveis por id.

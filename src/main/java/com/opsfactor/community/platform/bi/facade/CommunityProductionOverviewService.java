@@ -1,9 +1,9 @@
 package com.opsfactor.community.platform.bi.facade;
 
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.production.productionresource.domain.RecursoProdutivo;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.production.productionresource.domain.ProductionResource;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.masterdata.production.productionresource.projection.BIProjectionCapacidadeProdutiva;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.projection.SupplyPlanningProjection;
@@ -69,9 +69,9 @@ public class CommunityProductionOverviewService {
             SupplyPlanningProjection locationProjection,
             Calendario calendar) {
 
-        PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva productionCapacityType = projectionContext
+        SupplyPlanExecutionProfile.TipoCapacidadeProdutiva productionCapacityType = projectionContext
                 .supplyExecutionProfile().getTipoCapacidadeProdutiva();
-        for (RecursoProdutivo productionResource : projectionContext.supplyNetworkProjection()
+        for (ProductionResource productionResource : projectionContext.supplyNetworkProjection()
                 .getRecursoProdutivoAtivoSet(location)) {
             ProductionResourceCapacityDTO capacity = new ProductionResourceCapacityDTO(
                     location.getId(), productionResource.getId(), calendar.getNumeroPeriodosFuturos());
@@ -86,7 +86,7 @@ public class CommunityProductionOverviewService {
                                 BIProjectionCapacidadeProdutiva.MasterOrPlanningData.MASTER_DATA);
             }
 
-            for (Produto material : projectionContext.materialProjection().getMateriaisAtivos()) {
+            for (Material material : projectionContext.materialProjection().getMateriaisAtivos()) {
                 ProductionResourceOccupationDTO occupation = new ProductionResourceOccupationDTO(
                         location.getId(),
                         productionResource.getId(),
@@ -119,10 +119,10 @@ public class CommunityProductionOverviewService {
             CommunityProductionOverviewProjectionContext projectionContext,
             Location location,
             SupplyPlanningProjection locationProjection,
-            RecursoProdutivo productionResource,
-            Produto material,
+            ProductionResource productionResource,
+            Material material,
             Calendario calendar,
-            PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva productionCapacityType) {
+            SupplyPlanExecutionProfile.TipoCapacidadeProdutiva productionCapacityType) {
 
         CadastroEParametrosProjection clusterAndParametersProjection = projectionContext.supplyNetworkProjection()
                 .getCadastroEParametrosProjection();

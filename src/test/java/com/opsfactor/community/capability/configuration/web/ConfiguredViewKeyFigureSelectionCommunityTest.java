@@ -3,8 +3,8 @@ package com.opsfactor.community.capability.configuration.web;
 import com.opsfactor.community.capability.configuration.facade.ConfiguredViewFacade;
 import com.opsfactor.community.capability.configuration.user.domain.ConfiguredView;
 import com.opsfactor.community.capability.configuration.user.domain.ConfiguredViewKeyFigure;
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.configuration.user.repository.ConfiguredViewKeyFigureRepository;
 import com.opsfactor.community.capability.configuration.user.repository.ConfiguredViewRepository;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.repository.UnidadeMedidaRepository;
@@ -147,7 +147,7 @@ class ConfiguredViewKeyFigureSelectionCommunityTest {
                 .thenReturn(List.of(firstConfiguredView, secondConfiguredView));
         Mockito.when(configuredViewKeyFigureRepository.findAllByConfiguredViewIn(Mockito.anyCollection()))
                 .thenReturn(List.of());
-        ParametrosGlobais parametrosGlobais = new ParametrosGlobais();
+        GlobalParameters parametrosGlobais = new GlobalParameters();
         Mockito.when(parametrosGlobaisService.getParametrosGlobais()).thenReturn(parametrosGlobais);
         Mockito.when(configuredViewAutoMapper.converteComKeyFigures(
                         Mockito.any(ConfiguredView.class),
@@ -186,7 +186,7 @@ class ConfiguredViewKeyFigureSelectionCommunityTest {
                 .thenReturn(List.of(firstConfiguredView, secondConfiguredView));
         Mockito.when(configuredViewKeyFigureRepository.findAllByConfiguredViewIn(Mockito.anyCollection()))
                 .thenReturn(List.of());
-        ParametrosGlobais parametrosGlobais = new ParametrosGlobais();
+        GlobalParameters parametrosGlobais = new GlobalParameters();
         Mockito.when(parametrosGlobaisService.getParametrosGlobais()).thenReturn(parametrosGlobais);
         Mockito.when(configuredViewAutoMapper.converteComKeyFigures(
                         Mockito.any(ConfiguredView.class),
@@ -217,7 +217,7 @@ class ConfiguredViewKeyFigureSelectionCommunityTest {
 
         UnidadeMedidaRepository unidadeMedidaRepository = Mockito.mock(UnidadeMedidaRepository.class);
         Mockito.when(unidadeMedidaRepository.findById("UN"))
-                .thenReturn(Optional.of(new UnidadeMedida("UN")));
+                .thenReturn(Optional.of(new UnitOfMeasure("UN")));
         ReflectionTestUtils.setField(service, "unidadeMedidaRepository", unidadeMedidaRepository);
         return service;
     }

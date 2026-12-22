@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.supplyplanning.inventoryplan.domain;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -24,7 +24,7 @@ class InventoryPlanLinhaCommunityContractTest {
     @Test
     void nonProjectedInventoryQuantitiesShouldTreatNullAsOperationalZero() {
 
-        InventoryPlanLinha inventoryPlanLinha =
+        InventoryPlanItem inventoryPlanLinha =
                 criaInventoryPlanLinha();
 
         Assertions.assertEquals(
@@ -42,7 +42,7 @@ class InventoryPlanLinhaCommunityContractTest {
     @Test
     void inboundTransitStockShouldRejectNegativeRegisteredValue() {
 
-        InventoryPlanLinha inventoryPlanLinha =
+        InventoryPlanItem inventoryPlanLinha =
                 criaInventoryPlanLinha();
         inventoryPlanLinha.setQuantidadeEstoqueTransitoInbound(-1.0d);
 
@@ -60,7 +60,7 @@ class InventoryPlanLinhaCommunityContractTest {
     @Test
     void inboundTransitStockShouldRejectNonFiniteRegisteredValue() {
 
-        InventoryPlanLinha inventoryPlanLinha =
+        InventoryPlanItem inventoryPlanLinha =
                 criaInventoryPlanLinha();
         inventoryPlanLinha.setQuantidadeEstoqueTransitoInbound(Double.NaN);
 
@@ -78,7 +78,7 @@ class InventoryPlanLinhaCommunityContractTest {
     @Test
     void safetyStockShouldRejectNegativeRegisteredValue() {
 
-        InventoryPlanLinha inventoryPlanLinha =
+        InventoryPlanItem inventoryPlanLinha =
                 criaInventoryPlanLinha();
         inventoryPlanLinha.setQuantidadeEstoqueSegurancaIrrestrito(-1.0d);
 
@@ -96,7 +96,7 @@ class InventoryPlanLinhaCommunityContractTest {
     @Test
     void maximumStockShouldRejectNonFiniteRegisteredValue() {
 
-        InventoryPlanLinha inventoryPlanLinha =
+        InventoryPlanItem inventoryPlanLinha =
                 criaInventoryPlanLinha();
         inventoryPlanLinha.setQuantidadeEstoqueMaximoRestrito(Double.POSITIVE_INFINITY);
 
@@ -114,7 +114,7 @@ class InventoryPlanLinhaCommunityContractTest {
     @Test
     void maximumStockShouldNeverBeLowerThanSafetyStock() {
 
-        InventoryPlanLinha inventoryPlanLinha =
+        InventoryPlanItem inventoryPlanLinha =
                 criaInventoryPlanLinha();
         inventoryPlanLinha.setQuantidadeEstoqueSegurancaIrrestrito(15.0d);
         inventoryPlanLinha.setQuantidadeEstoqueMaximoIrrestrito(10.0d);
@@ -128,7 +128,7 @@ class InventoryPlanLinhaCommunityContractTest {
     @Test
     void onlyNonzeroBlockedStockOrReleaseKeepsAnOtherwiseEmptyLine() {
 
-        InventoryPlanLinha linha = criaInventoryPlanLinha();
+        InventoryPlanItem linha = criaInventoryPlanLinha();
         Assertions.assertFalse(linha.possuiEstoqueSegregado());
 
         linha.setQuantidadeEstoqueBloqueado(0.0);
@@ -144,16 +144,16 @@ class InventoryPlanLinhaCommunityContractTest {
 
     }
 
-    private static InventoryPlanLinha criaInventoryPlanLinha() {
+    private static InventoryPlanItem criaInventoryPlanLinha() {
 
-        InventoryPlanLinha.InventoryPlanLinhaCompositeKey inventoryPlanLinhaCompositeKey =
-                new InventoryPlanLinha.InventoryPlanLinhaCompositeKey(
+        InventoryPlanItem.InventoryPlanLinhaCompositeKey inventoryPlanLinhaCompositeKey =
+                new InventoryPlanItem.InventoryPlanLinhaCompositeKey(
                         new SupplyPlan(),
                         new Location("PLANT"),
-                        new Produto("MAT"),
+                        new Material("MAT"),
                         LocalDateTime.of(2026, 1, 1, 0, 0));
 
-        return new InventoryPlanLinha(inventoryPlanLinhaCompositeKey);
+        return new InventoryPlanItem(inventoryPlanLinhaCompositeKey);
 
     }
 

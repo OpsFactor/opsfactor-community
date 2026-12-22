@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.demandplanning.demandplan.projection;
 
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.platform.calendar.CalendarioSimples;
 import lombok.Getter;
 
@@ -30,7 +30,7 @@ public class DemandPlanForecastProjectionAgregado extends DemandPlanForecastProj
 
     public DemandPlanForecastProjectionAgregado(
             CalendarioSimples calendario,
-            UnidadeMedida unidadeMedida,
+            UnitOfMeasure unidadeMedida,
             boolean preencheHorizonteForecastComDemandaHistorica) {
         super(calendario, unidadeMedida, preencheHorizonteForecastComDemandaHistorica);
     }

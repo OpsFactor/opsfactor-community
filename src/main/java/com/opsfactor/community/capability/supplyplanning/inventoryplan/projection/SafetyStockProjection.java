@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.supplyplanning.inventoryplan.projection;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.projection.PoliticaEstoquesProjection;
 import com.opsfactor.community.platform.utility.Constantes;
 import lombok.Getter;
@@ -46,12 +46,12 @@ public class SafetyStockProjection {
      * calculou o safety stock em quantidade e a rodada atual deve tratá-lo como
      * dado fixo de entrada.
      */
-    private final Map<Produto, Map<Integer, Double>> valoresEstoqueSegurancaPredefinidosPorMaterialPeriodo;
+    private final Map<Material, Map<Integer, Double>> valoresEstoqueSegurancaPredefinidosPorMaterialPeriodo;
 
     public SafetyStockProjection(
             Location location,
             PoliticaEstoquesProjection politicaEstoquesProjection,
-            Map<Produto, Map<Integer, Double>> valoresEstoqueSegurancaPredefinidosPorMaterialPeriodo) {
+            Map<Material, Map<Integer, Double>> valoresEstoqueSegurancaPredefinidosPorMaterialPeriodo) {
         this.location = location;
         this.politicaEstoquesProjection = politicaEstoquesProjection;
         this.valoresEstoqueSegurancaPredefinidosPorMaterialPeriodo =
@@ -75,7 +75,7 @@ public class SafetyStockProjection {
      * Mesmo quando a quantidade efetiva resolvida acabar em zero, a série deve
      * continuar sendo declarada para fins de debug estrutural do modelo.
      */
-    public boolean deveDeclararGapEstoqueSeguranca(int periodo, Produto material) {
+    public boolean deveDeclararGapEstoqueSeguranca(int periodo, Material material) {
 
         return deveDeclararGapEstoqueSeguranca(politicaEstoquesProjection, location, periodo, material);
 
@@ -86,7 +86,7 @@ public class SafetyStockProjection {
      * Consulta somente a política cadastrada e não inventa target físico resolvido.
      */
     public static boolean deveDeclararGapEstoqueSeguranca(
-            PoliticaEstoquesProjection politicaEstoquesProjection, Location location, int periodo, Produto material) {
+            PoliticaEstoquesProjection politicaEstoquesProjection, Location location, int periodo, Material material) {
 
         if (politicaEstoquesProjection == null
                 || !politicaEstoquesProjection.verificaSeHaPoliticaEstoquesMaterialLocationCadastrada()) {
@@ -107,7 +107,7 @@ public class SafetyStockProjection {
      * - nos demais modos, a rodada atual consome apenas o valor previamente
      * resolvido na etapa de safety stock.
      */
-    public double getQuantidadeEstoqueSeguranca(int periodo, Produto material) {
+    public double getQuantidadeEstoqueSeguranca(int periodo, Material material) {
 
         if (!verificaSeHaPoliticaEstoquesMaterialLocationCadastrada()) {
             return 0.0d;
@@ -143,7 +143,7 @@ public class SafetyStockProjection {
 
     private IllegalStateException getUnsupportedSafetyStockCalculationException(
             int periodo,
-            Produto material) {
+            Material material) {
 
         return new IllegalStateException(
                 "SafetyStockProjection requires QUANTITY or DAYS safety stock calculation before resolving "
@@ -157,7 +157,7 @@ public class SafetyStockProjection {
 
     }
 
-    private String getMaterialId(Produto material) {
+    private String getMaterialId(Material material) {
 
         if (material == null) {
             return "null";

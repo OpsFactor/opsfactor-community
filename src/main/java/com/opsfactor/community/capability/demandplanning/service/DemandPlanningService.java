@@ -2,10 +2,10 @@ package com.opsfactor.community.capability.demandplanning.service;
 
 import com.opsfactor.community.platform.scheduler.services.TaskExecutionTime;
 import com.opsfactor.community.capability.cluster.domain.location.ClusterLocations;
-import com.opsfactor.community.capability.cluster.domain.produto.ClusterMateriais;
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.demandplanning.configuration.domain.PerfilExecucaoDemandPlan;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.cluster.domain.produto.MaterialClusterDefinition;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.demandplanning.configuration.domain.DemandPlanningExecutionProfile;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlan;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlanItem;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
@@ -232,8 +232,8 @@ public class DemandPlanningService {
      * sell-out.
      */
     protected void validaPerfilExecucaoDemandPlanDisponivel(
-            PerfilExecucaoDemandPlan perfilExecucaoDemandPlan,
-            ParametrosGlobais parametrosGlobais) {
+            DemandPlanningExecutionProfile perfilExecucaoDemandPlan,
+            GlobalParameters parametrosGlobais) {
 
         if (perfilExecucaoDemandPlan == null) {
             throw new IllegalArgumentException(
@@ -270,7 +270,7 @@ public class DemandPlanningService {
      * <p>Essa projection vem de cache/factory no fluxo normal e pode ser
      * recebida diretamente em simulações/testes. Se estiver ausente, a falha
      * deve acontecer antes de ler parametros globais, clusters ou projections
-     * derivadas. `ParametrosGlobais` tambem e parte obrigatoria dessa
+     * derivadas. `GlobalParameters` tambem e parte obrigatoria dessa
      * fotografia, pois documento historico, calendario e defaults de UOM
      * dependem dele logo em seguida.</p>
      */
@@ -339,8 +339,8 @@ public class DemandPlanningService {
      * nulo ou cluster sem id deve falhar antes do sort e antes de gerar qualquer
      * linha parcial do plano.</p>
      */
-    private List<ClusterMateriais> getClusterMateriaisDemandPlanningParaExecucaoCommunity(
-            List<ClusterMateriais> clusterMateriaisDemandPlanningList) {
+    private List<MaterialClusterDefinition> getClusterMateriaisDemandPlanningParaExecucaoCommunity(
+            List<MaterialClusterDefinition> clusterMateriaisDemandPlanningList) {
 
         if (clusterMateriaisDemandPlanningList == null) {
             throw new IllegalArgumentException(
@@ -348,7 +348,7 @@ public class DemandPlanningService {
         }
 
         int indiceClusterMateriaisDemandPlanning = 0;
-        for (ClusterMateriais clusterMateriaisDemandPlanning : clusterMateriaisDemandPlanningList) {
+        for (MaterialClusterDefinition clusterMateriaisDemandPlanning : clusterMateriaisDemandPlanningList) {
             if (clusterMateriaisDemandPlanning == null) {
                 throw new IllegalArgumentException(
                         "Demand Planning material cluster at index "
@@ -422,7 +422,7 @@ public class DemandPlanningService {
 
         validaReferencePlanExecucaoCommunity(demandPlanIdReferenciaCopiaDados, copiaApenasNoHorizonteCongelado);
 
-        PerfilExecucaoDemandPlan perfilExecucaoDemandPlan =
+        DemandPlanningExecutionProfile perfilExecucaoDemandPlan =
                 perfilExecucaoDemandPlanRepository.findById(perfilExecucaoDemandPlanId)
                         .orElseThrow(() -> new NoResultException(
                                 "No Demand Plan execution profiled found with id = "
@@ -458,7 +458,7 @@ public class DemandPlanningService {
 
         validaReferencePlanExecucaoCommunity(demandPlanIdReferenciaCopiaDados, copiaApenasNoHorizonteCongelado);
 
-        PerfilExecucaoDemandPlan perfilExecucaoDemandPlan =
+        DemandPlanningExecutionProfile perfilExecucaoDemandPlan =
                 perfilExecucaoDemandPlanRepository.findById(perfilExecucaoDemandPlanId)
                         .orElseThrow(() -> new NoResultException(
                                 "No Demand Plan execution profiled found with id = "
@@ -479,18 +479,18 @@ public class DemandPlanningService {
          * Tipo fisico transicional: ClusterProdutosDemandPlanning. Conceito
          * publico Community: clusters de materiais usados para Demand Planning.
          */
-        List<ClusterMateriais> clusterMateriaisDemandPlanningList =
+        List<MaterialClusterDefinition> clusterMateriaisDemandPlanningList =
                 new ArrayList<>(getClusterMateriaisDemandPlanningParaExecucaoCommunity(
                         clusterizacaoProjection.getClusterMateriaisDemandPlanningList()));
         // Comecamos rodando os clusters materiais de menor prioridade.
-        clusterMateriaisDemandPlanningList.sort(Comparator.comparingInt(ClusterMateriais::getPrioridade).reversed());
+        clusterMateriaisDemandPlanningList.sort(Comparator.comparingInt(MaterialClusterDefinition::getPrioridade).reversed());
 
         // Projection de unidade medida usada para converter tudo para a unidade
         // alvo da combinacao cluster material / cluster location definida nos parametros DP.
         UnidadeMedidaProjection unidadeMedidaProjection =
                 unidadeMedidaProjectionFactory.getUnidadeMedidaProjectionCompletoDeCache();
 
-        ParametrosGlobais parametrosGlobais = clusterizacaoProjection.getCadastroEParametrosProjection().getParametrosGlobais();
+        GlobalParameters parametrosGlobais = clusterizacaoProjection.getCadastroEParametrosProjection().getParametrosGlobais();
         validaPerfilExecucaoDemandPlanDisponivel(perfilExecucaoDemandPlan, parametrosGlobais);
         ParametrosDemandPlanProjection parametrosDemandPlanProjection =
                 parametrosDemandPlanningProjectionFactory.getParametrosDemandPlanProjection(perfilExecucaoDemandPlan);
@@ -686,7 +686,7 @@ public class DemandPlanningService {
      */
     private void aplicaJanelaEdicaoPlanningBookCommunity(
             DemandPlan demandPlan,
-            PerfilExecucaoDemandPlan perfilExecucaoDemandPlan) {
+            DemandPlanningExecutionProfile perfilExecucaoDemandPlan) {
 
         if (!perfilExecucaoDemandPlan.getRestringePeriodosEdicaoPlano()
                 || perfilExecucaoDemandPlan.getPeriodoInicialEdicaoPlano() == null
@@ -1056,13 +1056,13 @@ public class DemandPlanningService {
                 clusterizacaoProjectionFactory.getClusterizacaoProjectionDeCache(parametrosDemandPlanNivelClusterProjection.getClusterLocations().getPerfilClusterizacao().getId());
 
         ClusterLocations clusterLocations = parametrosDemandPlanNivelClusterProjection.getClusterLocations();
-        ClusterMateriais clusterMateriaisDemandPlanning = parametrosDemandPlanNivelClusterProjection.getClusterMateriaisDemandPlanning();
+        MaterialClusterDefinition clusterMateriaisDemandPlanning = parametrosDemandPlanNivelClusterProjection.getClusterMateriaisDemandPlanning();
         boolean consideraDfusInativos = parametrosGeraisDemandPlanningProjection.isDpUsaHistoricoDemandaInativos();
-        UnidadeMedida unidadeMedidaPadraoDp = parametrosGeraisDemandPlanningProjection.getUnidadeMedidaDP();
+        UnitOfMeasure unidadeMedidaPadraoDp = parametrosGeraisDemandPlanningProjection.getUnidadeMedidaDP();
 
 
-        ParametrosGlobais parametrosGlobais = clusterizacaoProjection.getCadastroEParametrosProjection().getParametrosGlobais();
-        PerfilExecucaoDemandPlan perfilExecucaoDemandPlan = parametrosDemandPlanNivelClusterProjection.getPerfilExecucaoDemandPlan();
+        GlobalParameters parametrosGlobais = clusterizacaoProjection.getCadastroEParametrosProjection().getParametrosGlobais();
+        DemandPlanningExecutionProfile perfilExecucaoDemandPlan = parametrosDemandPlanNivelClusterProjection.getPerfilExecucaoDemandPlan();
         validaPerfilExecucaoDemandPlanDisponivel(perfilExecucaoDemandPlan, parametrosGlobais);
 
         ParametrosForecastProjection parametrosForecastProjection =
@@ -1127,8 +1127,8 @@ public class DemandPlanningService {
         if (!parametrosGeraisDemandPlanningProjection.executaPlanoDemanda) return new ArrayList<>();
 
 
-        ParametrosGlobais parametrosGlobais = clusterizacaoProjection.getCadastroEParametrosProjection().getParametrosGlobais();
-        PerfilExecucaoDemandPlan perfilExecucaoDemandPlan = parametrosDemandPlanNivelClusterProjection.getPerfilExecucaoDemandPlan();
+        GlobalParameters parametrosGlobais = clusterizacaoProjection.getCadastroEParametrosProjection().getParametrosGlobais();
+        DemandPlanningExecutionProfile perfilExecucaoDemandPlan = parametrosDemandPlanNivelClusterProjection.getPerfilExecucaoDemandPlan();
         validaPerfilExecucaoDemandPlanDisponivel(perfilExecucaoDemandPlan, parametrosGlobais);
 
         ParametrosForecastProjection parametrosForecastProjection =
@@ -1258,7 +1258,7 @@ public class DemandPlanningService {
                 salesProjection,
                 parametrosGeraisDemandPlanningProjection);
 
-        UnidadeMedida unidadeMedidaPadraoDp = parametrosGeraisDemandPlanningProjection.getUnidadeMedidaDP();
+        UnitOfMeasure unidadeMedidaPadraoDp = parametrosGeraisDemandPlanningProjection.getUnidadeMedidaDP();
         boolean consideraDfusInativos = parametrosGeraisDemandPlanningProjection.isDpUsaHistoricoDemandaInativos();
 
         preparaHistoricoForecastDemandPlanning(

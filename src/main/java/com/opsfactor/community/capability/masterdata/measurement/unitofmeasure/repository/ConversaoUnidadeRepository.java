@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.repository;
 
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.ConversaoUnidade;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasureConversion;
 import jakarta.persistence.LockModeType;
 import java.util.List;
 import org.springframework.cache.annotation.CacheEvict;
@@ -14,13 +14,13 @@ import org.springframework.stereotype.Repository;
  * Repository JPA de ConversaoUnidadeRepository.
  */
 @Repository
-public interface ConversaoUnidadeRepository extends JpaRepository<ConversaoUnidade,ConversaoUnidade.ConversaoUnidadeCompositeKey> {
+public interface ConversaoUnidadeRepository extends JpaRepository<UnitOfMeasureConversion,UnitOfMeasureConversion.ConversaoUnidadeCompositeKey> {
 
-    List<ConversaoUnidade> findAll();
-    @Query("SELECT cun FROM ConversaoUnidade cun "
+    List<UnitOfMeasureConversion> findAll();
+    @Query("SELECT cun FROM UnitOfMeasureConversion cun "
             + "LEFT JOIN FETCH cun.conversaoUnidadeCompositeKey.unidadeMedidaOrigem umo "
             + "LEFT JOIN FETCH cun.conversaoUnidadeCompositeKey.unidadeMedidaDestino umd")
-    List<ConversaoUnidade> customFindAllJoinUnidades();
+    List<UnitOfMeasureConversion> customFindAllJoinUnidades();
 
     /**
      * Carrega e bloqueia somente as conversoes globais que ainda possuem o
@@ -32,11 +32,11 @@ public interface ConversaoUnidadeRepository extends JpaRepository<ConversaoUnida
      * antes de ele limpar a coluna depreciada.</p>
      */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("SELECT cun FROM ConversaoUnidade cun "
+    @Query("SELECT cun FROM UnitOfMeasureConversion cun "
             + "LEFT JOIN FETCH cun.conversaoUnidadeCompositeKey.unidadeMedidaOrigem umo "
             + "LEFT JOIN FETCH cun.conversaoUnidadeCompositeKey.unidadeMedidaDestino umd "
             + "WHERE cun.quantidadeUnidadeDestinoPorUnidadeOrigem IS NOT NULL")
-    List<ConversaoUnidade> findAllJoinUnidadesForLegacyRatioCutover();
+    List<UnitOfMeasureConversion> findAllJoinUnidadesForLegacyRatioCutover();
 
 
     // OVERRIDES SAVE E DELETE PARA @CACHEEVICT -------------------------------------------------------------------------------------------
@@ -46,27 +46,27 @@ public interface ConversaoUnidadeRepository extends JpaRepository<ConversaoUnida
      */
     @Override
     @CacheEvict(value = {"unidadeMedidaProjection", "supplyNetworkProjection"}, allEntries = true)
-    public <S extends ConversaoUnidade> S save(S entity);
+    public <S extends UnitOfMeasureConversion> S save(S entity);
 
     /**
      * Salva conversoes globais de unidade em lote e invalida snapshots de unidade e malha.
      */
     @Override
     @CacheEvict(value = {"unidadeMedidaProjection", "supplyNetworkProjection"}, allEntries = true)
-    <S extends ConversaoUnidade> List<S> saveAll(Iterable<S> entities);
+    <S extends UnitOfMeasureConversion> List<S> saveAll(Iterable<S> entities);
 
     /**
      * Remove conversao global de unidade e invalida snapshots de unidade e malha.
      */
     @Override
     @CacheEvict(value = {"unidadeMedidaProjection", "supplyNetworkProjection"}, allEntries = true)
-    public void delete(ConversaoUnidade entity);
+    public void delete(UnitOfMeasureConversion entity);
 
     /**
      * Remove conversoes globais de unidade em lote e invalida snapshots de unidade e malha.
      */
     @Override
     @CacheEvict(value = {"unidadeMedidaProjection", "supplyNetworkProjection"}, allEntries = true)
-    void deleteAll(Iterable<? extends ConversaoUnidade> entities);
+    void deleteAll(Iterable<? extends UnitOfMeasureConversion> entities);
 
 }

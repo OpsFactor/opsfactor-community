@@ -19,7 +19,7 @@ class ParametrosGlobaisCommunityContractTest {
     @Test
     void forecastHorizonShouldDefaultWhenUnset() {
 
-        ParametrosGlobais parametrosGlobais = new ParametrosGlobais();
+        GlobalParameters parametrosGlobais = new GlobalParameters();
 
         Assertions.assertEquals(
                 Constantes.DP_PADRAO_DIAS_HORIZONTE_FORECAST,
@@ -30,7 +30,7 @@ class ParametrosGlobaisCommunityContractTest {
     @Test
     void forecastHorizonShouldUsePositiveConfiguredValue() {
 
-        ParametrosGlobais parametrosGlobais = new ParametrosGlobais();
+        GlobalParameters parametrosGlobais = new GlobalParameters();
         parametrosGlobais.setHorizonteForecastDias(84);
 
         Assertions.assertEquals(
@@ -42,7 +42,7 @@ class ParametrosGlobaisCommunityContractTest {
     @Test
     void forecastHorizonShouldRejectNonPositiveConfiguredValue() {
 
-        ParametrosGlobais parametrosGlobais = new ParametrosGlobais();
+        GlobalParameters parametrosGlobais = new GlobalParameters();
         parametrosGlobais.setHorizonteForecastDias(0);
 
         IllegalStateException illegalStateException = Assertions.assertThrows(
@@ -58,7 +58,7 @@ class ParametrosGlobaisCommunityContractTest {
     @Test
     void locationSafetyStockIndirectDemandShouldInheritGlobalOnlyWhenOverrideIsNull() {
 
-        ParametrosGlobais parametrosGlobais = new ParametrosGlobais();
+        GlobalParameters parametrosGlobais = new GlobalParameters();
         Location location = new Location("LOC-SAFETY-STOCK");
         parametrosGlobais.setIncluiDemandaIndiretaNoSafetyStock(true);
 

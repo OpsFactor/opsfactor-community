@@ -3,7 +3,7 @@ package com.opsfactor.community.capability.masterdata.production.productionresou
 import com.opsfactor.community.capability.masterdata.production.productionresource.integration.dto.DisponibilidadeRecursoProdutivoIntegrationDataDto;
 import com.opsfactor.community.capability.masterdata.production.productionresource.integration.mapper.DisponibilidadeRecursoProdutivoIntegrationMapper;
 import com.opsfactor.community.capability.masterdata.production.productionresource.integration.mapper.DisponibilidadeRecursoProdutivoIntegrationSupportData;
-import com.opsfactor.community.capability.masterdata.production.productionresource.domain.DisponibilidadeRecursoProdutivo;
+import com.opsfactor.community.capability.masterdata.production.productionresource.domain.ProductionResourceAvailability;
 import com.opsfactor.community.capability.masterdata.production.productionresource.repository.DisponibilidadeRecursoProdutivoRepository;
 import com.opsfactor.community.capability.masterdata.production.productionresource.repository.RecursoProdutivoRepository;
 import com.opsfactor.community.platform.integration.service.EmptyIntegrationDataFilter;
@@ -34,7 +34,7 @@ import static com.opsfactor.community.platform.integration.service.IntegrationSu
  * quantidade/UOM e calendarios produtivos detalhados pertencem ao Enterprise.</p>
  */
 @Component
-public class DisponibilidadeRecursoProdutivoIntegrationService implements IntegrationServiceInterface<DisponibilidadeRecursoProdutivoIntegrationDataDto, DisponibilidadeRecursoProdutivoIntegrationDataDto.DisponibilidadeRecursoProdutivoPrimaryKeyIntegrationDTO, DisponibilidadeRecursoProdutivo, DisponibilidadeRecursoProdutivoIntegrationSupportData, DisponibilidadeRecursoProdutivoIntegrationMapper, EmptyIntegrationDataFilter> {
+public class DisponibilidadeRecursoProdutivoIntegrationService implements IntegrationServiceInterface<DisponibilidadeRecursoProdutivoIntegrationDataDto, DisponibilidadeRecursoProdutivoIntegrationDataDto.DisponibilidadeRecursoProdutivoPrimaryKeyIntegrationDTO, ProductionResourceAvailability, DisponibilidadeRecursoProdutivoIntegrationSupportData, DisponibilidadeRecursoProdutivoIntegrationMapper, EmptyIntegrationDataFilter> {
 
     /**
      * Repository dos recursos produtivos usados como support data.
@@ -68,7 +68,7 @@ public class DisponibilidadeRecursoProdutivoIntegrationService implements Integr
      * Persiste disponibilidades diarias em lote.
      */
     @Override
-    public List<DisponibilidadeRecursoProdutivo> saveEntityList(Collection<DisponibilidadeRecursoProdutivo> entityList) {
+    public List<ProductionResourceAvailability> saveEntityList(Collection<ProductionResourceAvailability> entityList) {
 
         if (!entityList.isEmpty()) {
             validaSavedEntityCollection(
@@ -84,7 +84,7 @@ public class DisponibilidadeRecursoProdutivoIntegrationService implements Integr
      * Remove disponibilidades diarias em lote.
      */
     @Override
-    public void removeEntityList(Collection<DisponibilidadeRecursoProdutivo> entityList) {
+    public void removeEntityList(Collection<ProductionResourceAvailability> entityList) {
 
         if (!entityList.isEmpty()) {
             disponibilidadeRecursoProdutivoRepository.deleteInBatch(entityList);
@@ -144,7 +144,7 @@ public class DisponibilidadeRecursoProdutivoIntegrationService implements Integr
      * de processamento de vizinhanca sem carregar todo o historico.</p>
      */
     @Override
-    public Collection<DisponibilidadeRecursoProdutivo> getPersistedEntityCollectionFromPrimaryKeyDtoCollection(
+    public Collection<ProductionResourceAvailability> getPersistedEntityCollectionFromPrimaryKeyDtoCollection(
             Collection<DisponibilidadeRecursoProdutivoIntegrationDataDto.DisponibilidadeRecursoProdutivoPrimaryKeyIntegrationDTO> dtoBatchList) {
 
         validaDisponibilidadeRecursoProdutivoPrimaryKeyCollection(dtoBatchList);
@@ -224,7 +224,7 @@ public class DisponibilidadeRecursoProdutivoIntegrationService implements Integr
      * Exporta todas as disponibilidades produtivas persistidas.
      */
     @Override
-    public Collection<DisponibilidadeRecursoProdutivo> getAllPersistedEntities() {
+    public Collection<ProductionResourceAvailability> getAllPersistedEntities() {
 
         return disponibilidadeRecursoProdutivoRepository.findAll();
 

@@ -1,7 +1,7 @@
 package com.opsfactor.community.web.configuration;
 
 import com.opsfactor.community.capability.demandplanning.forecast.configuration.DemandPlanningModelCatalog;
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import com.opsfactor.community.capability.supplyplanning.service.SupplyPlanningExecutionModelCatalog;
 import com.opsfactor.community.platform.utility.MetodosUtilidade;
 import com.opsfactor.community.web.restcontroller.dataupload.IntegrationControllerAbstract;
@@ -468,7 +468,7 @@ public class IntegrationOpenApiConfiguration {
                 openApi,
                 "PerfilExecucaoSupplyPlanDTO",
                 "tipoEstoqueInicial",
-                List.of(PerfilExecucaoSupplyPlan.TipoEstoqueInicial.AGREGADO.name()));
+                List.of(SupplyPlanExecutionProfile.TipoEstoqueInicial.AGREGADO.name()));
         describeSchemaPropertyByPropertyName(
                 openApi,
                 "tipoEstoqueInicial",
@@ -479,7 +479,7 @@ public class IntegrationOpenApiConfiguration {
                 "PerfilExecucaoSupplyPlanDTO",
                 "productiveCapacityType",
                 List.of(MetodosUtilidade.getValorJsonPropertyDeEnum(
-                        PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva.HORAS_POR_DIA)));
+                        SupplyPlanExecutionProfile.TipoCapacidadeProdutiva.HORAS_POR_DIA)));
         describeSchemaPropertyByPropertyName(
                 openApi,
                 "productiveCapacityType",

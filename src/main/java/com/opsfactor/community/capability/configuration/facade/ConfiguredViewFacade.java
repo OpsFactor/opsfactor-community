@@ -1,13 +1,13 @@
 package com.opsfactor.community.capability.configuration.facade;
 
 import com.opsfactor.community.capability.configuration.user.domain.*;
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
 import com.opsfactor.community.capability.configuration.user.domain.ConfiguredView.ConfiguredViewCompositeKey;
 import com.opsfactor.community.capability.configuration.user.domain.ConfiguredView.TipoView;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
 import com.opsfactor.community.capability.masterdata.network.location.repository.LocationRepository;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.masterdata.product.material.repository.ProdutoRepository;
 import com.opsfactor.community.capability.planningbook.keyfigure.domain.KeyFigureStandardEnum;
 import com.opsfactor.community.capability.planningbook.keyfigure.domain.KeyFigureStandardSupplyPlanning;
@@ -201,7 +201,7 @@ public class ConfiguredViewFacade {
                             configuredViewDTO.userId,
                             configuredViewDTO.viewName, configuredViewDTO.viewType)));
 
-            Optional<UnidadeMedida> unidadeMedidaOptional =
+            Optional<UnitOfMeasure> unidadeMedidaOptional =
                     unidadeMedidaRepository.findById(configuredViewDTO.unitOfMeasure);
 
             /*
@@ -216,7 +216,7 @@ public class ConfiguredViewFacade {
                                 + ".");
             }
 
-            UnidadeMedida unidadeMedidaView = unidadeMedidaOptional.orElse(new UnidadeMedida("UN"));
+            UnitOfMeasure unidadeMedidaView = unidadeMedidaOptional.orElse(new UnitOfMeasure("UN"));
             configuredView.setUnidadeMedidaView(unidadeMedidaView);
 
             // Community sempre trabalha no Planning Book em nivel material/location.
@@ -489,7 +489,7 @@ public class ConfiguredViewFacade {
         Set<String> materialIdsEncontrados = materialIds.isEmpty()
                 ? Set.of()
                 : produtoRepository.findAllById(materialIds).stream()
-                        .map(Produto::getId)
+                        .map(Material::getId)
                         .collect(Collectors.toSet());
         Set<String> locationIdsEncontrados = locationIds.isEmpty()
                 ? Set.of()
@@ -956,7 +956,7 @@ public class ConfiguredViewFacade {
          * grade. Carrega-los fora do stream evita uma consulta/lookup por view
          * na listagem de preferencias do usuario.
          */
-        ParametrosGlobais parametrosGlobais = parametrosGlobaisService.getParametrosGlobais();
+        GlobalParameters parametrosGlobais = parametrosGlobaisService.getParametrosGlobais();
         List<ConfiguredViewDTO> configuredViewDTOList = configuredViewList.stream()
                 .map(configuredView -> configuredViewAutoMapper.converteComKeyFigures(
                         configuredView,

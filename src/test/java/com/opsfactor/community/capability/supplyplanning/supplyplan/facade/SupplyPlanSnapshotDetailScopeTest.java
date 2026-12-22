@@ -4,7 +4,7 @@ import com.opsfactor.community.capability.configuration.user.projection.Configur
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.DFU;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.FiltroDFUProjection;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -24,9 +24,9 @@ class SupplyPlanSnapshotDetailScopeTest {
         FiltroDFUProjection filtro = mock(FiltroDFUProjection.class);
         Location local = new Location("A");
         Location outro = new Location("B");
-        Produto primeiro = new Produto("MAT-1");
-        Produto segundo = new Produto("MAT-2");
-        Produto foraDoLocal = new Produto("MAT-3");
+        Material primeiro = new Material("MAT-1");
+        Material segundo = new Material("MAT-2");
+        Material foraDoLocal = new Material("MAT-3");
         when(view.getDfuProjectionFiltrado()).thenReturn(filtro);
         when(filtro.getDFUs()).thenReturn(List.of(new DFU(primeiro, local), new DFU(segundo, local), new DFU(foraDoLocal, outro)));
 

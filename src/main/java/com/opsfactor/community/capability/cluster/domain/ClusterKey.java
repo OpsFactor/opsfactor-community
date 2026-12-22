@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.cluster.domain;
 
-import com.opsfactor.community.capability.configuration.domain.cluster.PerfilClusterizacao;
+import com.opsfactor.community.capability.configuration.domain.cluster.ClusteringProfile;
 import lombok.*;
 import java.io.Serializable;
 
@@ -14,7 +14,7 @@ public class ClusterKey implements Serializable {
 
     public static ClusterKey legado(Long id) {
 
-        return new ClusterKey(PerfilClusterizacao.ID_LEGADO, id);
+        return new ClusterKey(ClusteringProfile.ID_LEGADO, id);
 
     }
 }

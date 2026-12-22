@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.planningbook.domain;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.DFU;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.FiltroDFUProjection;
@@ -34,11 +34,11 @@ import java.util.stream.Collectors;
 @EqualsAndHashCode
 public class PlanningBookDfuScope {
 
-    private final Set<Produto> materiais;
+    private final Set<Material> materiais;
     private final Set<Location> locations;
 
     private PlanningBookDfuScope(
-            Set<Produto> materiais,
+            Set<Material> materiais,
             Set<Location> locations) {
 
         validaMateriais(materiais);
@@ -53,7 +53,7 @@ public class PlanningBookDfuScope {
      * simples de material/location e dos filtros ad-hoc internos do fluxo.
      */
     public static PlanningBookDfuScope deMateriaisELocations(
-            Set<Produto> materiais,
+            Set<Material> materiais,
             Set<Location> locations) {
 
         return new PlanningBookDfuScope(materiais, locations);
@@ -65,7 +65,7 @@ public class PlanningBookDfuScope {
      * Payloads sem uma das dimensoes sao bloqueados antes desta chamada.
      */
     public static PlanningBookDfuScope deMaterialLocation(
-            Produto material,
+            Material material,
             Location location) {
 
         return new PlanningBookDfuScope(
@@ -78,7 +78,7 @@ public class PlanningBookDfuScope {
      * Material unico do escopo, quando ele representa uma linha DFU. Retorna
      * {@code null} para escopos maiores usados apenas na montagem da grade.
      */
-    public Produto getMaterialUnicoOuNulo() {
+    public Material getMaterialUnicoOuNulo() {
 
         return materiais.size() == 1 ? materiais.iterator().next() : null;
 
@@ -116,7 +116,7 @@ public class PlanningBookDfuScope {
                 cadastroEParametrosProjection);
 
         for (Location location : locations) {
-            for (Produto material : materiais) {
+            for (Material material : materiais) {
                 if (dfuProjectionFiltro.contemCombinacaoLocationMaterial(location, material)) {
                     novoDFUProjection.addDFU(location, material);
                 }
@@ -141,7 +141,7 @@ public class PlanningBookDfuScope {
     }
 
     public boolean contemMaterialLocation(
-            Produto material,
+            Material material,
             Location location) {
 
         validaMaterial(material, "PlanningBookDfuScope material is required to test scope membership.");
@@ -157,7 +157,7 @@ public class PlanningBookDfuScope {
      */
     public Map<String, String> getColunasMaterialPlanningBook() {
 
-        Produto material = getMaterialUnicoOuNulo();
+        Material material = getMaterialUnicoOuNulo();
         if (material == null) {
             return Collections.emptyMap();
         }
@@ -191,7 +191,7 @@ public class PlanningBookDfuScope {
     public String getDescricaoEscopo() {
 
         String descricaoMateriais = materiais.stream()
-                .map(Produto::getId)
+                .map(Material::getId)
                 .sorted()
                 .collect(Collectors.joining(","));
         String descricaoLocations = locations.stream()
@@ -210,14 +210,14 @@ public class PlanningBookDfuScope {
      * item nulo ou material sem id indicam snapshot/payload quebrado e devem
      * falhar antes de montar linhas, DTOs ou projections derivadas.</p>
      */
-    private static void validaMateriais(Set<Produto> materiais) {
+    private static void validaMateriais(Set<Material> materiais) {
 
         if (materiais == null) {
             throw new IllegalArgumentException("PlanningBookDfuScope material set is required.");
         }
 
         int index = 0;
-        for (Produto material : materiais) {
+        for (Material material : materiais) {
             validaMaterial(
                     material,
                     "PlanningBookDfuScope material set contains null material at index " + index + ".");
@@ -246,7 +246,7 @@ public class PlanningBookDfuScope {
     }
 
     private static void validaMaterial(
-            Produto material,
+            Material material,
             String message) {
 
         if (material == null) {

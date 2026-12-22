@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.configuration.domain;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -15,7 +15,7 @@ class ParametrosProdutoLocationCommunityContractTest {
     @Test
     void productionMinimumLotShouldTreatNullAsOperationalAbsence() {
 
-        ParametrosProdutoLocation parametrosProdutoLocation =
+        MaterialLocationParameters parametrosProdutoLocation =
                 criaParametrosProdutoLocation();
 
         Assertions.assertTrue(parametrosProdutoLocation.getLoteMinimoProducao().isEmpty());
@@ -25,7 +25,7 @@ class ParametrosProdutoLocationCommunityContractTest {
     @Test
     void productionMultipleShouldReturnPositiveValueWhenRegistered() {
 
-        ParametrosProdutoLocation parametrosProdutoLocation =
+        MaterialLocationParameters parametrosProdutoLocation =
                 criaParametrosProdutoLocation();
         parametrosProdutoLocation.setMultiploProducao(8.0d);
 
@@ -42,7 +42,7 @@ class ParametrosProdutoLocationCommunityContractTest {
     @Test
     void frozenDemandPlanningHorizonShouldTreatNullAsZeroDays() {
 
-        ParametrosProdutoLocation parametrosProdutoLocation =
+        MaterialLocationParameters parametrosProdutoLocation =
                 criaParametrosProdutoLocation();
 
         Assertions.assertEquals(
@@ -54,7 +54,7 @@ class ParametrosProdutoLocationCommunityContractTest {
     @Test
     void frozenDemandPlanningHorizonShouldRejectNegativeValue() {
 
-        ParametrosProdutoLocation parametrosProdutoLocation =
+        MaterialLocationParameters parametrosProdutoLocation =
                 criaParametrosProdutoLocation();
         parametrosProdutoLocation.setNumeroDiasHorizonteCongeladoDp(-1);
 
@@ -68,11 +68,11 @@ class ParametrosProdutoLocationCommunityContractTest {
 
     }
 
-    private static ParametrosProdutoLocation criaParametrosProdutoLocation() {
+    private static MaterialLocationParameters criaParametrosProdutoLocation() {
 
-        return new ParametrosProdutoLocation(
-                new ParametrosProdutoLocation.ParametrosProdutoLocationCompositeKey(
-                        new Produto("MAT"),
+        return new MaterialLocationParameters(
+                new MaterialLocationParameters.ParametrosProdutoLocationCompositeKey(
+                        new Material("MAT"),
                         new Location("PLANT")));
 
     }

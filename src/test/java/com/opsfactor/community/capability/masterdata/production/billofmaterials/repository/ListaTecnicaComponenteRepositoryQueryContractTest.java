@@ -21,7 +21,7 @@ class ListaTecnicaComponenteRepositoryQueryContractTest {
         Assertions.assertEquals(List.class, method.getReturnType());
 
         String query = method.getAnnotation(Query.class).value();
-        Assertions.assertTrue(query.contains("SELECT ltc FROM ListaTecnicaComponente ltc"));
+        Assertions.assertTrue(query.contains("SELECT ltc FROM BillOfMaterialsComponent ltc"));
         Assertions.assertTrue(query.contains(
                 "LEFT JOIN FETCH ltc.listaTecnicaComponenteCompositeKey.listaTecnica lt"));
         Assertions.assertTrue(query.contains(

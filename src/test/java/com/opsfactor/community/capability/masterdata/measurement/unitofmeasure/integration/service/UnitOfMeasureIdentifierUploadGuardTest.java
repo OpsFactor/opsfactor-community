@@ -2,7 +2,7 @@ package com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.
 
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.integration.dto.UnidadeMedidaDataUploadDTO;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.integration.mapper.UnidadeMedidaIntegrationAutoMapper;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.repository.UnidadeMedidaRepository;
 import com.opsfactor.community.platform.exception.DataUploadException;
 import com.opsfactor.community.platform.utility.fileprocessing.FileProcessing;
@@ -47,7 +47,7 @@ class UnitOfMeasureIdentifierUploadGuardTest {
     void validImportMustNotRejectDirtyIdsAlreadyInTheDatabase() {
 
         UnidadeMedidaRepository repository = mock(UnidadeMedidaRepository.class);
-        when(repository.findAll()).thenReturn(List.of(new UnidadeMedida("OLD\nID"), new UnidadeMedida("=OLD")));
+        when(repository.findAll()).thenReturn(List.of(new UnitOfMeasure("OLD\nID"), new UnitOfMeasure("=OLD")));
         when(repository.saveAll(anyList())).thenAnswer(invocation -> invocation.getArgument(0));
         UnidadeMedidaIntegrationService service = new UnidadeMedidaIntegrationService();
         ReflectionTestUtils.setField(service, "unidadeMedidaRepository", repository);

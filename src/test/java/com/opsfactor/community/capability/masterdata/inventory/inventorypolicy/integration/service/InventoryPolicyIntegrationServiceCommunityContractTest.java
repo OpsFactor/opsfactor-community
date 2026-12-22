@@ -5,10 +5,10 @@ import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.i
 import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.integration.mapper.PoliticaEstoquesIntegrationMapper;
 import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.integration.mapper.PoliticaEstoquesMaterialLocationIntegrationMapper;
 import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.integration.mapper.PoliticaEstoquesMaterialLocationIntegrationSupportData;
-import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.PoliticaEstoques;
-import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.PoliticaEstoquesMaterialLocation;
+import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.InventoryPolicy;
+import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.MaterialLocationInventoryPolicy;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.repository.PoliticaEstoquesMaterialLocationRepository;
 import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.repository.PoliticaEstoquesRepository;
 import com.opsfactor.community.capability.masterdata.network.location.repository.LocationRepository;
@@ -79,7 +79,7 @@ public class InventoryPolicyIntegrationServiceCommunityContractTest {
                         politicaEstoquesRepository,
                         new PoliticaEstoquesIntegrationMapper());
 
-        Collection<PoliticaEstoques> persistedEntities =
+        Collection<InventoryPolicy> persistedEntities =
                 service.getPersistedEntityCollectionFromPrimaryKeyDtoCollection(List.of());
 
         Assertions.assertTrue(persistedEntities.isEmpty());
@@ -113,7 +113,7 @@ public class InventoryPolicyIntegrationServiceCommunityContractTest {
     @Test
     public void inventoryPolicyServiceShouldQueryOnlyRequestedIds() throws Exception {
 
-        PoliticaEstoques politicaEstoques = getPoliticaEstoques("POL_01");
+        InventoryPolicy politicaEstoques = getPoliticaEstoques("POL_01");
         PoliticaEstoquesRepository politicaEstoquesRepository = Mockito.mock(PoliticaEstoquesRepository.class);
         Mockito.when(politicaEstoquesRepository.findAllById(Set.of("POL_01")))
                 .thenReturn(List.of(politicaEstoques));
@@ -122,7 +122,7 @@ public class InventoryPolicyIntegrationServiceCommunityContractTest {
                         politicaEstoquesRepository,
                         new PoliticaEstoquesIntegrationMapper());
 
-        Collection<PoliticaEstoques> persistedEntities =
+        Collection<InventoryPolicy> persistedEntities =
                 service.getPersistedEntityCollectionFromPrimaryKeyDtoCollection(List.of(
                         new PoliticaEstoquesIntegrationDataDto.PoliticaEstoquesPrimaryKeyIntegrationDTO("POL_01")));
 
@@ -153,7 +153,7 @@ public class InventoryPolicyIntegrationServiceCommunityContractTest {
     @Test
     public void inventoryPolicyServiceShouldValidateSaveAllReturn() throws Exception {
 
-        PoliticaEstoques politicaEstoques = getPoliticaEstoques("POL_01");
+        InventoryPolicy politicaEstoques = getPoliticaEstoques("POL_01");
         PoliticaEstoquesRepository politicaEstoquesRepository = Mockito.mock(PoliticaEstoquesRepository.class);
         Mockito.when(politicaEstoquesRepository.saveAll(List.of(politicaEstoques)))
                 .thenReturn(List.of(politicaEstoques));
@@ -162,7 +162,7 @@ public class InventoryPolicyIntegrationServiceCommunityContractTest {
                         politicaEstoquesRepository,
                         new PoliticaEstoquesIntegrationMapper());
 
-        List<PoliticaEstoques> savedEntities = service.saveEntityList(List.of(politicaEstoques));
+        List<InventoryPolicy> savedEntities = service.saveEntityList(List.of(politicaEstoques));
 
         Assertions.assertEquals(List.of(politicaEstoques), savedEntities);
 
@@ -187,8 +187,8 @@ public class InventoryPolicyIntegrationServiceCommunityContractTest {
     @Test
     public void inventoryPolicyDetailServiceShouldLoadValidatedSupportData() throws Exception {
 
-        PoliticaEstoques politicaEstoques = getPoliticaEstoques("POL_01");
-        Produto material = new Produto("MAT_01");
+        InventoryPolicy politicaEstoques = getPoliticaEstoques("POL_01");
+        Material material = new Material("MAT_01");
         Location location = new Location("LOC_01");
         PoliticaEstoquesRepository politicaEstoquesRepository = Mockito.mock(PoliticaEstoquesRepository.class);
         ProdutoRepository produtoRepository = Mockito.mock(ProdutoRepository.class);
@@ -225,7 +225,7 @@ public class InventoryPolicyIntegrationServiceCommunityContractTest {
                         Mockito.mock(LocationRepository.class),
                         new PoliticaEstoquesMaterialLocationIntegrationMapper());
 
-        Collection<PoliticaEstoquesMaterialLocation> persistedEntities =
+        Collection<MaterialLocationInventoryPolicy> persistedEntities =
                 service.getPersistedEntityCollectionFromPrimaryKeyDtoCollection(List.of());
 
         Assertions.assertTrue(persistedEntities.isEmpty());
@@ -269,7 +269,7 @@ public class InventoryPolicyIntegrationServiceCommunityContractTest {
     @Test
     public void inventoryPolicyDetailServiceShouldQueryByInventoryPolicyEnvelope() throws Exception {
 
-        PoliticaEstoquesMaterialLocation politicaEstoquesMaterialLocation =
+        MaterialLocationInventoryPolicy politicaEstoquesMaterialLocation =
                 getPoliticaEstoquesMaterialLocation("POL_01", "MAT_01", "LOC_01");
         PoliticaEstoquesMaterialLocationRepository repository =
                 Mockito.mock(PoliticaEstoquesMaterialLocationRepository.class);
@@ -283,7 +283,7 @@ public class InventoryPolicyIntegrationServiceCommunityContractTest {
                         Mockito.mock(LocationRepository.class),
                         new PoliticaEstoquesMaterialLocationIntegrationMapper());
 
-        Collection<PoliticaEstoquesMaterialLocation> persistedEntities =
+        Collection<MaterialLocationInventoryPolicy> persistedEntities =
                 service.getPersistedEntityCollectionFromPrimaryKeyDtoCollection(List.of(
                         new PoliticaEstoquesMaterialLocationIntegrationDataDto.PoliticaEstoquesMaterialLocationPrimaryKeyIntegrationDTO(
                                 "POL_01",
@@ -335,13 +335,13 @@ public class InventoryPolicyIntegrationServiceCommunityContractTest {
                         Mockito.mock(ProdutoRepository.class),
                         Mockito.mock(LocationRepository.class),
                         new PoliticaEstoquesMaterialLocationIntegrationMapper());
-        PoliticaEstoquesMaterialLocation negativeSafetyStock =
+        MaterialLocationInventoryPolicy negativeSafetyStock =
                 getPoliticaEstoquesMaterialLocation("POL_01", "MAT_01", "LOC_01");
         negativeSafetyStock.setEstoqueSegurancaDrpOuTargetKanban(-1.0d);
-        PoliticaEstoquesMaterialLocation nonFiniteMaximumStock =
+        MaterialLocationInventoryPolicy nonFiniteMaximumStock =
                 getPoliticaEstoquesMaterialLocation("POL_01", "MAT_01", "LOC_01");
         nonFiniteMaximumStock.setEstoqueMaximoDrp(Double.POSITIVE_INFINITY);
-        PoliticaEstoquesMaterialLocation enterpriseFrequency =
+        MaterialLocationInventoryPolicy enterpriseFrequency =
                 getPoliticaEstoquesMaterialLocation("POL_01", "MAT_01", "LOC_01");
         enterpriseFrequency.setFrequenciaReabastecimentoDias(7.0d);
 
@@ -361,7 +361,7 @@ public class InventoryPolicyIntegrationServiceCommunityContractTest {
     @Test
     public void inventoryPolicyDetailServiceShouldValidateSaveAllReturn() throws Exception {
 
-        PoliticaEstoquesMaterialLocation entity =
+        MaterialLocationInventoryPolicy entity =
                 getPoliticaEstoquesMaterialLocation("POL_01", "MAT_01", "LOC_01");
         PoliticaEstoquesMaterialLocationRepository repository =
                 Mockito.mock(PoliticaEstoquesMaterialLocationRepository.class);
@@ -374,7 +374,7 @@ public class InventoryPolicyIntegrationServiceCommunityContractTest {
                         Mockito.mock(LocationRepository.class),
                         new PoliticaEstoquesMaterialLocationIntegrationMapper());
 
-        List<PoliticaEstoquesMaterialLocation> savedEntities = service.saveEntityList(List.of(entity));
+        List<MaterialLocationInventoryPolicy> savedEntities = service.saveEntityList(List.of(entity));
 
         Assertions.assertEquals(List.of(entity), savedEntities);
 
@@ -435,23 +435,23 @@ public class InventoryPolicyIntegrationServiceCommunityContractTest {
 
     }
 
-    private static PoliticaEstoques getPoliticaEstoques(String id) {
+    private static InventoryPolicy getPoliticaEstoques(String id) {
 
-        PoliticaEstoques politicaEstoques = new PoliticaEstoques();
+        InventoryPolicy politicaEstoques = new InventoryPolicy();
         politicaEstoques.setId(id);
         return politicaEstoques;
 
     }
 
-    private static PoliticaEstoquesMaterialLocation getPoliticaEstoquesMaterialLocation(
+    private static MaterialLocationInventoryPolicy getPoliticaEstoquesMaterialLocation(
             String inventoryPolicyId,
             String materialId,
             String locationId) {
 
-        return new PoliticaEstoquesMaterialLocation(
-                new PoliticaEstoquesMaterialLocation.PoliticaEstoquesMaterialLocationCompositeKey(
+        return new MaterialLocationInventoryPolicy(
+                new MaterialLocationInventoryPolicy.PoliticaEstoquesMaterialLocationCompositeKey(
                         getPoliticaEstoques(inventoryPolicyId),
-                        new Produto(materialId),
+                        new Material(materialId),
                         new Location(locationId)));
 
     }

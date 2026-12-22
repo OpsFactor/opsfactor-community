@@ -6,7 +6,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.opsfactor.community.platform.integration.dto.IntegrationDataDtoAbstract;
 import com.opsfactor.community.platform.integration.dto.IntegrationPrimaryKeyDTOAbstract;
-import com.opsfactor.community.capability.configuration.domain.ParametrosProdutoLocation;
+import com.opsfactor.community.capability.configuration.domain.MaterialLocationParameters;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
@@ -31,7 +31,7 @@ import java.util.Map;
 @ToString 
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class ParametrosMaterialLocationIntegrationDataDto extends IntegrationDataDtoAbstract<ParametrosMaterialLocationIntegrationDataDto, ParametrosMaterialLocationIntegrationDataDto.ParametrosMaterialLocationPrimaryKeyIntegrationDTO, ParametrosProdutoLocation> {
+public class ParametrosMaterialLocationIntegrationDataDto extends IntegrationDataDtoAbstract<ParametrosMaterialLocationIntegrationDataDto, ParametrosMaterialLocationIntegrationDataDto.ParametrosMaterialLocationPrimaryKeyIntegrationDTO, MaterialLocationParameters> {
 
     @IntegrationFileColumn(2)
     public Boolean active;
@@ -70,7 +70,7 @@ public class ParametrosMaterialLocationIntegrationDataDto extends IntegrationDat
 
     @AllArgsConstructor
     @EqualsAndHashCode
-    public static class ParametrosMaterialLocationPrimaryKeyIntegrationDTO extends IntegrationPrimaryKeyDTOAbstract<ParametrosMaterialLocationPrimaryKeyIntegrationDTO, ParametrosProdutoLocation> {
+    public static class ParametrosMaterialLocationPrimaryKeyIntegrationDTO extends IntegrationPrimaryKeyDTOAbstract<ParametrosMaterialLocationPrimaryKeyIntegrationDTO, MaterialLocationParameters> {
 
         @IntegrationFileColumn(0)
         public String locationId;
@@ -78,7 +78,7 @@ public class ParametrosMaterialLocationIntegrationDataDto extends IntegrationDat
         public String materialId;
 
         @Override
-        public boolean hasSameKeyAsEntity(ParametrosProdutoLocation entity) {
+        public boolean hasSameKeyAsEntity(MaterialLocationParameters entity) {
             return entity.getProduto().getId().equals(this.materialId)
                     && entity.getLocation().getId().equals(this.locationId);
         }

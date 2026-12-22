@@ -8,7 +8,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.opsfactor.community.platform.integration.dto.IntegrationDataDtoAbstract;
 import com.opsfactor.community.platform.integration.dto.IntegrationPrimaryKeyDTOAbstract;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.VersaoMalha;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.SupplyNetworkVersion;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
@@ -33,7 +33,7 @@ import lombok.experimental.SuperBuilder;
 public class VersaoMalhaIntegrationDataDto extends IntegrationDataDtoAbstract<
         VersaoMalhaIntegrationDataDto,
         VersaoMalhaIntegrationDataDto.VersaoMalhaPrimaryKeyIntegrationDTO,
-        VersaoMalha> {
+        SupplyNetworkVersion> {
 
     @IntegrationFileColumn(1)
     public String description;
@@ -50,7 +50,7 @@ public class VersaoMalhaIntegrationDataDto extends IntegrationDataDtoAbstract<
     @EqualsAndHashCode
     public static class VersaoMalhaPrimaryKeyIntegrationDTO extends IntegrationPrimaryKeyDTOAbstract<
             VersaoMalhaPrimaryKeyIntegrationDTO,
-            VersaoMalha> {
+            SupplyNetworkVersion> {
 
         @IntegrationFileColumn(value = 0, required = true)
         public String supplyNetworkVersionId;
@@ -64,7 +64,7 @@ public class VersaoMalhaIntegrationDataDto extends IntegrationDataDtoAbstract<
         }
 
         @Override
-        public boolean hasSameKeyAsEntity(VersaoMalha entity) {
+        public boolean hasSameKeyAsEntity(SupplyNetworkVersion entity) {
 
             return entity.getId().equals(this.supplyNetworkVersionId);
 

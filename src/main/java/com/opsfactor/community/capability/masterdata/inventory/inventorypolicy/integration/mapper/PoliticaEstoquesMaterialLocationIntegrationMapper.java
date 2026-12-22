@@ -2,11 +2,11 @@ package com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.
 
 import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.integration.dto.PoliticaEstoquesMaterialLocationIntegrationDataDto;
 import com.opsfactor.community.platform.integration.mapper.IntegrationMapperInterface;
-import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.PoliticaEstoques;
-import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.PoliticaEstoquesMaterialLocation;
-import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.PoliticaEstoquesMaterialLocation.PoliticaEstoquesMaterialLocationCompositeKey;
+import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.InventoryPolicy;
+import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.MaterialLocationInventoryPolicy;
+import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.MaterialLocationInventoryPolicy.PoliticaEstoquesMaterialLocationCompositeKey;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.platform.exception.RequiresEnterpriseVersionException;
 import com.opsfactor.community.platform.utility.Constantes;
 import com.opsfactor.community.platform.utility.MetodosUtilidade;
@@ -30,7 +30,7 @@ import java.util.Map;
 public class PoliticaEstoquesMaterialLocationIntegrationMapper implements IntegrationMapperInterface<
         PoliticaEstoquesMaterialLocationIntegrationDataDto,
         PoliticaEstoquesMaterialLocationIntegrationDataDto.PoliticaEstoquesMaterialLocationPrimaryKeyIntegrationDTO,
-        PoliticaEstoquesMaterialLocation,
+        MaterialLocationInventoryPolicy,
         PoliticaEstoquesMaterialLocationIntegrationSupportData> {
 
 
@@ -67,7 +67,7 @@ public class PoliticaEstoquesMaterialLocationIntegrationMapper implements Integr
      */
     @Override
     public PoliticaEstoquesMaterialLocationIntegrationDataDto getDtoWithoutPrimaryKeyFromEntity(
-            PoliticaEstoquesMaterialLocation entity) {
+            MaterialLocationInventoryPolicy entity) {
 
         return PoliticaEstoquesMaterialLocationIntegrationDataDto.builder()
                 .operationalModel(entity.getModeloOperacionalCadastrado())
@@ -85,7 +85,7 @@ public class PoliticaEstoquesMaterialLocationIntegrationMapper implements Integr
      */
     @Override
     public PoliticaEstoquesMaterialLocationIntegrationDataDto.PoliticaEstoquesMaterialLocationPrimaryKeyIntegrationDTO getPrimaryKeyDtoFromEntity(
-            PoliticaEstoquesMaterialLocation entity) {
+            MaterialLocationInventoryPolicy entity) {
 
         return new PoliticaEstoquesMaterialLocationIntegrationDataDto.PoliticaEstoquesMaterialLocationPrimaryKeyIntegrationDTO(
                 entity.getPoliticaEstoques().getId(),
@@ -99,15 +99,15 @@ public class PoliticaEstoquesMaterialLocationIntegrationMapper implements Integr
      * pre-carregados do service.
      */
     @Override
-    public PoliticaEstoquesMaterialLocation createNewEntityWithPrimaryKeyFromPrimaryKeyDTO(
+    public MaterialLocationInventoryPolicy createNewEntityWithPrimaryKeyFromPrimaryKeyDTO(
             PoliticaEstoquesMaterialLocationIntegrationDataDto.PoliticaEstoquesMaterialLocationPrimaryKeyIntegrationDTO primaryKeyDto,
             PoliticaEstoquesMaterialLocationIntegrationSupportData supportData) {
 
-        PoliticaEstoques politicaEstoques = resolveReference(supportData.mapaPoliticaEstoquesPorId, primaryKeyDto, "inventoryPolicyId", true);
-        Produto material = resolveReference(supportData.mapaMaterialPorId, primaryKeyDto, "materialId", true);
+        InventoryPolicy politicaEstoques = resolveReference(supportData.mapaPoliticaEstoquesPorId, primaryKeyDto, "inventoryPolicyId", true);
+        Material material = resolveReference(supportData.mapaMaterialPorId, primaryKeyDto, "materialId", true);
         Location location = resolveReference(supportData.mapaLocationPorId, primaryKeyDto, "locationId", true);
 
-        return new PoliticaEstoquesMaterialLocation(
+        return new MaterialLocationInventoryPolicy(
                 new PoliticaEstoquesMaterialLocationCompositeKey(
                         politicaEstoques,
                         material,
@@ -121,7 +121,7 @@ public class PoliticaEstoquesMaterialLocationIntegrationMapper implements Integr
      */
     @Override
     public void updateEntityNonPrimaryFieldsFromDTO(
-            PoliticaEstoquesMaterialLocation entity,
+            MaterialLocationInventoryPolicy entity,
             PoliticaEstoquesMaterialLocationIntegrationDataDto dto,
             PoliticaEstoquesMaterialLocationIntegrationSupportData supportData,
             @Nullable Map<String, MetodoAtualizacaoCampo> camposASobrecrever) {
@@ -150,7 +150,7 @@ public class PoliticaEstoquesMaterialLocationIntegrationMapper implements Integr
      */
     @Override
     public ProcessedFileRow convertEntityToProcessedFileRow(
-            PoliticaEstoquesMaterialLocation entity,
+            MaterialLocationInventoryPolicy entity,
             PoliticaEstoquesMaterialLocationIntegrationSupportData supportData) {
 
         ProcessedFileRow linhaArquivo = new ProcessedFileRow();

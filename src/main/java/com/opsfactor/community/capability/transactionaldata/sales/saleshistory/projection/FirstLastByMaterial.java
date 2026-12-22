@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.transactionaldata.sales.saleshistory.projection;
 
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.transactionaldata.common.aggregation.projection.AggregatedDataInterface;
 
 import java.time.LocalDateTime;
@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
  */
 public interface FirstLastByMaterial extends AggregatedDataInterface {
     
-    Produto getMaterial();
+    Material getMaterial();
 
     LocalDateTime getFirstDateTime();
     LocalDateTime getLastDateTime();

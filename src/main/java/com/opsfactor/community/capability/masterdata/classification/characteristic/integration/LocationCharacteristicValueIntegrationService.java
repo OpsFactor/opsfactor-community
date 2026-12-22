@@ -6,8 +6,8 @@ import com.opsfactor.community.platform.integration.service.EmptyIntegrationData
 import com.opsfactor.community.platform.integration.service.IntegrationServiceInterface;
 import com.opsfactor.community.capability.masterdata.classification.characteristic.repository.CaracteristicaLocationRepository;
 import com.opsfactor.community.capability.masterdata.classification.characteristic.repository.EnterpriseValorCaracteristicaLocationRepository;
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaLocation;
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.ValorCaracteristicaLocation;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.LocationCharacteristic;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.LocationCharacteristicValue;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -25,7 +25,7 @@ import java.util.Set;
 public class LocationCharacteristicValueIntegrationService implements IntegrationServiceInterface<
         com.opsfactor.community.capability.masterdata.classification.characteristic.integration.LocationCharacteristicValueIntegrationDataDto,
         com.opsfactor.community.capability.masterdata.classification.characteristic.integration.LocationCharacteristicValueIntegrationDataDto.LocationCharacteristicValuePrimaryKeyIntegrationDTO,
-        ValorCaracteristicaLocation,
+        LocationCharacteristicValue,
         com.opsfactor.community.capability.masterdata.classification.characteristic.integration.LocationCharacteristicValueIntegrationSupportData,
         com.opsfactor.community.capability.masterdata.classification.characteristic.integration.LocationCharacteristicValueIntegrationMapper,
         EmptyIntegrationDataFilter> {
@@ -62,8 +62,8 @@ public class LocationCharacteristicValueIntegrationService implements Integratio
     }
 
     @Override
-    public List<ValorCaracteristicaLocation> saveEntityList(
-            Collection<ValorCaracteristicaLocation> entityList) {
+    public List<LocationCharacteristicValue> saveEntityList(
+            Collection<LocationCharacteristicValue> entityList) {
 
         com.opsfactor.community.capability.masterdata.classification.characteristic.integration.CharacteristicValueIntegrationValidation.validaEntityCollection(
                 entityList,
@@ -81,7 +81,7 @@ public class LocationCharacteristicValueIntegrationService implements Integratio
     }
 
     @Override
-    public void removeEntityList(Collection<ValorCaracteristicaLocation> entityList) {
+    public void removeEntityList(Collection<LocationCharacteristicValue> entityList) {
 
         com.opsfactor.community.capability.masterdata.classification.characteristic.integration.CharacteristicValueIntegrationValidation.validaEntityCollection(
                 entityList,
@@ -119,7 +119,7 @@ public class LocationCharacteristicValueIntegrationService implements Integratio
     }
 
     @Override
-    public Collection<ValorCaracteristicaLocation> getPersistedEntityCollectionFromPrimaryKeyDtoCollection(
+    public Collection<LocationCharacteristicValue> getPersistedEntityCollectionFromPrimaryKeyDtoCollection(
             Collection<com.opsfactor.community.capability.masterdata.classification.characteristic.integration.LocationCharacteristicValueIntegrationDataDto.LocationCharacteristicValuePrimaryKeyIntegrationDTO> dtoBatchList) {
 
         Collection<com.opsfactor.community.capability.masterdata.classification.characteristic.integration.LocationCharacteristicValueIntegrationDataDto.LocationCharacteristicValuePrimaryKeyIntegrationDTO> locationCharacteristicValuePrimaryKeyDtoCollection =
@@ -161,14 +161,14 @@ public class LocationCharacteristicValueIntegrationService implements Integratio
     }
 
     @Override
-    public Collection<ValorCaracteristicaLocation> getAllPersistedEntities() {
+    public Collection<LocationCharacteristicValue> getAllPersistedEntities() {
 
         return com.opsfactor.community.capability.masterdata.classification.characteristic.integration.CharacteristicValueIntegrationValidation.validaPersistedEntityCollection(
                         enterpriseValorCaracteristicaLocationRepository.customFindAllComCaracteristicaELocation(),
                         "Location Characteristic Value persisted collection")
                 .stream()
                 .sorted(Comparator
-                        .comparing((ValorCaracteristicaLocation valorCaracteristicaLocation) ->
+                        .comparing((LocationCharacteristicValue valorCaracteristicaLocation) ->
                                 valorCaracteristicaLocation.getLocation().getId())
                         .thenComparing(valorCaracteristicaLocation ->
                                 valorCaracteristicaLocation.getCaracteristicaLocation().getId()))
@@ -187,14 +187,14 @@ public class LocationCharacteristicValueIntegrationService implements Integratio
 
     }
 
-    private java.util.Map<String, CaracteristicaLocation> getLocationCharacteristicById() {
+    private java.util.Map<String, LocationCharacteristic> getLocationCharacteristicById() {
 
-        List<CaracteristicaLocation> caracteristicasLocation =
+        List<LocationCharacteristic> caracteristicasLocation =
                 caracteristicaLocationRepository.findAll();
         return com.opsfactor.community.capability.masterdata.classification.characteristic.integration.CharacteristicValueIntegrationValidation.getSupportEntityByIdMap(
                 caracteristicasLocation,
                 "Location Characteristic support collection",
-                CaracteristicaLocation::getId,
+                LocationCharacteristic::getId,
                 caracteristicaLocation -> {
                     if (caracteristicaLocation == null
                             || caracteristicaLocation.getTipoCaracteristica() == null) {

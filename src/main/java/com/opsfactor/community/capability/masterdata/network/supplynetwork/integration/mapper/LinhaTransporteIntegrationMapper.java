@@ -3,10 +3,10 @@ package com.opsfactor.community.capability.masterdata.network.supplynetwork.inte
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.integration.dto.LinhaTransporteIntegrationDataDto;
 import com.opsfactor.community.platform.integration.mapper.IntegrationMapperInterface;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.LinhaTransporte;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.LinhaTransporte.LinhaTransporteCompositeKey;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.VersaoMalha;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.TransportationLane;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.TransportationLane.LinhaTransporteCompositeKey;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.SupplyNetworkVersion;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.platform.exception.RequiresEnterpriseVersionException;
 import com.opsfactor.community.platform.utility.fileprocessing.ProcessedFileRow;
 import org.springframework.stereotype.Component;
@@ -27,7 +27,7 @@ import java.util.Map;
  * e nunca aparece no template/export Community.</p>
  */
 @Component
-public class LinhaTransporteIntegrationMapper implements IntegrationMapperInterface<LinhaTransporteIntegrationDataDto, LinhaTransporteIntegrationDataDto.LinhaTransportePrimaryKeyIntegrationDTO,LinhaTransporte, LinhaTransporteIntegrationSupportData> {
+public class LinhaTransporteIntegrationMapper implements IntegrationMapperInterface<LinhaTransporteIntegrationDataDto, LinhaTransporteIntegrationDataDto.LinhaTransportePrimaryKeyIntegrationDTO,TransportationLane, LinhaTransporteIntegrationSupportData> {
 
     /**
      * Headers publicos do template Community de transportation lanes.
@@ -76,7 +76,7 @@ public class LinhaTransporteIntegrationMapper implements IntegrationMapperInterf
      * Converte a entidade para DTO omitindo a chave origem/destino/versao.
      */
     @Override
-    public LinhaTransporteIntegrationDataDto getDtoWithoutPrimaryKeyFromEntity(LinhaTransporte entity) {
+    public LinhaTransporteIntegrationDataDto getDtoWithoutPrimaryKeyFromEntity(TransportationLane entity) {
 
         /*
          * A entidade pode trazer distancia de bases Enterprise/transicionais,
@@ -100,7 +100,7 @@ public class LinhaTransporteIntegrationMapper implements IntegrationMapperInterf
 
     @Override
     public LinhaTransporteIntegrationDataDto.LinhaTransportePrimaryKeyIntegrationDTO getPrimaryKeyDtoFromEntity(
-            LinhaTransporte linhaTransporte) {
+            TransportationLane linhaTransporte) {
 
         return new LinhaTransporteIntegrationDataDto.LinhaTransportePrimaryKeyIntegrationDTO(
                 linhaTransporte.getLinhaTransporteCompositeKey().getVersaoMalha().getId(),
@@ -114,18 +114,18 @@ public class LinhaTransporteIntegrationMapper implements IntegrationMapperInterf
      * de support data do batch.
      */
     @Override
-    public LinhaTransporte createNewEntityWithPrimaryKeyFromPrimaryKeyDTO(
+    public TransportationLane createNewEntityWithPrimaryKeyFromPrimaryKeyDTO(
             LinhaTransporteIntegrationDataDto.LinhaTransportePrimaryKeyIntegrationDTO dto,
             LinhaTransporteIntegrationSupportData supportData) {
         
-        VersaoMalha versaoMalha = resolveReference(supportData.mapaVersaoMalhaPorId, dto, "supplyNetworkVersionId", false);
+        SupplyNetworkVersion versaoMalha = resolveReference(supportData.mapaVersaoMalhaPorId, dto, "supplyNetworkVersionId", false);
         
         Location locationOrigem = resolveReference(supportData.mapaLocationOrigemPorId, dto, "originLocationId", false);
         
         Location locationDestino = resolveReference(supportData.mapaLocationDestinoPorId, dto, "destinationLocationId", false);
         
-        LinhaTransporteCompositeKey linhaTransporteCompositeKey = new LinhaTransporte.LinhaTransporteCompositeKey(versaoMalha, locationOrigem, locationDestino);
-        LinhaTransporte linhaTransporte = new LinhaTransporte(linhaTransporteCompositeKey);
+        LinhaTransporteCompositeKey linhaTransporteCompositeKey = new TransportationLane.LinhaTransporteCompositeKey(versaoMalha, locationOrigem, locationDestino);
+        TransportationLane linhaTransporte = new TransportationLane(linhaTransporteCompositeKey);
         
         return linhaTransporte;
         
@@ -136,7 +136,7 @@ public class LinhaTransporteIntegrationMapper implements IntegrationMapperInterf
      */
     @Override
     public void updateEntityNonPrimaryFieldsFromDTO(
-            LinhaTransporte entity, 
+            TransportationLane entity,
             LinhaTransporteIntegrationDataDto dto,
             LinhaTransporteIntegrationSupportData supportData,
             @Nullable Map<String,MetodoAtualizacaoCampo> camposASobrecrever) {
@@ -161,7 +161,7 @@ public class LinhaTransporteIntegrationMapper implements IntegrationMapperInterf
                 dto.multipleMinimumTransferLotSizeUomId = null;
             }
         }
-        UnidadeMedida unidadeMedidaLoteMinimoMultiploTransporte = resolveReference(supportData.mapaUomLoteMinimoMultiploTransportePorId, dto, "multipleMinimumTransferLotSizeUomId", false);
+        UnitOfMeasure unidadeMedidaLoteMinimoMultiploTransporte = resolveReference(supportData.mapaUomLoteMinimoMultiploTransportePorId, dto, "multipleMinimumTransferLotSizeUomId", false);
         entity.setUnidadeMedidaLoteMinimoMultiploTransporte(unidadeMedidaLoteMinimoMultiploTransporte);
         
         entity.setLoteMinimoTransporte(dto.minimumTransferLotSize);
@@ -175,7 +175,7 @@ public class LinhaTransporteIntegrationMapper implements IntegrationMapperInterf
      * Exporta a lane para o template Community sem distancia/frete/mapa.
      */
     @Override
-    public ProcessedFileRow convertEntityToProcessedFileRow(LinhaTransporte entity, LinhaTransporteIntegrationSupportData supportData) {
+    public ProcessedFileRow convertEntityToProcessedFileRow(TransportationLane entity, LinhaTransporteIntegrationSupportData supportData) {
         
         ProcessedFileRow linhaArquivo = new ProcessedFileRow();
         linhaArquivo.addContent(entity.getVersaoMalha().getId());

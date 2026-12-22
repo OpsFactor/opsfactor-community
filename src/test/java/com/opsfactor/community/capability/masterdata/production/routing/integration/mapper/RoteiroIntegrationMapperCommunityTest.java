@@ -2,8 +2,8 @@ package com.opsfactor.community.capability.masterdata.production.routing.integra
 
 import com.opsfactor.community.capability.masterdata.production.routing.integration.dto.RoteiroIntegrationDataDto;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.production.routing.domain.Roteiro;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.production.routing.domain.Routing;
 import com.opsfactor.community.platform.exception.RequiresEnterpriseVersionException;
 import com.opsfactor.community.platform.utility.fileprocessing.ProcessedFileRow;
 import jakarta.persistence.ManyToOne;
@@ -40,7 +40,7 @@ class RoteiroIntegrationMapperCommunityTest {
         Assertions.assertThrows(
                 RequiresEnterpriseVersionException.class,
                 () -> mapper.updateEntityNonPrimaryFieldsFromDTO(
-                        new Roteiro(),
+                        new Routing(),
                         dto,
                         new RoteiroIntegrationSupportData(),
                         null));
@@ -50,16 +50,16 @@ class RoteiroIntegrationMapperCommunityTest {
     @Test
     void shouldKeepRoutingClusterAsScalarAndHideItFromCommunityExport() throws Exception {
 
-        Field routingClusterIdField = Roteiro.class.getDeclaredField("routingClusterId");
+        Field routingClusterIdField = Routing.class.getDeclaredField("routingClusterId");
         Assertions.assertEquals(String.class, routingClusterIdField.getType());
         Assertions.assertNull(routingClusterIdField.getAnnotation(ManyToOne.class));
         Assertions.assertNull(routingClusterIdField.getAnnotation(OneToMany.class));
 
         RoteiroIntegrationMapper mapper = new RoteiroIntegrationMapper();
-        Roteiro roteiro = new Roteiro();
+        Routing roteiro = new Routing();
         roteiro.setId("ROUTING_01");
         roteiro.setLocation(new Location("LOCATION_01"));
-        roteiro.setMaterialOutput(new Produto("MATERIAL_01"));
+        roteiro.setMaterialOutput(new Material("MATERIAL_01"));
         roteiro.setRoutingClusterId("ROUTING_CLUSTER_01");
 
         RoteiroIntegrationDataDto exportedDto = mapper.getDtoWithoutPrimaryKeyFromEntity(roteiro);
@@ -82,7 +82,7 @@ class RoteiroIntegrationMapperCommunityTest {
         Path communityWorkspaceDirectory = resolveCommunityWorkspaceDirectory();
         List<Path> routingSources = List.of(
                 communityWorkspaceDirectory.resolve(
-                        "src/main/java/com/opsfactor/community/capability/masterdata/production/routing/domain/Roteiro.java"),
+                        "src/main/java/com/opsfactor/community/capability/masterdata/production/routing/domain/Routing.java"),
                 communityWorkspaceDirectory.resolve(
                         "src/main/java/com/opsfactor/community/capability/masterdata/production/routing/integration/mapper/RoteiroIntegrationMapper.java"),
                 communityWorkspaceDirectory.resolve(

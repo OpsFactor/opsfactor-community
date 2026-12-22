@@ -1,10 +1,10 @@
 package com.opsfactor.community.capability.demandplanning.demandplan.domain;
 
-import com.opsfactor.community.capability.configuration.domain.cluster.PerfilClusterizacao;
+import com.opsfactor.community.capability.configuration.domain.cluster.ClusteringProfile;
 
 import com.opsfactor.community.capability.cluster.domain.location.ClusterLocations;
-import com.opsfactor.community.capability.cluster.domain.produto.ClusterMateriais;
-import com.opsfactor.community.capability.demandplanning.configuration.domain.PerfilExecucaoDemandPlan;
+import com.opsfactor.community.capability.cluster.domain.produto.MaterialClusterDefinition;
+import com.opsfactor.community.capability.demandplanning.configuration.domain.DemandPlanningExecutionProfile;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.demandplanning.configuration.projection.ParametrosDemandPlanProjection;
@@ -37,10 +37,10 @@ public class DemandPlan {
     @Setter(AccessLevel.NONE)
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "perfil_clusterizacao_origem_id", nullable = false, updatable = false)
-    private PerfilClusterizacao perfilClusterizacaoOrigem;
+    private ClusteringProfile perfilClusterizacaoOrigem;
 
     /** Registra origem uma vez, antes da primeira persistência; backfills são migrações explícitas. */
-    public void registraOrigemPerfilClusterizacao(PerfilClusterizacao perfil) {
+    public void registraOrigemPerfilClusterizacao(ClusteringProfile perfil) {
 
         if (id != null || perfilClusterizacaoOrigem != null)
             throw new IllegalStateException("A origem da clusterização só pode ser registrada na criação");
@@ -60,7 +60,7 @@ public class DemandPlan {
     private String descricao;
 
     @ManyToOne
-    private PerfilExecucaoDemandPlan perfilExecucaoDemandPlan;
+    private DemandPlanningExecutionProfile perfilExecucaoDemandPlan;
 
     /** Identidade histórica por valor; não acompanha alterações posteriores do perfil de execução. */
     @Column(length = 50, updatable = false)
@@ -87,7 +87,7 @@ public class DemandPlan {
     private Set<DemandPlanItem> linhasDemandPlan = new HashSet();
 
     @OneToMany(mappedBy = "key.demandPlan", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Set<HistoricoDemandPlanItem> linhasHistoricoDemandPlan = new HashSet();
+    private Set<HistoricalDemandPlanItem> linhasHistoricoDemandPlan = new HashSet();
     
     @OneToMany(mappedBy = "demandPlan", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<SupplyPlan> supplyPlans = new HashSet();
@@ -198,7 +198,7 @@ public class DemandPlan {
         
     }
 
-    public CalendarioSimples getCalendarioDoDemandPlanComNumeroPeriodosHistoricosFixo(PerfilExecucaoDemandPlan perfilExecucaoDemandPlan, int numeroPeriodosPassados) {
+    public CalendarioSimples getCalendarioDoDemandPlanComNumeroPeriodosHistoricosFixo(DemandPlanningExecutionProfile perfilExecucaoDemandPlan, int numeroPeriodosPassados) {
 
         Constantes.TamanhoBucket tamanhoBucketConsiderado = (getTamanhoBucket() == null) ? Constantes.TamanhoBucket.MENSAL : getTamanhoBucket();
         LocalDateTime dataInicial = (getDataInicioPlano() == null) ? CalendarioSimples.getPrimeiraDataHorarioPeriodo(LocalDateTime.now(), tamanhoBucketConsiderado) : getDataInicioPlano();
@@ -233,7 +233,7 @@ public class DemandPlan {
      */
     public CalendarioSimples getCalendarioDoDemandPlan(
             ParametrosDemandPlanProjection parametrosDemandPlanProjection,
-            ClusterMateriais clusterMateriais,
+            MaterialClusterDefinition clusterMateriais,
             ClusterLocations clusterLocations) {
         
         Constantes.TamanhoBucket tamanhoBucketConsiderado = (getTamanhoBucket() == null) ? Constantes.TamanhoBucket.MENSAL : getTamanhoBucket();

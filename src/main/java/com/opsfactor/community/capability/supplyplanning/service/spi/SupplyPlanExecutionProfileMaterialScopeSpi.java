@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.supplyplanning.service.spi;
 
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.MaterialProjection;
 
@@ -26,7 +26,7 @@ public interface SupplyPlanExecutionProfileMaterialScopeSpi {
      * active material set.</p>
      */
     MaterialProjection getMaterialProjectionParaExecucaoSupplyPlan(
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             CadastroEParametrosProjection cadastroEParametrosProjection,
             MaterialProjection materialProjectionCommunity);
 

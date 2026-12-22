@@ -6,7 +6,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.opsfactor.community.platform.integration.dto.IntegrationDataDtoAbstract;
 import com.opsfactor.community.platform.integration.dto.IntegrationPrimaryKeyDTOAbstract;
-import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.PoliticaEstoques;
+import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.InventoryPolicy;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
@@ -29,7 +29,7 @@ import java.time.LocalDateTime;
 @ToString
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class PoliticaEstoquesIntegrationDataDto extends IntegrationDataDtoAbstract<PoliticaEstoquesIntegrationDataDto, PoliticaEstoquesIntegrationDataDto.PoliticaEstoquesPrimaryKeyIntegrationDTO, PoliticaEstoques> {
+public class PoliticaEstoquesIntegrationDataDto extends IntegrationDataDtoAbstract<PoliticaEstoquesIntegrationDataDto, PoliticaEstoquesIntegrationDataDto.PoliticaEstoquesPrimaryKeyIntegrationDTO, InventoryPolicy> {
 
     /**
      * Prioridade operacional usada para desempatar politicas vigentes.
@@ -54,7 +54,7 @@ public class PoliticaEstoquesIntegrationDataDto extends IntegrationDataDtoAbstra
      */
     @AllArgsConstructor
     @EqualsAndHashCode
-    public static class PoliticaEstoquesPrimaryKeyIntegrationDTO extends IntegrationPrimaryKeyDTOAbstract<PoliticaEstoquesPrimaryKeyIntegrationDTO, PoliticaEstoques> {
+    public static class PoliticaEstoquesPrimaryKeyIntegrationDTO extends IntegrationPrimaryKeyDTOAbstract<PoliticaEstoquesPrimaryKeyIntegrationDTO, InventoryPolicy> {
 
         /**
          * Identificador funcional da politica.
@@ -63,7 +63,7 @@ public class PoliticaEstoquesIntegrationDataDto extends IntegrationDataDtoAbstra
         public String id;
 
         @Override
-        public boolean hasSameKeyAsEntity(PoliticaEstoques entity) {
+        public boolean hasSameKeyAsEntity(InventoryPolicy entity) {
 
             return entity.getId().equals(this.id);
 

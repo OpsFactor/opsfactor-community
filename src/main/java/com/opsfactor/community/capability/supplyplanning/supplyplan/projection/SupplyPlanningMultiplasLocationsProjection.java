@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.supplyplanning.supplyplan.projection;
 
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
@@ -40,7 +40,7 @@ public class SupplyPlanningMultiplasLocationsProjection {
      * O Enterprise pode reintroduzir execucoes compostas escolhendo um perfil
      * especifico para cada etapa.</p>
      */
-    private final PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlanConsiderado;
+    private final SupplyPlanExecutionProfile perfilExecucaoSupplyPlanConsiderado;
 
     /** Projection de conversoes entre unidades de medida. */
     private final UnidadeMedidaProjection conversaoUnidadeMedidaProjection;
@@ -82,7 +82,7 @@ public class SupplyPlanningMultiplasLocationsProjection {
      * indice agregado para consultas transversais.</p>
      */
     public SupplyPlanningMultiplasLocationsProjection(SupplyPlan supplyPlan,
-                                                      PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlanConsiderado,
+                                                      SupplyPlanExecutionProfile perfilExecucaoSupplyPlanConsiderado,
                                                       SupplyNetworkProjection supplyNetworkProjection,
                                                       PoliticaEstoquesProjection politicaEstoquesProjection,
                                                       MaterialProjection materialProjection,

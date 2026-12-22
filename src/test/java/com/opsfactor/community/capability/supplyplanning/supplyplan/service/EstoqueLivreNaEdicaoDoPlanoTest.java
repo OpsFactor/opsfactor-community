@@ -2,11 +2,11 @@ package com.opsfactor.community.capability.supplyplanning.supplyplan.service;
 
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.MaterialProjection;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
-import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanLinha;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
+import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanItem;
 import com.opsfactor.community.capability.supplyplanning.service.spi.SupplyPlanHeuristicDemandRestrictionSpi;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.projection.DemandaDiretaConsideradaProjection;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.projection.SupplyPlanningProjection;
@@ -30,14 +30,14 @@ class EstoqueLivreNaEdicaoDoPlanoTest {
     void appliesOnlyThePlannedMovementDeltaAndKeepsTheExistingCommitmentShortage() {
         var projection = mock(SupplyPlanningProjection.class);
         var local = new Location("PLANT");
-        var material = new Produto("SKU");
-        var unidade = new UnidadeMedida("EA");
+        var material = new Material("SKU");
+        var unidade = new UnitOfMeasure("EA");
         var materiais = mock(MaterialProjection.class);
         var cadastro = mock(CadastroEParametrosProjection.class);
-        var perfil = mock(PerfilExecucaoSupplyPlan.class);
+        var perfil = mock(SupplyPlanExecutionProfile.class);
         var demanda = mock(DemandaDiretaConsideradaProjection.class);
         var carteira = mock(SupplyPlanHeuristicDemandRestrictionSpi.class);
-        var abertura = new InventoryPlanLinha();
+        var abertura = new InventoryPlanItem();
         abertura.registraEstoqueEmpenhado(60.0, 0.0);
         var janeiro = LocalDateTime.of(2026, 1, 1, 0, 0);
         var calendario = CalendarioSimples.criaCalendarioPeriodosFuturosDeDatas(

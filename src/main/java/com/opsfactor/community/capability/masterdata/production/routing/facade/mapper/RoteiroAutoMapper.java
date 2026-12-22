@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.masterdata.production.routing.facade.mapper;
 
-import com.opsfactor.community.capability.masterdata.production.routing.domain.Roteiro;
+import com.opsfactor.community.capability.masterdata.production.routing.domain.Routing;
 import com.opsfactor.community.capability.masterdata.production.routing.facade.dto.RoteiroDTO;
 import java.util.List;
 import org.mapstruct.Mapper;
@@ -24,7 +24,7 @@ public interface RoteiroAutoMapper {
             source = "habilitadoParaUsoSemVersaoProducaoCadastrado",
             target = "canBeUsedWithoutProductionVersion")
     @Mapping(source = "ativo", target = "active")
-    public RoteiroDTO converte(Roteiro roteiro);
+    public RoteiroDTO converte(Routing roteiro);
         
     @Mapping(source = "description", target = "descricao")
     @Mapping(source = "priority", target = "prioridade")
@@ -36,9 +36,9 @@ public interface RoteiroAutoMapper {
             source = "canBeUsedWithoutProductionVersion",
             target = "habilitadoParaUsoSemVersaoProducao")
     @Mapping(source = "active", target = "ativo")
-    public Roteiro converte(RoteiroDTO roteiroDTO);
+    public Routing converte(RoteiroDTO roteiroDTO);
     
-    public List<RoteiroDTO> converteListaEntidadeParaListaDTO(List<Roteiro> roteiroList);
-    public List<Roteiro> converteListaDTOParaListaEntidade(List<RoteiroDTO> roteiroDTOList);
+    public List<RoteiroDTO> converteListaEntidadeParaListaDTO(List<Routing> roteiroList);
+    public List<Routing> converteListaDTOParaListaEntidade(List<RoteiroDTO> roteiroDTOList);
         
 }

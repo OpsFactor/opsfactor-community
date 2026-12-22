@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.masterdata.network.location.domain;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosProdutoLocation;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.configuration.domain.MaterialLocationParameters;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.ManyToOne;
 import java.lang.reflect.Field;
@@ -35,15 +35,15 @@ class LocationReferenceLocationForProductLocationParametersCommunityTest {
     @Test
     void materialShouldUseOnlyTheDirectReferenceLocationParameters() {
 
-        Produto material = new Produto("MAT-01");
+        Material material = new Material("MAT-01");
         Location requestedLocation = new Location("LOC-REQUESTED");
         Location referenceLocation = new Location("LOC-REFERENCE");
         Location chainedReferenceLocation = new Location("LOC-CHAINED");
         requestedLocation.setReferenceLocationForProductLocationParameters(referenceLocation);
         referenceLocation.setReferenceLocationForProductLocationParameters(chainedReferenceLocation);
 
-        ParametrosProdutoLocation referenceParameters = getParameters(material, referenceLocation);
-        ParametrosProdutoLocation chainedReferenceParameters = getParameters(
+        MaterialLocationParameters referenceParameters = getParameters(material, referenceLocation);
+        MaterialLocationParameters chainedReferenceParameters = getParameters(
                 material,
                 chainedReferenceLocation);
         referenceLocation.setMapaParametrosProdutoLocation(Map.of(material, referenceParameters));
@@ -57,10 +57,10 @@ class LocationReferenceLocationForProductLocationParametersCommunityTest {
 
     }
 
-    private ParametrosProdutoLocation getParameters(Produto material, Location location) {
+    private MaterialLocationParameters getParameters(Material material, Location location) {
 
-        return new ParametrosProdutoLocation(
-                new ParametrosProdutoLocation.ParametrosProdutoLocationCompositeKey(
+        return new MaterialLocationParameters(
+                new MaterialLocationParameters.ParametrosProdutoLocationCompositeKey(
                         material,
                         location));
 

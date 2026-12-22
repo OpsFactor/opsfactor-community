@@ -1,12 +1,12 @@
 package com.opsfactor.community.capability.supplyplanning.supplyplan.service;
 
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.production.productionresource.domain.RecursoProdutivo;
-import com.opsfactor.community.capability.masterdata.production.productionversion.domain.VersaoProducao;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
-import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanLinha;
+import com.opsfactor.community.capability.masterdata.production.productionresource.domain.ProductionResource;
+import com.opsfactor.community.capability.masterdata.production.productionversion.domain.ProductionVersion;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
+import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanItem;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.DFU;
@@ -82,10 +82,10 @@ public class SupplyPlanningModificacoesService {
             KeyFigureStandardEnum keyFigure,
             double novoValor,
             double valorAntigo,
-            UnidadeMedida unidadeMedidaValor,
+            UnitOfMeasure unidadeMedidaValor,
             SupplyPlanningProjection supplyPlanningProjectionDestino,
             int posicaoPeriodoModificacao,
-            Set<Produto> materiaisModificados) {
+            Set<Material> materiaisModificados) {
 
         modificaSupplyPlan(tipoPlano, keyFigure, novoValor, valorAntigo, unidadeMedidaValor,
                 supplyPlanningProjectionDestino,
@@ -104,11 +104,11 @@ public class SupplyPlanningModificacoesService {
             KeyFigureStandardEnum keyFigure,
             double novoValor,
             double valorAntigo,
-            UnidadeMedida unidadeMedidaValor,
+            UnitOfMeasure unidadeMedidaValor,
             SupplyPlanningProjection supplyPlanningProjectionDestino,
             Constantes.ReferenciaPeriodo referenciaPeriodo,
             int posicaoPeriodoModificacao,
-            Set<Produto> materiaisModificados,
+            Set<Material> materiaisModificados,
             Set<Location> locationsOrigemConsideradasParaRequisicoes) {
 
         validaKeyFigureModificavelSupplyPlanningBookCommunity(keyFigure);
@@ -125,7 +125,7 @@ public class SupplyPlanningModificacoesService {
                 materiaisModificados);
 
         PoliticaEstoquesProjection politicaEstoquesProjection = supplyPlanningProjectionDestino.getPoliticaEstoquesProjection();
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = supplyPlanningProjectionDestino.getPerfilExecucaoSupplyPlanConsiderado();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = supplyPlanningProjectionDestino.getPerfilExecucaoSupplyPlanConsiderado();
 
         CadastroEParametrosProjection cadastroEParametrosProjection = supplyPlanningProjectionDestino.getCadastroEParametrosProjection();
 
@@ -138,9 +138,9 @@ public class SupplyPlanningModificacoesService {
 
         switch (keyFigure) {
             case ESTOQUE_DIAS:
-                Produto materialUnico = materiaisModificados.iterator().next();
+                Material materialUnico = materiaisModificados.iterator().next();
                 Location locationDestino = supplyPlanningProjectionDestino.getLocation();
-                UnidadeMedida unidadeMedidaPadraoDestino = cadastroEParametrosProjection.getSNPUnidadeMedidaPadrao(materialUnico, locationDestino);
+                UnitOfMeasure unidadeMedidaPadraoDestino = cadastroEParametrosProjection.getSNPUnidadeMedidaPadrao(materialUnico, locationDestino);
 
                 int posicaoPeriodoDisponibilizacaoMaterial = SupplyPlanning.getPeriodoPadraoParaPrimeiraDisponibilizacaoMaterial(
                         materialUnico,
@@ -250,7 +250,7 @@ public class SupplyPlanningModificacoesService {
      */
     private void validaEscopoMateriaisModificadosSupplyPlanningBookCommunity(
             KeyFigureStandardEnum keyFigure,
-            Set<Produto> materiaisModificados) {
+            Set<Material> materiaisModificados) {
 
         if (keyFigure == KeyFigureStandardEnum.ESTOQUE_DIAS
                 && (materiaisModificados == null || materiaisModificados.size() != 1)) {
@@ -271,11 +271,11 @@ public class SupplyPlanningModificacoesService {
     private void validaEntradasModificacaoSupplyPlanningBookCommunity(
             Constantes.TipoPlano tipoPlano,
             KeyFigureStandardEnum keyFigure,
-            UnidadeMedida unidadeMedidaValor,
+            UnitOfMeasure unidadeMedidaValor,
             SupplyPlanningProjection supplyPlanningProjectionDestino,
             Constantes.ReferenciaPeriodo referenciaPeriodo,
             int posicaoPeriodoModificacao,
-            Set<Produto> materiaisModificados) {
+            Set<Material> materiaisModificados) {
 
         if (tipoPlano == null) {
             throw new IllegalArgumentException(
@@ -299,7 +299,7 @@ public class SupplyPlanningModificacoesService {
         }
 
         int indiceMaterialModificado = 0;
-        for (Produto materialModificado : materiaisModificados) {
+        for (Material materialModificado : materiaisModificados) {
             if (materialModificado == null) {
                 throw new IllegalArgumentException(
                         "Modified material at index "
@@ -329,7 +329,7 @@ public class SupplyPlanningModificacoesService {
     }
 
     private IllegalArgumentException getUnsupportedStockDaysMaterialScopeException(
-            Set<Produto> materiaisModificados) {
+            Set<Material> materiaisModificados) {
 
         return new IllegalArgumentException(
                 "SupplyPlanningModificacoesService can modify Stock Days for exactly one material/location at a time; received "
@@ -369,11 +369,11 @@ public class SupplyPlanningModificacoesService {
     public void modificaProductionPlanParaRecursoProdutivo(
             Constantes.TipoPlano tipoPlano,
             double novoValor,
-            UnidadeMedida unidadeMedidaValor,
+            UnitOfMeasure unidadeMedidaValor,
             SupplyPlanningProjection supplyPlanningProjection,
             PoliticaEstoquesProjection politicaEstoquesProjection,
             int posicaoPeriodoModificacao,
-            RecursoProdutivo recursoProdutivo, Produto materialModificado) {
+            ProductionResource recursoProdutivo, Material materialModificado) {
 
         validaEntradasModificacaoProductionPlanParaRecursoProdutivoCommunity(
                 tipoPlano,
@@ -387,7 +387,7 @@ public class SupplyPlanningModificacoesService {
         Location location = supplyPlanningProjection.getLocation();
         SupplyNetworkProjection supplyNetworkProjection = supplyPlanningProjection.getSupplyNetworkProjection();
         UnidadeMedidaProjection conversaoUnidadeMedidaProjection = supplyPlanningProjection.getConversaoUnidadeMedidaProjection();
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = supplyPlanningProjection.getPerfilExecucaoSupplyPlanConsiderado();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = supplyPlanningProjection.getPerfilExecucaoSupplyPlanConsiderado();
 
         double valorAntigoMaterialRecursoProdutivo =
                 supplyPlanningProjection.getQuantidadeProductionPlan(
@@ -398,11 +398,11 @@ public class SupplyPlanningModificacoesService {
                         Constantes.FirmePlanejado.PLANEJADO,
                         unidadeMedidaValor);
 
-        Collection<ProductionPlanLinha> productionPlanLinhaList = supplyPlanningProjection.getProductionPlanLinhaOutput(posicaoPeriodoModificacao, recursoProdutivo, materialModificado);
+        Collection<ProductionPlanItem> productionPlanLinhaList = supplyPlanningProjection.getProductionPlanLinhaOutput(posicaoPeriodoModificacao, recursoProdutivo, materialModificado);
 
         if (novoValor == valorAntigoMaterialRecursoProdutivo) return;
 
-        Set<Produto> materiaisModificados = Set.of(materialModificado);
+        Set<Material> materiaisModificados = Set.of(materialModificado);
         var saldoAnterior = EstoqueLivreNaEdicaoDoPlano.captura(supplyPlanningProjection, tipoPlano);
         var saldoAnteriorDependentes = capturaSaldoDependentes(
                 tipoPlano, supplyPlanningProjection, materiaisModificados, politicaEstoquesProjection);
@@ -413,7 +413,7 @@ public class SupplyPlanningModificacoesService {
             novoValor = Math.max(0, novoValor);
             if (valorAntigoMaterialRecursoProdutivo == 0) return;
 
-            for (ProductionPlanLinha productionPlanLinha : productionPlanLinhaList) {
+            for (ProductionPlanItem productionPlanLinha : productionPlanLinhaList) {
                 productionPlanLinha.setQuantidade(
                         novoValor / valorAntigoMaterialRecursoProdutivo * productionPlanLinha.getQuantidade(
                                 tipoPlano,
@@ -431,13 +431,13 @@ public class SupplyPlanningModificacoesService {
             // Community persiste ajustes produtivos apenas na versao prioritaria.
             // Roteiros paralelos e line scheduling voltam no Enterprise por overlay.
             boolean consideraVersoesProducaoParalelas = false;
-            Optional<VersaoProducao> versaoProducao = supplyNetworkProjection.getVersaoProducaoViavelPrioritaria(
+            Optional<ProductionVersion> versaoProducao = supplyNetworkProjection.getVersaoProducaoViavelPrioritaria(
                     location,
                     materialModificado,
                     consideraVersoesProducaoParalelas,
                     null);
 
-            VersaoProducao versaoProducaoPrioritaria = versaoProducao
+            ProductionVersion versaoProducaoPrioritaria = versaoProducao
                     .orElseThrow(() -> getMissingViableProductionVersionForResourceAdjustmentException(
                             materialModificado,
                             location,
@@ -490,12 +490,12 @@ public class SupplyPlanningModificacoesService {
      */
     private void validaEntradasModificacaoProductionPlanParaRecursoProdutivoCommunity(
             Constantes.TipoPlano tipoPlano,
-            UnidadeMedida unidadeMedidaValor,
+            UnitOfMeasure unidadeMedidaValor,
             SupplyPlanningProjection supplyPlanningProjection,
             PoliticaEstoquesProjection politicaEstoquesProjection,
             int posicaoPeriodoModificacao,
-            RecursoProdutivo recursoProdutivo,
-            Produto materialModificado) {
+            ProductionResource recursoProdutivo,
+            Material materialModificado) {
 
         if (tipoPlano == null) {
             throw new IllegalArgumentException(
@@ -577,9 +577,9 @@ public class SupplyPlanningModificacoesService {
     }
 
     private IllegalStateException getMissingViableProductionVersionForResourceAdjustmentException(
-            Produto material,
+            Material material,
             Location location,
-            RecursoProdutivo recursoProdutivo) {
+            ProductionResource recursoProdutivo) {
 
         return new IllegalStateException(
                 "SupplyPlanningModificacoesService requires a viable simple production version before increasing "
@@ -593,7 +593,7 @@ public class SupplyPlanningModificacoesService {
 
     }
 
-    private String getMaterialId(Produto material) {
+    private String getMaterialId(Material material) {
 
         if (material == null) {
             return "null";
@@ -613,7 +613,7 @@ public class SupplyPlanningModificacoesService {
 
     }
 
-    private String getRecursoProdutivoId(RecursoProdutivo recursoProdutivo) {
+    private String getRecursoProdutivoId(ProductionResource recursoProdutivo) {
 
         if (recursoProdutivo == null) {
             return "null";
@@ -635,9 +635,9 @@ public class SupplyPlanningModificacoesService {
     public void atualizaESalvaInventoryPlanLinhasDeDFUsDependentes(
             Constantes.TipoPlano tipoPlano,
             Location location,
-            Set<Produto> materiais,
+            Set<Material> materiais,
             SupplyPlan supplyPlan,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             SupplyNetworkProjection supplyNetworkProjection,
             PoliticaEstoquesProjection politicaEstoquesProjection,
             boolean salvaInventoryPlanZero,
@@ -654,9 +654,9 @@ public class SupplyPlanningModificacoesService {
     public void atualizaESalvaInventoryPlanLinhasDeDFUsDependentes(
             Constantes.TipoPlano tipoPlano,
             Set<Location> locations,
-            Set<Produto> materiais,
+            Set<Material> materiais,
             SupplyPlan supplyPlan,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             SupplyNetworkProjection supplyNetworkProjection,
             PoliticaEstoquesProjection politicaEstoquesProjection,
             boolean salvaInventoryPlanZero,
@@ -670,12 +670,12 @@ public class SupplyPlanningModificacoesService {
     }
 
     private void atualizaESalvaInventoryPlanLinhasDeDFUsDependentes(
-            Constantes.TipoPlano tipoPlano, Set<Location> locations, Set<Produto> materiais,
-            SupplyPlan supplyPlan, PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            Constantes.TipoPlano tipoPlano, Set<Location> locations, Set<Material> materiais,
+            SupplyPlan supplyPlan, SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             SupplyNetworkProjection supplyNetworkProjection, PoliticaEstoquesProjection politicaEstoquesProjection,
             boolean salvaInventoryPlanZero, boolean consideraComoDependenciaInsumosEmListasTecnicas,
             boolean consideraComoDependenciaLocationsOrigemPossiveis,
-            Map<Location, Map<Produto, EstoqueLivreNaEdicaoDoPlano.Serie>> saldoAnterior) {
+            Map<Location, Map<Material, EstoqueLivreNaEdicaoDoPlano.Serie>> saldoAnterior) {
         validaEntradasAtualizacaoDFUsDependentesCommunity(
                 tipoPlano, locations, materiais, supplyPlan, perfilExecucaoSupplyPlan, supplyNetworkProjection,
                 politicaEstoquesProjection);
@@ -690,7 +690,7 @@ public class SupplyPlanningModificacoesService {
                 supplyNetworkProjection, politicaEstoquesProjection, salvaInventoryPlanZero, saldoAnterior);
     }
 
-    private Set<DFU> getDfusDependentes(Set<Location> locations, Set<Produto> materiais, SupplyPlan supplyPlan,
+    private Set<DFU> getDfusDependentes(Set<Location> locations, Set<Material> materiais, SupplyPlan supplyPlan,
             SupplyNetworkProjection supplyNetworkProjection, boolean consideraInsumos, boolean consideraOrigens) {
         return SupplyPlanning.getDfusDependentes(
                 AgregacaoDFU.getDFUListDeProdutoCartesianoLocationMaterial(
@@ -703,8 +703,8 @@ public class SupplyPlanningModificacoesService {
                 consideraInsumos, consideraOrigens);
     }
 
-    private Map<Location, Map<Produto, EstoqueLivreNaEdicaoDoPlano.Serie>> capturaSaldoDependentes(
-            Constantes.TipoPlano tipoPlano, SupplyPlanningProjection projection, Set<Produto> materiais,
+    private Map<Location, Map<Material, EstoqueLivreNaEdicaoDoPlano.Serie>> capturaSaldoDependentes(
+            Constantes.TipoPlano tipoPlano, SupplyPlanningProjection projection, Set<Material> materiais,
             PoliticaEstoquesProjection politicaEstoquesProjection) {
         SupplyPlan plano = projection.getSupplyPlan();
         if (!Boolean.TRUE.equals(plano.getShipmentSnapshotAvailable())) {
@@ -713,7 +713,7 @@ public class SupplyPlanningModificacoesService {
         var network = projection.getSupplyNetworkProjection();
         var dependentes = getDfusDependentes(Set.of(projection.getLocation()), materiais, plano, network, true, true);
         var porLocal = materiaisPorLocation(dependentes);
-        Map<Location, Map<Produto, EstoqueLivreNaEdicaoDoPlano.Serie>> saldos = new LinkedHashMap<>();
+        Map<Location, Map<Material, EstoqueLivreNaEdicaoDoPlano.Serie>> saldos = new LinkedHashMap<>();
         porLocal.forEach((local, materiaisDoLocal) -> {
             var projectionDependente = carregaProjectionParaInventario(plano,
                     projection.getPerfilExecucaoSupplyPlanConsiderado(), network,
@@ -736,7 +736,7 @@ public class SupplyPlanningModificacoesService {
             Constantes.TipoPlano tipoPlano,
             Set<DFU> dfus,
             SupplyPlan supplyPlan,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             SupplyNetworkProjection supplyNetworkProjection,
             PoliticaEstoquesProjection politicaEstoquesProjection,
             boolean salvaInventoryPlanZero) {
@@ -747,9 +747,9 @@ public class SupplyPlanningModificacoesService {
 
     private void atualizaESalvaInventoryPlanLinhasDeDFUs(
             Constantes.TipoPlano tipoPlano, Set<DFU> dfus, SupplyPlan supplyPlan,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan, SupplyNetworkProjection supplyNetworkProjection,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan, SupplyNetworkProjection supplyNetworkProjection,
             PoliticaEstoquesProjection politicaEstoquesProjection, boolean salvaInventoryPlanZero,
-            Map<Location, Map<Produto, EstoqueLivreNaEdicaoDoPlano.Serie>> saldoAnterior) {
+            Map<Location, Map<Material, EstoqueLivreNaEdicaoDoPlano.Serie>> saldoAnterior) {
         if (tipoPlano == null) {
             throw new IllegalArgumentException(
                     "Supply Planning target plan type is required to update dependent Community Inventory Plan lines.");
@@ -786,14 +786,14 @@ public class SupplyPlanningModificacoesService {
 
     }
 
-    private Map<Location, Set<Produto>> materiaisPorLocation(Set<DFU> dfus) {
+    private Map<Location, Set<Material>> materiaisPorLocation(Set<DFU> dfus) {
         return dfus.stream().collect(Collectors.groupingBy(DFU::getLocation,
                 Collectors.mapping(DFU::getProduto, Collectors.toSet())));
     }
 
     private SupplyPlanningProjection carregaProjectionParaInventario(SupplyPlan plano,
-            PerfilExecucaoSupplyPlan perfil, SupplyNetworkProjection network, PoliticaEstoquesProjection politica,
-            Location local, Set<Produto> materiais, Set<Location> locais) {
+            SupplyPlanExecutionProfile perfil, SupplyNetworkProjection network, PoliticaEstoquesProjection politica,
+            Location local, Set<Material> materiais, Set<Location> locais) {
         var cadastro = network.getCadastroEParametrosProjection();
         return supplyPlanProjectionFactory.getSupplyPlanningProjectionCompleto(
                 plano, perfil, local, network, politica,
@@ -813,9 +813,9 @@ public class SupplyPlanningModificacoesService {
     private void validaEntradasAtualizacaoDFUsDependentesCommunity(
             Constantes.TipoPlano tipoPlano,
             Set<Location> locations,
-            Set<Produto> materiais,
+            Set<Material> materiais,
             SupplyPlan supplyPlan,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             SupplyNetworkProjection supplyNetworkProjection,
             PoliticaEstoquesProjection politicaEstoquesProjection) {
 
@@ -872,7 +872,7 @@ public class SupplyPlanningModificacoesService {
      * Valida materiais de origem usados para expandir DFUs dependentes.
      */
     private void validaMateriaisOrigemAtualizacaoDFUsDependentesCommunity(
-            Set<Produto> materiais) {
+            Set<Material> materiais) {
 
         if (materiais == null) {
             throw new IllegalArgumentException(
@@ -880,7 +880,7 @@ public class SupplyPlanningModificacoesService {
         }
 
         int indiceMaterial = 0;
-        for (Produto material : materiais) {
+        for (Material material : materiais) {
             if (material == null) {
                 throw new IllegalArgumentException(
                         "Dependent Inventory Plan origin material at index "
@@ -938,7 +938,7 @@ public class SupplyPlanningModificacoesService {
      */
     private void validaContextoAtualizacaoInventoryPlanCommunity(
             SupplyPlan supplyPlan,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             SupplyNetworkProjection supplyNetworkProjection,
             PoliticaEstoquesProjection politicaEstoquesProjection) {
 

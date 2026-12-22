@@ -2,10 +2,10 @@ package com.opsfactor.community.capability.transactionaldata.inventory.stock.int
 
 import com.opsfactor.community.capability.transactionaldata.inventory.stock.integration.dto.EstoqueIntegrationDataDto;
 import com.opsfactor.community.platform.integration.mapper.IntegrationMapperInterface;
-import com.opsfactor.community.capability.transactionaldata.inventory.stock.domain.Estoque;
+import com.opsfactor.community.capability.transactionaldata.inventory.stock.domain.Stock;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.platform.exception.DataUploadException;
 import com.opsfactor.community.platform.utility.fileprocessing.ProcessedFileRow;
 import org.springframework.stereotype.Component;
@@ -23,7 +23,7 @@ import java.util.Map;
  * producao por batch devem ser modelados apenas no Enterprise.</p>
  */
 @Component
-public class EstoqueIntegrationMapper implements IntegrationMapperInterface<EstoqueIntegrationDataDto, EstoqueIntegrationDataDto.EstoquePrimaryKeyIntegrationDTO, Estoque, EstoqueIntegrationSupportData> {
+public class EstoqueIntegrationMapper implements IntegrationMapperInterface<EstoqueIntegrationDataDto, EstoqueIntegrationDataDto.EstoquePrimaryKeyIntegrationDTO, Stock, EstoqueIntegrationSupportData> {
 
     /**
      * Headers publicos do template de estoque Community. A lista e imutavel
@@ -61,7 +61,7 @@ public class EstoqueIntegrationMapper implements IntegrationMapperInterface<Esto
      * Converte entidade de estoque para DTO sem chave primaria.
      */
     @Override
-    public EstoqueIntegrationDataDto getDtoWithoutPrimaryKeyFromEntity(Estoque entity) {
+    public EstoqueIntegrationDataDto getDtoWithoutPrimaryKeyFromEntity(Stock entity) {
         
         return EstoqueIntegrationDataDto.builder()
                 .uomId((entity.getUnidadeMedidaCadastrada() == null) ? null : entity.getUnidadeMedidaCadastrada().getId())
@@ -74,7 +74,7 @@ public class EstoqueIntegrationMapper implements IntegrationMapperInterface<Esto
      * Extrai a chave publica location/material/data do snapshot.
      */
     @Override
-    public EstoqueIntegrationDataDto.EstoquePrimaryKeyIntegrationDTO getPrimaryKeyDtoFromEntity(Estoque entity) {
+    public EstoqueIntegrationDataDto.EstoquePrimaryKeyIntegrationDTO getPrimaryKeyDtoFromEntity(Stock entity) {
 
         return new EstoqueIntegrationDataDto.EstoquePrimaryKeyIntegrationDTO(
                 entity.getLocation().getId(),
@@ -87,16 +87,16 @@ public class EstoqueIntegrationMapper implements IntegrationMapperInterface<Esto
      * Cria novo snapshot de estoque com chave resolvida em support data.
      */
     @Override
-    public Estoque createNewEntityWithPrimaryKeyFromPrimaryKeyDTO(
+    public Stock createNewEntityWithPrimaryKeyFromPrimaryKeyDTO(
             EstoqueIntegrationDataDto.EstoquePrimaryKeyIntegrationDTO primaryKeyDto,
             EstoqueIntegrationSupportData supportData) {
 
         Location location = resolveReference(supportData.mapaLocationPorId, primaryKeyDto, "locationId", true);
-        Produto material = resolveReference(supportData.mapaProdutoPorId, primaryKeyDto, "materialId", true);
+        Material material = resolveReference(supportData.mapaProdutoPorId, primaryKeyDto, "materialId", true);
         if (primaryKeyDto.referenceDate == null) throw new DataUploadException("Reference date is empty");
 
-        return new Estoque(
-                new Estoque.EstoqueCompositeKey(
+        return new Stock(
+                new Stock.EstoqueCompositeKey(
                         location,
                         material,
                         primaryKeyDto.referenceDate),
@@ -109,12 +109,12 @@ public class EstoqueIntegrationMapper implements IntegrationMapperInterface<Esto
      */
     @Override
     public void updateEntityNonPrimaryFieldsFromDTO(
-            Estoque entity,
+            Stock entity,
             EstoqueIntegrationDataDto dto,
             EstoqueIntegrationSupportData supportData,
             @Nullable Map<String,MetodoAtualizacaoCampo> camposASobrecrever) {
 
-        UnidadeMedida unidadeMedida = resolveReference(supportData.mapaUomPorId, dto, "uomId", false);
+        UnitOfMeasure unidadeMedida = resolveReference(supportData.mapaUomPorId, dto, "uomId", false);
 
         entity.setUnidadeMedida(unidadeMedida);
         entity.setQuantidade(dto.quantity);
@@ -125,7 +125,7 @@ public class EstoqueIntegrationMapper implements IntegrationMapperInterface<Esto
      * Exporta o snapshot para a linha do template Community.
      */
     @Override
-    public ProcessedFileRow convertEntityToProcessedFileRow(Estoque entity, EstoqueIntegrationSupportData supportData) {
+    public ProcessedFileRow convertEntityToProcessedFileRow(Stock entity, EstoqueIntegrationSupportData supportData) {
         
         ProcessedFileRow linhaArquivo = new ProcessedFileRow();
         linhaArquivo.addContent(entity.getLocation().getId());

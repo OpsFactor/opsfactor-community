@@ -1,7 +1,7 @@
 package com.opsfactor.community.platform.projection.inmemorybi.applied;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.platform.calendar.CalendarioSimples;
 import com.opsfactor.community.platform.utility.Constantes;
 import org.javatuples.Pair;
@@ -25,10 +25,10 @@ public class BIProjectionMaterialLocationPeriodoTest {
     @Test
     public void getValoresShouldFilterByMaterialLocationAndPeriod() {
 
-        Produto materialSelecionado = new Produto();
+        Material materialSelecionado = new Material();
         materialSelecionado.setId("MAT-1");
 
-        Produto outroMaterial = new Produto();
+        Material outroMaterial = new Material();
         outroMaterial.setId("MAT-2");
 
         Location locationSelecionada = new Location();
@@ -78,7 +78,7 @@ public class BIProjectionMaterialLocationPeriodoTest {
     }
 
     private record RegistroTeste(
-            Produto material,
+            Material material,
             Location location,
             TemporalAccessor dataReferencia) {
     }

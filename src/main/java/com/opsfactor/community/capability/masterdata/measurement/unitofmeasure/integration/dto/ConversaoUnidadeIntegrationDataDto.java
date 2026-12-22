@@ -8,7 +8,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.opsfactor.community.platform.integration.dto.IntegrationDataDtoAbstract;
 import com.opsfactor.community.platform.integration.dto.IntegrationPrimaryKeyDTOAbstract;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.ConversaoUnidade;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasureConversion;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
@@ -25,7 +25,7 @@ import lombok.experimental.SuperBuilder;
 @ToString 
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class ConversaoUnidadeIntegrationDataDto extends IntegrationDataDtoAbstract<ConversaoUnidadeIntegrationDataDto, ConversaoUnidadeIntegrationDataDto.ConversaoUnidadePrimaryKeyIntegrationDTO, ConversaoUnidade> {
+public class ConversaoUnidadeIntegrationDataDto extends IntegrationDataDtoAbstract<ConversaoUnidadeIntegrationDataDto, ConversaoUnidadeIntegrationDataDto.ConversaoUnidadePrimaryKeyIntegrationDTO, UnitOfMeasureConversion> {
 
     @IntegrationFileColumn(2)
     public Double originQuantity;
@@ -33,7 +33,7 @@ public class ConversaoUnidadeIntegrationDataDto extends IntegrationDataDtoAbstra
     public Double targetQuantity;
 
     @EqualsAndHashCode
-    public static class ConversaoUnidadePrimaryKeyIntegrationDTO extends IntegrationPrimaryKeyDTOAbstract<ConversaoUnidadePrimaryKeyIntegrationDTO, ConversaoUnidade> {
+    public static class ConversaoUnidadePrimaryKeyIntegrationDTO extends IntegrationPrimaryKeyDTOAbstract<ConversaoUnidadePrimaryKeyIntegrationDTO, UnitOfMeasureConversion> {
 
         @IntegrationFileColumn(0)
         public String originUomId;
@@ -49,7 +49,7 @@ public class ConversaoUnidadeIntegrationDataDto extends IntegrationDataDtoAbstra
         }
 
         @Override
-        public boolean hasSameKeyAsEntity(ConversaoUnidade entity) {
+        public boolean hasSameKeyAsEntity(UnitOfMeasureConversion entity) {
             return entity.getUnidadeMedidaOrigem().getId().equals(this.originUomId)
                     && entity.getUnidadeMedidaDestino().getId().equals(this.targetUomId);
         }

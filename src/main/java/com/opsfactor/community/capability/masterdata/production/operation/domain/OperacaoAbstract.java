@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.masterdata.production.operation.domain;
 
-import com.opsfactor.community.capability.masterdata.production.productionresource.domain.RecursoProdutivo;
+import com.opsfactor.community.capability.masterdata.production.productionresource.domain.ProductionResource;
 
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -30,7 +30,7 @@ public abstract class OperacaoAbstract {
     
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @NonNull // torna campo obrigatório e parâmetro do construtor gerado pelo @Data (lombok)
-    private RecursoProdutivo recursoProdutivo;
+    private ProductionResource recursoProdutivo;
     
     /** Retorna a duração da operação normalizada em horas. */
     public abstract double getHorasPorQuantidadeBase();

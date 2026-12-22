@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.masterdata.demand.dfu.projection;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -31,20 +31,20 @@ public class MaterialProjection {
      * Materiais candidatos do escopo em memoria. A factory publica conjuntos
      * imutaveis para que filtros tecnicos nao mudem durante calculos paralelos.
      */
-    protected Set<Produto> setMateriais = new HashSet<>();
+    protected Set<Material> setMateriais = new HashSet<>();
 
     /**
      * Cache lazy dos materiais ativos dentro do escopo.
      */
-    protected Set<Produto> setMateriaisAtivos;
+    protected Set<Material> setMateriaisAtivos;
     
-    public Set<Produto> getMaterialSet() {
+    public Set<Material> getMaterialSet() {
         return setMateriais;
     }
     
-    public Set<Produto> getMateriaisAtivos() {
+    public Set<Material> getMateriaisAtivos() {
         if (setMateriaisAtivos == null) {
-            setMateriaisAtivos = Produto.filtraMaterialSetAtivos(setMateriais);
+            setMateriaisAtivos = Material.filtraMaterialSetAtivos(setMateriais);
             setMateriaisAtivos = Collections.unmodifiableSet(setMateriaisAtivos);
         }
         return setMateriaisAtivos;
@@ -57,18 +57,18 @@ public class MaterialProjection {
      * nao aplicar filtro material. Isso nao representa um filtro funcional
      * configuravel pelo usuario no Community.</p>
      */
-    public Set<Produto> getMateriaisAtivosOuNuloSeMaterialProjectionCompleto() {
+    public Set<Material> getMateriaisAtivosOuNuloSeMaterialProjectionCompleto() {
         if (this instanceof MaterialProjectionCompleto) return null;
         return getMateriaisAtivos();
     }
     
-    public Set<Produto> getMateriaisAtivosEmLocation(Location location) {
+    public Set<Material> getMateriaisAtivosEmLocation(Location location) {
         return getMateriaisAtivos().stream()
                 .filter(x -> cadastroEParametrosProjection.isDfuAtiva(x, location))
                 .collect(Collectors.toSet());
     }
     
-    public boolean isMaterialFiltradoEAtivoNaLocation(Produto material, Location location) {
+    public boolean isMaterialFiltradoEAtivoNaLocation(Material material, Location location) {
         return getMateriaisAtivos().contains(material) && cadastroEParametrosProjection.isDfuAtiva(material, location);
     }
 }

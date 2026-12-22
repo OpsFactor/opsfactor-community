@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.configuration.facade;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
 import com.opsfactor.community.capability.configuration.user.facade.dto.ConfiguracaoUsuarioDTO;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -35,7 +35,7 @@ class InterfaceLocaleServiceTest {
     void missingPreferenceInheritsGlobalAndInvalidSelectionIsRejected() {
 
         ParametrosGlobaisFacade globals = mock(ParametrosGlobaisFacade.class);
-        ParametrosGlobais parameters = new ParametrosGlobais();
+        GlobalParameters parameters = new GlobalParameters();
         parameters.setDefaultLocale("pt-BR");
         when(globals.getParametrosGlobais()).thenReturn(parameters);
         ConfiguracaoUsuarioFacade preferences = mock(ConfiguracaoUsuarioFacade.class);
@@ -53,7 +53,7 @@ class InterfaceLocaleServiceTest {
     void restoringDefaultWritesOnlyTheCurrentUsersLocalePreference() {
 
         ParametrosGlobaisFacade globals = mock(ParametrosGlobaisFacade.class);
-        ParametrosGlobais parameters = new ParametrosGlobais();
+        GlobalParameters parameters = new GlobalParameters();
         parameters.setDefaultLocale("en");
         when(globals.getParametrosGlobais()).thenReturn(parameters);
         ConfiguracaoUsuarioFacade preferences = mock(ConfiguracaoUsuarioFacade.class);
@@ -75,7 +75,7 @@ class InterfaceLocaleServiceTest {
     void globalLocaleTakesPrecedenceAndMissingOrInvalidGlobalUsesEnvironmentThenBrazilianPortuguese() {
 
         ParametrosGlobaisFacade globals = mock(ParametrosGlobaisFacade.class);
-        ParametrosGlobais parameters = new ParametrosGlobais();
+        GlobalParameters parameters = new GlobalParameters();
         when(globals.getParametrosGlobais()).thenReturn(parameters);
         InterfaceLocaleService service = new InterfaceLocaleService(globals, mock(ConfiguracaoUsuarioFacade.class));
 

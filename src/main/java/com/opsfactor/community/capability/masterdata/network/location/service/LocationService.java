@@ -2,8 +2,8 @@ package com.opsfactor.community.capability.masterdata.network.location.service;
 
 import com.opsfactor.community.capability.cluster.domain.location.ClusterLocations;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.LinhaTransporte;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.VersaoMalha;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.TransportationLane;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.SupplyNetworkVersion;
 import com.opsfactor.community.capability.cluster.repository.location.ClusterLocationsRepository;
 import com.opsfactor.community.capability.masterdata.network.location.repository.LocationRepository;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.repository.LinhaTransporteRepository;
@@ -13,7 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.context.annotation.DependsOn;
-import com.opsfactor.community.capability.configuration.domain.cluster.PerfilClusterizacao;
+import com.opsfactor.community.capability.configuration.domain.cluster.ClusteringProfile;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.persistence.NoResultException;
@@ -74,7 +74,7 @@ public class LocationService {
      * Traz todas as locations que não possuem destino. Candidatos a execução do DP
      * @return
      */
-    public Collection<Location> getLocationsSemDestino(VersaoMalha versaoMalha) {
+    public Collection<Location> getLocationsSemDestino(SupplyNetworkVersion versaoMalha) {
         Collection<Location> locations = findAllWithoutDefault();
         for (Location location : locations) {
             if (location.getLinhasTransporteOndeOrigem(versaoMalha).size() > 0) {
@@ -88,8 +88,8 @@ public class LocationService {
         return locationRepository.findAll();
     }
 
-    public List<LinhaTransporte> getLinhasTranpostorte(){
-        return (List<LinhaTransporte>) linhaTransporteRepository.findAll();
+    public List<TransportationLane> getLinhasTranpostorte(){
+        return (List<TransportationLane>) linhaTransporteRepository.findAll();
     }
 
     public ClusterLocations createClusterLocationDefault(){
@@ -105,7 +105,7 @@ public class LocationService {
             // A FK composta exige o perfil padrão antes do cluster de ID fixo.
             jdbcTemplate.update("insert into cluster_locations (id,perfil_clusterizacao_id,descricao,padrao,prioridade) values (?,?,?,?,?)",
                     Constantes.CLUSTER_LOCATION_PADRAO_ID,
-                    PerfilClusterizacao.ID_LEGADO,
+                    ClusteringProfile.ID_LEGADO,
                     Constantes.CLUSTER_LOCATION_PADRAO_DESCRICAO,
                     true,
                     999999);

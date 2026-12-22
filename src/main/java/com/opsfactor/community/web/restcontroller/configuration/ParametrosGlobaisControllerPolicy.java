@@ -1,6 +1,6 @@
 package com.opsfactor.community.web.restcontroller.configuration;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
 import com.opsfactor.community.capability.demandplanning.forecast.configuration.DemandPlanningModelCatalog;
 import com.opsfactor.community.platform.exception.RequiresEnterpriseVersionException;
 import com.opsfactor.community.platform.utility.Constantes;
@@ -23,7 +23,7 @@ public class ParametrosGlobaisControllerPolicy {
      * Converte a entidade para o DTO publico da edicao Community.
      */
     public ParametrosGlobaisController.ParametrosGlobaisDTO criaParametrosGlobaisDTO(
-            ParametrosGlobais parametrosGlobais) {
+            GlobalParameters parametrosGlobais) {
 
         return ParametrosGlobaisController.ParametrosGlobaisDTO.fromCommunity(parametrosGlobais);
 
@@ -78,7 +78,7 @@ public class ParametrosGlobaisControllerPolicy {
      * Aplica defaults/saneamento da edicao antes do front service salvar.
      */
     public void aplicaParametrosEdicao(
-            ParametrosGlobais parametrosGlobais,
+            GlobalParameters parametrosGlobais,
             ParametrosGlobaisController.ParametrosGlobaisDTO dto) {
 
         parametrosGlobais.setTipoDocumentoVenda(Constantes.TipoDocumentoVenda.SELLOUT);
@@ -110,7 +110,7 @@ public class ParametrosGlobaisControllerPolicy {
      * devem retornar {@link RequiresEnterpriseVersionException}. Valores nulos
      * continuam usando defaults da entidade/model service, mas valores
      * preenchidos precisam ser semanticamente validos antes de serem copiados
-     * pelo controller para {@link ParametrosGlobais}.</p>
+     * pelo controller para {@link GlobalParameters}.</p>
      */
     private void validaParametrosOperacionaisCommunity(
             ParametrosGlobaisController.ParametrosGlobaisDTO dto) {

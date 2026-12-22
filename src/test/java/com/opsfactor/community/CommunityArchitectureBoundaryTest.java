@@ -370,10 +370,10 @@ class CommunityArchitectureBoundaryTest {
             "CampanhaEmLocationProjection",
             "CampanhaFrontService",
             "CampanhaIntegrationService",
-            "CampanhaLinha",
+            "CampaignLine",
             "CampanhaProjection",
             "CampanhaProjectionFactory",
-            "CampanhaTipo",
+            "CampaignType",
             "ChronosPythonForecaster",
             "DemandPlanAutofitModel",
             "DemandPlanAutofitModelProjection",
@@ -383,7 +383,7 @@ class CommunityArchitectureBoundaryTest {
             "DemandPlanningAutofitService",
             "DemandPlanningAutofitTask",
             "DemandPlanningChronos",
-            "ListaPrecosDemandPlan",
+            "DemandPlanPriceList",
             "ListaPrecosDemandPlanService",
             "ParametrosModeloEstatisticoClusterAutofit",
             "ParametrosModeloEstatisticoNodeArvoreBinariaAutofit",
@@ -394,7 +394,7 @@ class CommunityArchitectureBoundaryTest {
             "ResultadoNodeArvoreBinariaAutofit",
             "SalesProjectionAgrupamentoCaracteristicasECampanhaData",
             "SucessaoLocationIntegrationService",
-            "SucessaoProduto",
+            "MaterialSuccession",
             "SucessaoProdutoIntegrationService",
             "SucessaoProdutoProjection",
             "SucessaoProdutoProjectionFactory"
@@ -759,79 +759,79 @@ class CommunityArchitectureBoundaryTest {
     );
 
     private static final List<String> COMMUNITY_ALLOWED_MODEL_DOMAIN_FILES = List.of(
-            "masterdata/calendar/profile/domain/PerfilCalendario.java",
-            "masterdata/calendar/profile/domain/PerfilCalendarioSimples.java",
-            "supplyplanning/supplyplan/domain/calendar/PerfilCalendarioSupplyPlan.java",
-            "supplyplanning/supplyplan/domain/calendar/PerfilCalendarioSimplesSupplyPlan.java",
+            "masterdata/calendar/profile/domain/CalendarProfile.java",
+            "masterdata/calendar/profile/domain/SimpleCalendarProfile.java",
+            "supplyplanning/supplyplan/domain/calendar/SupplyPlanCalendarProfile.java",
+            "supplyplanning/supplyplan/domain/calendar/SupplyPlanSimpleCalendarProfile.java",
             "cluster/location/ClusterLocations.java",
-            "cluster/location/RegraAlocacaoClusterLocations.java",
-            "cluster/location/RegraAlocacaoClusterLocationsPaisEstado.java",
-            "cluster/location/RegraAlocacaoClusterLocationsTipoLocation.java",
-            "cluster/produto/ClusterMateriais.java",
-            "cluster/produto/ClusterProdutos.java",
+            "cluster/location/LocationClusterAssignmentRule.java",
+            "cluster/location/LocationClusterAssignmentRuleCountryState.java",
+            "cluster/location/LocationClusterAssignmentRuleLocationType.java",
+            "cluster/produto/MaterialClusterDefinition.java",
+            "cluster/produto/MaterialCluster.java",
             "cluster/produto/ClusterProdutosDemandPlanning.java",
-            "cluster/produto/RegraAlocacaoClusterProdutos.java",
-            "cluster/produto/RegraAlocacaoClusterProdutosCaracteristica.java",
-            "cluster/produto/RegraAlocacaoClusterProdutosStatus.java",
-            "configuration/cluster/location/ParametrosClusterLocations.java",
-            "configuration/ParametrosGlobais.java",
-            "configuration/ParametrosProdutoLocation.java",
-            "configuration/planning/demand/ParametrosDemandPlanNivelCluster.java",
+            "cluster/produto/MaterialClusterAssignmentRule.java",
+            "cluster/produto/MaterialClusterAssignmentRuleCharacteristic.java",
+            "cluster/produto/MaterialClusterAssignmentRuleStatus.java",
+            "configuration/cluster/location/LocationClusterParameters.java",
+            "configuration/GlobalParameters.java",
+            "configuration/MaterialLocationParameters.java",
+            "configuration/planning/demand/DemandPlanClusterParameters.java",
             "configuration/planning/demand/ParametrosModeloEstatisticoAbstract.java",
-            "configuration/planning/demand/PerfilExecucaoDemandPlan.java",
-            "configuration/planning/supply/PerfilExecucaoPoliticaEstoques.java",
-            "configuration/planning/supply/PerfilExecucaoSupplyPlan.java",
-            "configuration/planning/supply/optimizer/presetconstraint/RestricaoPredefinidaGrupo.java",
-            "configuration/user/ConfiguracaoUsuario.java",
+            "configuration/planning/demand/DemandPlanningExecutionProfile.java",
+            "configuration/planning/supply/SupplyPlanExecutionProfileInventoryPolicy.java",
+            "configuration/planning/supply/SupplyPlanExecutionProfile.java",
+            "configuration/planning/supply/optimizer/presetconstraint/PresetConstraintGroup.java",
+            "configuration/user/UserConfiguration.java",
             "configuration/user/ConfiguredView.java",
             "configuration/user/ConfiguredViewCharacteristicFilter.java",
             "configuration/user/ConfiguredViewKeyFigure.java",
-            "historicaldata/Estoque.java",
+            "historicaldata/Stock.java",
             "historicaldata/Sellout.java",
-            "inventorypolicy/PoliticaEstoques.java",
-            "inventorypolicy/PoliticaEstoquesMaterialLocation.java",
+            "inventorypolicy/InventoryPolicy.java",
+            "inventorypolicy/MaterialLocationInventoryPolicy.java",
             "masterdata/caracteristica/CaracteristicaInterface.java",
             "masterdata/caracteristica/location/CaracteristicaLocationId.java",
             "masterdata/caracteristica/location/CaracteristicaLocationInterface.java",
             "masterdata/caracteristica/material/CaracteristicaProdutoId.java",
             "masterdata/caracteristica/material/CaracteristicaProdutoInterface.java",
             "masterdata/classification/characteristic/domain/Caracteristica.java",
-            "masterdata/classification/characteristic/domain/CaracteristicaLocation.java",
-            "masterdata/classification/characteristic/domain/CaracteristicaProduto.java",
-            "masterdata/classification/characteristic/domain/ValorCaracteristicaLocation.java",
-            "masterdata/classification/characteristic/domain/ValorCaracteristicaProduto.java",
+            "masterdata/classification/characteristic/domain/LocationCharacteristic.java",
+            "masterdata/classification/characteristic/domain/MaterialCharacteristic.java",
+            "masterdata/classification/characteristic/domain/LocationCharacteristicValue.java",
+            "masterdata/classification/characteristic/domain/MaterialCharacteristicValue.java",
             "masterdata/economicgroup/EconomicGroup.java",
             "masterdata/location/Location.java",
             "masterdata/location/LocationAbstract.java",
-            "masterdata/malha/LinhaTransporte.java",
-            "masterdata/malha/LinhaTransporteProduto.java",
-            "masterdata/malha/VersaoMalha.java",
-            "masterdata/production/DisponibilidadeRecursoProdutivo.java",
-            "masterdata/production/ListaTecnica.java",
-            "masterdata/production/ListaTecnicaComponente.java",
-            "masterdata/production/billofmaterials/domain/ListaTecnicaMultiplo.java",
-            "masterdata/production/billofmaterials/domain/ListaTecnicaMultiploOutput.java",
+            "masterdata/malha/TransportationLane.java",
+            "masterdata/malha/TransportationLaneMaterial.java",
+            "masterdata/malha/SupplyNetworkVersion.java",
+            "masterdata/production/ProductionResourceAvailability.java",
+            "masterdata/production/BillOfMaterials.java",
+            "masterdata/production/BillOfMaterialsComponent.java",
+            "masterdata/production/billofmaterials/domain/MultiOutputBillOfMaterials.java",
+            "masterdata/production/billofmaterials/domain/BillOfMaterialsOutput.java",
             "masterdata/production/OperacaoAbstract.java",
-            "masterdata/production/OperacaoRoteiro.java",
+            "masterdata/production/RoutingOperation.java",
             "masterdata/production/UnidadeTempoOperacao.java",
-            "masterdata/production/RecursoProdutivo.java",
-            "masterdata/production/Roteiro.java",
-            "masterdata/production/routing/domain/RoteiroMultiplo.java",
-            "masterdata/production/routing/domain/RoteiroMultiploMaterial.java",
-            "masterdata/production/VersaoProducao.java",
-            "masterdata/produto/Produto.java",
-            "masterdata/unidadeconversao/ConversaoUnidade.java",
-            "masterdata/unidadeconversao/ConversaoUnidadeProduto.java",
+            "masterdata/production/ProductionResource.java",
+            "masterdata/production/Routing.java",
+            "masterdata/production/routing/domain/MultiMaterialRouting.java",
+            "masterdata/production/routing/domain/RoutingOutputMaterial.java",
+            "masterdata/production/ProductionVersion.java",
+            "masterdata/produto/Material.java",
+            "masterdata/unidadeconversao/UnitOfMeasureConversion.java",
+            "masterdata/unidadeconversao/MaterialUnitOfMeasureConversion.java",
             "masterdata/unidadeconversao/UnitOfMeasureConversionLegacyRatioState.java",
-            "masterdata/unidadeconversao/UnidadeMedida.java",
+            "masterdata/unidadeconversao/UnitOfMeasure.java",
             "planningdata/demandplanning/DemandPlan.java",
             "planningdata/demandplanning/DemandPlanItem.java",
-            "planningdata/demandplanning/HistoricoDemandPlanItem.java",
-            "planningdata/supplyplanning/CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlan.java",
-            "planningdata/supplyplanning/DemandaDiretaConsideradaLinha.java",
+            "planningdata/demandplanning/HistoricalDemandPlanItem.java",
+            "planningdata/supplyplanning/SupplyPlanEffectiveProductionResourceCapacity.java",
+            "planningdata/supplyplanning/ConsideredDirectDemandItem.java",
             "planningdata/supplyplanning/DistributionPlanItem.java",
-            "planningdata/supplyplanning/InventoryPlanLinha.java",
-            "planningdata/supplyplanning/ProductionPlanLinha.java",
+            "planningdata/supplyplanning/InventoryPlanItem.java",
+            "planningdata/supplyplanning/ProductionPlanItem.java",
             "planningdata/supplyplanning/SupplyPlan.java",
             "demandplanning/planningbook/domain/DemandPlanningPlanningBookCatalog.java",
             "planningbook/domain/AjusteCelulaPlanningBook.java",
@@ -847,7 +847,7 @@ class CommunityArchitectureBoundaryTest {
             "planningbook/keyfigure/domain/KeyFigureStandardMonetariaDemandPlanning.java",
             "planningbook/keyfigure/domain/KeyFigureStandardPrecoMedioDemandPlanning.java",
             "planningbook/keyfigure/domain/KeyFigureStandardSupplyPlanning.java",
-            "supplyplanning/productionplan/domain/SetupPlanLinha.java",
+            "supplyplanning/productionplan/domain/SetupPlanItem.java",
             "supplyplanning/domain/SupplyPlanningDataContract.java",
             "supplyplanning/planningbook/domain/SupplyPlanningPlanningBookCatalog.java"
     );
@@ -1147,7 +1147,7 @@ class CommunityArchitectureBoundaryTest {
             "com/opsfactor/community/scheduler/SchedulerApplication.java",
             "com/opsfactor/community/scheduler/domain/ScheduledTaskAbstract.java",
             "com/opsfactor/community/scheduler/domain/ScheduledTaskExecution.java",
-            "com/opsfactor/community/scheduler/domain/ScheduledTaskImediato.java",
+            "com/opsfactor/community/scheduler/domain/ImmediateScheduledTask.java",
             "com/opsfactor/community/scheduler/dto/TaskSchedulingDTO.java",
             "com/opsfactor/community/scheduler/exception/TaskSchedulingException.java",
             "com/opsfactor/community/scheduler/repository/ScheduledTaskAbstractRepository.java",
@@ -1371,16 +1371,16 @@ class CommunityArchitectureBoundaryTest {
     );
 
     private static final List<String> COMMUNITY_FORBIDDEN_TRANSACTIONAL_ENTITY_OR_REPOSITORY_FILES = List.of(
-            "Pedido.java",
+            "SalesOrder.java",
             "OrderItem.java",
             "PedidoRepository.java",
             "OrderItemRepository.java",
-            "Remessa.java",
-            "RemessaLinha.java",
+            "Shipment.java",
+            "ShipmentLine.java",
             "RemessaRepository.java",
             "RemessaLinhaRepository.java",
-            "OrdemCarga.java",
-            "OrdemCargaDropoff.java",
+            "LoadingOrder.java",
+            "LoadingOrderDropoff.java",
             "OrdemCargaRepository.java",
             "OrdemCargaDropoffRepository.java"
     );
@@ -1406,14 +1406,14 @@ class CommunityArchitectureBoundaryTest {
     );
 
     private static final List<String> COMMUNITY_FORBIDDEN_CONFIGURABLE_TEMPORAL_SPLIT_FILES = List.of(
-            "CurvaSplitTemporal.java",
+            "TemporalSplitCurve.java",
             "CurvaSplitTemporalRepository.java",
-            "FiltroDfus.java",
+            "DfuFilter.java",
             "PerfilExecucaoSupplyPlanCurvaSplitDemanda.java",
-            "SplitDiaMes.java",
-            "SplitDiaSemana.java",
-            "SplitMes.java",
-            "SplitSemana.java"
+            "DayOfMonthSplit.java",
+            "DayOfWeekSplit.java",
+            "MonthSplit.java",
+            "WeekSplit.java"
     );
 
     private static final List<String> COMMUNITY_FORBIDDEN_CONFIGURABLE_CALENDAR_FILES = List.of(
@@ -1421,11 +1421,11 @@ class CommunityArchitectureBoundaryTest {
             "DiaUtilRepository.java",
             "Feriado.java",
             "FeriadoRepository.java",
-            "FeriadoEstadual.java",
+            "StateHoliday.java",
             "FeriadoEstadualRepository.java",
-            "FeriadoMunicipal.java",
+            "CityHoliday.java",
             "FeriadoMunicipalRepository.java",
-            "FeriadoNacional.java",
+            "NationalHoliday.java",
             "FeriadoNacionalRepository.java",
             "Weekday.java",
             "WeekdayRepository.java",
@@ -1981,7 +1981,7 @@ class CommunityArchitectureBoundaryTest {
         List<String> sourceLines = Files.readAllLines(produtoRepositoryPath, StandardCharsets.UTF_8);
         for (int lineIndex = 0; lineIndex < sourceLines.size(); lineIndex++) {
             String sourceLine = sourceLines.get(lineIndex);
-            if (sourceLine.contains("Set<Produto>")
+            if (sourceLine.contains("Set<Material>")
                     && sourceLine.contains("customFindProdutosAtivos")) {
                 violations.add(formatViolation(
                         communityWorkspaceDirectory,
@@ -2088,7 +2088,7 @@ class CommunityArchitectureBoundaryTest {
         List<String> sourceLines = Files.readAllLines(perfilExecucaoSupplyPlanRepositoryPath, StandardCharsets.UTF_8);
         for (int lineIndex = 0; lineIndex < sourceLines.size(); lineIndex++) {
             String sourceLine = sourceLines.get(lineIndex);
-            if (sourceLine.contains("Set<PerfilExecucaoSupplyPlan>")
+            if (sourceLine.contains("Set<SupplyPlanExecutionProfile>")
                     && sourceLine.contains("customFindAll")) {
                 violations.add(formatViolation(
                         communityWorkspaceDirectory,
@@ -2124,7 +2124,7 @@ class CommunityArchitectureBoundaryTest {
                 Files.readAllLines(parametrosDemandPlanNivelClusterRepositoryPath, StandardCharsets.UTF_8);
         for (int lineIndex = 0; lineIndex < sourceLines.size(); lineIndex++) {
             String sourceLine = sourceLines.get(lineIndex);
-            if (sourceLine.contains("Set<ParametrosDemandPlanNivelCluster>")) {
+            if (sourceLine.contains("Set<DemandPlanClusterParameters>")) {
                 violations.add(formatViolation(
                         communityWorkspaceDirectory,
                         parametrosDemandPlanNivelClusterRepositoryPath,
@@ -2160,7 +2160,7 @@ class CommunityArchitectureBoundaryTest {
         List<String> sourceLines = Files.readAllLines(historicoDemandPlanItemRepositoryPath, StandardCharsets.UTF_8);
         for (int lineIndex = 0; lineIndex < sourceLines.size(); lineIndex++) {
             String sourceLine = sourceLines.get(lineIndex);
-            if (sourceLine.contains("Set<HistoricoDemandPlanItem>")) {
+            if (sourceLine.contains("Set<HistoricalDemandPlanItem>")) {
                 violations.add(formatViolation(
                         communityWorkspaceDirectory,
                         historicoDemandPlanItemRepositoryPath,
@@ -2170,7 +2170,7 @@ class CommunityArchitectureBoundaryTest {
         }
 
         String repositorySource = Files.readString(historicoDemandPlanItemRepositoryPath, StandardCharsets.UTF_8);
-        if (!repositorySource.contains("SELECT DISTINCT hdpl FROM HistoricoDemandPlanItem hdpl")) {
+        if (!repositorySource.contains("SELECT DISTINCT hdpl FROM HistoricalDemandPlanItem hdpl")) {
             violations.add(formatViolation(
                     communityWorkspaceDirectory,
                     historicoDemandPlanItemRepositoryPath,
@@ -2205,7 +2205,7 @@ class CommunityArchitectureBoundaryTest {
         List<String> sourceLines = Files.readAllLines(recursoProdutivoRepositoryPath, StandardCharsets.UTF_8);
         for (int lineIndex = 0; lineIndex < sourceLines.size(); lineIndex++) {
             String sourceLine = sourceLines.get(lineIndex);
-            if (sourceLine.contains("Set<RecursoProdutivo>")
+            if (sourceLine.contains("Set<ProductionResource>")
                     && sourceLine.contains("customFindByLocationIn")) {
                 violations.add(formatViolation(
                         communityWorkspaceDirectory,
@@ -2216,7 +2216,7 @@ class CommunityArchitectureBoundaryTest {
         }
 
         String repositorySource = Files.readString(recursoProdutivoRepositoryPath, StandardCharsets.UTF_8);
-        if (!repositorySource.contains("SELECT DISTINCT rp FROM RecursoProdutivo rp")) {
+        if (!repositorySource.contains("SELECT DISTINCT rp FROM ProductionResource rp")) {
             violations.add(formatViolation(
                     communityWorkspaceDirectory,
                     recursoProdutivoRepositoryPath,
@@ -2258,7 +2258,7 @@ class CommunityArchitectureBoundaryTest {
         List<String> listaTecnicaSourceLines = Files.readAllLines(listaTecnicaRepositoryPath, StandardCharsets.UTF_8);
         for (int lineIndex = 0; lineIndex < listaTecnicaSourceLines.size(); lineIndex++) {
             String sourceLine = listaTecnicaSourceLines.get(lineIndex);
-            if (sourceLine.contains("Set<ListaTecnica>")
+            if (sourceLine.contains("Set<BillOfMaterials>")
                     && sourceLine.contains("customFindAllByLocationInAndMaterialOutputInFetchListaTecnicaComponente")) {
                 violations.add(formatViolation(
                         communityWorkspaceDirectory,
@@ -2270,7 +2270,7 @@ class CommunityArchitectureBoundaryTest {
 
         String listaTecnicaRepositorySource =
                 Files.readString(listaTecnicaRepositoryPath, StandardCharsets.UTF_8);
-        if (!listaTecnicaRepositorySource.contains("SELECT DISTINCT lt FROM ListaTecnica lt")) {
+        if (!listaTecnicaRepositorySource.contains("SELECT DISTINCT lt FROM BillOfMaterials lt")) {
             violations.add(formatViolation(
                     communityWorkspaceDirectory,
                     listaTecnicaRepositoryPath,
@@ -2282,7 +2282,7 @@ class CommunityArchitectureBoundaryTest {
                 Files.readAllLines(listaTecnicaComponenteRepositoryPath, StandardCharsets.UTF_8);
         for (int lineIndex = 0; lineIndex < listaTecnicaComponenteSourceLines.size(); lineIndex++) {
             String sourceLine = listaTecnicaComponenteSourceLines.get(lineIndex);
-            if (sourceLine.contains("Set<ListaTecnicaComponente>")
+            if (sourceLine.contains("Set<BillOfMaterialsComponent>")
                     && (sourceLine.contains("findAllByListaTecnicaComponenteCompositeKeyListaTecnicaLocationInAndListaTecnicaComponenteCompositeKeyListaTecnicaMaterialOutputIn")
                     || sourceLine.contains("findAllByListaTecnicaComponenteCompositeKeyListaTecnicaIdIn"))) {
                 violations.add(formatViolation(
@@ -2296,7 +2296,7 @@ class CommunityArchitectureBoundaryTest {
         List<String> roteiroSourceLines = Files.readAllLines(roteiroRepositoryPath, StandardCharsets.UTF_8);
         for (int lineIndex = 0; lineIndex < roteiroSourceLines.size(); lineIndex++) {
             String sourceLine = roteiroSourceLines.get(lineIndex);
-            if (sourceLine.contains("Set<Roteiro>")
+            if (sourceLine.contains("Set<Routing>")
                     && (sourceLine.contains("customFindAllByLocationInAndMaterialOutputInFetchOperacaoRoteiroSet")
                     || sourceLine.contains("findAllByLocationIn"))) {
                 violations.add(formatViolation(
@@ -2308,14 +2308,14 @@ class CommunityArchitectureBoundaryTest {
         }
 
         String roteiroRepositorySource = Files.readString(roteiroRepositoryPath, StandardCharsets.UTF_8);
-        if (!roteiroRepositorySource.contains("SELECT DISTINCT r FROM Roteiro r")) {
+        if (!roteiroRepositorySource.contains("SELECT DISTINCT r FROM Routing r")) {
             violations.add(formatViolation(
                     communityWorkspaceDirectory,
                     roteiroRepositoryPath,
                     0,
                     "RoteiroRepository deve usar SELECT DISTINCT no fetch join de operacoes."));
         }
-        if (!roteiroRepositorySource.contains("List<Roteiro> customFindAllForFront()")
+        if (!roteiroRepositorySource.contains("List<Routing> customFindAllForFront()")
                 || !roteiroRepositorySource.contains("LEFT JOIN FETCH r.location")
                 || !roteiroRepositorySource.contains("LEFT JOIN FETCH r.materialOutput")) {
             violations.add(formatViolation(
@@ -2325,7 +2325,7 @@ class CommunityArchitectureBoundaryTest {
                     "RoteiroRepository.customFindAllForFront() deve carregar location e material output em fetch join."));
         }
         int consistencyDiagnosticMethodIndex = roteiroRepositorySource.indexOf(
-                "List<Roteiro> customFindAllForConsistencyDiagnostic()");
+                "List<Routing> customFindAllForConsistencyDiagnostic()");
         if (consistencyDiagnosticMethodIndex < 0
                 || roteiroRepositorySource.lastIndexOf(
                         "LEFT JOIN FETCH r.materialOutput", consistencyDiagnosticMethodIndex) < 0
@@ -2342,7 +2342,7 @@ class CommunityArchitectureBoundaryTest {
                 Files.readAllLines(operacaoRoteiroRepositoryPath, StandardCharsets.UTF_8);
         for (int lineIndex = 0; lineIndex < operacaoRoteiroSourceLines.size(); lineIndex++) {
             String sourceLine = operacaoRoteiroSourceLines.get(lineIndex);
-            if (sourceLine.contains("Set<OperacaoRoteiro>")
+            if (sourceLine.contains("Set<RoutingOperation>")
                     && sourceLine.contains("findAllByOperacaoRoteiroCompositeKeyRoteiroLocationInAndOperacaoRoteiroCompositeKeyRoteiroMaterialOutputIn")) {
                 violations.add(formatViolation(
                         communityWorkspaceDirectory,
@@ -2383,7 +2383,7 @@ class CommunityArchitectureBoundaryTest {
                 Files.readAllLines(linhaTransporteRepositoryPath, StandardCharsets.UTF_8);
         for (int lineIndex = 0; lineIndex < repositorySourceLines.size(); lineIndex++) {
             String sourceLine = repositorySourceLines.get(lineIndex);
-            if (sourceLine.contains("Set<LinhaTransporte>")
+            if (sourceLine.contains("Set<TransportationLane>")
                     && (sourceLine.contains("findByLinhaTransporteCompositeKeyVersaoAndLinhaTransporteCompositeKeyLocationOrigemInAndLinhaTransporteCompositeKeyLocationDestinoIn")
                     || sourceLine.contains("findByLinhaTransporteCompositeKeyVersaoIdInAndLinhaTransporteCompositeKeyLocationOrigemIdInAndLinhaTransporteCompositeKeyLocationDestinoIdIn"))) {
                 violations.add(formatViolation(
@@ -2398,7 +2398,7 @@ class CommunityArchitectureBoundaryTest {
                 Files.readAllLines(linhaTransporteProdutoRepositoryPath, StandardCharsets.UTF_8);
         for (int lineIndex = 0; lineIndex < linhaTransporteProdutoRepositorySourceLines.size(); lineIndex++) {
             String sourceLine = linhaTransporteProdutoRepositorySourceLines.get(lineIndex);
-            if (sourceLine.contains("Set<LinhaTransporteProduto>")
+            if (sourceLine.contains("Set<TransportationLaneMaterial>")
                     && (sourceLine.contains("findByLinhaTransporteProdutoCompositeKeyLinhaTransporteCompositeKeyLocationOrigemInOrLinhaTransporteProdutoCompositeKeyLinhaTransporteCompositeKeyLocationDestinoInWhereProdutoIn")
                     || sourceLine.contains("findByLinhaTransporteProdutoCompositeKeyVersaoIdInAndLinhaTransporteProdutoCompositeKeyProdutoIdInAndLinhaTransporteProdutoCompositeKeyLocationOrigemIdInAndLinhaTransporteProdutoCompositeKeyLocationDestinoIdIn"))) {
                 violations.add(formatViolation(
@@ -2413,7 +2413,7 @@ class CommunityArchitectureBoundaryTest {
                 Files.readAllLines(supplyNetworkProjectionFactoryPath, StandardCharsets.UTF_8);
         for (int lineIndex = 0; lineIndex < factorySourceLines.size(); lineIndex++) {
             String sourceLine = factorySourceLines.get(lineIndex);
-            if (sourceLine.contains("Set<LinhaTransporte> linhaTransporteSet")) {
+            if (sourceLine.contains("Set<TransportationLane> linhaTransporteSet")) {
                 violations.add(formatViolation(
                         communityWorkspaceDirectory,
                         supplyNetworkProjectionFactoryPath,
@@ -2448,7 +2448,7 @@ class CommunityArchitectureBoundaryTest {
         List<String> sourceLines = Files.readAllLines(versaoProducaoRepositoryPath, StandardCharsets.UTF_8);
         for (int lineIndex = 0; lineIndex < sourceLines.size(); lineIndex++) {
             String sourceLine = sourceLines.get(lineIndex);
-            if (sourceLine.contains("Set<VersaoProducao>")
+            if (sourceLine.contains("Set<ProductionVersion>")
                     && sourceLine.contains(
                             "findByVersaoProducaoCompositeKeyRoteiroLocationInAndVersaoProducaoCompositeKeyRoteiroMaterialOutputIn")) {
                 violations.add(formatViolation(
@@ -2468,7 +2468,7 @@ class CommunityArchitectureBoundaryTest {
 
         String repositorySource =
                 Files.readString(versaoProducaoRepositoryPath, StandardCharsets.UTF_8);
-        if (!repositorySource.contains("SELECT DISTINCT vp FROM VersaoProducao vp")) {
+        if (!repositorySource.contains("SELECT DISTINCT vp FROM ProductionVersion vp")) {
             violations.add(formatViolation(
                     communityWorkspaceDirectory,
                     versaoProducaoRepositoryPath,
@@ -2485,7 +2485,7 @@ class CommunityArchitectureBoundaryTest {
                     communityWorkspaceDirectory,
                     versaoProducaoRepositoryPath,
                     0,
-                    "Export de VersaoProducao deve buscar suas referencias em uma unica consulta."));
+                    "Export de ProductionVersion deve buscar suas referencias em uma unica consulta."));
         }
 
         assertTrue(
@@ -2512,14 +2512,14 @@ class CommunityArchitectureBoundaryTest {
          * snapshot amplo customFindAllWithMaterialLocation().
          */
         String repositorySource = Files.readString(politicaEstoquesRepositoryPath, StandardCharsets.UTF_8);
-        if (!repositorySource.contains("SELECT DISTINCT pe FROM PoliticaEstoques pe")) {
+        if (!repositorySource.contains("SELECT DISTINCT pe FROM InventoryPolicy pe")) {
             violations.add(formatViolation(
                     communityWorkspaceDirectory,
                     politicaEstoquesRepositoryPath,
                     0,
                     "PoliticaEstoquesRepository.customFindById(...) deve usar SELECT DISTINCT no fetch join."));
         }
-        if (repositorySource.contains("SELECT pe FROM PoliticaEstoques pe")) {
+        if (repositorySource.contains("SELECT pe FROM InventoryPolicy pe")) {
             violations.add(formatViolation(
                     communityWorkspaceDirectory,
                     politicaEstoquesRepositoryPath,
@@ -2555,7 +2555,7 @@ class CommunityArchitectureBoundaryTest {
                 Files.readAllLines(perfilExecucaoPoliticaEstoquesRepositoryPath, StandardCharsets.UTF_8);
         for (int lineIndex = 0; lineIndex < sourceLines.size(); lineIndex++) {
             String sourceLine = sourceLines.get(lineIndex);
-            if (sourceLine.contains("Set<PerfilExecucaoPoliticaEstoques>")
+            if (sourceLine.contains("Set<SupplyPlanExecutionProfileInventoryPolicy>")
                     && sourceLine.contains("customFindByPerfilExecucaoSupplyPlan")) {
                 violations.add(formatViolation(
                         communityWorkspaceDirectory,
@@ -2567,7 +2567,7 @@ class CommunityArchitectureBoundaryTest {
 
         String repositorySource =
                 Files.readString(perfilExecucaoPoliticaEstoquesRepositoryPath, StandardCharsets.UTF_8);
-        if (!repositorySource.contains("SELECT DISTINCT pepe FROM PerfilExecucaoPoliticaEstoques pepe")) {
+        if (!repositorySource.contains("SELECT DISTINCT pepe FROM SupplyPlanExecutionProfileInventoryPolicy pepe")) {
             violations.add(formatViolation(
                     communityWorkspaceDirectory,
                     perfilExecucaoPoliticaEstoquesRepositoryPath,
@@ -2604,7 +2604,7 @@ class CommunityArchitectureBoundaryTest {
         List<String> sourceLines = Files.readAllLines(productionPlanLinhaRepositoryPath, StandardCharsets.UTF_8);
         for (int lineIndex = 0; lineIndex < sourceLines.size(); lineIndex++) {
             String sourceLine = sourceLines.get(lineIndex);
-            if (sourceLine.contains("Set<ProductionPlanLinha>")
+            if (sourceLine.contains("Set<ProductionPlanItem>")
                     && (sourceLine.contains("customFindByProductionPlanLinhaCompositeKeySupplyPlan")
                     || sourceLine.contains("customFindByProductionPlanLinhaCompositeKeySupplyPlanAndProductionPlanLinhaCompositeKeyLocationIncluindoListaTecnicaEMateriaisInput"))) {
                 violations.add(formatViolation(
@@ -2613,7 +2613,7 @@ class CommunityArchitectureBoundaryTest {
                         lineIndex,
                         sourceLine));
             }
-            if (sourceLine.contains("SELECT ppl FROM ProductionPlanLinha ppl")) {
+            if (sourceLine.contains("SELECT ppl FROM ProductionPlanItem ppl")) {
                 violations.add(formatViolation(
                         communityWorkspaceDirectory,
                         productionPlanLinhaRepositoryPath,
@@ -2625,7 +2625,7 @@ class CommunityArchitectureBoundaryTest {
         List<String> factorySourceLines = Files.readAllLines(supplyPlanProjectionFactoryPath, StandardCharsets.UTF_8);
         for (int lineIndex = 0; lineIndex < factorySourceLines.size(); lineIndex++) {
             String sourceLine = factorySourceLines.get(lineIndex);
-            if (sourceLine.contains("Set<ProductionPlanLinha> productionPlanLinhas")) {
+            if (sourceLine.contains("Set<ProductionPlanItem> productionPlanLinhas")) {
                 violations.add(formatViolation(
                         communityWorkspaceDirectory,
                         supplyPlanProjectionFactoryPath,
@@ -2638,7 +2638,7 @@ class CommunityArchitectureBoundaryTest {
                 violations.isEmpty(),
                 "ProductionPlanLinhaRepository deve preservar cardinalidade em List "
                         + "ate a validation da SupplyPlanProjectionFactory, que tambem nao pode "
-                        + "deduplicar ProductionPlanLinha em Set antes da validation, e manter DISTINCT "
+                        + "deduplicar ProductionPlanItem em Set antes da validation, e manter DISTINCT "
                         + "nos fetch joins:\n"
                         + String.join("\n", violations));
 
@@ -4293,7 +4293,7 @@ class CommunityArchitectureBoundaryTest {
                 communityWorkspaceDirectory.resolve(
                 "src/main/java/com/opsfactor/community/capability/demandplanning/demandplan/domain/DemandPlanItem.java"),
                 communityWorkspaceDirectory.resolve(
-                        "src/main/java/com/opsfactor/community/capability/demandplanning/demandplan/domain/HistoricoDemandPlanItem.java"));
+                        "src/main/java/com/opsfactor/community/capability/demandplanning/demandplan/domain/HistoricalDemandPlanItem.java"));
 
         for (Path demandPlanItemSourcePath : demandPlanItemSourcePaths) {
             List<String> sourceLines = Files.readAllLines(demandPlanItemSourcePath, StandardCharsets.UTF_8);
@@ -4878,11 +4878,11 @@ class CommunityArchitectureBoundaryTest {
          * proibidos ate revisao explicita desta fronteira.
          */
         List<String> approvedMultipleProductionTypeFiles = List.of(
-                "ListaTecnicaMultiplo.java",
-                "ListaTecnicaMultiploOutput.java",
+                "MultiOutputBillOfMaterials.java",
+                "BillOfMaterialsOutput.java",
                 "ListaTecnicaMultiploRepository.java",
-                "RoteiroMultiplo.java",
-                "RoteiroMultiploMaterial.java",
+                "MultiMaterialRouting.java",
+                "RoutingOutputMaterial.java",
                 "RoteiroMultiploRepository.java");
         for (Path javaSourcePath : findWorkspaceFiles(communityWorkspaceDirectory, ".java")) {
             if (isTestSource(javaSourcePath)) {
@@ -4890,7 +4890,7 @@ class CommunityArchitectureBoundaryTest {
             }
 
             String fileName = javaSourcePath.getFileName().toString();
-            boolean isMultipleProductionType = fileName.startsWith("RoteiroMultiplo")
+            boolean isMultipleProductionType = fileName.startsWith("MultiMaterialRouting")
                     || fileName.startsWith("ListaTecnicaMultip")
                     || fileName.startsWith("VersaoProducaoParal")
                     || fileName.startsWith("VersaoProducaoMultip")

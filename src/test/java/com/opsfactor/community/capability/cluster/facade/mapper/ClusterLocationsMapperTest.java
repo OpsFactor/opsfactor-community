@@ -3,8 +3,8 @@ package com.opsfactor.community.capability.cluster.facade.mapper;
 import com.opsfactor.community.capability.cluster.facade.dto.ClusterLocationsDTO;
 import com.opsfactor.community.capability.cluster.facade.dto.RegraAlocaoClusterLocationsPaisEstadoDTO;
 import com.opsfactor.community.capability.cluster.domain.location.ClusterLocations;
-import com.opsfactor.community.capability.cluster.domain.location.RegraAlocacaoClusterLocations;
-import com.opsfactor.community.capability.cluster.domain.location.RegraAlocacaoClusterLocationsPaisEstado;
+import com.opsfactor.community.capability.cluster.domain.location.LocationClusterAssignmentRule;
+import com.opsfactor.community.capability.cluster.domain.location.LocationClusterAssignmentRuleCountryState;
 import com.opsfactor.community.platform.exception.RequiresEnterpriseVersionException;
 import com.opsfactor.community.platform.utility.Constantes;
 import org.junit.jupiter.api.Assertions;
@@ -22,8 +22,8 @@ public class ClusterLocationsMapperTest {
 
         ClusterLocations clusterLocations = new ClusterLocations("Sul", false, 1);
 
-        RegraAlocacaoClusterLocations regraAlocacaoClusterLocations =
-                new RegraAlocacaoClusterLocations();
+        LocationClusterAssignmentRule regraAlocacaoClusterLocations =
+                new LocationClusterAssignmentRule();
         regraAlocacaoClusterLocations.setClusterLocations(clusterLocations);
         regraAlocacaoClusterLocations.setRegraAlocacaoTipo(
                 Constantes.RegraAlocacaoClusterLocationsTipo.CARACTERISTICA);
@@ -41,16 +41,16 @@ public class ClusterLocationsMapperTest {
         ClusterLocations clusterLocations = new ClusterLocations("Sul", false, 1);
         clusterLocations.setId(10L);
 
-        RegraAlocacaoClusterLocations regraAlocacaoClusterLocations =
-                new RegraAlocacaoClusterLocations();
+        LocationClusterAssignmentRule regraAlocacaoClusterLocations =
+                new LocationClusterAssignmentRule();
         regraAlocacaoClusterLocations.setId(20L);
         regraAlocacaoClusterLocations.setClusterLocations(clusterLocations);
         regraAlocacaoClusterLocations.setRegraAlocacaoTipo(
                 Constantes.RegraAlocacaoClusterLocationsTipo.PAIS_ESTADO);
 
-        RegraAlocacaoClusterLocationsPaisEstado regraAlocacaoClusterLocationsPaisEstado =
-                new RegraAlocacaoClusterLocationsPaisEstado(
-                        new RegraAlocacaoClusterLocationsPaisEstado.RegraAlocacaoClusterLocationsPaisEstadoCompositeKey(
+        LocationClusterAssignmentRuleCountryState regraAlocacaoClusterLocationsPaisEstado =
+                new LocationClusterAssignmentRuleCountryState(
+                        new LocationClusterAssignmentRuleCountryState.RegraAlocacaoClusterLocationsPaisEstadoCompositeKey(
                                 regraAlocacaoClusterLocations,
                                 "BR",
                                 "SP"));

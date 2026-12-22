@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.demandplanning.configuration.projection.forecast;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
 import com.opsfactor.community.capability.demandplanning.configuration.domain.ParametrosModeloEstatisticoAbstract;
 import com.opsfactor.community.platform.utility.Constantes;
 import lombok.Getter;
@@ -83,7 +83,7 @@ public class ParametrosLimpezaHistoricoForecast {
             Double percentilSuperiorLimpezaHistorico,
             Boolean habilitaLimpezaHistoricoPercentilInferior,
             Double percentilInferiorLimpezaHistorico,
-            ParametrosGlobais parametrosGlobais) {
+            GlobalParameters parametrosGlobais) {
 
         this.consideraDadosEstoque =
                 consideraDadosEstoque != null && consideraDadosEstoque;
@@ -114,7 +114,7 @@ public class ParametrosLimpezaHistoricoForecast {
 
     public ParametrosLimpezaHistoricoForecast(
             ParametrosModeloEstatisticoAbstract parametrosModeloEstatisticoAbstract,
-            ParametrosGlobais parametrosGlobais) {
+            GlobalParameters parametrosGlobais) {
 
         this(
                 parametrosModeloEstatisticoAbstract.getConsideraDadosEstoque(),
@@ -130,7 +130,7 @@ public class ParametrosLimpezaHistoricoForecast {
 
     public ParametrosLimpezaHistoricoForecast(
             ParametrosLimpezaHistoricoForecast parametrosLimpezaHistoricoForecast,
-            ParametrosGlobais parametrosGlobais) {
+            GlobalParameters parametrosGlobais) {
 
         this(
                 parametrosLimpezaHistoricoForecast == null ? null : parametrosLimpezaHistoricoForecast.isConsideraDadosEstoque(),
@@ -146,7 +146,7 @@ public class ParametrosLimpezaHistoricoForecast {
 
     private static int getDiasHistoricosNormalizacao(
             Integer diasHistoricosNormalizacao,
-            ParametrosGlobais parametrosGlobais) {
+            GlobalParameters parametrosGlobais) {
 
         return diasHistoricosNormalizacao == null
                 ? parametrosGlobais.getDiasHistoricosNormalizacao()
@@ -156,7 +156,7 @@ public class ParametrosLimpezaHistoricoForecast {
 
     private static double getPercentilSuperiorLimpezaHistorico(
             Double percentilSuperiorLimpezaHistorico,
-            ParametrosGlobais parametrosGlobais) {
+            GlobalParameters parametrosGlobais) {
 
         return percentilSuperiorLimpezaHistorico == null
                 ? parametrosGlobais.getPercentilOutliersVenda()
@@ -166,7 +166,7 @@ public class ParametrosLimpezaHistoricoForecast {
 
     private static double getPercentilInferiorLimpezaHistorico(
             Double percentilInferiorLimpezaHistorico,
-            ParametrosGlobais parametrosGlobais) {
+            GlobalParameters parametrosGlobais) {
 
         return percentilInferiorLimpezaHistorico == null
                 ? 1.0d - parametrosGlobais.getPercentilOutliersVenda()

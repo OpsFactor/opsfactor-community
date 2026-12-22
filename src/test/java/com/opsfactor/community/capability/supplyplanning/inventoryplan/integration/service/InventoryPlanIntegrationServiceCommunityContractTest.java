@@ -4,11 +4,11 @@ import com.opsfactor.community.capability.supplyplanning.inventoryplan.integrati
 import com.opsfactor.community.platform.integration.dto.IntegrationDto;
 import com.opsfactor.community.platform.integration.dto.IntegrationOptionsDto;
 import com.opsfactor.community.capability.supplyplanning.inventoryplan.integration.mapper.InventoryPlanIntegrationMapper;
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
-import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanLinha;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
+import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanItem;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.platform.exception.UnitOfMeasureConversionException;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.projection.UnidadeMedidaProjection;
@@ -100,9 +100,9 @@ public class InventoryPlanIntegrationServiceCommunityContractTest {
     public void filteredExportShouldValidateSupplyPlanAndBuildConvertedDtos() {
 
         SupplyPlan supplyPlan = getSupplyPlan(42L);
-        UnidadeMedida unidadeMedidaInventoryPlan = new UnidadeMedida("EA");
-        UnidadeMedida unidadeMedidaPadraoSnp = new UnidadeMedida("CS");
-        InventoryPlanLinha inventoryPlanLinha =
+        UnitOfMeasure unidadeMedidaInventoryPlan = new UnitOfMeasure("EA");
+        UnitOfMeasure unidadeMedidaPadraoSnp = new UnitOfMeasure("CS");
+        InventoryPlanItem inventoryPlanLinha =
                 getInventoryPlanLinha(
                         supplyPlan,
                         "LOC_01",
@@ -195,7 +195,7 @@ public class InventoryPlanIntegrationServiceCommunityContractTest {
         Mockito.when(inventoryPlanLinhaRepository.customFindBySupplyPlanIdInForInventoryPlanExport(Set.of(42L, 43L)))
                 .thenReturn(List.of());
         Mockito.when(parametrosGlobaisService.getParametrosGlobais())
-                .thenReturn(getParametrosGlobais(new UnidadeMedida("CS")));
+                .thenReturn(getParametrosGlobais(new UnitOfMeasure("CS")));
         Mockito.when(unidadeMedidaProjectionFactory.getUnidadeMedidaProjectionComConversoes())
                 .thenReturn(Mockito.mock(UnidadeMedidaProjection.class));
         InventoryPlanIntegrationService service =
@@ -262,9 +262,9 @@ public class InventoryPlanIntegrationServiceCommunityContractTest {
     public void filteredExportShouldRejectInvalidDefaultSnpQuantityBeforePublication() {
 
         SupplyPlan supplyPlan = getSupplyPlan(42L);
-        UnidadeMedida unidadeMedidaInventoryPlan = new UnidadeMedida("EA");
-        UnidadeMedida unidadeMedidaPadraoSnp = new UnidadeMedida("CS");
-        InventoryPlanLinha inventoryPlanLinha =
+        UnitOfMeasure unidadeMedidaInventoryPlan = new UnitOfMeasure("EA");
+        UnitOfMeasure unidadeMedidaPadraoSnp = new UnitOfMeasure("CS");
+        InventoryPlanItem inventoryPlanLinha =
                 getInventoryPlanLinha(
                         supplyPlan,
                         "LOC_01",
@@ -313,9 +313,9 @@ public class InventoryPlanIntegrationServiceCommunityContractTest {
     public void filteredExportShouldRejectDuplicatedDtoBeforePublication() {
 
         SupplyPlan supplyPlan = getSupplyPlan(42L);
-        UnidadeMedida unidadeMedidaInventoryPlan = new UnidadeMedida("EA");
-        UnidadeMedida unidadeMedidaPadraoSnp = new UnidadeMedida("CS");
-        InventoryPlanLinha inventoryPlanLinha =
+        UnitOfMeasure unidadeMedidaInventoryPlan = new UnitOfMeasure("EA");
+        UnitOfMeasure unidadeMedidaPadraoSnp = new UnitOfMeasure("CS");
+        InventoryPlanItem inventoryPlanLinha =
                 getInventoryPlanLinha(
                         supplyPlan,
                         "LOC_01",
@@ -366,9 +366,9 @@ public class InventoryPlanIntegrationServiceCommunityContractTest {
     public void missingConversionShouldPopulateAllDefaultSnpColumnsWithMessage() {
 
         SupplyPlan supplyPlan = getSupplyPlan(42L);
-        UnidadeMedida unidadeMedidaInventoryPlan = new UnidadeMedida("EA");
-        UnidadeMedida unidadeMedidaPadraoSnp = new UnidadeMedida("CS");
-        InventoryPlanLinha inventoryPlanLinha =
+        UnitOfMeasure unidadeMedidaInventoryPlan = new UnitOfMeasure("EA");
+        UnitOfMeasure unidadeMedidaPadraoSnp = new UnitOfMeasure("CS");
+        InventoryPlanItem inventoryPlanLinha =
                 getInventoryPlanLinha(
                         supplyPlan,
                         "LOC_01",
@@ -444,18 +444,18 @@ public class InventoryPlanIntegrationServiceCommunityContractTest {
 
     }
 
-    private static InventoryPlanLinha getInventoryPlanLinha(
+    private static InventoryPlanItem getInventoryPlanLinha(
             SupplyPlan supplyPlan,
             String locationId,
             String materialId,
             LocalDateTime referenceDate,
-            UnidadeMedida unidadeMedida) {
+            UnitOfMeasure unidadeMedida) {
 
-        InventoryPlanLinha inventoryPlanLinha = new InventoryPlanLinha(
-                new InventoryPlanLinha.InventoryPlanLinhaCompositeKey(
+        InventoryPlanItem inventoryPlanLinha = new InventoryPlanItem(
+                new InventoryPlanItem.InventoryPlanLinhaCompositeKey(
                         supplyPlan,
                         new Location(locationId),
-                        new Produto(materialId),
+                        new Material(materialId),
                         referenceDate));
         inventoryPlanLinha.setUnidadeMedida(unidadeMedida);
         inventoryPlanLinha.setQuantidadeEstoqueSegurancaIrrestrito(2.0d);
@@ -467,10 +467,10 @@ public class InventoryPlanIntegrationServiceCommunityContractTest {
 
     }
 
-    private static ParametrosGlobais getParametrosGlobais(
-            UnidadeMedida unidadeMedidaPadraoSnp) {
+    private static GlobalParameters getParametrosGlobais(
+            UnitOfMeasure unidadeMedidaPadraoSnp) {
 
-        ParametrosGlobais parametrosGlobais = new ParametrosGlobais();
+        GlobalParameters parametrosGlobais = new GlobalParameters();
         parametrosGlobais.setUnidadeMedidaPadraoSNP(unidadeMedidaPadraoSnp);
         return parametrosGlobais;
 

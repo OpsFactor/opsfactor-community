@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.masterdata.classification.characteristic.repository;
 
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.ValorCaracteristicaLocation;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.LocationCharacteristicValue;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.repository.query.Param;
@@ -15,8 +15,8 @@ import java.util.Set;
  */
 @Repository
 public interface EnterpriseValorCaracteristicaLocationRepository extends JpaRepository<
-        ValorCaracteristicaLocation,
-        ValorCaracteristicaLocation.ValorCaracteristicaLocationCompositeKey> {
+        LocationCharacteristicValue,
+        LocationCharacteristicValue.ValorCaracteristicaLocationCompositeKey> {
 
     /**
      * Carrega o snapshot completo de valores por location com location e
@@ -25,11 +25,11 @@ public interface EnterpriseValorCaracteristicaLocationRepository extends JpaRepo
      */
     @Query("""
             SELECT valorCaracteristicaLocation
-            FROM ValorCaracteristicaLocation valorCaracteristicaLocation
+            FROM LocationCharacteristicValue valorCaracteristicaLocation
             LEFT JOIN FETCH valorCaracteristicaLocation.valorCaracteristicaLocationCompositeKey.location
             LEFT JOIN FETCH valorCaracteristicaLocation.valorCaracteristicaLocationCompositeKey.caracteristicaLocation
             """)
-    List<ValorCaracteristicaLocation> customFindAllComCaracteristicaELocation();
+    List<LocationCharacteristicValue> customFindAllComCaracteristicaELocation();
 
     /**
      * Carrega todos os atributos de um conjunto de locations com os dois
@@ -37,12 +37,12 @@ public interface EnterpriseValorCaracteristicaLocationRepository extends JpaRepo
      */
     @Query("""
             SELECT valorCaracteristicaLocation
-            FROM ValorCaracteristicaLocation valorCaracteristicaLocation
+            FROM LocationCharacteristicValue valorCaracteristicaLocation
             LEFT JOIN FETCH valorCaracteristicaLocation.valorCaracteristicaLocationCompositeKey.location
             LEFT JOIN FETCH valorCaracteristicaLocation.valorCaracteristicaLocationCompositeKey.caracteristicaLocation
             WHERE valorCaracteristicaLocation.valorCaracteristicaLocationCompositeKey.location.id IN :locationIds
             """)
-    List<ValorCaracteristicaLocation> findAllWithCharacteristicAndLocationByLocationIds(
+    List<LocationCharacteristicValue> findAllWithCharacteristicAndLocationByLocationIds(
             @Param("locationIds") Set<String> locationIds);
 
     /**
@@ -52,13 +52,13 @@ public interface EnterpriseValorCaracteristicaLocationRepository extends JpaRepo
      */
     @Query("""
             SELECT valorCaracteristicaLocation
-            FROM ValorCaracteristicaLocation valorCaracteristicaLocation
+            FROM LocationCharacteristicValue valorCaracteristicaLocation
             LEFT JOIN FETCH valorCaracteristicaLocation.valorCaracteristicaLocationCompositeKey.location
             LEFT JOIN FETCH valorCaracteristicaLocation.valorCaracteristicaLocationCompositeKey.caracteristicaLocation
             WHERE valorCaracteristicaLocation.valorCaracteristicaLocationCompositeKey.location.id IN :locationIds
               AND valorCaracteristicaLocation.valorCaracteristicaLocationCompositeKey.caracteristicaLocation.id IN :characteristicIds
             """)
-    List<ValorCaracteristicaLocation> findAllWithCharacteristicAndLocationByLocationIdsAndCharacteristicIds(
+    List<LocationCharacteristicValue> findAllWithCharacteristicAndLocationByLocationIdsAndCharacteristicIds(
             @Param("locationIds") Set<String> locationIds,
             @Param("characteristicIds") Set<String> characteristicIds);
 
@@ -67,13 +67,13 @@ public interface EnterpriseValorCaracteristicaLocationRepository extends JpaRepo
      */
     @Override
     @CacheEvict(value = {"cadastroEParametrosProjection", "clusterizacaoProjection", "supplyNetworkProjection"}, allEntries = true)
-    <S extends ValorCaracteristicaLocation> List<S> saveAll(Iterable<S> entities);
+    <S extends LocationCharacteristicValue> List<S> saveAll(Iterable<S> entities);
 
     /**
      * Remove valores de caracteristica de location e invalida projections compartilhadas.
      */
     @Override
     @CacheEvict(value = {"cadastroEParametrosProjection", "clusterizacaoProjection", "supplyNetworkProjection"}, allEntries = true)
-    void deleteAll(Iterable<? extends ValorCaracteristicaLocation> entities);
+    void deleteAll(Iterable<? extends LocationCharacteristicValue> entities);
 
 }

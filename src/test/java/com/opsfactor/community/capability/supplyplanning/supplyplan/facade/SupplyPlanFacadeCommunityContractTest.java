@@ -4,15 +4,15 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.opsfactor.community.capability.lowlevelcode.facade.LowLevelCodeFacade;
 import com.opsfactor.community.capability.planningbook.facade.dto.CellDetailsDTO;
 import com.opsfactor.community.capability.planningbook.facade.dto.SelectedPlanningBookCellDTO;
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.LinhaTransporte;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.VersaoMalha;
-import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.ListaTecnica;
-import com.opsfactor.community.capability.masterdata.production.routing.domain.Roteiro;
-import com.opsfactor.community.capability.masterdata.production.productionversion.domain.VersaoProducao;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.TransportationLane;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.SupplyNetworkVersion;
+import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.BillOfMaterials;
+import com.opsfactor.community.capability.masterdata.production.routing.domain.Routing;
+import com.opsfactor.community.capability.masterdata.production.productionversion.domain.ProductionVersion;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlan;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
@@ -340,7 +340,7 @@ class SupplyPlanFacadeCommunityContractTest {
     void lowLevelCodeFrontServiceShouldRejectMaterialWithoutActiveLocation() {
 
         LowLevelCodeFacade lowLevelCodeFrontService = new LowLevelCodeFacade();
-        Produto material = new Produto("MAT-1");
+        Material material = new Material("MAT-1");
 
         /*
          * O teste chama a validacao isolada para nao montar malha/projections.
@@ -635,7 +635,7 @@ class SupplyPlanFacadeCommunityContractTest {
         setPrivateField(
                 supplyPlanFrontService,
                 "parametrosGlobaisService",
-                new TestParametrosGlobaisService(new ParametrosGlobais()));
+                new TestParametrosGlobaisService(new GlobalParameters()));
 
         /*
          * O seletor do novo front usa referenceDate como value e usa label,
@@ -999,7 +999,7 @@ class SupplyPlanFacadeCommunityContractTest {
         Location selectedLocation = new Location("LOC-1");
         ConfiguredViewProjection configuredViewProjection = getConfiguredViewProjection(
                 Set.of(new Location("OTHER-LOC")),
-                Set.of(new Produto("MAT-1")));
+                Set.of(new Material("MAT-1")));
         ConfiguredViewSelectionDTO configuredViewSelectionDTO = new ConfiguredViewSelectionDTO();
         configuredViewSelectionDTO.locationId = selectedLocation.getId();
         configuredViewSelectionDTO.viewName = "Supply Planning Book";
@@ -1424,21 +1424,21 @@ class SupplyPlanFacadeCommunityContractTest {
 
     }
 
-    private static Roteiro invokeGetRoteiroViavelDetalheProducaoObrigatorio(
+    private static Routing invokeGetRoteiroViavelDetalheProducaoObrigatorio(
             SupplyPlanFacade supplyPlanFrontService,
             SupplyNetworkProjection supplyNetworkProjection,
             Location location,
-            Produto material,
+            Material material,
             String roteiroId) throws Exception {
 
         Method validationMethod = SupplyPlanFacade.class.getDeclaredMethod(
                 "getRoteiroViavelDetalheProducaoObrigatorio",
                 SupplyNetworkProjection.class,
                 Location.class,
-                Produto.class,
+                Material.class,
                 String.class);
         validationMethod.setAccessible(true);
-        return (Roteiro) validationMethod.invoke(
+        return (Routing) validationMethod.invoke(
                 supplyPlanFrontService,
                 supplyNetworkProjection,
                 location,
@@ -1464,17 +1464,17 @@ class SupplyPlanFacadeCommunityContractTest {
     private static Integer invokeGetLeadTimeDiasInboundDetalheObrigatorio(
             SupplyPlanFacade supplyPlanFrontService,
             SupplyNetworkProjection supplyNetworkProjection,
-            VersaoMalha versaoMalha,
-            LinhaTransporte linhaTransporteInbound,
-            Produto material,
+            SupplyNetworkVersion versaoMalha,
+            TransportationLane linhaTransporteInbound,
+            Material material,
             SupplyPlan supplyPlan) throws Exception {
 
         Method validationMethod = SupplyPlanFacade.class.getDeclaredMethod(
                 "getLeadTimeDiasInboundDetalheObrigatorio",
                 SupplyNetworkProjection.class,
-                VersaoMalha.class,
-                LinhaTransporte.class,
-                Produto.class,
+                SupplyNetworkVersion.class,
+                TransportationLane.class,
+                Material.class,
                 SupplyPlan.class);
         validationMethod.setAccessible(true);
         return (Integer) validationMethod.invoke(
@@ -1560,12 +1560,12 @@ class SupplyPlanFacadeCommunityContractTest {
 
     private static void invokeValidaMaterialAtivoEmAlgumaLocationParaLowLevelCodeCommunity(
             LowLevelCodeFacade lowLevelCodeFrontService,
-            Produto material,
+            Material material,
             Set<Integer> lowLevelCodes) throws Exception {
 
         Method validationMethod = LowLevelCodeFacade.class.getDeclaredMethod(
                 "validaMaterialAtivoEmAlgumaLocationParaLowLevelCodeCommunity",
-                Produto.class,
+                Material.class,
                 Set.class);
         validationMethod.setAccessible(true);
         validationMethod.invoke(
@@ -1578,17 +1578,17 @@ class SupplyPlanFacadeCommunityContractTest {
     private static Integer invokeGetLeadTimeEmDiasOrigemPrioritariaLowLevelCodeObrigatorio(
             LowLevelCodeFacade lowLevelCodeFrontService,
             SupplyNetworkProjection supplyNetworkProjection,
-            VersaoMalha versaoMalha,
+            SupplyNetworkVersion versaoMalha,
             Location locationDestino,
-            Produto material,
+            Material material,
             LocalDateTime dataHorarioReferenciaStatusMateriais) throws Exception {
 
         Method validationMethod = LowLevelCodeFacade.class.getDeclaredMethod(
                 "getLeadTimeEmDiasOrigemPrioritariaLowLevelCodeObrigatorio",
                 SupplyNetworkProjection.class,
-                VersaoMalha.class,
+                SupplyNetworkVersion.class,
                 Location.class,
-                Produto.class,
+                Material.class,
                 LocalDateTime.class);
         validationMethod.setAccessible(true);
         return (Integer) validationMethod.invoke(
@@ -1603,7 +1603,7 @@ class SupplyPlanFacadeCommunityContractTest {
 
     private static ConfiguredViewProjection getConfiguredViewProjection(
             Set<Location> locations,
-            Set<Produto> materiais) {
+            Set<Material> materiais) {
 
         ConfiguredViewProjection configuredViewProjection = new ConfiguredViewProjection();
         configuredViewProjection.setDfuProjectionFiltrado(
@@ -1785,12 +1785,12 @@ class SupplyPlanFacadeCommunityContractTest {
             supplyPlan.setDemandPlan(demandPlan);
         }
         if (perfilExecucaoSupplyPlanId != null) {
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
             perfilExecucaoSupplyPlan.setId(perfilExecucaoSupplyPlanId);
             supplyPlan.setPerfilExecucaoSupplyPlan(perfilExecucaoSupplyPlan);
         }
         if (versaoMalhaId != null) {
-            supplyPlan.setVersaoMalha(new VersaoMalha(versaoMalhaId));
+            supplyPlan.setVersaoMalha(new SupplyNetworkVersion(versaoMalhaId));
         }
 
         return supplyPlan;
@@ -1818,16 +1818,16 @@ class SupplyPlanFacadeCommunityContractTest {
 
     private static class TestParametrosGlobaisService extends ParametrosGlobaisService {
 
-        private final ParametrosGlobais parametrosGlobais;
+        private final GlobalParameters parametrosGlobais;
 
-        private TestParametrosGlobaisService(ParametrosGlobais parametrosGlobais) {
+        private TestParametrosGlobaisService(GlobalParameters parametrosGlobais) {
 
             this.parametrosGlobais = parametrosGlobais;
 
         }
 
         @Override
-        public ParametrosGlobais getParametrosGlobais() {
+        public GlobalParameters getParametrosGlobais() {
 
             return parametrosGlobais;
 
@@ -1835,7 +1835,7 @@ class SupplyPlanFacadeCommunityContractTest {
 
     }
 
-    private static VersaoMalhaRepository getVersaoMalhaRepositoryComVersao(VersaoMalha versaoMalha) {
+    private static VersaoMalhaRepository getVersaoMalhaRepositoryComVersao(SupplyNetworkVersion versaoMalha) {
 
         InvocationHandler invocationHandler = (proxy, method, args) -> {
             if ("findById".equals(method.getName())) {
@@ -1855,7 +1855,7 @@ class SupplyPlanFacadeCommunityContractTest {
 
     }
 
-    private static ProdutoRepository getProdutoRepositoryComMaterial(Produto material) {
+    private static ProdutoRepository getProdutoRepositoryComMaterial(Material material) {
 
         InvocationHandler invocationHandler = (proxy, method, args) -> {
             if ("findById".equals(method.getName())) {
@@ -1877,13 +1877,13 @@ class SupplyPlanFacadeCommunityContractTest {
 
     private static CadastroEParametrosProjection getCadastroEParametrosProjectionComParametrosGlobais() {
 
-        return new TestCadastroEParametrosProjection(new ParametrosGlobais());
+        return new TestCadastroEParametrosProjection(new GlobalParameters());
 
     }
 
     private static UnidadeMedidaProjection getUnidadeMedidaProjectionComParametrosGlobais() {
 
-        return new TestUnidadeMedidaProjection(new ParametrosGlobais());
+        return new TestUnidadeMedidaProjection(new GlobalParameters());
 
     }
 
@@ -1911,30 +1911,30 @@ class SupplyPlanFacadeCommunityContractTest {
         return new SupplyNetworkProjection() {
 
             @Override
-            public Set<Roteiro> getRoteirosViaveis(
+            public Set<Routing> getRoteirosViaveis(
                     Location location,
-                    Produto material) {
+                    Material material) {
 
                 return Set.of();
 
             }
 
             @Override
-            public Set<ListaTecnica> getListasTecnicasViaveis(
+            public Set<BillOfMaterials> getListasTecnicasViaveis(
                     Location location,
-                    Produto material,
-                    Collection<Produto> possiveisMateriaisInput) {
+                    Material material,
+                    Collection<Material> possiveisMateriaisInput) {
 
                 return Set.of();
 
             }
 
             @Override
-            public List<VersaoProducao> getVersoesProducaoViaveisOrdenadasPorPrioridade(
+            public List<ProductionVersion> getVersoesProducaoViaveisOrdenadasPorPrioridade(
                     Location location,
-                    Produto material,
+                    Material material,
                     boolean consideraVersoesProducaoParalelas,
-                    Collection<Produto> possiveisMateriaisInput) {
+                    Collection<Material> possiveisMateriaisInput) {
 
                 return List.of();
 
@@ -1942,10 +1942,10 @@ class SupplyPlanFacadeCommunityContractTest {
 
             @Override
             public Optional<Integer> getLeadTimeDiasEntreOrigemDestinoParaMaterial(
-                    VersaoMalha versaoMalha,
+                    SupplyNetworkVersion versaoMalha,
                     Location locationOrigem,
                     Location locationDestino,
-                    Produto material,
+                    Material material,
                     LocalDateTime dataReferenciaParaStatusProduto) {
 
                 return Optional.empty();
@@ -1954,9 +1954,9 @@ class SupplyPlanFacadeCommunityContractTest {
 
             @Override
             public Optional<Integer> getLeadTimeEmDiasDeOrigemPrioritaria(
-                    VersaoMalha versaoMalha,
+                    SupplyNetworkVersion versaoMalha,
                     Location locationDestino,
-                    Produto material,
+                    Material material,
                     LocalDateTime dataReferenciaParaStatusProduto,
                     Collection<Location> possiveisLocationsOrigem) {
 
@@ -1989,16 +1989,16 @@ class SupplyPlanFacadeCommunityContractTest {
 
     private static class TestCadastroEParametrosProjection extends CadastroEParametrosProjection {
 
-        private final ParametrosGlobais parametrosGlobais;
+        private final GlobalParameters parametrosGlobais;
 
-        private TestCadastroEParametrosProjection(ParametrosGlobais parametrosGlobais) {
+        private TestCadastroEParametrosProjection(GlobalParameters parametrosGlobais) {
 
             this.parametrosGlobais = parametrosGlobais;
 
         }
 
         @Override
-        public ParametrosGlobais getParametrosGlobais() {
+        public GlobalParameters getParametrosGlobais() {
 
             return parametrosGlobais;
 
@@ -2027,7 +2027,7 @@ class SupplyPlanFacadeCommunityContractTest {
 
     private static class TestUnidadeMedidaProjection extends UnidadeMedidaProjection {
 
-        private TestUnidadeMedidaProjection(ParametrosGlobais parametrosGlobais) {
+        private TestUnidadeMedidaProjection(GlobalParameters parametrosGlobais) {
 
             this.parametrosGlobais = parametrosGlobais;
 

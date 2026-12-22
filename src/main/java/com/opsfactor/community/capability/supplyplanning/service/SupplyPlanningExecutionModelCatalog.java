@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.supplyplanning.service;
 
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import com.opsfactor.community.platform.utility.MetodosUtilidade;
 
 import java.util.Collections;
@@ -19,21 +19,21 @@ import java.util.Set;
  */
 public final class SupplyPlanningExecutionModelCatalog {
 
-    private static final List<PerfilExecucaoSupplyPlan.ModoExecucao> MODOS_EXECUCAO_SUPPLY_PLAN_OPENAPI_ORDER_COMMUNITY =
+    private static final List<SupplyPlanExecutionProfile.ModoExecucao> MODOS_EXECUCAO_SUPPLY_PLAN_OPENAPI_ORDER_COMMUNITY =
             List.of(
-                    PerfilExecucaoSupplyPlan.ModoExecucao.HEURISTICO);
+                    SupplyPlanExecutionProfile.ModoExecucao.HEURISTICO);
 
-    private static final Set<PerfilExecucaoSupplyPlan.ModoExecucao> MODOS_EXECUCAO_SUPPLY_PLAN_COMMUNITY =
+    private static final Set<SupplyPlanExecutionProfile.ModoExecucao> MODOS_EXECUCAO_SUPPLY_PLAN_COMMUNITY =
             Collections.unmodifiableSet(EnumSet.copyOf(MODOS_EXECUCAO_SUPPLY_PLAN_OPENAPI_ORDER_COMMUNITY));
 
     private static final List<String> MODOS_EXECUCAO_SUPPLY_PLAN_OPENAPI_COMMUNITY =
             getJsonPropertyLabels(MODOS_EXECUCAO_SUPPLY_PLAN_OPENAPI_ORDER_COMMUNITY);
 
-    private static final List<PerfilExecucaoSupplyPlan.ModoExecucao> MODOS_EXECUCAO_SUPPLY_PLAN_RUNTIME_OPTIONS_OPENAPI_ORDER =
+    private static final List<SupplyPlanExecutionProfile.ModoExecucao> MODOS_EXECUCAO_SUPPLY_PLAN_RUNTIME_OPTIONS_OPENAPI_ORDER =
             List.of(
-                    PerfilExecucaoSupplyPlan.ModoExecucao.HEURISTICO,
-                    PerfilExecucaoSupplyPlan.ModoExecucao.OTIMIZADOR,
-                    PerfilExecucaoSupplyPlan.ModoExecucao.PROCESS_CHAIN);
+                    SupplyPlanExecutionProfile.ModoExecucao.HEURISTICO,
+                    SupplyPlanExecutionProfile.ModoExecucao.OTIMIZADOR,
+                    SupplyPlanExecutionProfile.ModoExecucao.PROCESS_CHAIN);
 
     private static final List<String> MODOS_EXECUCAO_SUPPLY_PLAN_RUNTIME_OPTIONS_OPENAPI =
             getJsonPropertyLabels(MODOS_EXECUCAO_SUPPLY_PLAN_RUNTIME_OPTIONS_OPENAPI_ORDER);
@@ -45,7 +45,7 @@ public final class SupplyPlanningExecutionModelCatalog {
     /**
      * Retorna motores de execucao aceitos pela edicao Community.
      */
-    public static Set<PerfilExecucaoSupplyPlan.ModoExecucao> getModosExecucaoSupplyPlanCommunity() {
+    public static Set<SupplyPlanExecutionProfile.ModoExecucao> getModosExecucaoSupplyPlanCommunity() {
 
         return MODOS_EXECUCAO_SUPPLY_PLAN_COMMUNITY;
 
@@ -58,7 +58,7 @@ public final class SupplyPlanningExecutionModelCatalog {
      * permanecer nos callers que conhecem a borda funcional.</p>
      */
     public static boolean isModoExecucaoSupplyPlanCommunity(
-            PerfilExecucaoSupplyPlan.ModoExecucao modoExecucao) {
+            SupplyPlanExecutionProfile.ModoExecucao modoExecucao) {
 
         return MODOS_EXECUCAO_SUPPLY_PLAN_COMMUNITY.contains(modoExecucao);
 

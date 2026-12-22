@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.planningbook.keyfigure.projection;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.platform.projection.inmemorybi.applied.BIProjectionMaterialLocationPeriodo;
 import com.opsfactor.community.capability.planningbook.keyfigure.domain.EditMode;
 import com.opsfactor.community.capability.planningbook.keyfigure.domain.KeyFigureInterface;
@@ -9,7 +9,7 @@ import com.opsfactor.community.capability.planningbook.keyfigure.domain.KeyFigur
 import com.opsfactor.community.capability.planningbook.keyfigure.domain.KeyFigureStandardEnum;
 import com.opsfactor.community.capability.planningbook.keyfigure.domain.KeyFigureStandardMonetariaDemandPlanning;
 import com.opsfactor.community.capability.planningbook.keyfigure.domain.KeyFigureStandardSupplyPlanning;
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import com.opsfactor.community.capability.configuration.user.domain.ConfiguredView;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
@@ -287,8 +287,8 @@ class KeyFigureProjectionFactoryCommunityContractTest {
                 createKeyFigureProjectionWithEmptyBi();
         Location location =
                 new Location("LOC-1");
-        Produto material =
-                new Produto("MAT-1");
+        Material material =
+                new Material("MAT-1");
         KeyFigureStandard baselineKeyFigure =
                 new KeyFigureStandard(KeyFigureStandardEnum.BASELINE);
         KeyFigureStandard demandAdjustmentKeyFigure =
@@ -408,7 +408,7 @@ class KeyFigureProjectionFactoryCommunityContractTest {
         KeyFigureProjectionFactory keyFigureProjectionFactory = new KeyFigureProjectionFactory();
         KeyFigureProjection keyFigureProjection = new KeyFigureProjection();
         SupplyPlan supplyPlan = new SupplyPlan();
-        supplyPlan.setPerfilExecucaoSupplyPlan(new PerfilExecucaoSupplyPlan());
+        supplyPlan.setPerfilExecucaoSupplyPlan(new SupplyPlanExecutionProfile());
 
         keyFigureProjection.supplyPlan = supplyPlan;
         keyFigureProjection.configuredViewProjection = new FakeConfiguredViewProjection(Set.of(
@@ -625,7 +625,7 @@ class KeyFigureProjectionFactoryCommunityContractTest {
         setField(
                 cadastroEParametrosProjection,
                 "parametrosGlobais",
-                new ParametrosGlobais());
+                new GlobalParameters());
 
         return cadastroEParametrosProjection;
 
@@ -639,7 +639,7 @@ class KeyFigureProjectionFactoryCommunityContractTest {
         setField(
                 unidadeMedidaProjection,
                 "parametrosGlobais",
-                new ParametrosGlobais());
+                new GlobalParameters());
 
         return unidadeMedidaProjection;
 

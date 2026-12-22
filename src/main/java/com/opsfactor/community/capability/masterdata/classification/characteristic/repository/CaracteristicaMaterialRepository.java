@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.masterdata.classification.characteristic.repository;
 
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaProduto;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.MaterialCharacteristic;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -11,16 +11,16 @@ import java.util.Set;
 
 /** Shared repository for the public material-characteristic catalog. */
 @Repository
-public interface CaracteristicaMaterialRepository extends JpaRepository<CaracteristicaProduto, String> {
+public interface CaracteristicaMaterialRepository extends JpaRepository<MaterialCharacteristic, String> {
 
     /** Loads catalog and values in one round-trip so UI lookup never causes N+1 queries. */
     @Query("""
             SELECT DISTINCT materialCharacteristic
-            FROM CaracteristicaProduto materialCharacteristic
+            FROM MaterialCharacteristic materialCharacteristic
             LEFT JOIN FETCH materialCharacteristic.listaValorCaracteristicaProduto characteristicValue
             LEFT JOIN FETCH characteristicValue.valorCaracteristicaProdutoCompositeKey.produto
             """)
-    List<CaracteristicaProduto> findAllWithValues();
+    List<MaterialCharacteristic> findAllWithValues();
 
     /**
      * Loads only the requested material characteristics and their assigned values in one query.
@@ -32,11 +32,11 @@ public interface CaracteristicaMaterialRepository extends JpaRepository<Caracter
      */
     @Query("""
             SELECT DISTINCT materialCharacteristic
-            FROM CaracteristicaProduto materialCharacteristic
+            FROM MaterialCharacteristic materialCharacteristic
             LEFT JOIN FETCH materialCharacteristic.listaValorCaracteristicaProduto characteristicValue
             LEFT JOIN FETCH characteristicValue.valorCaracteristicaProdutoCompositeKey.produto
             WHERE materialCharacteristic.id IN :characteristicIds
             """)
-    List<CaracteristicaProduto> findByIdInWithValues(@Param("characteristicIds") Set<String> characteristicIds);
+    List<MaterialCharacteristic> findByIdInWithValues(@Param("characteristicIds") Set<String> characteristicIds);
 
 }

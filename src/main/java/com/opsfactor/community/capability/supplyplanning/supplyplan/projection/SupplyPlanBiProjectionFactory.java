@@ -1,11 +1,11 @@
 package com.opsfactor.community.capability.supplyplanning.supplyplan.projection;
 
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.supplyplanning.distributionplan.domain.DistributionPlanItem;
-import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanLinha;
-import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanLinha;
+import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanItem;
+import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanItem;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.LocationProjection;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.MaterialProjection;
@@ -64,7 +64,7 @@ public class SupplyPlanBiProjectionFactory {
 
     public SupplyPlanningBiProjection getSupplyPlanningBiProjectionCompleto(
             SupplyPlan supplyPlan,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             SupplyNetworkProjection supplyNetworkProjection,
             PoliticaEstoquesProjection politicaEstoquesProjection,
             MaterialProjection materialProjection,
@@ -72,7 +72,7 @@ public class SupplyPlanBiProjectionFactory {
 
         long inicioCarregamentoNanos = System.nanoTime();
         Set<Location> locations = locationProjection.getLocationsAtivas();
-        Set<Produto> materiais = materialProjection.getMateriaisAtivos();
+        Set<Material> materiais = materialProjection.getMateriaisAtivos();
         Calendario calendario = supplyPlan.getCalendarioDoSupplyPlan(
                 supplyNetworkProjection.getCadastroEParametrosProjection().getParametrosGlobais());
         DemandaDiretaConsideradaProjection demandaDiretaConsideradaProjection =
@@ -83,13 +83,13 @@ public class SupplyPlanBiProjectionFactory {
                 materialProjection, locationProjection, demandaDiretaConsideradaProjection);
         supplyPlanningBiProjection.setRestricaoDemandaAdicional(restricaoDemandaAdicional);
 
-        Collection<InventoryPlanLinha> inventoryPlanLinhas =
+        Collection<InventoryPlanItem> inventoryPlanLinhas =
                 inventoryPlanLinhaRepository.customFindBySupplyPlanELocationsDeListaEMateriaisDeLista(supplyPlan, locations, materiais);
         inventoryPlanLinhas.forEach(supplyPlanningBiProjection::addInventoryPlanLinha);
         Collection<DistributionPlanItem> distributionPlanItems =
                 distributionPlanItemRepository.customFindBySupplyPlanELocationsOrigemDestinoDeListaEMateriaisDeLista(supplyPlan, locations, materiais);
         distributionPlanItems.forEach(supplyPlanningBiProjection::addDistributionPlanItem);
-        Collection<ProductionPlanLinha> productionPlanLinhas = productionPlanLinhaRepository
+        Collection<ProductionPlanItem> productionPlanLinhas = productionPlanLinhaRepository
                 .customFindByProductionPlanLinhaCompositeKeySupplyPlanAndProductionPlanLinhaCompositeKeyLocationInIncluindoListaTecnicaEMateriaisInput(supplyPlan, locations);
         productionPlanLinhas.stream()
                 .filter(productionPlanLinha -> supplyNetworkProjection.getCadastroEParametrosProjection().isDfuAtiva(

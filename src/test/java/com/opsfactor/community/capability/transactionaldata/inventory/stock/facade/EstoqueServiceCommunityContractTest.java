@@ -1,8 +1,8 @@
 package com.opsfactor.community.capability.transactionaldata.inventory.stock.facade;
 
-import com.opsfactor.community.capability.transactionaldata.inventory.stock.domain.Estoque;
+import com.opsfactor.community.capability.transactionaldata.inventory.stock.domain.Stock;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.transactionaldata.inventory.stock.repository.EstoqueRepository;
 import com.opsfactor.community.capability.transactionaldata.inventory.stock.facade.dto.EstoqueDTO;
 import org.junit.jupiter.api.Assertions;
@@ -37,10 +37,10 @@ class EstoqueServiceCommunityContractTest {
     void checkMaterialStockShouldMapValidStockSnapshot() throws Exception {
 
         LocalDateTime dataReferencia = LocalDateTime.of(2026, 1, 1, 0, 0);
-        Estoque estoque = new Estoque(
-                new Estoque.EstoqueCompositeKey(
+        Stock estoque = new Stock(
+                new Stock.EstoqueCompositeKey(
                         new Location("LOC-1"),
-                        new Produto("MAT-1"),
+                        new Material("MAT-1"),
                         dataReferencia),
                 12.5d);
         EstoqueService estoqueService =
@@ -93,7 +93,7 @@ class EstoqueServiceCommunityContractTest {
     }
 
     private static EstoqueRepository getEstoqueRepositoryComUltimoMaterial(
-            Collection<Estoque> estoqueCollection) {
+            Collection<Stock> estoqueCollection) {
 
         return (EstoqueRepository) Proxy.newProxyInstance(
                 EstoqueRepository.class.getClassLoader(),

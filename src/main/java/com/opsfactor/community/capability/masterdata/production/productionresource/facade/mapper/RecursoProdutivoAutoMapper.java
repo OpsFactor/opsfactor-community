@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.masterdata.production.productionresource.facade.mapper;
 
-import com.opsfactor.community.capability.masterdata.production.productionresource.domain.RecursoProdutivo;
+import com.opsfactor.community.capability.masterdata.production.productionresource.domain.ProductionResource;
 import com.opsfactor.community.capability.masterdata.production.productionresource.facade.dto.RecursoProdutivoDTO;
 import java.util.List;
 import org.mapstruct.Mapper;
@@ -21,8 +21,8 @@ public interface RecursoProdutivoAutoMapper {
     @Mapping(source = "descricao", target = "description")
     @Mapping(source = "ativo", target = "active")
     @Mapping(source = "eficiencia", target = "efficiency")
-    public RecursoProdutivoDTO converte(RecursoProdutivo recursoProdutivo);
+    public RecursoProdutivoDTO converte(ProductionResource recursoProdutivo);
         
-    public List<RecursoProdutivoDTO> converteListaEntidadeParaListaDTO(List<RecursoProdutivo> recursoProdutivoList);
+    public List<RecursoProdutivoDTO> converteListaEntidadeParaListaDTO(List<ProductionResource> recursoProdutivoList);
         
 }

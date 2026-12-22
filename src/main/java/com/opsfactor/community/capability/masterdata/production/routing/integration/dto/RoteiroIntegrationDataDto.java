@@ -8,7 +8,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.opsfactor.community.platform.integration.dto.IntegrationDataDtoAbstract;
 import com.opsfactor.community.platform.integration.dto.IntegrationPrimaryKeyDTOAbstract;
-import com.opsfactor.community.capability.masterdata.production.routing.domain.Roteiro;
+import com.opsfactor.community.capability.masterdata.production.routing.domain.Routing;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
@@ -29,7 +29,7 @@ import lombok.experimental.SuperBuilder;
 @ToString 
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class RoteiroIntegrationDataDto extends IntegrationDataDtoAbstract<RoteiroIntegrationDataDto, RoteiroIntegrationDataDto.RoteiroPrimaryKeyIntegrationDTO, Roteiro> {
+public class RoteiroIntegrationDataDto extends IntegrationDataDtoAbstract<RoteiroIntegrationDataDto, RoteiroIntegrationDataDto.RoteiroPrimaryKeyIntegrationDTO, Routing> {
 
     @IntegrationFileColumn(2)
     public String locationId;
@@ -43,7 +43,7 @@ public class RoteiroIntegrationDataDto extends IntegrationDataDtoAbstract<Roteir
      * Identificador do cluster de roteiros Enterprise.
      *
      * <p>O campo permanece no DTO compartilhado para que o overlay Enterprise
-     * possa administrar o escalar {@code Roteiro.routingClusterId}. A
+     * possa administrar o escalar {@code Routing.routingClusterId}. A
      * integracao publica Community o rejeita explicitamente, pois line
      * scheduling nao e uma capability Community.</p>
      */
@@ -58,7 +58,7 @@ public class RoteiroIntegrationDataDto extends IntegrationDataDtoAbstract<Roteir
     public String baseQuantityUomId;
 
     @EqualsAndHashCode
-    public static class RoteiroPrimaryKeyIntegrationDTO extends IntegrationPrimaryKeyDTOAbstract<RoteiroPrimaryKeyIntegrationDTO, Roteiro> {
+    public static class RoteiroPrimaryKeyIntegrationDTO extends IntegrationPrimaryKeyDTOAbstract<RoteiroPrimaryKeyIntegrationDTO, Routing> {
 
         @IntegrationFileColumn(0)
         public String id;
@@ -69,7 +69,7 @@ public class RoteiroIntegrationDataDto extends IntegrationDataDtoAbstract<Roteir
         }
 
         @Override
-        public boolean hasSameKeyAsEntity(Roteiro entity) {
+        public boolean hasSameKeyAsEntity(Routing entity) {
             return entity.getId().equals(this.id);
         }
 

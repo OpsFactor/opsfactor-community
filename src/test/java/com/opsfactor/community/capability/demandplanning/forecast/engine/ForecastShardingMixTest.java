@@ -2,11 +2,11 @@ package com.opsfactor.community.capability.demandplanning.forecast.engine;
 
 import com.opsfactor.community.capability.demandplanning.demandplan.projection.*;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.platform.calendar.CalendarioSimples;
 import com.opsfactor.community.platform.utility.Constantes;
 
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import org.junit.jupiter.api.Test;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -18,7 +18,7 @@ class ForecastShardingMixTest {
     void inactiveMembersKeepHistoryButDoNotReceiveFutureAndEmptyScopeIsExplicit() {
 
         var calendario=calendario();
-        var raiz=new DemandPlanForecastProjectionAgregado(calendario,new UnidadeMedida(),false);
+        var raiz=new DemandPlanForecastProjectionAgregado(calendario,new UnitOfMeasure(),false);
         var a=folha(calendario,"A",new double[]{20,20,20,20},20);
         var b=folha(calendario,"B",new double[]{80,80,80,80},80);
         b.setElegivelMixSharding(false);
@@ -39,7 +39,7 @@ class ForecastShardingMixTest {
     void mixRecenteConservaTotalEHistoricoComIdentidadeMapeReal() {
 
         var calendario = calendario();
-        var raiz = new DemandPlanForecastProjectionAgregado(calendario, new UnidadeMedida(), false);
+        var raiz = new DemandPlanForecastProjectionAgregado(calendario, new UnitOfMeasure(), false);
         var a = folha(calendario, "A", new double[]{80, 80, 20, 20}, 100);
         var b = folha(calendario, "B", new double[]{20, 20, 80, 80}, 100);
         raiz.getDemandPlanForecastProjectionDesagregados().addAll(List.of(a,b));
@@ -61,7 +61,7 @@ class ForecastShardingMixTest {
     void exposicoesLocaisUsamRespostaMapeAntesDaRespostaDfu() {
 
         var calendario = calendario();
-        var raiz = new DemandPlanForecastProjectionAgregado(calendario,new UnidadeMedida(),false);
+        var raiz = new DemandPlanForecastProjectionAgregado(calendario,new UnitOfMeasure(),false);
         var a = folha(calendario,"A",new double[]{10,10,10,10},20);
         var b = folha(calendario,"A",new double[]{30,30,10,10},20);
         var c = folha(calendario,"B",new double[]{10,10,10,10},10);
@@ -81,7 +81,7 @@ class ForecastShardingMixTest {
     void agregadoSemCurvasLocaisUsaMixEJanelaCurtaSemVazarFuturo() {
 
         var calendario=calendario();
-        var raiz=new DemandPlanForecastProjectionAgregado(calendario,new UnidadeMedida(),false);
+        var raiz=new DemandPlanForecastProjectionAgregado(calendario,new UnitOfMeasure(),false);
         var a=folha(calendario,"A",new double[]{0,0,10,30,999999},0);
         var b=folha(calendario,"B",new double[]{0,0,30,10,0},0);
         raiz.getDemandPlanForecastProjectionDesagregados().addAll(List.of(a,b));
@@ -99,7 +99,7 @@ class ForecastShardingMixTest {
     void fallbackAuditadoNaoInventaMassaEAusenciaParametroPreservaFluxo() {
 
         var calendario=calendario();
-        var raiz=new DemandPlanForecastProjectionAgregado(calendario,new UnidadeMedida(),false);
+        var raiz=new DemandPlanForecastProjectionAgregado(calendario,new UnitOfMeasure(),false);
         var a=folha(calendario,"A",new double[]{10,10,0,0},0);
         var b=folha(calendario,"B",new double[]{30,30,0,0},0);
         raiz.getDemandPlanForecastProjectionDesagregados().addAll(List.of(a,b));
@@ -124,7 +124,7 @@ class ForecastShardingMixTest {
     private static DemandPlanForecastProjectionMaterialLocation folha(CalendarioSimples calendario,
             String grupo, double[] demanda, double forecast) {
 
-        var folha=new DemandPlanForecastProjectionMaterialLocation(calendario,new UnidadeMedida(),new Location(),new Produto(),false);
+        var folha=new DemandPlanForecastProjectionMaterialLocation(calendario,new UnitOfMeasure(),new Location(),new Material(),false);
         folha.setGrupoMapeForecast(grupo);
         folha.demanda=demanda;
         folha.forecastBaseline[4]=forecast;

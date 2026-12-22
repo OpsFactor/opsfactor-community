@@ -12,11 +12,11 @@ import com.opsfactor.community.capability.masterdata.production.productionversio
 import com.opsfactor.community.capability.masterdata.production.routing.integration.dto.RoteiroIntegrationDataDto;
 import com.opsfactor.community.capability.masterdata.production.productionversion.integration.dto.VersaoProducaoIntegrationDataDto;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.ListaTecnica;
-import com.opsfactor.community.capability.masterdata.production.operation.domain.OperacaoRoteiro;
-import com.opsfactor.community.capability.masterdata.production.productionresource.domain.RecursoProdutivo;
-import com.opsfactor.community.capability.masterdata.production.routing.domain.Roteiro;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.BillOfMaterials;
+import com.opsfactor.community.capability.masterdata.production.operation.domain.RoutingOperation;
+import com.opsfactor.community.capability.masterdata.production.productionresource.domain.ProductionResource;
+import com.opsfactor.community.capability.masterdata.production.routing.domain.Routing;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.masterdata.production.routing.integration.service.RoteiroIntegrationService;
 import com.opsfactor.community.capability.masterdata.production.billofmaterials.repository.ListaTecnicaRepository;
 import com.opsfactor.community.capability.masterdata.production.operation.repository.OperacaoRoteiroRepository;
@@ -382,7 +382,7 @@ class ProductionIntegrationServicesCommunityContractTest {
                 criaRepositoryProxy(
                         OperacaoRoteiroRepository.class,
                         "customFindAll",
-                        List.of(new OperacaoRoteiro()));
+                        List.of(new RoutingOperation()));
         OperacaoRoteiroIntegrationService operacaoRoteiroIntegrationService =
                 criaOperacaoRoteiroIntegrationService(
                         recursoProdutivoRepository,
@@ -405,11 +405,11 @@ class ProductionIntegrationServicesCommunityContractTest {
 
         Location routingLocation = new Location("ROUTING-LOCATION");
         Location productionResourceLocation = new Location("RESOURCE-LOCATION");
-        Roteiro roteiro = new Roteiro();
+        Routing roteiro = new Routing();
         roteiro.setId("ROUTING-1");
         roteiro.setLocation(routingLocation);
-        roteiro.setMaterialOutput(new Produto("FG-1"));
-        RecursoProdutivo recursoProdutivo = new RecursoProdutivo();
+        roteiro.setMaterialOutput(new Material("FG-1"));
+        ProductionResource recursoProdutivo = new ProductionResource();
         recursoProdutivo.setId("RESOURCE-1");
         recursoProdutivo.setLocation(productionResourceLocation);
         RecursoProdutivoRepository recursoProdutivoRepository =
@@ -610,7 +610,7 @@ class ProductionIntegrationServicesCommunityContractTest {
                 criaRepositoryProxy(
                         ListaTecnicaRepository.class,
                         "findAll",
-                        List.of(new ListaTecnica()));
+                        List.of(new BillOfMaterials()));
         ListaTecnicaComponenteIntegrationService listaTecnicaComponenteIntegrationService =
                 criaListaTecnicaComponenteIntegrationService(
                         materialService,
@@ -635,7 +635,7 @@ class ProductionIntegrationServicesCommunityContractTest {
                 criaRepositoryProxy(
                         RoteiroRepository.class,
                         "customFindAllForFront",
-                        List.of(new Roteiro()));
+                        List.of(new Routing()));
         ListaTecnicaRepository listaTecnicaRepository =
                 criaRepositoryProxy(
                         ListaTecnicaRepository.class,
@@ -723,7 +723,7 @@ class ProductionIntegrationServicesCommunityContractTest {
                 criaRepositoryProxy(
                         RecursoProdutivoRepository.class,
                         "findAll",
-                        List.of(new RecursoProdutivo()));
+                        List.of(new ProductionResource()));
         DisponibilidadeRecursoProdutivoIntegrationService disponibilidadeRecursoProdutivoIntegrationService =
                 criaDisponibilidadeRecursoProdutivoIntegrationService(recursoProdutivoRepository);
 
@@ -802,11 +802,11 @@ class ProductionIntegrationServicesCommunityContractTest {
             OperacaoRoteiroRepository operacaoRoteiroRepository) {
 
         Location location = new Location("PLANT-1");
-        Roteiro roteiro = new Roteiro();
+        Routing roteiro = new Routing();
         roteiro.setId("ROUTING-1");
         roteiro.setLocation(location);
-        roteiro.setMaterialOutput(new Produto("FG-1"));
-        RecursoProdutivo recursoProdutivo = new RecursoProdutivo();
+        roteiro.setMaterialOutput(new Material("FG-1"));
+        ProductionResource recursoProdutivo = new ProductionResource();
         recursoProdutivo.setId("RESOURCE-1");
         recursoProdutivo.setLocation(location);
         RecursoProdutivoRepository recursoProdutivoRepository =
@@ -1067,9 +1067,9 @@ class ProductionIntegrationServicesCommunityContractTest {
 
     private static class TestMaterialService extends MaterialService {
 
-        private final List<Produto> materiais;
+        private final List<Material> materiais;
 
-        private TestMaterialService(Set<Produto> materiais) {
+        private TestMaterialService(Set<Material> materiais) {
 
             this.materiais = materiais == null
                     ? null
@@ -1078,7 +1078,7 @@ class ProductionIntegrationServicesCommunityContractTest {
         }
 
         @Override
-        public List<Produto> getMateriais(boolean somenteMateriaisAtivos) {
+        public List<Material> getMateriais(boolean somenteMateriaisAtivos) {
 
             return materiais;
 

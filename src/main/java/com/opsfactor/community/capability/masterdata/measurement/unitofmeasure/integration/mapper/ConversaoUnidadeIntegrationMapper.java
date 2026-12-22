@@ -2,8 +2,8 @@ package com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.
 
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.integration.dto.ConversaoUnidadeIntegrationDataDto;
 import com.opsfactor.community.platform.integration.mapper.IntegrationMapperInterface;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.ConversaoUnidade;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasureConversion;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.platform.utility.fileprocessing.ProcessedFileRow;
 import org.springframework.stereotype.Component;
 
@@ -21,7 +21,7 @@ import java.util.Map;
  * conversao.</p>
  */
 @Component
-public class ConversaoUnidadeIntegrationMapper implements IntegrationMapperInterface<ConversaoUnidadeIntegrationDataDto, ConversaoUnidadeIntegrationDataDto.ConversaoUnidadePrimaryKeyIntegrationDTO, ConversaoUnidade, ConversaoUnidadeIntegrationSupportData> {
+public class ConversaoUnidadeIntegrationMapper implements IntegrationMapperInterface<ConversaoUnidadeIntegrationDataDto, ConversaoUnidadeIntegrationDataDto.ConversaoUnidadePrimaryKeyIntegrationDTO, UnitOfMeasureConversion, ConversaoUnidadeIntegrationSupportData> {
 
     /**
      * Headers publicados para conversoes globais de UOM no Community.
@@ -52,7 +52,7 @@ public class ConversaoUnidadeIntegrationMapper implements IntegrationMapperInter
     
     @Override
     public ConversaoUnidadeIntegrationDataDto getDtoWithoutPrimaryKeyFromEntity(
-            ConversaoUnidade entity) {
+            UnitOfMeasureConversion entity) {
         return ConversaoUnidadeIntegrationDataDto.builder()
                 .originQuantity(entity.getQuantidadeUnidadeOrigemCadastrado())
                 .targetQuantity(entity.getQuantidadeUnidadeDestinoCadastrado())
@@ -60,22 +60,22 @@ public class ConversaoUnidadeIntegrationMapper implements IntegrationMapperInter
     }
 
     @Override
-    public ConversaoUnidadeIntegrationDataDto.ConversaoUnidadePrimaryKeyIntegrationDTO getPrimaryKeyDtoFromEntity(ConversaoUnidade entity) {
+    public ConversaoUnidadeIntegrationDataDto.ConversaoUnidadePrimaryKeyIntegrationDTO getPrimaryKeyDtoFromEntity(UnitOfMeasureConversion entity) {
         return new ConversaoUnidadeIntegrationDataDto.ConversaoUnidadePrimaryKeyIntegrationDTO(
                 entity.getUnidadeMedidaOrigem().getId(),
                 entity.getUnidadeMedidaDestino().getId());
     }
 
     @Override
-    public ConversaoUnidade createNewEntityWithPrimaryKeyFromPrimaryKeyDTO(
+    public UnitOfMeasureConversion createNewEntityWithPrimaryKeyFromPrimaryKeyDTO(
             ConversaoUnidadeIntegrationDataDto.ConversaoUnidadePrimaryKeyIntegrationDTO dto,
             ConversaoUnidadeIntegrationSupportData supportData) {
 
-        UnidadeMedida unidadeMedidaOrigem = resolveReference(supportData.uomPorId, dto, "originUomId", true);
-        UnidadeMedida unidadeMedidaDestino = resolveReference(supportData.uomPorId, dto, "targetUomId", true);
+        UnitOfMeasure unidadeMedidaOrigem = resolveReference(supportData.uomPorId, dto, "originUomId", true);
+        UnitOfMeasure unidadeMedidaDestino = resolveReference(supportData.uomPorId, dto, "targetUomId", true);
 
-        return new ConversaoUnidade(
-                new ConversaoUnidade.ConversaoUnidadeCompositeKey(
+        return new UnitOfMeasureConversion(
+                new UnitOfMeasureConversion.ConversaoUnidadeCompositeKey(
                         unidadeMedidaOrigem,
                         unidadeMedidaDestino));
         
@@ -83,7 +83,7 @@ public class ConversaoUnidadeIntegrationMapper implements IntegrationMapperInter
     
     @Override
     public void updateEntityNonPrimaryFieldsFromDTO(
-            ConversaoUnidade entity,
+            UnitOfMeasureConversion entity,
             ConversaoUnidadeIntegrationDataDto dto,
             ConversaoUnidadeIntegrationSupportData supportData,
             @Nullable Map<String,MetodoAtualizacaoCampo> camposASobrecrever) {
@@ -100,7 +100,7 @@ public class ConversaoUnidadeIntegrationMapper implements IntegrationMapperInter
     }
 
     @Override
-    public ProcessedFileRow convertEntityToProcessedFileRow(ConversaoUnidade entity, ConversaoUnidadeIntegrationSupportData supportData) {
+    public ProcessedFileRow convertEntityToProcessedFileRow(UnitOfMeasureConversion entity, ConversaoUnidadeIntegrationSupportData supportData) {
         
         ProcessedFileRow linhaArquivo = new ProcessedFileRow();
         linhaArquivo.addContent(entity.getUnidadeMedidaOrigem().getId());

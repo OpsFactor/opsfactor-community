@@ -1,8 +1,8 @@
 package com.opsfactor.community.capability.demandplanning.demandplan.projection;
 
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.platform.calendar.CalendarioSimples;
 import com.opsfactor.community.platform.utility.Constantes;
 import org.junit.jupiter.api.Assertions;
@@ -43,7 +43,7 @@ class DemandPlanForecastProjectionAgregadoTest {
                 IllegalArgumentException.class,
                 () -> new DemandPlanForecastProjectionMaterialLocation(
                         null,
-                        new UnidadeMedida("UN"),
+                        new UnitOfMeasure("UN"),
                         null,
                         null,
                         false));
@@ -77,9 +77,9 @@ class DemandPlanForecastProjectionAgregadoTest {
                 IllegalArgumentException.class,
                 () -> new DemandPlanForecastProjectionMaterialLocation(
                         getCalendarioTeste(),
-                        new UnidadeMedida("UN"),
+                        new UnitOfMeasure("UN"),
                         null,
-                        new Produto("MAT"),
+                        new Material("MAT"),
                         false));
 
         Assertions.assertEquals(
@@ -95,7 +95,7 @@ class DemandPlanForecastProjectionAgregadoTest {
                 IllegalArgumentException.class,
                 () -> new DemandPlanForecastProjectionMaterialLocation(
                         getCalendarioTeste(),
-                        new UnidadeMedida("UN"),
+                        new UnitOfMeasure("UN"),
                         new Location("LOC"),
                         null,
                         false));
@@ -126,7 +126,7 @@ class DemandPlanForecastProjectionAgregadoTest {
 
         return new DemandPlanForecastProjectionAgregado(
                 getCalendarioTeste(),
-                new UnidadeMedida("UN"),
+                new UnitOfMeasure("UN"),
                 false);
 
     }
@@ -135,9 +135,9 @@ class DemandPlanForecastProjectionAgregadoTest {
 
         return new DemandPlanForecastProjectionMaterialLocation(
                 getCalendarioTeste(),
-                new UnidadeMedida("UN"),
+                new UnitOfMeasure("UN"),
                 new Location("LOC"),
-                new Produto("MAT"),
+                new Material("MAT"),
                 false);
 
     }

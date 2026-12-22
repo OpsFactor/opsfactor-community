@@ -3,8 +3,8 @@ package com.opsfactor.community.capability.supplyplanning.configuration.facade.d
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan.ModeloEstoqueTarget;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile.ModeloEstoqueTarget;
 import com.opsfactor.community.platform.utility.Constantes;
 import com.opsfactor.community.platform.utility.Constantes.TipoQuantidadeValor;
 import lombok.Data;
@@ -54,9 +54,9 @@ public class PerfilExecucaoSupplyPlanDTO {
     private String materialFilterId;
     
     /** Campo compartilhado. Community aceita/exibe apenas HEURISTICO. */
-    private PerfilExecucaoSupplyPlan.ModoExecucao executionModel;
+    private SupplyPlanExecutionProfile.ModoExecucao executionModel;
     /** Campo Enterprise: AI optimizer nao participa do motor heuristico Community. */
-    private PerfilExecucaoSupplyPlan.OtimizadorInteligenciaArtificial aiOptimizer;
+    private SupplyPlanExecutionProfile.OtimizadorInteligenciaArtificial aiOptimizer;
     /** Campo Enterprise: sequenciamento tatico de linha requer o modelo CP-SAT privado. */
     private Boolean enableLineSequencing;
     /** Campo Enterprise: decisao Greenfield/Brownfield requer o modelo CP-SAT privado. */
@@ -65,8 +65,8 @@ public class PerfilExecucaoSupplyPlanDTO {
     private String optimizationModelType;
     
     /** Campos Enterprise: reconciliacao entre forecast e pedidos transacionais. */
-    private PerfilExecucaoSupplyPlan.ModeloMajoracaoDemandaDireta customerOrdersAndForecastReconciliationModelForProjectedInventory;
-    private PerfilExecucaoSupplyPlan.ModeloMajoracaoDemandaDireta customerOrdersAndForecastReconciliationModelForSafetyStock;
+    private SupplyPlanExecutionProfile.ModeloMajoracaoDemandaDireta customerOrdersAndForecastReconciliationModelForProjectedInventory;
+    private SupplyPlanExecutionProfile.ModeloMajoracaoDemandaDireta customerOrdersAndForecastReconciliationModelForSafetyStock;
     private Integer customerOrderHorizonInDays;
     /** Campos Enterprise: coeficientes da funcao objetivo do modelo otimizado. */
     private Double demandPlanMetDemandImpactCoefficient;
@@ -76,7 +76,7 @@ public class PerfilExecucaoSupplyPlanDTO {
     /** Campo Enterprise: incremento aplicado ao primeiro período da função objetivo otimizada. */
     private Double maximumPercentageIncreaseObjectiveFunctionImpactAtFirstPeriod;
     /** Campo Enterprise: modelo de decaimento temporal da função objetivo otimizada. */
-    private PerfilExecucaoSupplyPlan.ModeloDecaimentoImpactoTemporal objectiveFunctionTemporalImpactDecayModel;
+    private SupplyPlanExecutionProfile.ModeloDecaimentoImpactoTemporal objectiveFunctionTemporalImpactDecayModel;
     /** Campo Enterprise: fator multiplicativo do decaimento temporal exponencial. */
     private Double objectiveFunctionTemporalImpactExponentialDecayFactor;
     /** Campo Enterprise: piso do multiplicador temporal exponencial. */
@@ -209,7 +209,7 @@ public class PerfilExecucaoSupplyPlanDTO {
     private Boolean generateProfitLoss;
 
     /** Origem dos preços da previsão para a receita e os impostos de venda da DRE Enterprise. */
-    private PerfilExecucaoSupplyPlan.ProfitLossPriceSource profitLossPriceSource;
+    private SupplyPlanExecutionProfile.ProfitLossPriceSource profitLossPriceSource;
 
     /**
      * Define se o futuro motor Enterprise pode retroagir impacto de vendas
@@ -220,7 +220,7 @@ public class PerfilExecucaoSupplyPlanDTO {
 
     /** Campo Enterprise: base quantitativa/valor para modelos otimizados e econômicos. */
     private TipoQuantidadeValor salesMeasure;
-    private PerfilExecucaoSupplyPlan.ModoApuracaoImpostos taxApportionmentModel;
+    private SupplyPlanExecutionProfile.ModoApuracaoImpostos taxApportionmentModel;
     
     /** Campos Enterprise: unidade/valor de referencia usados pelo modelo otimizado. */
     private String optimizationUom;
@@ -228,7 +228,7 @@ public class PerfilExecucaoSupplyPlanDTO {
 
     /** Campos operacionais: propagacao/consolidacao de demanda para o heuristico Community. */
     private Boolean consolidateClientDemand;
-    private PerfilExecucaoSupplyPlan.ModoPropagacaoDemanda demandConsolidationMode;
+    private SupplyPlanExecutionProfile.ModoPropagacaoDemanda demandConsolidationMode;
 
     /** Campos Enterprise: estoques em clientes e pontos de transbordo. */
     private Boolean allowStockAtClients;
@@ -260,9 +260,9 @@ public class PerfilExecucaoSupplyPlanDTO {
     private Boolean considerOutboundConstraints;
 
     /** Community permite somente horas totais por dia; quantidade/turnos sao Enterprise. */
-    private PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva productiveCapacityType;
+    private SupplyPlanExecutionProfile.TipoCapacidadeProdutiva productiveCapacityType;
     /** Campo Enterprise: nivel de capacidade logistica. */
-    private PerfilExecucaoSupplyPlan.TipoCapacidadeLogistica logisticsCapacityLevel;
+    private SupplyPlanExecutionProfile.TipoCapacidadeLogistica logisticsCapacityLevel;
 
     /**
      * Campo Enterprise: capacidade produtiva detalhada considerando set-ups e
@@ -313,7 +313,7 @@ public class PerfilExecucaoSupplyPlanDTO {
     private Boolean roundProductionAndSetupsToDetailedPlanBucket;
 
     /** Community disponibiliza somente AGREGADO. */
-    private PerfilExecucaoSupplyPlan.TipoEstoqueInicial tipoEstoqueInicial;
+    private SupplyPlanExecutionProfile.TipoEstoqueInicial tipoEstoqueInicial;
     private Boolean projetaPerdasPorValidade;
     private Boolean consideraBloqueioEstoqueInicial;
     private Boolean consideraDataLiberacaoEstoque;

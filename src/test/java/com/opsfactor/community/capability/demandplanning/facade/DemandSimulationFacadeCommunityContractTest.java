@@ -6,13 +6,13 @@ import com.opsfactor.community.capability.demandplanning.configuration.facade.dt
 import com.opsfactor.community.capability.demandplanning.configuration.facade.dto.DemandPlanningPreviaForecastRequestDTO;
 import com.opsfactor.community.capability.demandplanning.configuration.facade.mapper.DemandPlanningConfigurationMapper;
 import com.opsfactor.community.capability.cluster.domain.location.ClusterLocations;
-import com.opsfactor.community.capability.cluster.domain.produto.ClusterMateriais;
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.demandplanning.configuration.domain.ParametrosDemandPlanNivelCluster;
-import com.opsfactor.community.capability.demandplanning.configuration.domain.PerfilExecucaoDemandPlan;
+import com.opsfactor.community.capability.cluster.domain.produto.MaterialClusterDefinition;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.demandplanning.configuration.domain.DemandPlanClusterParameters;
+import com.opsfactor.community.capability.demandplanning.configuration.domain.DemandPlanningExecutionProfile;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.configuration.projection.cluster.ClusterizacaoProjection;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.demandplanning.configuration.projection.factory.ParametrosDemandPlanningProjectionFactory;
@@ -167,7 +167,7 @@ public class DemandSimulationFacadeCommunityContractTest {
         ReflectionTestUtils.setField(
                 demandSimulationFrontService,
                 "perfilExecucaoDemandPlanRepository",
-                getPerfilExecucaoDemandPlanRepositoryStub(Optional.of(new PerfilExecucaoDemandPlan())));
+                getPerfilExecucaoDemandPlanRepositoryStub(Optional.of(new DemandPlanningExecutionProfile())));
         ReflectionTestUtils.setField(
                 demandSimulationFrontService,
                 "parametrosDemandPlanningProjectionFactory",
@@ -199,10 +199,10 @@ public class DemandSimulationFacadeCommunityContractTest {
     @Test
     public void saveParametrosDemandPlanningShouldRejectNullClusterLevelParametersOptionalBeforeCreationFallback() {
 
-        PerfilExecucaoDemandPlan perfilExecucaoDemandPlan = new PerfilExecucaoDemandPlan();
+        DemandPlanningExecutionProfile perfilExecucaoDemandPlan = new DemandPlanningExecutionProfile();
         perfilExecucaoDemandPlan.setId("DP_PROFILE");
-        ClusterMateriais clusterMateriaisDemandPlanning =
-                new ClusterMateriais();
+        MaterialClusterDefinition clusterMateriaisDemandPlanning =
+                new MaterialClusterDefinition();
         clusterMateriaisDemandPlanning.setId(13L);
         ClusterLocations clusterLocations = new ClusterLocations();
         clusterLocations.setId(12L);
@@ -264,7 +264,7 @@ public class DemandSimulationFacadeCommunityContractTest {
 
         DemandSimulationFacade demandSimulationFrontServiceComSnapshotSemChave =
                 getDemandSimulationFrontServiceParaSaveParametros(
-                        new ParametrosDemandPlanNivelCluster());
+                        new DemandPlanClusterParameters());
 
         IllegalStateException snapshotSemChaveException = Assertions.assertThrows(
                 IllegalStateException.class,
@@ -282,15 +282,15 @@ public class DemandSimulationFacadeCommunityContractTest {
         DemandPlanningClusterLevelConfigurationDTO demandPlanningClusterLevelConfigurationDTO =
                 getCommunityDemandPlanningClusterLevelConfigurationDTO();
 
-        PerfilExecucaoDemandPlan perfilExecucaoDemandPlan = new PerfilExecucaoDemandPlan();
+        DemandPlanningExecutionProfile perfilExecucaoDemandPlan = new DemandPlanningExecutionProfile();
         perfilExecucaoDemandPlan.setId("DP_PROFILE");
-        ClusterMateriais clusterMateriaisDemandPlanning =
-                new ClusterMateriais();
+        MaterialClusterDefinition clusterMateriaisDemandPlanning =
+                new MaterialClusterDefinition();
         ClusterLocations clusterLocations = new ClusterLocations();
         clusterLocations.setId(12L);
-        ParametrosDemandPlanNivelCluster parametrosDemandPlanNivelClusterSemMaterialId =
-                new ParametrosDemandPlanNivelCluster(
-                        new ParametrosDemandPlanNivelCluster.ParametrosDemandPlanNivelClusterCompositeKey(
+        DemandPlanClusterParameters parametrosDemandPlanNivelClusterSemMaterialId =
+                new DemandPlanClusterParameters(
+                        new DemandPlanClusterParameters.ParametrosDemandPlanNivelClusterCompositeKey(
                                 perfilExecucaoDemandPlan,
                                 clusterMateriaisDemandPlanning,
                                 clusterLocations));
@@ -573,13 +573,13 @@ public class DemandSimulationFacadeCommunityContractTest {
     }
 
     private DemandSimulationFacade getDemandSimulationFrontServiceParaSaveParametros(
-            ParametrosDemandPlanNivelCluster parametrosDemandPlanNivelClusterSalvos) {
+            DemandPlanClusterParameters parametrosDemandPlanNivelClusterSalvos) {
 
         DemandSimulationFacade demandSimulationFrontService = getDemandSimulationFrontService();
-        PerfilExecucaoDemandPlan perfilExecucaoDemandPlan = new PerfilExecucaoDemandPlan();
+        DemandPlanningExecutionProfile perfilExecucaoDemandPlan = new DemandPlanningExecutionProfile();
         perfilExecucaoDemandPlan.setId("DP_PROFILE");
-        ClusterMateriais clusterMateriaisDemandPlanning =
-                new ClusterMateriais();
+        MaterialClusterDefinition clusterMateriaisDemandPlanning =
+                new MaterialClusterDefinition();
         clusterMateriaisDemandPlanning.setId(13L);
         ClusterLocations clusterLocations = new ClusterLocations();
         clusterLocations.setId(12L);
@@ -613,17 +613,17 @@ public class DemandSimulationFacadeCommunityContractTest {
 
         DemandSimulationFacade demandSimulationFrontService =
                 getDemandSimulationFrontService();
-        ParametrosGlobais parametrosGlobais = new ParametrosGlobais();
-        UnidadeMedida unidadeMedida = new UnidadeMedida("UN");
-        PerfilExecucaoDemandPlan perfilExecucaoDemandPlan =
-                new PerfilExecucaoDemandPlan("DP_PROFILE");
-        ClusterMateriais clusterMateriaisDemandPlanning =
-                new ClusterMateriais();
+        GlobalParameters parametrosGlobais = new GlobalParameters();
+        UnitOfMeasure unidadeMedida = new UnitOfMeasure("UN");
+        DemandPlanningExecutionProfile perfilExecucaoDemandPlan =
+                new DemandPlanningExecutionProfile("DP_PROFILE");
+        MaterialClusterDefinition clusterMateriaisDemandPlanning =
+                new MaterialClusterDefinition();
         clusterMateriaisDemandPlanning.setId(13L);
         ClusterLocations clusterLocations = new ClusterLocations();
         clusterLocations.setId(12L);
         Location location = new Location("LOCATION");
-        Produto material = new Produto("MATERIAL");
+        Material material = new Material("MATERIAL");
         TestUnidadeMedidaProjection unidadeMedidaProjection =
                 new TestUnidadeMedidaProjection(parametrosGlobais);
         CalendarioSimples calendario = CalendarioSimples.criaCalendarioDeOffsetsDias(
@@ -691,11 +691,11 @@ public class DemandSimulationFacadeCommunityContractTest {
     }
 
     private ParametrosDemandPlanNivelClusterProjection getParametrosDemandPlanNivelClusterProjectionParaSimulacao(
-            PerfilExecucaoDemandPlan perfilExecucaoDemandPlan,
-            ClusterMateriais clusterMateriaisDemandPlanning,
+            DemandPlanningExecutionProfile perfilExecucaoDemandPlan,
+            MaterialClusterDefinition clusterMateriaisDemandPlanning,
             ClusterLocations clusterLocations,
-            UnidadeMedida unidadeMedida,
-            ParametrosGlobais parametrosGlobais) {
+            UnitOfMeasure unidadeMedida,
+            GlobalParameters parametrosGlobais) {
 
         ParametrosGeraisDemandPlanningProjection parametrosGeraisDemandPlanningProjection =
                 new ParametrosGeraisDemandPlanningProjection(
@@ -730,7 +730,7 @@ public class DemandSimulationFacadeCommunityContractTest {
     }
 
     private static ClusterMateriaisRepository getClusterMateriaisDemandPlanningRepositoryStub(
-            Optional<ClusterMateriais> clusterMateriaisDemandPlanningOptional) {
+            Optional<MaterialClusterDefinition> clusterMateriaisDemandPlanningOptional) {
 
         return (ClusterMateriaisRepository) Proxy.newProxyInstance(
                 ClusterMateriaisRepository.class.getClassLoader(),
@@ -751,7 +751,7 @@ public class DemandSimulationFacadeCommunityContractTest {
     }
 
     private static PerfilExecucaoDemandPlanRepository getPerfilExecucaoDemandPlanRepositoryStub(
-            Optional<PerfilExecucaoDemandPlan> perfilExecucaoDemandPlanOptional) {
+            Optional<DemandPlanningExecutionProfile> perfilExecucaoDemandPlanOptional) {
 
         return (PerfilExecucaoDemandPlanRepository) Proxy.newProxyInstance(
                 PerfilExecucaoDemandPlanRepository.class.getClassLoader(),
@@ -773,7 +773,7 @@ public class DemandSimulationFacadeCommunityContractTest {
 
     private static ParametrosDemandPlanNivelClusterRepository
     getParametrosDemandPlanNivelClusterRepositoryStub(
-            ParametrosDemandPlanNivelCluster parametrosDemandPlanNivelClusterSalvos) {
+            DemandPlanClusterParameters parametrosDemandPlanNivelClusterSalvos) {
 
         return (ParametrosDemandPlanNivelClusterRepository) Proxy.newProxyInstance(
                 ParametrosDemandPlanNivelClusterRepository.class.getClassLoader(),
@@ -799,7 +799,7 @@ public class DemandSimulationFacadeCommunityContractTest {
 
     private static ParametrosDemandPlanNivelClusterRepository
     getParametrosDemandPlanNivelClusterRepositoryComFindRetornando(
-            Optional<ParametrosDemandPlanNivelCluster> optionalParametrosDemandPlanNivelCluster) {
+            Optional<DemandPlanClusterParameters> optionalParametrosDemandPlanNivelCluster) {
 
         return (ParametrosDemandPlanNivelClusterRepository) Proxy.newProxyInstance(
                 ParametrosDemandPlanNivelClusterRepository.class.getClassLoader(),
@@ -852,13 +852,13 @@ public class DemandSimulationFacadeCommunityContractTest {
         }
 
         private TestParametrosDemandPlanningProjectionFactory(
-                Optional<ClusterMateriais> clusterMateriaisDemandPlanningOptional,
+                Optional<MaterialClusterDefinition> clusterMateriaisDemandPlanningOptional,
                 ClusterLocations clusterLocations) {
 
             this(new TestClusterizacaoProjection(
                     clusterMateriaisDemandPlanningOptional,
                     clusterLocations,
-                    new ParametrosGlobais()));
+                    new GlobalParameters()));
 
         }
 
@@ -870,7 +870,7 @@ public class DemandSimulationFacadeCommunityContractTest {
         }
 
         @Override
-        public ParametrosDemandPlanProjection getParametrosDemandPlanProjection(PerfilExecucaoDemandPlan perfilExecucao) {
+        public ParametrosDemandPlanProjection getParametrosDemandPlanProjection(DemandPlanningExecutionProfile perfilExecucao) {
 
             return ParametrosDemandPlanProjection.builder().clusterizacaoProjection(clusterizacaoProjection).build();
 
@@ -879,7 +879,7 @@ public class DemandSimulationFacadeCommunityContractTest {
     }
 
     private static class TestMasterParameters extends CadastroEParametrosProjection {
-        TestMasterParameters(ParametrosGlobais parameters, Set<Produto> materials, Set<Location> locations) {
+        TestMasterParameters(GlobalParameters parameters, Set<Material> materials, Set<Location> locations) {
             this.parametrosGlobais = parameters;
             this.materialSet = materials;
             this.locationSet = locations;
@@ -888,16 +888,16 @@ public class DemandSimulationFacadeCommunityContractTest {
 
     private static class TestClusterizacaoProjection extends ClusterizacaoProjection {
 
-        private final Optional<ClusterMateriais> clusterMateriaisDemandPlanningOptional;
+        private final Optional<MaterialClusterDefinition> clusterMateriaisDemandPlanningOptional;
         private final ClusterLocations clusterLocations;
-        private final ParametrosGlobais parametrosGlobais;
-        private final Set<Produto> materialSet;
+        private final GlobalParameters parametrosGlobais;
+        private final Set<Material> materialSet;
         private final Set<Location> locationSet;
 
         private TestClusterizacaoProjection(
-                Optional<ClusterMateriais> clusterMateriaisDemandPlanningOptional,
+                Optional<MaterialClusterDefinition> clusterMateriaisDemandPlanningOptional,
                 ClusterLocations clusterLocations,
-                ParametrosGlobais parametrosGlobais) {
+                GlobalParameters parametrosGlobais) {
 
             this(
                     clusterMateriaisDemandPlanningOptional,
@@ -909,10 +909,10 @@ public class DemandSimulationFacadeCommunityContractTest {
         }
 
         private TestClusterizacaoProjection(
-                Optional<ClusterMateriais> clusterMateriaisDemandPlanningOptional,
+                Optional<MaterialClusterDefinition> clusterMateriaisDemandPlanningOptional,
                 ClusterLocations clusterLocations,
-                ParametrosGlobais parametrosGlobais,
-                Set<Produto> materialSet,
+                GlobalParameters parametrosGlobais,
+                Set<Material> materialSet,
                 Set<Location> locationSet) {
 
             super("LEGADO", new TestMasterParameters(parametrosGlobais, materialSet, locationSet));
@@ -924,14 +924,14 @@ public class DemandSimulationFacadeCommunityContractTest {
 
         }
 
-        public ParametrosGlobais getParametrosGlobais() {
+        public GlobalParameters getParametrosGlobais() {
 
             return parametrosGlobais;
 
         }
 
         @Override
-        public Optional<ClusterMateriais> getClusterMateriaisDemandPlanningDeId(Long clusterMateriaisId) {
+        public Optional<MaterialClusterDefinition> getClusterMateriaisDemandPlanningDeId(Long clusterMateriaisId) {
 
             return clusterMateriaisDemandPlanningOptional;
 
@@ -945,8 +945,8 @@ public class DemandSimulationFacadeCommunityContractTest {
         }
 
         @Override
-        public Set<Produto> getMateriaisDeClusterMateriaisDemandPlanning(
-                ClusterMateriais clusterMateriaisDemandPlanning,
+        public Set<Material> getMateriaisDeClusterMateriaisDemandPlanning(
+                MaterialClusterDefinition clusterMateriaisDemandPlanning,
                 boolean somenteDfusAtivos) {
 
             return materialSet;
@@ -954,8 +954,8 @@ public class DemandSimulationFacadeCommunityContractTest {
         }
 
         @Override
-        public Set<Produto> getMateriaisDeClusterProdutosDemandPlanning(
-                ClusterMateriais clusterMateriais,
+        public Set<Material> getMateriaisDeClusterProdutosDemandPlanning(
+                MaterialClusterDefinition clusterMateriais,
                 boolean somenteMateriaisAtivos) {
 
             return materialSet;
@@ -1012,9 +1012,9 @@ public class DemandSimulationFacadeCommunityContractTest {
         private final ParametrosForecastProjection parametrosForecastProjection;
 
         private TestParametrosDemandPlanNivelClusterProjection(
-                PerfilExecucaoDemandPlan perfilExecucaoDemandPlan,
+                DemandPlanningExecutionProfile perfilExecucaoDemandPlan,
                 ClusterLocations clusterLocations,
-                ClusterMateriais clusterMateriaisDemandPlanning,
+                MaterialClusterDefinition clusterMateriaisDemandPlanning,
                 ParametrosGeraisDemandPlanningProjection parametrosGeraisDemandPlanningProjection,
                 ParametrosForecastProjection parametrosForecastProjection) {
 
@@ -1030,7 +1030,7 @@ public class DemandSimulationFacadeCommunityContractTest {
         @Override
         public ParametrosForecastProjection getParametrosForecastProjection(
                 Location location,
-                Produto material) {
+                Material material) {
 
             return parametrosForecastProjection;
 
@@ -1054,10 +1054,10 @@ public class DemandSimulationFacadeCommunityContractTest {
                 Constantes.TipoDocumentoVenda tipoDocumentoVenda,
                 Calendario calendario,
                 Set<Location> locations,
-                Set<Produto> produtos,
+                Set<Material> produtos,
                 UnidadeMedidaProjection unidadeMedidaProjection,
                 CadastroEParametrosProjection cadastroEParametrosProjection,
-                UnidadeMedida unidadePadrao) {
+                UnitOfMeasure unidadePadrao) {
 
             return salesProjection;
 
@@ -1138,16 +1138,16 @@ public class DemandSimulationFacadeCommunityContractTest {
 
     private static class TestUnidadeMedidaProjection extends UnidadeMedidaProjection {
 
-        private final ParametrosGlobais parametrosGlobais;
+        private final GlobalParameters parametrosGlobais;
 
         private TestUnidadeMedidaProjection(
-                ParametrosGlobais parametrosGlobais) {
+                GlobalParameters parametrosGlobais) {
 
             this.parametrosGlobais = parametrosGlobais;
 
         }
 
-        public ParametrosGlobais getParametrosGlobais() {
+        public GlobalParameters getParametrosGlobais() {
 
             return parametrosGlobais;
 

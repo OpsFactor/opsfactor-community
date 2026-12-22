@@ -3,25 +3,25 @@ package com.opsfactor.community.capability.supplyplanning.supplyplan.fileimport;
 import com.opsfactor.community.platform.scheduler.services.TaskExecutionTime;
 import com.opsfactor.community.capability.configuration.service.ParametrosGlobaisService;
 import com.opsfactor.community.capability.demandplanning.demandplan.repository.DemandPlanRepository;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.repository.UnidadeMedidaRepository;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
 import com.opsfactor.community.capability.masterdata.network.location.repository.LocationRepository;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.repository.VersaoMalhaRepository;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.masterdata.product.material.repository.ProdutoRepository;
-import com.opsfactor.community.capability.masterdata.production.productionversion.domain.VersaoProducao;
+import com.opsfactor.community.capability.masterdata.production.productionversion.domain.ProductionVersion;
 import com.opsfactor.community.capability.masterdata.production.productionversion.repository.VersaoProducaoRepository;
 import com.opsfactor.community.capability.supplyplanning.configuration.repository.PerfilExecucaoSupplyPlanRepository;
 import com.opsfactor.community.capability.supplyplanning.distributionplan.domain.DistributionPlanItem;
 import com.opsfactor.community.capability.supplyplanning.distributionplan.domain.DistributionPlanItem.DistributionPlanItemKey;
-import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanLinha;
-import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanLinha.InventoryPlanLinhaCompositeKey;
-import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanLinha;
-import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanLinha.ProductionPlanLinhaCompositeKey;
+import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanItem;
+import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanItem.InventoryPlanLinhaCompositeKey;
+import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanItem;
+import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanItem.ProductionPlanLinhaCompositeKey;
 import com.opsfactor.community.capability.supplyplanning.productionplan.repository.ProductionPlanLinhaDAO;
-import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.DemandaDiretaConsideradaLinha;
-import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.DemandaDiretaConsideradaLinha.DemandaDiretaConsideradaLinhaCompositeKey;
+import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.ConsideredDirectDemandItem;
+import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.ConsideredDirectDemandItem.DemandaDiretaConsideradaLinhaCompositeKey;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.fileimport.SupplyPlanImportWorkbook.Definition;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.fileimport.SupplyPlanImportWorkbook.ImportRow;
@@ -246,15 +246,15 @@ public class SupplyPlanFileImportService {
 
     }
 
-    private ProductionPlanLinha production(ImportRow row, SupplyPlan plan, Calendario calendar, MasterData data, boolean useRestricted) {
+    private ProductionPlanItem production(ImportRow row, SupplyPlan plan, Calendario calendar, MasterData data, boolean useRestricted) {
 
         Location location = row.resolve("locationId", data.locations());
-        Produto material = row.resolve("materialId", data.materials());
-        VersaoProducao version = row.resolve("productionVersionId", data.productionVersions());
+        Material material = row.resolve("materialId", data.materials());
+        ProductionVersion version = row.resolve("productionVersionId", data.productionVersions());
         if (!location.equals(version.getLocation()) || !version.getMateriaisOutput().contains(material)) {
             throw row.error("Production version must produce the specified material at the specified location.");
         }
-        var item = new ProductionPlanLinha(new ProductionPlanLinhaCompositeKey(plan, location, version,
+        var item = new ProductionPlanItem(new ProductionPlanLinhaCompositeKey(plan, location, version,
                 version.getRoteiro(), version.getListaTecnica(), material, date(row, "date", calendar)), material);
         item.setUnidadeMedida(row.resolve("unitId", data.units()));
         var quantities = orderQuantities(row, useRestricted);
@@ -290,9 +290,9 @@ public class SupplyPlanFileImportService {
 
     }
 
-    private InventoryPlanLinha inventory(ImportRow row, SupplyPlan plan, Calendario calendar, MasterData data, boolean useRestricted) {
+    private InventoryPlanItem inventory(ImportRow row, SupplyPlan plan, Calendario calendar, MasterData data, boolean useRestricted) {
 
-        var item = new InventoryPlanLinha(new InventoryPlanLinhaCompositeKey(plan,
+        var item = new InventoryPlanItem(new InventoryPlanLinhaCompositeKey(plan,
                 row.resolve("locationId", data.locations()), row.resolve("materialId", data.materials()),
                 date(row, "date", calendar)));
         item.setUnidadeMedida(row.resolve("unitId", data.units()));
@@ -305,9 +305,9 @@ public class SupplyPlanFileImportService {
 
     }
 
-    private DemandaDiretaConsideradaLinha demand(ImportRow row, SupplyPlan plan, Calendario calendar, MasterData data) {
+    private ConsideredDirectDemandItem demand(ImportRow row, SupplyPlan plan, Calendario calendar, MasterData data) {
 
-        var item = new DemandaDiretaConsideradaLinha(new DemandaDiretaConsideradaLinhaCompositeKey(plan,
+        var item = new ConsideredDirectDemandItem(new DemandaDiretaConsideradaLinhaCompositeKey(plan,
                 row.resolve("locationId", data.locations()), row.resolve("materialId", data.materials()),
                 date(row, "date", calendar)));
         item.setUnidadeMedida(row.resolve("unitId", data.units()));
@@ -345,8 +345,8 @@ public class SupplyPlanFileImportService {
 
     }
 
-    private record MasterData(Map<String, Location> locations, Map<String, Produto> materials,
-                              Map<String, UnidadeMedida> units, Map<String, VersaoProducao> productionVersions) {
+    private record MasterData(Map<String, Location> locations, Map<String, Material> materials,
+                              Map<String, UnitOfMeasure> units, Map<String, ProductionVersion> productionVersions) {
     }
 
     private MasterData loadMasterData(List<ImportRow> allRows, List<ImportRow> production, List<ImportRow> distribution) {
@@ -368,9 +368,9 @@ public class SupplyPlanFileImportService {
         });
         production.forEach(row -> productionVersionIds.add(row.id("productionVersionId")));
         return new MasterData(loadById(locationIds, locations::findAllById, Location::getId),
-                loadById(materialIds, materials::findAllById, Produto::getId),
-                loadById(unitIds, units::findAllById, UnidadeMedida::getId),
-                loadById(productionVersionIds, productionVersions::findAllForSupplyPlanImport, VersaoProducao::getId));
+                loadById(materialIds, materials::findAllById, Material::getId),
+                loadById(unitIds, units::findAllById, UnitOfMeasure::getId),
+                loadById(productionVersionIds, productionVersions::findAllForSupplyPlanImport, ProductionVersion::getId));
 
     }
 

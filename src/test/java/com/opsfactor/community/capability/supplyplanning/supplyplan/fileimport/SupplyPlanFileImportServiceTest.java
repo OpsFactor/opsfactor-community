@@ -2,25 +2,25 @@ package com.opsfactor.community.capability.supplyplanning.supplyplan.fileimport;
 
 import java.time.ZoneId;
 import com.opsfactor.community.capability.configuration.service.ParametrosGlobaisService;
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
 import com.opsfactor.community.capability.demandplanning.demandplan.repository.DemandPlanRepository;
-import com.opsfactor.community.capability.masterdata.calendar.profile.domain.PerfilCalendarioSimples;
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
+import com.opsfactor.community.capability.masterdata.calendar.profile.domain.SimpleCalendarProfile;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import com.opsfactor.community.platform.utility.Constantes.TamanhoBucket;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.repository.UnidadeMedidaRepository;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
 import com.opsfactor.community.capability.masterdata.network.location.repository.LocationRepository;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.VersaoMalha;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.SupplyNetworkVersion;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.repository.VersaoMalhaRepository;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.masterdata.product.material.repository.ProdutoRepository;
 import com.opsfactor.community.capability.masterdata.production.productionversion.repository.VersaoProducaoRepository;
 import com.opsfactor.community.capability.supplyplanning.configuration.repository.PerfilExecucaoSupplyPlanRepository;
 import com.opsfactor.community.capability.supplyplanning.distributionplan.domain.DistributionPlanItem;
-import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanLinha;
+import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanItem;
 import com.opsfactor.community.capability.supplyplanning.productionplan.repository.ProductionPlanLinhaDAO;
-import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.DemandaDiretaConsideradaLinha;
+import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.ConsideredDirectDemandItem;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.facade.dto.VersaoSupplyPlanDTO;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.fileimport.SupplyPlanFileImportService.PlanFiles;
@@ -77,7 +77,7 @@ class SupplyPlanFileImportServiceTest {
     @Mock private ObjectProvider<SupplyPlanFreightFileImport> freight;
     @Mock private ApplicationEventPublisher events;
     private SupplyPlanFileImportService service;
-    @Captor private ArgumentCaptor<Collection<DemandaDiretaConsideradaLinha>> demandRows;
+    @Captor private ArgumentCaptor<Collection<ConsideredDirectDemandItem>> demandRows;
 
     private final PlanMetadata metadata = new PlanMetadata("External plan", "2026-11-01",
             "MAIN", "PROFILE", null);
@@ -86,26 +86,26 @@ class SupplyPlanFileImportServiceTest {
     void setupMasterData() {
 
         var parametrosGlobaisService = mock(ParametrosGlobaisService.class);
-        var parametrosGlobais = new ParametrosGlobais();
+        var parametrosGlobais = new GlobalParameters();
         parametrosGlobais.setTimeZone("Asia/Singapore");
         when(parametrosGlobaisService.getParametrosGlobais()).thenReturn(parametrosGlobais);
         service = new SupplyPlanFileImportService(plans, networks, demandPlans, profiles, locations, materials, units,
                 productionVersions, productionWriter, demandWriter, entityManager, freight, events, parametrosGlobaisService);
-        var network = new VersaoMalha();
+        var network = new SupplyNetworkVersion();
         network.setId("MAIN");
         var origin = new Location();
         origin.setId("O");
         var destination = new Location();
         destination.setId("D");
-        var material = new Produto();
+        var material = new Material();
         material.setId("SKU");
-        var unit = new UnidadeMedida();
+        var unit = new UnitOfMeasure();
         unit.setId("EA");
         when(networks.findById("MAIN")).thenReturn(Optional.of(network));
-        var profile = new PerfilExecucaoSupplyPlan();
+        var profile = new SupplyPlanExecutionProfile();
         profile.setId("PROFILE");
-        profile.setModoExecucao(PerfilExecucaoSupplyPlan.ModoExecucao.HEURISTICO);
-        profile.setPerfilCalendario(new PerfilCalendarioSimples("CALENDAR", TamanhoBucket.MENSAL, 2));
+        profile.setModoExecucao(SupplyPlanExecutionProfile.ModoExecucao.HEURISTICO);
+        profile.setPerfilCalendario(new SimpleCalendarProfile("CALENDAR", TamanhoBucket.MENSAL, 2));
         when(profiles.findById("PROFILE")).thenReturn(Optional.of(profile));
         when(locations.findAllById(any())).thenReturn(List.of(origin, destination));
         when(materials.findAllById(any())).thenReturn(List.of(material));
@@ -151,7 +151,7 @@ class SupplyPlanFileImportServiceTest {
         assertThat(demandLine.getQuantidadeDemandaDiretaPlanoDemandaRestrita()).isEqualTo(7);
         assertThat(demandLine.getQuantidadeDemandaDiretaCarteiraIrrestrita()).isEqualTo(3);
         assertThat(demandLine.getQuantidadePlanoDemandaOriginal()).isEqualTo(11);
-        var inventoryLine = ArgumentCaptor.forClass(InventoryPlanLinha.class);
+        var inventoryLine = ArgumentCaptor.forClass(InventoryPlanItem.class);
         verify(entityManager).persist(inventoryLine.capture());
         assertThat(inventoryLine.getValue().getQuantidadeEstoqueProjetadoTrabalho()).isEqualTo(-4);
         verifyNoInteractions(productionWriter, demandPlans, freight, events);
@@ -201,10 +201,10 @@ class SupplyPlanFileImportServiceTest {
     @Test
     void annualCalendarNormalizesAllRowsToAnnualEnd() throws Exception {
 
-        var annual = new PerfilExecucaoSupplyPlan();
+        var annual = new SupplyPlanExecutionProfile();
         annual.setId("PROFILE");
-        annual.setModoExecucao(PerfilExecucaoSupplyPlan.ModoExecucao.HEURISTICO);
-        annual.setPerfilCalendario(new PerfilCalendarioSimples("YEAR", TamanhoBucket.ANUAL, 1));
+        annual.setModoExecucao(SupplyPlanExecutionProfile.ModoExecucao.HEURISTICO);
+        annual.setPerfilCalendario(new SimpleCalendarProfile("YEAR", TamanhoBucket.ANUAL, 1));
         when(profiles.findById("PROFILE")).thenReturn(Optional.of(annual));
         when(entityManager.unwrap(Session.class)).thenReturn(session);
         when(plans.saveAndFlush(any())).thenAnswer(call -> {

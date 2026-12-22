@@ -1,21 +1,21 @@
 package com.opsfactor.community.capability.masterdata.network.supplynetwork.projection;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.LinhaTransporte;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.LinhaTransporteProduto;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.VersaoMalha;
-import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.ListaTecnica;
-import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.ListaTecnicaMultiplo;
-import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.ListaTecnicaMultiploOutput;
-import com.opsfactor.community.capability.masterdata.production.operation.domain.OperacaoRoteiro;
-import com.opsfactor.community.capability.masterdata.production.productionresource.domain.RecursoProdutivo;
-import com.opsfactor.community.capability.masterdata.production.routing.domain.Roteiro;
-import com.opsfactor.community.capability.masterdata.production.routing.domain.RoteiroMultiplo;
-import com.opsfactor.community.capability.masterdata.production.routing.domain.RoteiroMultiploMaterial;
-import com.opsfactor.community.capability.masterdata.production.productionversion.domain.VersaoProducao;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.TransportationLane;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.TransportationLaneMaterial;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.SupplyNetworkVersion;
+import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.BillOfMaterials;
+import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.MultiOutputBillOfMaterials;
+import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.BillOfMaterialsOutput;
+import com.opsfactor.community.capability.masterdata.production.operation.domain.RoutingOperation;
+import com.opsfactor.community.capability.masterdata.production.productionresource.domain.ProductionResource;
+import com.opsfactor.community.capability.masterdata.production.routing.domain.Routing;
+import com.opsfactor.community.capability.masterdata.production.routing.domain.MultiMaterialRouting;
+import com.opsfactor.community.capability.masterdata.production.routing.domain.RoutingOutputMaterial;
+import com.opsfactor.community.capability.masterdata.production.productionversion.domain.ProductionVersion;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjectionFactory;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.projection.UnidadeMedidaProjection;
@@ -59,15 +59,15 @@ class SupplyNetworkProjectionCommunityContractTest {
     void getPrioritaryProductionVersionShouldAcceptCompatibleRoutingAndBom() {
 
         Location location = new Location("PLANT");
-        Produto material = new Produto("FG");
-        Roteiro roteiro = getRoteiro("ROUTING", location, material);
-        ListaTecnica listaTecnica = getListaTecnica("BOM", location, material);
-        VersaoProducao versaoProducao =
-                new VersaoProducao("PV", location, 1, roteiro, listaTecnica);
+        Material material = new Material("FG");
+        Routing roteiro = getRoteiro("ROUTING", location, material);
+        BillOfMaterials listaTecnica = getListaTecnica("BOM", location, material);
+        ProductionVersion versaoProducao =
+                new ProductionVersion("PV", location, 1, roteiro, listaTecnica);
         SupplyNetworkProjection supplyNetworkProjection =
                 getSupplyNetworkProjection(location, material, versaoProducao);
 
-        Optional<VersaoProducao> optionalVersaoProducao =
+        Optional<ProductionVersion> optionalVersaoProducao =
                 supplyNetworkProjection.getVersaoProducaoViavelPrioritaria(
                         roteiro,
                         listaTecnica,
@@ -83,9 +83,9 @@ class SupplyNetworkProjectionCommunityContractTest {
     void getProductionVersionFromIdShouldMatchByValue() {
 
         Location location = new Location("PLANT");
-        Produto material = new Produto("FG");
-        VersaoProducao versaoProducao =
-                new VersaoProducao(
+        Material material = new Material("FG");
+        ProductionVersion versaoProducao =
+                new ProductionVersion(
                         "PV-1000",
                         location,
                         1,
@@ -98,7 +98,7 @@ class SupplyNetworkProjectionCommunityContractTest {
                 versaoProducao.getId(),
                 versaoProducaoIdPayload);
 
-        Optional<VersaoProducao> optionalVersaoProducao =
+        Optional<ProductionVersion> optionalVersaoProducao =
                 supplyNetworkProjection.getVersaoProducaoFromId(
                         versaoProducaoIdPayload,
                         false);
@@ -111,9 +111,9 @@ class SupplyNetworkProjectionCommunityContractTest {
     @Test
     void getPrioritaryProductionVersionShouldRejectRoutingAndBomWithDifferentLocation() {
 
-        Produto material = new Produto("FG");
-        Roteiro roteiro = getRoteiro("ROUTING", new Location("PLANT_A"), material);
-        ListaTecnica listaTecnica = getListaTecnica("BOM", new Location("PLANT_B"), material);
+        Material material = new Material("FG");
+        Routing roteiro = getRoteiro("ROUTING", new Location("PLANT_A"), material);
+        BillOfMaterials listaTecnica = getListaTecnica("BOM", new Location("PLANT_B"), material);
         SupplyNetworkProjection supplyNetworkProjection = new SupplyNetworkProjection();
 
         IllegalArgumentException illegalArgumentException = Assertions.assertThrows(
@@ -135,8 +135,8 @@ class SupplyNetworkProjectionCommunityContractTest {
     void getPrioritaryProductionVersionShouldRejectRoutingAndBomWithDifferentOutputMaterial() {
 
         Location location = new Location("PLANT");
-        Roteiro roteiro = getRoteiro("ROUTING", location, new Produto("FG_A"));
-        ListaTecnica listaTecnica = getListaTecnica("BOM", location, new Produto("FG_B"));
+        Routing roteiro = getRoteiro("ROUTING", location, new Material("FG_A"));
+        BillOfMaterials listaTecnica = getListaTecnica("BOM", location, new Material("FG_B"));
         SupplyNetworkProjection supplyNetworkProjection = new SupplyNetworkProjection();
 
         IllegalArgumentException illegalArgumentException = Assertions.assertThrows(
@@ -157,9 +157,9 @@ class SupplyNetworkProjectionCommunityContractTest {
     @Test
     void getPrioritarySimpleViableProductionVersionShouldRejectRoutingAndBomWithDifferentLocation() {
 
-        Produto material = new Produto("FG");
-        Roteiro roteiro = getRoteiro("ROUTING", new Location("PLANT_A"), material);
-        ListaTecnica listaTecnica = getListaTecnica("BOM", new Location("PLANT_B"), material);
+        Material material = new Material("FG");
+        Routing roteiro = getRoteiro("ROUTING", new Location("PLANT_A"), material);
+        BillOfMaterials listaTecnica = getListaTecnica("BOM", new Location("PLANT_B"), material);
         SupplyNetworkProjection supplyNetworkProjection = new SupplyNetworkProjection();
 
         IllegalArgumentException illegalArgumentException = Assertions.assertThrows(
@@ -179,8 +179,8 @@ class SupplyNetworkProjectionCommunityContractTest {
     void getPrioritarySimpleProductionVersionShouldRejectRoutingAndBomWithDifferentOutputMaterial() {
 
         Location location = new Location("PLANT");
-        Roteiro roteiro = getRoteiro("ROUTING", location, new Produto("FG_A"));
-        ListaTecnica listaTecnica = getListaTecnica("BOM", location, new Produto("FG_B"));
+        Routing roteiro = getRoteiro("ROUTING", location, new Material("FG_A"));
+        BillOfMaterials listaTecnica = getListaTecnica("BOM", location, new Material("FG_B"));
         SupplyNetworkProjection supplyNetworkProjection = new SupplyNetworkProjection();
 
         IllegalArgumentException illegalArgumentException = Assertions.assertThrows(
@@ -199,27 +199,27 @@ class SupplyNetworkProjectionCommunityContractTest {
     @Test
     void getTransportationParametersShouldRejectNegativeMaterialLeadTimeOverride() {
 
-        VersaoMalha versaoMalha =
-                new VersaoMalha("NETWORK");
+        SupplyNetworkVersion versaoMalha =
+                new SupplyNetworkVersion("NETWORK");
         Location locationOrigem =
                 new Location("ORIGIN");
         Location locationDestino =
                 new Location("DEST");
-        Produto material =
-                new Produto("MAT");
-        LinhaTransporte linhaTransporte =
-                new LinhaTransporte(
-                        new LinhaTransporte.LinhaTransporteCompositeKey(
+        Material material =
+                new Material("MAT");
+        TransportationLane linhaTransporte =
+                new TransportationLane(
+                        new TransportationLane.LinhaTransporteCompositeKey(
                                 versaoMalha,
                                 locationOrigem,
                                 locationDestino));
-        LinhaTransporteProduto linhaTransporteProduto =
-                new LinhaTransporteProduto(
-                        new LinhaTransporteProduto.LinhaTransporteProdutoCompositeKey(
+        TransportationLaneMaterial linhaTransporteProduto =
+                new TransportationLaneMaterial(
+                        new TransportationLaneMaterial.LinhaTransporteProdutoCompositeKey(
                                 linhaTransporte,
                                 material));
         linhaTransporteProduto.setLeadTimeDias(-1);
-        linhaTransporteProduto.setUnidadeMedidaLoteMinimoMultiploTransporte(new UnidadeMedida("PL"));
+        linhaTransporteProduto.setUnidadeMedidaLoteMinimoMultiploTransporte(new UnitOfMeasure("PL"));
 
         SupplyNetworkProjection supplyNetworkProjection =
                 new SupplyNetworkProjection();
@@ -252,8 +252,8 @@ class SupplyNetworkProjectionCommunityContractTest {
 
         SupplyNetworkProjectionFactory supplyNetworkProjectionFactory =
                 new SupplyNetworkProjectionFactory();
-        VersaoMalha versaoMalha =
-                new VersaoMalha("NETWORK");
+        SupplyNetworkVersion versaoMalha =
+                new SupplyNetworkVersion("NETWORK");
         versaoMalha.setLeadTimeDiasLocationOrigemPadraoMateriasPrimas(Double.NaN);
 
         IllegalStateException illegalStateException = Assertions.assertThrows(
@@ -274,11 +274,11 @@ class SupplyNetworkProjectionCommunityContractTest {
 
         SupplyNetworkProjectionFactory supplyNetworkProjectionFactory =
                 new SupplyNetworkProjectionFactory();
-        VersaoMalha versaoMalha =
-                new VersaoMalha("NETWORK");
+        SupplyNetworkVersion versaoMalha =
+                new SupplyNetworkVersion("NETWORK");
         Method method = SupplyNetworkProjectionFactory.class.getDeclaredMethod(
                 "getLeadTimeDiasInteiroLocationOrigemPadraoMateriasPrimas",
-                VersaoMalha.class);
+                SupplyNetworkVersion.class);
 
         Assertions.assertTrue(
                 method.isAnnotationPresent(Nullable.class),
@@ -294,20 +294,20 @@ class SupplyNetworkProjectionCommunityContractTest {
     @Test
     void populateTransportationLinesShouldRejectDuplicatedTransportationLaneBeforeIndexing() throws Exception {
 
-        VersaoMalha versaoMalha =
-                new VersaoMalha("NETWORK");
+        SupplyNetworkVersion versaoMalha =
+                new SupplyNetworkVersion("NETWORK");
         Location locationOrigem =
                 new Location("ORIGIN");
         Location locationDestino =
                 new Location("DEST");
-        List<LinhaTransporte> linhaTransporteList = List.of(
-                new LinhaTransporte(
-                        new LinhaTransporte.LinhaTransporteCompositeKey(
+        List<TransportationLane> linhaTransporteList = List.of(
+                new TransportationLane(
+                        new TransportationLane.LinhaTransporteCompositeKey(
                                 versaoMalha,
                                 locationOrigem,
                                 locationDestino)),
-                new LinhaTransporte(
-                        new LinhaTransporte.LinhaTransporteCompositeKey(
+                new TransportationLane(
+                        new TransportationLane.LinhaTransporteCompositeKey(
                                 versaoMalha,
                                 locationOrigem,
                                 locationDestino)));
@@ -318,7 +318,7 @@ class SupplyNetworkProjectionCommunityContractTest {
                 Mockito.mock(LinhaTransporteRepository.class);
         Mockito.when(
                         linhaTransporteRepository.findByLinhaTransporteCompositeKeyVersaoAndLinhaTransporteCompositeKeyLocationOrigemInAndLinhaTransporteCompositeKeyLocationDestinoIn(
-                                Mockito.any(VersaoMalha.class),
+                                Mockito.any(SupplyNetworkVersion.class),
                                 Mockito.anyCollection(),
                                 Mockito.anyCollection()))
                 .thenReturn(linhaTransporteList);
@@ -328,7 +328,7 @@ class SupplyNetworkProjectionCommunityContractTest {
                 linhaTransporteRepository);
 
         SupplyNetworkProjection supplyNetworkProjection =
-                getSupplyNetworkProjectionComCluster(locationOrigem, new Produto("MAT"));
+                getSupplyNetworkProjectionComCluster(locationOrigem, new Material("MAT"));
 
         IllegalStateException illegalStateException = Assertions.assertThrows(
                 IllegalStateException.class,
@@ -348,7 +348,7 @@ class SupplyNetworkProjectionCommunityContractTest {
         RecursoProdutivoRepository recursoProdutivoRepository =
                 Mockito.mock(RecursoProdutivoRepository.class);
         Mockito.when(recursoProdutivoRepository.customFindByLocationIn(Mockito.anyCollection()))
-                .thenReturn(List.of(new RecursoProdutivo()));
+                .thenReturn(List.of(new ProductionResource()));
         SupplyNetworkProjectionFactory supplyNetworkProjectionFactory =
                 new SupplyNetworkProjectionFactory();
         setPrivateField(
@@ -357,7 +357,7 @@ class SupplyNetworkProjectionCommunityContractTest {
                 recursoProdutivoRepository);
 
         SupplyNetworkProjection supplyNetworkProjection =
-                getSupplyNetworkProjectionComCluster(new Location("PLANT"), new Produto("FG"));
+                getSupplyNetworkProjectionComCluster(new Location("PLANT"), new Material("FG"));
 
         IllegalStateException illegalStateException = Assertions.assertThrows(
                 IllegalStateException.class,
@@ -373,9 +373,9 @@ class SupplyNetworkProjectionCommunityContractTest {
     @Test
     void populateProductionMasterDataShouldRejectDuplicatedResourceIdBeforeIndexing() throws Exception {
 
-        List<RecursoProdutivo> recursoProdutivoList = List.of(
-                RecursoProdutivo.builder().id("RES").build(),
-                RecursoProdutivo.builder().id("RES").build());
+        List<ProductionResource> recursoProdutivoList = List.of(
+                ProductionResource.builder().id("RES").build(),
+                ProductionResource.builder().id("RES").build());
 
         RecursoProdutivoRepository recursoProdutivoRepository =
                 Mockito.mock(RecursoProdutivoRepository.class);
@@ -389,7 +389,7 @@ class SupplyNetworkProjectionCommunityContractTest {
                 recursoProdutivoRepository);
 
         SupplyNetworkProjection supplyNetworkProjection =
-                getSupplyNetworkProjectionComCluster(new Location("PLANT"), new Produto("FG"));
+                getSupplyNetworkProjectionComCluster(new Location("PLANT"), new Material("FG"));
 
         IllegalStateException illegalStateException = Assertions.assertThrows(
                 IllegalStateException.class,
@@ -411,10 +411,10 @@ class SupplyNetworkProjectionCommunityContractTest {
                         List.of(getListaTecnica(
                                 null,
                                 new Location("PLANT"),
-                                new Produto("FG"))),
+                                new Material("FG"))),
                         List.of());
         SupplyNetworkProjection supplyNetworkProjection =
-                getSupplyNetworkProjectionComCluster(new Location("PLANT"), new Produto("FG"));
+                getSupplyNetworkProjectionComCluster(new Location("PLANT"), new Material("FG"));
 
         IllegalStateException illegalStateException = Assertions.assertThrows(
                 IllegalStateException.class,
@@ -430,16 +430,16 @@ class SupplyNetworkProjectionCommunityContractTest {
     @Test
     void populateProductionMasterDataShouldRejectDuplicatedBomIdBeforeIndexing() throws Exception {
 
-        List<ListaTecnica> listaTecnicaList = List.of(
-                getListaTecnica("BOM", new Location("PLANT"), new Produto("FG")),
-                getListaTecnica("BOM", new Location("PLANT"), new Produto("FG")));
+        List<BillOfMaterials> listaTecnicaList = List.of(
+                getListaTecnica("BOM", new Location("PLANT"), new Material("FG")),
+                getListaTecnica("BOM", new Location("PLANT"), new Material("FG")));
         SupplyNetworkProjectionFactory supplyNetworkProjectionFactory =
                 getSupplyNetworkProjectionFactoryComDadosMestresProducao(
                         List.of(),
                         listaTecnicaList,
                         List.of());
         SupplyNetworkProjection supplyNetworkProjection =
-                getSupplyNetworkProjectionComCluster(new Location("PLANT"), new Produto("FG"));
+                getSupplyNetworkProjectionComCluster(new Location("PLANT"), new Material("FG"));
 
         IllegalStateException illegalStateException = Assertions.assertThrows(
                 IllegalStateException.class,
@@ -462,9 +462,9 @@ class SupplyNetworkProjectionCommunityContractTest {
                         List.of(getRoteiro(
                                 null,
                                 new Location("PLANT"),
-                                new Produto("FG"))));
+                                new Material("FG"))));
         SupplyNetworkProjection supplyNetworkProjection =
-                getSupplyNetworkProjectionComCluster(new Location("PLANT"), new Produto("FG"));
+                getSupplyNetworkProjectionComCluster(new Location("PLANT"), new Material("FG"));
 
         IllegalStateException illegalStateException = Assertions.assertThrows(
                 IllegalStateException.class,
@@ -480,16 +480,16 @@ class SupplyNetworkProjectionCommunityContractTest {
     @Test
     void populateProductionMasterDataShouldRejectDuplicatedRoutingIdBeforeIndexing() throws Exception {
 
-        List<Roteiro> roteiroList = List.of(
-                getRoteiro("ROUTING", new Location("PLANT"), new Produto("FG")),
-                getRoteiro("ROUTING", new Location("PLANT"), new Produto("FG")));
+        List<Routing> roteiroList = List.of(
+                getRoteiro("ROUTING", new Location("PLANT"), new Material("FG")),
+                getRoteiro("ROUTING", new Location("PLANT"), new Material("FG")));
         SupplyNetworkProjectionFactory supplyNetworkProjectionFactory =
                 getSupplyNetworkProjectionFactoryComDadosMestresProducao(
                         List.of(),
                         List.of(),
                         roteiroList);
         SupplyNetworkProjection supplyNetworkProjection =
-                getSupplyNetworkProjectionComCluster(new Location("PLANT"), new Produto("FG"));
+                getSupplyNetworkProjectionComCluster(new Location("PLANT"), new Material("FG"));
 
         IllegalStateException illegalStateException = Assertions.assertThrows(
                 IllegalStateException.class,
@@ -507,14 +507,14 @@ class SupplyNetworkProjectionCommunityContractTest {
 
         SupplyNetworkProjectionFactory supplyNetworkProjectionFactory =
                 getSupplyNetworkProjectionFactoryComVersoesProducao(
-                        List.of(new VersaoProducao(
+                        List.of(new ProductionVersion(
                                 null,
                                 new Location("PLANT"),
                                 1,
-                                getRoteiro("ROUTING", new Location("PLANT"), new Produto("FG")),
-                                getListaTecnica("BOM", new Location("PLANT"), new Produto("FG")))));
+                                getRoteiro("ROUTING", new Location("PLANT"), new Material("FG")),
+                                getListaTecnica("BOM", new Location("PLANT"), new Material("FG")))));
         SupplyNetworkProjection supplyNetworkProjection =
-                getSupplyNetworkProjectionComCluster(new Location("PLANT"), new Produto("FG"));
+                getSupplyNetworkProjectionComCluster(new Location("PLANT"), new Material("FG"));
 
         IllegalStateException illegalStateException = Assertions.assertThrows(
                 IllegalStateException.class,
@@ -532,15 +532,15 @@ class SupplyNetworkProjectionCommunityContractTest {
             throws Exception {
 
         Location location = new Location("PLANT");
-        Produto material = new Produto("FG");
-        List<VersaoProducao> versaoProducaoList = List.of(
-                new VersaoProducao(
+        Material material = new Material("FG");
+        List<ProductionVersion> versaoProducaoList = List.of(
+                new ProductionVersion(
                         "PV",
                         location,
                         1,
                         getRoteiro("ROUTING-1", location, material),
                         getListaTecnica("BOM-1", location, material)),
-                new VersaoProducao(
+                new ProductionVersion(
                         "PV",
                         location,
                         2,
@@ -574,32 +574,32 @@ class SupplyNetworkProjectionCommunityContractTest {
             boolean coOutputActive) throws Exception {
 
         Location location = new Location("PLANT");
-        Produto demandedMaterial = new Produto("DEMANDED_OUTPUT");
-        Produto coOutput = new Produto("CO_OUTPUT");
+        Material demandedMaterial = new Material("DEMANDED_OUTPUT");
+        Material coOutput = new Material("CO_OUTPUT");
         coOutput.setAtivo(coOutputActive);
-        RecursoProdutivo resource = RecursoProdutivo.builder()
+        ProductionResource resource = ProductionResource.builder()
                 .id("RESOURCE").location(location).ativo(true).build();
 
-        RoteiroMultiplo routing = new RoteiroMultiplo();
+        MultiMaterialRouting routing = new MultiMaterialRouting();
         routing.setId("MULTIPLE_ROUTING");
         routing.setLocation(location);
         routing.setRoteiroMultiploMaterialSet(Set.of(
-                new RoteiroMultiploMaterial(routing, demandedMaterial),
-                new RoteiroMultiploMaterial(routing, coOutput)));
-        OperacaoRoteiro operation = new OperacaoRoteiro(
-                new OperacaoRoteiro.OperacaoRoteiroCompositeKey(1, routing));
+                new RoutingOutputMaterial(routing, demandedMaterial),
+                new RoutingOutputMaterial(routing, coOutput)));
+        RoutingOperation operation = new RoutingOperation(
+                new RoutingOperation.OperacaoRoteiroCompositeKey(1, routing));
         operation.setRecursoProdutivo(resource);
         routing.setOperacaoRoteiroSet(Set.of(operation));
 
-        ListaTecnicaMultiplo bom = new ListaTecnicaMultiplo();
+        MultiOutputBillOfMaterials bom = new MultiOutputBillOfMaterials();
         bom.setId("MULTIPLE_BOM");
         bom.setLocation(location);
-        ListaTecnicaMultiploOutput demandedOutput = new ListaTecnicaMultiploOutput(bom, demandedMaterial);
+        BillOfMaterialsOutput demandedOutput = new BillOfMaterialsOutput(bom, demandedMaterial);
         demandedOutput.setQuantidadeBase(1d);
-        ListaTecnicaMultiploOutput secondaryOutput = new ListaTecnicaMultiploOutput(bom, coOutput);
+        BillOfMaterialsOutput secondaryOutput = new BillOfMaterialsOutput(bom, coOutput);
         secondaryOutput.setQuantidadeBase(1d);
         bom.setListaTecnicaMultiploOutputSet(Set.of(demandedOutput, secondaryOutput));
-        VersaoProducao productionVersion = new VersaoProducao(
+        ProductionVersion productionVersion = new ProductionVersion(
                 "MULTIPLE_VERSION", location, 1, routing, bom);
 
         SupplyNetworkProjectionFactory factory = getSupplyNetworkProjectionFactoryComDadosMestresProducao(
@@ -634,7 +634,7 @@ class SupplyNetworkProjectionCommunityContractTest {
     void getCompleteCachedProjectionShouldRejectNetworkVersionWithoutIdBeforeIndexing() throws Exception {
 
         SupplyNetworkProjectionFactory supplyNetworkProjectionFactory =
-                getSupplyNetworkProjectionFactoryComVersoesMalha(List.of(new VersaoMalha()));
+                getSupplyNetworkProjectionFactoryComVersoesMalha(List.of(new SupplyNetworkVersion()));
 
         IllegalStateException illegalStateException = Assertions.assertThrows(
                 IllegalStateException.class,
@@ -651,7 +651,7 @@ class SupplyNetworkProjectionCommunityContractTest {
 
         SupplyNetworkProjectionFactory supplyNetworkProjectionFactory =
                 getSupplyNetworkProjectionFactoryComVersoesMalha(
-                        List.of(new VersaoMalha("NETWORK"), new VersaoMalha("NETWORK")));
+                        List.of(new SupplyNetworkVersion("NETWORK"), new SupplyNetworkVersion("NETWORK")));
 
         IllegalStateException illegalStateException = Assertions.assertThrows(
                 IllegalStateException.class,
@@ -665,8 +665,8 @@ class SupplyNetworkProjectionCommunityContractTest {
 
     private static SupplyNetworkProjection getSupplyNetworkProjection(
             Location location,
-            Produto material,
-            VersaoProducao versaoProducao) {
+            Material material,
+            ProductionVersion versaoProducao) {
 
         SupplyNetworkProjection supplyNetworkProjection = new SupplyNetworkProjection();
         supplyNetworkProjection.mapaRoteiros = Map.of(
@@ -688,9 +688,9 @@ class SupplyNetworkProjectionCommunityContractTest {
     }
 
     private static SupplyNetworkProjectionFactory getSupplyNetworkProjectionFactoryComDadosMestresProducao(
-            List<RecursoProdutivo> recursoProdutivoList,
-            List<ListaTecnica> listaTecnicaList,
-            List<Roteiro> roteiroList) throws Exception {
+            List<ProductionResource> recursoProdutivoList,
+            List<BillOfMaterials> listaTecnicaList,
+            List<Routing> roteiroList) throws Exception {
 
         SupplyNetworkProjectionFactory supplyNetworkProjectionFactory =
                 new SupplyNetworkProjectionFactory();
@@ -762,7 +762,7 @@ class SupplyNetworkProjectionCommunityContractTest {
     }
 
     private static SupplyNetworkProjectionFactory getSupplyNetworkProjectionFactoryComVersoesProducao(
-            List<VersaoProducao> versaoProducaoList) throws Exception {
+            List<ProductionVersion> versaoProducaoList) throws Exception {
 
         SupplyNetworkProjectionFactory supplyNetworkProjectionFactory =
                 getSupplyNetworkProjectionFactoryComDadosMestresProducao(
@@ -793,16 +793,16 @@ class SupplyNetworkProjectionCommunityContractTest {
 
     }
 
-    private static VersaoProducao criaVersaoProducaoSentinela() {
+    private static ProductionVersion criaVersaoProducaoSentinela() {
 
-        VersaoProducao versaoProducao = new VersaoProducao();
-        versaoProducao.setId(VersaoProducao.ID_VERSAO_PRODUCAO_VAZIA);
+        ProductionVersion versaoProducao = new ProductionVersion();
+        versaoProducao.setId(ProductionVersion.ID_VERSAO_PRODUCAO_VAZIA);
         return versaoProducao;
 
     }
 
     private static SupplyNetworkProjectionFactory getSupplyNetworkProjectionFactoryComVersoesMalha(
-            List<VersaoMalha> versaoMalhaList) throws Exception {
+            List<SupplyNetworkVersion> versaoMalhaList) throws Exception {
 
         SupplyNetworkProjectionFactory supplyNetworkProjectionFactory =
                 new SupplyNetworkProjectionFactory();
@@ -831,7 +831,7 @@ class SupplyNetworkProjectionCommunityContractTest {
 
     private static SupplyNetworkProjection getSupplyNetworkProjectionComCluster(
             Location location,
-            Produto material) {
+            Material material) {
 
         SupplyNetworkProjection supplyNetworkProjection = new SupplyNetworkProjection();
         supplyNetworkProjection.cadastroEParametrosProjection =
@@ -841,9 +841,9 @@ class SupplyNetworkProjectionCommunityContractTest {
 
     }
 
-    private static Roteiro getRoteiro(String id, Location location, Produto material) {
+    private static Routing getRoteiro(String id, Location location, Material material) {
 
-        Roteiro roteiro = new Roteiro();
+        Routing roteiro = new Routing();
         roteiro.setId(id);
         roteiro.setLocation(location);
         roteiro.setMaterialOutput(material);
@@ -852,9 +852,9 @@ class SupplyNetworkProjectionCommunityContractTest {
 
     }
 
-    private static ListaTecnica getListaTecnica(String id, Location location, Produto material) {
+    private static BillOfMaterials getListaTecnica(String id, Location location, Material material) {
 
-        ListaTecnica listaTecnica = new ListaTecnica();
+        BillOfMaterials listaTecnica = new BillOfMaterials();
         listaTecnica.setId(id);
         listaTecnica.setLocation(location);
         listaTecnica.setMaterialOutput(material);
@@ -865,7 +865,7 @@ class SupplyNetworkProjectionCommunityContractTest {
 
     private static UnidadeMedidaProjection getUnidadeMedidaProjectionComParametrosGlobais() {
 
-        return new TestUnidadeMedidaProjection(new ParametrosGlobais());
+        return new TestUnidadeMedidaProjection(new GlobalParameters());
 
     }
 
@@ -921,11 +921,11 @@ class SupplyNetworkProjectionCommunityContractTest {
     private static class TestCadastroEParametrosProjection extends CadastroEParametrosProjection {
 
         private final Set<Location> locationsAtivas;
-        private final Set<Produto> materiaisAtivos;
+        private final Set<Material> materiaisAtivos;
 
         private TestCadastroEParametrosProjection(
                 Set<Location> locationsAtivas,
-                Set<Produto> materiaisAtivos) {
+                Set<Material> materiaisAtivos) {
 
             this.locationsAtivas = locationsAtivas;
             this.materiaisAtivos = materiaisAtivos;
@@ -940,7 +940,7 @@ class SupplyNetworkProjectionCommunityContractTest {
         }
 
         @Override
-        public Set<Produto> getMateriaisAtivos() {
+        public Set<Material> getMateriaisAtivos() {
 
             return materiaisAtivos;
 
@@ -948,7 +948,7 @@ class SupplyNetworkProjectionCommunityContractTest {
 
         @Override
         public boolean isDfuAtiva(
-                Produto material,
+                Material material,
                 Location location) {
 
             return materiaisAtivos.contains(material) && locationsAtivas.contains(location);
@@ -956,9 +956,9 @@ class SupplyNetworkProjectionCommunityContractTest {
         }
 
         @Override
-        public ParametrosGlobais getParametrosGlobais() {
+        public GlobalParameters getParametrosGlobais() {
 
-            return new ParametrosGlobais();
+            return new GlobalParameters();
 
         }
 
@@ -966,7 +966,7 @@ class SupplyNetworkProjectionCommunityContractTest {
 
     private static class TestUnidadeMedidaProjection extends UnidadeMedidaProjection {
 
-        private TestUnidadeMedidaProjection(ParametrosGlobais parametrosGlobais) {
+        private TestUnidadeMedidaProjection(GlobalParameters parametrosGlobais) {
 
             this.parametrosGlobais = parametrosGlobais;
 

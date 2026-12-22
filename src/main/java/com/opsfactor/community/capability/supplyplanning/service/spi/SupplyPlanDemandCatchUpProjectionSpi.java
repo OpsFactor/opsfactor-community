@@ -1,8 +1,8 @@
 package com.opsfactor.community.capability.supplyplanning.service.spi;
 
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlan;
 import com.opsfactor.community.capability.demandplanning.demandplan.projection.DemandPlanningProjection;
 
@@ -26,19 +26,19 @@ public interface SupplyPlanDemandCatchUpProjectionSpi {
      * por esse fluxo.
      */
     DemandPlanningProjection getDemandPlanningProjectionParaDemandaDireta(
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             DemandPlan demandPlan,
             Set<Location> locations,
-            Set<Produto> materiais);
+            Set<Material> materiais);
 
     /**
      * Constroi a projection completa usada para projetar estoque inicial a
      * partir de um Supply Plan anterior.
      */
     DemandPlanningProjection getDemandPlanningProjectionCompletaParaEstoqueInicial(
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             DemandPlan demandPlan,
             Location location,
-            Set<Produto> materiais);
+            Set<Material> materiais);
 
 }

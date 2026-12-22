@@ -4,7 +4,7 @@ import com.opsfactor.community.platform.integration.mapper.IntegrationMapperInte
 import com.opsfactor.community.platform.utility.MetodosUtilidade;
 import com.opsfactor.community.platform.utility.fileprocessing.ProcessedFileRow;
 import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.Caracteristica;
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaLocation;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.LocationCharacteristic;
 import jakarta.annotation.Nullable;
 import org.springframework.stereotype.Component;
 
@@ -19,7 +19,7 @@ import java.util.Map;
 public class LocationCharacteristicIntegrationMapper implements IntegrationMapperInterface<
         com.opsfactor.community.capability.masterdata.classification.characteristic.integration.LocationCharacteristicIntegrationDataDto,
         com.opsfactor.community.capability.masterdata.classification.characteristic.integration.LocationCharacteristicIntegrationDataDto.LocationCharacteristicPrimaryKeyIntegrationDTO,
-        CaracteristicaLocation,
+        LocationCharacteristic,
         LocationCharacteristicIntegrationSupportData> {
 
     /**
@@ -46,7 +46,7 @@ public class LocationCharacteristicIntegrationMapper implements IntegrationMappe
 
     @Override
     public com.opsfactor.community.capability.masterdata.classification.characteristic.integration.LocationCharacteristicIntegrationDataDto getDtoWithoutPrimaryKeyFromEntity(
-            CaracteristicaLocation entity) {
+            LocationCharacteristic entity) {
 
         return com.opsfactor.community.capability.masterdata.classification.characteristic.integration.LocationCharacteristicIntegrationDataDto.builder()
                 .description(entity.getDescricao())
@@ -57,7 +57,7 @@ public class LocationCharacteristicIntegrationMapper implements IntegrationMappe
 
     @Override
     public com.opsfactor.community.capability.masterdata.classification.characteristic.integration.LocationCharacteristicIntegrationDataDto.LocationCharacteristicPrimaryKeyIntegrationDTO getPrimaryKeyDtoFromEntity(
-            CaracteristicaLocation entity) {
+            LocationCharacteristic entity) {
 
         return new com.opsfactor.community.capability.masterdata.classification.characteristic.integration.LocationCharacteristicIntegrationDataDto.LocationCharacteristicPrimaryKeyIntegrationDTO(
                 entity.getId());
@@ -65,13 +65,13 @@ public class LocationCharacteristicIntegrationMapper implements IntegrationMappe
     }
 
     @Override
-    public CaracteristicaLocation createNewEntityWithPrimaryKeyFromPrimaryKeyDTO(
+    public LocationCharacteristic createNewEntityWithPrimaryKeyFromPrimaryKeyDTO(
             com.opsfactor.community.capability.masterdata.classification.characteristic.integration.LocationCharacteristicIntegrationDataDto.LocationCharacteristicPrimaryKeyIntegrationDTO dto,
             LocationCharacteristicIntegrationSupportData supportData) {
 
         validaLocationCharacteristicId(dto, supportData);
 
-        CaracteristicaLocation caracteristicaLocation = new CaracteristicaLocation();
+        LocationCharacteristic caracteristicaLocation = new LocationCharacteristic();
         caracteristicaLocation.setId(dto.locationCharacteristicId);
         return caracteristicaLocation;
 
@@ -79,7 +79,7 @@ public class LocationCharacteristicIntegrationMapper implements IntegrationMappe
 
     @Override
     public void updateEntityNonPrimaryFieldsFromDTO(
-            CaracteristicaLocation entity,
+            LocationCharacteristic entity,
             com.opsfactor.community.capability.masterdata.classification.characteristic.integration.LocationCharacteristicIntegrationDataDto dto,
             LocationCharacteristicIntegrationSupportData supportData,
             @Nullable Map<String, MetodoAtualizacaoCampo> camposASobrecrever) {
@@ -94,7 +94,7 @@ public class LocationCharacteristicIntegrationMapper implements IntegrationMappe
 
     @Override
     public ProcessedFileRow convertEntityToProcessedFileRow(
-            CaracteristicaLocation entity,
+            LocationCharacteristic entity,
             LocationCharacteristicIntegrationSupportData supportData) {
 
         ProcessedFileRow linhaArquivo = new ProcessedFileRow();

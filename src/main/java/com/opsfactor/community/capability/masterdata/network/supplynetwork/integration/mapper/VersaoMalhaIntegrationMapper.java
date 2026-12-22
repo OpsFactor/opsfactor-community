@@ -3,7 +3,7 @@ package com.opsfactor.community.capability.masterdata.network.supplynetwork.inte
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.integration.dto.VersaoMalhaIntegrationDataDto;
 import com.opsfactor.community.platform.integration.mapper.IntegrationMapperInterface;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.VersaoMalha;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.SupplyNetworkVersion;
 import com.opsfactor.community.platform.exception.DataUploadException;
 import com.opsfactor.community.platform.utility.fileprocessing.ProcessedFileRow;
 import com.opsfactor.community.platform.utility.fileprocessing.ProcessedFile;
@@ -25,7 +25,7 @@ import java.util.Map;
 public class VersaoMalhaIntegrationMapper implements IntegrationMapperInterface<
         VersaoMalhaIntegrationDataDto,
         VersaoMalhaIntegrationDataDto.VersaoMalhaPrimaryKeyIntegrationDTO,
-        VersaoMalha,
+        SupplyNetworkVersion,
         VersaoMalhaIntegrationSupportData> {
 
     /**
@@ -59,7 +59,7 @@ public class VersaoMalhaIntegrationMapper implements IntegrationMapperInterface<
      * Converte a entidade para DTO omitindo apenas a chave primaria.
      */
     @Override
-    public VersaoMalhaIntegrationDataDto getDtoWithoutPrimaryKeyFromEntity(VersaoMalha entity) {
+    public VersaoMalhaIntegrationDataDto getDtoWithoutPrimaryKeyFromEntity(SupplyNetworkVersion entity) {
 
         return VersaoMalhaIntegrationDataDto.builder()
                 .description(entity.getDescricao())
@@ -72,7 +72,7 @@ public class VersaoMalhaIntegrationMapper implements IntegrationMapperInterface<
 
     @Override
     public VersaoMalhaIntegrationDataDto.VersaoMalhaPrimaryKeyIntegrationDTO getPrimaryKeyDtoFromEntity(
-            VersaoMalha entity) {
+            SupplyNetworkVersion entity) {
 
         return new VersaoMalhaIntegrationDataDto.VersaoMalhaPrimaryKeyIntegrationDTO(entity.getId());
 
@@ -82,11 +82,11 @@ public class VersaoMalhaIntegrationMapper implements IntegrationMapperInterface<
      * Cria a entidade nova apenas com a chave funcional.
      */
     @Override
-    public VersaoMalha createNewEntityWithPrimaryKeyFromPrimaryKeyDTO(
+    public SupplyNetworkVersion createNewEntityWithPrimaryKeyFromPrimaryKeyDTO(
             VersaoMalhaIntegrationDataDto.VersaoMalhaPrimaryKeyIntegrationDTO primaryKeyDto,
             VersaoMalhaIntegrationSupportData supportData) {
 
-        return new VersaoMalha(primaryKeyDto.supplyNetworkVersionId);
+        return new SupplyNetworkVersion(primaryKeyDto.supplyNetworkVersionId);
 
     }
 
@@ -95,7 +95,7 @@ public class VersaoMalhaIntegrationMapper implements IntegrationMapperInterface<
      */
     @Override
     public void updateEntityNonPrimaryFieldsFromDTO(
-            VersaoMalha entity,
+            SupplyNetworkVersion entity,
             VersaoMalhaIntegrationDataDto dto,
             VersaoMalhaIntegrationSupportData supportData,
             @Nullable Map<String, MetodoAtualizacaoCampo> camposASobrecrever) {
@@ -123,7 +123,7 @@ public class VersaoMalhaIntegrationMapper implements IntegrationMapperInterface<
      */
     @Override
     public ProcessedFileRow convertEntityToProcessedFileRow(
-            VersaoMalha entity,
+            SupplyNetworkVersion entity,
             VersaoMalhaIntegrationSupportData supportData) {
 
         ProcessedFileRow processedFileRow = new ProcessedFileRow();

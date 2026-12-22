@@ -2,7 +2,7 @@ package com.opsfactor.community.platform.scheduler.facade;
 
 import com.opsfactor.community.web.dto.controller.ResponseDTO;
 import com.opsfactor.community.web.dto.controller.ProcessExecutionOutcome;
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
 import com.opsfactor.community.capability.configuration.service.ParametrosGlobaisService;
 import com.opsfactor.community.platform.exception.RequiresEnterpriseVersionException;
 import com.opsfactor.community.platform.utility.Constantes;
@@ -263,7 +263,7 @@ public class WebControllerTaskSchedulingServiceTest {
         TaskSchedulingService taskSchedulingService = Mockito.mock(TaskSchedulingService.class);
         ParametrosGlobaisService parametrosGlobaisService = Mockito.mock(ParametrosGlobaisService.class);
         AuthenticationService authenticationService = Mockito.mock(AuthenticationService.class);
-        ParametrosGlobais parametrosGlobais = new ParametrosGlobais();
+        GlobalParameters parametrosGlobais = new GlobalParameters();
 
         parametrosGlobais.setTimeZone("America/Sao_Paulo");
         Mockito.when(authenticationService.getAuthenticatedUserId()).thenReturn("admin");

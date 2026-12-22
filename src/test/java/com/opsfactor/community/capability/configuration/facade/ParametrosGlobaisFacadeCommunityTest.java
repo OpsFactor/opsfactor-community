@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.configuration.facade;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.configuration.service.ParametrosGlobaisService;
 import com.opsfactor.community.platform.exception.RequiresEnterpriseVersionException;
 import com.opsfactor.community.platform.utility.Constantes;
@@ -48,9 +48,9 @@ public class ParametrosGlobaisFacadeCommunityTest {
                 new CapturingParametrosGlobaisService();
         ParametrosGlobaisFacade parametrosGlobaisFrontService =
                 criaParametrosGlobaisFrontService(capturingParametrosGlobaisService);
-        ParametrosGlobais parametrosGlobais = criaParametrosGlobaisCommunityNeutro();
+        GlobalParameters parametrosGlobais = criaParametrosGlobaisCommunityNeutro();
 
-        ParametrosGlobais savedParametrosGlobais =
+        GlobalParameters savedParametrosGlobais =
                 parametrosGlobaisFrontService.saveParametrosGlobais(parametrosGlobais);
 
         Assertions.assertSame(parametrosGlobais, savedParametrosGlobais);
@@ -67,11 +67,11 @@ public class ParametrosGlobaisFacadeCommunityTest {
                     new CapturingParametrosGlobaisService();
             ParametrosGlobaisFacade parametrosGlobaisFrontService =
                     criaParametrosGlobaisFrontService(capturingParametrosGlobaisService);
-            ParametrosGlobais parametrosGlobais = criaParametrosGlobaisCommunityNeutro();
+            GlobalParameters parametrosGlobais = criaParametrosGlobaisCommunityNeutro();
             parametrosGlobais.setIncluiDemandaIndiretaNoSafetyStock(
                     safetyStockConsiderIndirectDemand);
 
-            ParametrosGlobais savedParametrosGlobais =
+            GlobalParameters savedParametrosGlobais =
                     parametrosGlobaisFrontService.saveParametrosGlobais(parametrosGlobais);
 
             Assertions.assertSame(parametrosGlobais, savedParametrosGlobais);
@@ -197,24 +197,24 @@ public class ParametrosGlobaisFacadeCommunityTest {
 
         assertRequiresEnterpriseBeforePersistence(
                 parametrosGlobais -> parametrosGlobais.setUnidadeMedidaPadraoCapacidadeLogisticaPeso(
-                        new UnidadeMedida("KG")),
+                        new UnitOfMeasure("KG")),
                 "Global Parameters fleet capacity weight unit");
         assertRequiresEnterpriseBeforePersistence(
                 parametrosGlobais -> parametrosGlobais.setUnidadeMedidaPadraoCapacidadeLogisticaVolume(
-                        new UnidadeMedida("M3")),
+                        new UnitOfMeasure("M3")),
                 "Global Parameters fleet capacity volume unit");
 
     }
 
     private static void assertRequiresEnterpriseBeforePersistence(
-            Consumer<ParametrosGlobais> parametrosGlobaisConsumer,
+            Consumer<GlobalParameters> parametrosGlobaisConsumer,
             String expectedFeatureName) {
 
         CapturingParametrosGlobaisService capturingParametrosGlobaisService =
                 new CapturingParametrosGlobaisService();
         ParametrosGlobaisFacade parametrosGlobaisFrontService =
                 criaParametrosGlobaisFrontService(capturingParametrosGlobaisService);
-        ParametrosGlobais parametrosGlobais = criaParametrosGlobaisCommunityNeutro();
+        GlobalParameters parametrosGlobais = criaParametrosGlobaisCommunityNeutro();
         parametrosGlobaisConsumer.accept(parametrosGlobais);
 
         RequiresEnterpriseVersionException requiresEnterpriseVersionException = Assertions.assertThrows(
@@ -247,9 +247,9 @@ public class ParametrosGlobaisFacadeCommunityTest {
 
     }
 
-    private static ParametrosGlobais criaParametrosGlobaisCommunityNeutro() {
+    private static GlobalParameters criaParametrosGlobaisCommunityNeutro() {
 
-        ParametrosGlobais parametrosGlobais = new ParametrosGlobais();
+        GlobalParameters parametrosGlobais = new GlobalParameters();
         parametrosGlobais.setTipoDocumentoVenda(Constantes.TipoDocumentoVenda.SELLOUT);
         parametrosGlobais.setModeloDemandaBase(Constantes.DPModeloDemandaBase.DESATIVADO);
         parametrosGlobais.setModeloNormalizacao(Constantes.DPModeloNormalizacao.DESATIVADO);
@@ -273,10 +273,10 @@ public class ParametrosGlobaisFacadeCommunityTest {
     private static class CapturingParametrosGlobaisService extends ParametrosGlobaisService {
 
         private final AtomicInteger saveCallCount = new AtomicInteger();
-        private ParametrosGlobais savedParametrosGlobais;
+        private GlobalParameters savedParametrosGlobais;
 
         @Override
-        public ParametrosGlobais saveParametrosGlobais(ParametrosGlobais parametrosGlobais) {
+        public GlobalParameters saveParametrosGlobais(GlobalParameters parametrosGlobais) {
 
             saveCallCount.incrementAndGet();
             savedParametrosGlobais = parametrosGlobais;

@@ -1,11 +1,11 @@
 package com.opsfactor.community.capability.supplyplanning.engine;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.production.productionresource.domain.RecursoProdutivo;
-import com.opsfactor.community.capability.masterdata.production.productionversion.domain.VersaoProducao;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
-import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanLinha;
+import com.opsfactor.community.capability.masterdata.production.productionresource.domain.ProductionResource;
+import com.opsfactor.community.capability.masterdata.production.productionversion.domain.ProductionVersion;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
+import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanItem;
 import com.opsfactor.community.platform.exception.UnitOfMeasureConversionException;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.MaterialProjection;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.projection.SupplyNetworkProjection;
@@ -33,7 +33,7 @@ public class ProductionPlanning {
      */
     public static double getCapacidadeRecursoHoras(
             Calendario calendario,
-            RecursoProdutivo recursoProdutivo, int posicaoPeriodo) {
+            ProductionResource recursoProdutivo, int posicaoPeriodo) {
 
         double horasDisponiveis = recursoProdutivo.getDisponibilidadeHorasPeriodo(
                 calendario.getPrimeiraDataPeriodo(posicaoPeriodo),
@@ -44,11 +44,11 @@ public class ProductionPlanning {
     
     public static void setPercentualQuantidadeOriginalOutputProductionPlanLinha(
             double percentualQuantidadeOriginal,
-            SupplyPlanningProjection supplyPlanningProjection, int posicaoPeriodo, Produto material,
-            RecursoProdutivo recursoProdutivo, Constantes.TipoPlano tipoPlano,
+            SupplyPlanningProjection supplyPlanningProjection, int posicaoPeriodo, Material material,
+            ProductionResource recursoProdutivo, Constantes.TipoPlano tipoPlano,
             Constantes.FirmePlanejado firmePlanejado) throws UnitOfMeasureConversionException {
         
-        UnidadeMedida unidadeMedidaPadrao = supplyPlanningProjection.getCadastroEParametrosProjection().getSNPUnidadeMedidaPadrao(
+        UnitOfMeasure unidadeMedidaPadrao = supplyPlanningProjection.getCadastroEParametrosProjection().getSNPUnidadeMedidaPadrao(
                 material, supplyPlanningProjection.getLocation());
 
         double quantidadeTotalOrdens = supplyPlanningProjection.getQuantidadeProductionPlan(posicaoPeriodo, material, recursoProdutivo, tipoPlano, firmePlanejado, unidadeMedidaPadrao);
@@ -65,8 +65,8 @@ public class ProductionPlanning {
             double modificacaoValorTotal,
             SupplyPlanningProjection supplyPlanningProjection,
             int posicaoPeriodo,
-            Produto material,
-            RecursoProdutivo recursoProdutivo,
+            Material material,
+            ProductionResource recursoProdutivo,
             Constantes.TipoPlano tipoPlano,
             Constantes.FirmePlanejado firmePlanejado) {
              
@@ -74,7 +74,7 @@ public class ProductionPlanning {
         SupplyNetworkProjection supplyNetworkProjection = supplyPlanningProjection.getSupplyNetworkProjection();
         MaterialProjection materialProjection = supplyPlanningProjection.getMaterialProjection();
 
-        UnidadeMedida unidadeMedidaPadrao = supplyPlanningProjection.getCadastroEParametrosProjection().getSNPUnidadeMedidaPadrao(
+        UnitOfMeasure unidadeMedidaPadrao = supplyPlanningProjection.getCadastroEParametrosProjection().getSNPUnidadeMedidaPadrao(
                 material, supplyPlanningProjection.getLocation());
 
         double quantidade = supplyPlanningProjection.getQuantidadeProductionPlan(posicaoPeriodo, material, recursoProdutivo, tipoPlano, firmePlanejado, unidadeMedidaPadrao);
@@ -101,7 +101,7 @@ public class ProductionPlanning {
             }
 
             // lista de linhas production plan que serão afetadas
-            Collection<ProductionPlanLinha> productionPlanLinhasRecursoProdutivo;
+            Collection<ProductionPlanItem> productionPlanLinhasRecursoProdutivo;
             if (recursoProdutivo != null) {
                 productionPlanLinhasRecursoProdutivo = supplyPlanningProjection.getProductionPlanLinhaOutput(
                         posicaoPeriodo, material, recursoProdutivo);
@@ -110,11 +110,11 @@ public class ProductionPlanning {
                         posicaoPeriodo, material);
             }
             
-            Set<VersaoProducao> versoesProducaoProductionPlanLinhas = productionPlanLinhasRecursoProdutivo.stream()
+            Set<ProductionVersion> versoesProducaoProductionPlanLinhas = productionPlanLinhasRecursoProdutivo.stream()
                     .map(x -> x.getVersaoProducaoAlocadaOuTemporariaSeInexistente(supplyNetworkProjection))
                     .collect(Collectors.toSet());
                         
-            for (VersaoProducao versaoProducaoModificada : versoesProducaoProductionPlanLinhas) {
+            for (ProductionVersion versaoProducaoModificada : versoesProducaoProductionPlanLinhas) {
                 
                 double valorAtualBaseline = supplyPlanningProjection.getQuantidadeProductionPlan(
                         posicaoPeriodo, material, versaoProducaoModificada, tipoPlano, firmePlanejado, unidadeMedidaPadrao);
@@ -136,7 +136,7 @@ public class ProductionPlanning {
             // Community nao possui line scheduling nem roteiros paralelos:
             // incrementos manuais recaem sempre sobre a versao prioritaria.
             boolean consideraVersoesProducaoParalelas = false;
-            Optional<VersaoProducao> optionalVersaoProducaoPrioritaria =  supplyNetworkProjection.getVersaoProducaoViavelPrioritaria(
+            Optional<ProductionVersion> optionalVersaoProducaoPrioritaria =  supplyNetworkProjection.getVersaoProducaoViavelPrioritaria(
                     location, material, consideraVersoesProducaoParalelas, materialProjection.getMateriaisAtivosOuNuloSeMaterialProjectionCompleto());
             
             if (!optionalVersaoProducaoPrioritaria.isPresent()) return;
@@ -144,7 +144,7 @@ public class ProductionPlanning {
             // A ausencia de versao prioritaria ja foi tratada acima como
             // "nada a incrementar". A partir daqui a versao e obrigatoria para
             // manter explicito onde o incremento manual sera gravado.
-            VersaoProducao versaoProducaoPrioritaria = optionalVersaoProducaoPrioritaria
+            ProductionVersion versaoProducaoPrioritaria = optionalVersaoProducaoPrioritaria
                     .orElseThrow(() -> new NoSuchElementException(
                             "ProductionPlanning expected a priority production version after the presence check; material="
                                     + material.getId()
@@ -164,11 +164,11 @@ public class ProductionPlanning {
     
     public static void setPercentualQuantidadeOriginalOutputNoProductionPlanLinha(
             double percentualQuantidadeOriginal,
-            SupplyPlanningProjection supplyPlanningProjection, int posicaoPeriodo, Produto material,
+            SupplyPlanningProjection supplyPlanningProjection, int posicaoPeriodo, Material material,
             Constantes.TipoPlano tipoPlano,
             Constantes.FirmePlanejado firmePlanejado) throws IncompatibleCalendarException, UnitOfMeasureConversionException {
 
-        UnidadeMedida unidadeMedidaPadrao = supplyPlanningProjection.getCadastroEParametrosProjection().getSNPUnidadeMedidaPadrao(
+        UnitOfMeasure unidadeMedidaPadrao = supplyPlanningProjection.getCadastroEParametrosProjection().getSNPUnidadeMedidaPadrao(
                 material, supplyPlanningProjection.getLocation());
 
         double quantidadeTotalSugestoes = supplyPlanningProjection.getQuantidadeProductionPlan(
@@ -184,7 +184,7 @@ public class ProductionPlanning {
 
     public static void modificaOutputProductionPlanLinha(
             double modificacaoValorTotal,
-            SupplyPlanningProjection supplyPlanningProjection, int posicaoPeriodo, Produto material,
+            SupplyPlanningProjection supplyPlanningProjection, int posicaoPeriodo, Material material,
             Constantes.TipoPlano tipoPlano, Constantes.FirmePlanejado firmePlanejado) {
         
         modificaOutputProductionPlanLinha(
@@ -193,12 +193,12 @@ public class ProductionPlanning {
                 
     }
 
-    public static Map<RecursoProdutivo, List<Float>> getCapacidadeRecursoEmHorasPorPeriodo(
+    public static Map<ProductionResource, List<Float>> getCapacidadeRecursoEmHorasPorPeriodo(
             Location location, Calendario calendario) {
         
-        Map<RecursoProdutivo, List<Float>> mapaCapacidadeEmHorasPorRecurso = new HashMap<>();
+        Map<ProductionResource, List<Float>> mapaCapacidadeEmHorasPorRecurso = new HashMap<>();
         
-        for (RecursoProdutivo recursoProdutivo : location.getRecursosProdutivosAtivos()) {
+        for (ProductionResource recursoProdutivo : location.getRecursosProdutivosAtivos()) {
             
             mapaCapacidadeEmHorasPorRecurso.put(recursoProdutivo, new ArrayList<>());
             

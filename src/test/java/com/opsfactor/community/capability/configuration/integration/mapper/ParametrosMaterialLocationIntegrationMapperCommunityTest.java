@@ -1,9 +1,9 @@
 package com.opsfactor.community.capability.configuration.integration.mapper;
 
 import com.opsfactor.community.capability.configuration.integration.dto.ParametrosMaterialLocationIntegrationDataDto;
-import com.opsfactor.community.capability.configuration.domain.ParametrosProdutoLocation;
+import com.opsfactor.community.capability.configuration.domain.MaterialLocationParameters;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.platform.exception.RequiresEnterpriseVersionException;
 import com.opsfactor.community.platform.utility.fileprocessing.ProcessedFileRow;
 import org.junit.jupiter.api.Assertions;
@@ -41,7 +41,7 @@ public class ParametrosMaterialLocationIntegrationMapperCommunityTest {
 
         ParametrosMaterialLocationIntegrationMapper parametrosMaterialLocationIntegrationMapper =
                 new ParametrosMaterialLocationIntegrationMapper();
-        ParametrosProdutoLocation parametrosProdutoLocation = getParametrosProdutoLocation();
+        MaterialLocationParameters parametrosProdutoLocation = getParametrosProdutoLocation();
         ParametrosMaterialLocationIntegrationDataDto parametrosMaterialLocationIntegrationDataDto =
                 ParametrosMaterialLocationIntegrationDataDto.builder()
                         .reorderFrequencyDays(7.0d)
@@ -62,7 +62,7 @@ public class ParametrosMaterialLocationIntegrationMapperCommunityTest {
 
         ParametrosMaterialLocationIntegrationMapper parametrosMaterialLocationIntegrationMapper =
                 new ParametrosMaterialLocationIntegrationMapper();
-        ParametrosProdutoLocation parametrosProdutoLocation = getParametrosProdutoLocation();
+        MaterialLocationParameters parametrosProdutoLocation = getParametrosProdutoLocation();
         ParametrosMaterialLocationIntegrationDataDto parametrosMaterialLocationIntegrationDataDto =
                 ParametrosMaterialLocationIntegrationDataDto.builder()
                         .valueByCharacteristic(Map.of("Characteristic", "Value"))
@@ -117,7 +117,7 @@ public class ParametrosMaterialLocationIntegrationMapperCommunityTest {
 
         ParametrosMaterialLocationIntegrationMapper parametrosMaterialLocationIntegrationMapper =
                 new ParametrosMaterialLocationIntegrationMapper();
-        ParametrosProdutoLocation parametrosProdutoLocation = getParametrosProdutoLocation();
+        MaterialLocationParameters parametrosProdutoLocation = getParametrosProdutoLocation();
         LocalDateTime dataIntroducao = LocalDateTime.of(2026, 1, 10, 0, 0);
         LocalDateTime dataDescontinuacao = LocalDateTime.of(2026, 12, 31, 0, 0);
         ParametrosMaterialLocationIntegrationDataDto parametrosMaterialLocationIntegrationDataDto =
@@ -153,7 +153,7 @@ public class ParametrosMaterialLocationIntegrationMapperCommunityTest {
 
         ParametrosMaterialLocationIntegrationMapper parametrosMaterialLocationIntegrationMapper =
                 new ParametrosMaterialLocationIntegrationMapper();
-        ParametrosProdutoLocation parametrosProdutoLocation = getParametrosProdutoLocation();
+        MaterialLocationParameters parametrosProdutoLocation = getParametrosProdutoLocation();
         parametrosProdutoLocation.setFrequenciaReabastecimentoDias(7.0d);
         parametrosProdutoLocation.setLoteMinimoProducao(10d);
         parametrosProdutoLocation.setMultiploProducao(5d);
@@ -205,11 +205,11 @@ public class ParametrosMaterialLocationIntegrationMapperCommunityTest {
 
     }
 
-    private ParametrosProdutoLocation getParametrosProdutoLocation() {
+    private MaterialLocationParameters getParametrosProdutoLocation() {
 
-        return new ParametrosProdutoLocation(
-                new ParametrosProdutoLocation.ParametrosProdutoLocationCompositeKey(
-                        new Produto("MAT_01"),
+        return new MaterialLocationParameters(
+                new MaterialLocationParameters.ParametrosProdutoLocationCompositeKey(
+                        new Material("MAT_01"),
                         new Location("LOC_01")));
 
     }

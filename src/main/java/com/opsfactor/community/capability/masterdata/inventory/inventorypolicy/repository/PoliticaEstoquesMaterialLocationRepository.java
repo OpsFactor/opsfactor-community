@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.repository;
 
 
-import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.PoliticaEstoquesMaterialLocation;
+import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.MaterialLocationInventoryPolicy;
 import java.util.Collection;
 import java.util.List;
 import org.springframework.cache.annotation.CacheEvict;
@@ -14,27 +14,27 @@ import org.springframework.transaction.annotation.Transactional;
  * Repository JPA de PoliticaEstoquesMaterialLocationRepository.
  */
 @Repository
-public interface PoliticaEstoquesMaterialLocationRepository extends JpaRepository<PoliticaEstoquesMaterialLocation,PoliticaEstoquesMaterialLocation.PoliticaEstoquesMaterialLocationCompositeKey> {
+public interface PoliticaEstoquesMaterialLocationRepository extends JpaRepository<MaterialLocationInventoryPolicy,MaterialLocationInventoryPolicy.PoliticaEstoquesMaterialLocationCompositeKey> {
 
-    @Query("SELECT peml FROM PoliticaEstoquesMaterialLocation peml " +
+    @Query("SELECT peml FROM MaterialLocationInventoryPolicy peml " +
             "LEFT JOIN FETCH peml.politicaEstoquesMaterialLocationCompositeKey.politicaEstoques pe " +
             "LEFT JOIN FETCH peml.politicaEstoquesMaterialLocationCompositeKey.material m " +
             "LEFT JOIN FETCH peml.politicaEstoquesMaterialLocationCompositeKey.location l ")
-    List<PoliticaEstoquesMaterialLocation> customFindAll();
+    List<MaterialLocationInventoryPolicy> customFindAll();
 
-    @Query("SELECT peml FROM PoliticaEstoquesMaterialLocation peml " +
+    @Query("SELECT peml FROM MaterialLocationInventoryPolicy peml " +
             "LEFT JOIN FETCH peml.politicaEstoquesMaterialLocationCompositeKey.politicaEstoques pe " +
             "LEFT JOIN FETCH peml.politicaEstoquesMaterialLocationCompositeKey.material m " +
             "LEFT JOIN FETCH peml.politicaEstoquesMaterialLocationCompositeKey.location l " +
             "WHERE pe.id = :politicaEstoquesId")
-    List<PoliticaEstoquesMaterialLocation> customFindByPoliticaEstoquesId(String politicaEstoquesId);
+    List<MaterialLocationInventoryPolicy> customFindByPoliticaEstoquesId(String politicaEstoquesId);
 
-    @Query("SELECT peml FROM PoliticaEstoquesMaterialLocation peml " +
+    @Query("SELECT peml FROM MaterialLocationInventoryPolicy peml " +
             "LEFT JOIN FETCH peml.politicaEstoquesMaterialLocationCompositeKey.politicaEstoques pe " +
             "LEFT JOIN FETCH peml.politicaEstoquesMaterialLocationCompositeKey.material m " +
             "LEFT JOIN FETCH peml.politicaEstoquesMaterialLocationCompositeKey.location l " +
             "WHERE pe.id IN :politicaEstoquesIdCollection")
-    List<PoliticaEstoquesMaterialLocation> customFindByPoliticaEstoquesIdIn(Collection<String> politicaEstoquesIdCollection);
+    List<MaterialLocationInventoryPolicy> customFindByPoliticaEstoquesIdIn(Collection<String> politicaEstoquesIdCollection);
 
     /**
      * Remove vinculos material-location da politica de estoques informada.
@@ -50,27 +50,27 @@ public interface PoliticaEstoquesMaterialLocationRepository extends JpaRepositor
      */
     @Override
     @CacheEvict(value = {"cadastroEParametrosProjection", "clusterizacaoProjection", "supplyNetworkProjection"}, allEntries = true)
-    public <S extends PoliticaEstoquesMaterialLocation> S save(S entity);
+    public <S extends MaterialLocationInventoryPolicy> S save(S entity);
 
     /**
      * Salva vinculos material-location de politica de estoques em lote e invalida snapshots de parametros/cluster e malha.
      */
     @Override
     @CacheEvict(value = {"cadastroEParametrosProjection", "clusterizacaoProjection", "supplyNetworkProjection"}, allEntries = true)
-    <S extends PoliticaEstoquesMaterialLocation> List<S> saveAll(Iterable<S> entities);
+    <S extends MaterialLocationInventoryPolicy> List<S> saveAll(Iterable<S> entities);
 
     /**
      * Remove vinculo material-location de politica de estoques e invalida snapshots de parametros/cluster e malha.
      */
     @Override
     @CacheEvict(value = {"cadastroEParametrosProjection", "clusterizacaoProjection", "supplyNetworkProjection"}, allEntries = true)
-    public void delete(PoliticaEstoquesMaterialLocation entity);
+    public void delete(MaterialLocationInventoryPolicy entity);
 
     /**
      * Remove vinculos material-location de politica de estoques em lote e invalida snapshots de parametros/cluster e malha.
      */
     @Override
     @CacheEvict(value = {"cadastroEParametrosProjection", "clusterizacaoProjection", "supplyNetworkProjection"}, allEntries = true)
-    void deleteAll(Iterable<? extends PoliticaEstoquesMaterialLocation> entities);
+    void deleteAll(Iterable<? extends MaterialLocationInventoryPolicy> entities);
 
 }

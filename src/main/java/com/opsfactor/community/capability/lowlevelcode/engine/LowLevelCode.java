@@ -2,10 +2,10 @@ package com.opsfactor.community.capability.lowlevelcode.engine;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
 import com.opsfactor.community.capability.masterdata.network.location.domain.LocationAbstract;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.LinhaTransporte;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.VersaoMalha;
-import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.ListaTecnica;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.TransportationLane;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.SupplyNetworkVersion;
+import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.BillOfMaterials;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.DFU;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.LocationProjection;
@@ -32,13 +32,13 @@ import java.util.stream.Collectors;
  *
  * <p>O low level code ordena a malha para que o heuristico processe primeiro as
  * DFUs mais proximas da demanda e depois caminhe para fornecedores, producao e
- * pontos de transbordo. A entidade fisica de material ainda e {@link Produto},
+ * pontos de transbordo. A entidade fisica de material ainda e {@link Material},
  * mas a rotina usa a nomenclatura material na borda e em variaveis novas.</p>
  */
 @Slf4j
 public class LowLevelCode {
     
-    VersaoMalha versaoMalha;
+    SupplyNetworkVersion versaoMalha;
     /*
      * Data usada para avaliar status/validade de materiais e linhas da malha
      * durante a ordenacao por low level code.
@@ -55,7 +55,7 @@ public class LowLevelCode {
     // low level code -> location -> materiais
     // não inclui locations de clientes : estas são sempre low level code 1 e não ficam no mapa
     // para se economizar memória
-    private Map<Integer,Map<Location,Set<Produto>>> lowLevelCodeLocationsInternasEFornecedores = new HashMap<>();
+    private Map<Integer,Map<Location,Set<Material>>> lowLevelCodeLocationsInternasEFornecedores = new HashMap<>();
     // usado para indicar erros de circularidade
     @Getter
     Set<DFUMalhaCircularDTO> detalheErroCircularidade = new HashSet<>();
@@ -63,7 +63,7 @@ public class LowLevelCode {
     
     public LowLevelCode(
             SupplyNetworkProjection supplyNetworkProjection, 
-            VersaoMalha versaoMalha, 
+            SupplyNetworkVersion versaoMalha,
             MaterialProjection materialProjection,
             LocationProjection locationProjection,
             LocalDateTime dataHorarioReferenciaStatusMaterial) {
@@ -75,7 +75,7 @@ public class LowLevelCode {
         this.locationProjection = locationProjection;
     }
     
-    public Optional<Integer> getLowLevelCode(Location location, Produto material) {
+    public Optional<Integer> getLowLevelCode(Location location, Material material) {
 
         CadastroEParametrosProjection cadastroEParametrosProjection = supplyNetworkProjection.getCadastroEParametrosProjection();
         
@@ -117,7 +117,7 @@ public class LowLevelCode {
         
     }
     
-    public Set<Produto> getMateriaisLowLevelCodeEmLocation(int lowLevelCode, Location location) {
+    public Set<Material> getMateriaisLowLevelCodeEmLocation(int lowLevelCode, Location location) {
 
         CadastroEParametrosProjection cadastroEParametrosProjection = supplyNetworkProjection.getCadastroEParametrosProjection();
 
@@ -141,9 +141,9 @@ public class LowLevelCode {
     public Set<DFU> getDFUs() {
 
         Set<DFU> setDFUs = new HashSet<>();
-        for (Map<Location, Set<Produto>> subMapa : lowLevelCodeLocationsInternasEFornecedores.values()) {
-            for (Entry<Location,Set<Produto>> entry : subMapa.entrySet()) {
-                for (Produto material : entry.getValue()) {
+        for (Map<Location, Set<Material>> subMapa : lowLevelCodeLocationsInternasEFornecedores.values()) {
+            for (Entry<Location,Set<Material>> entry : subMapa.entrySet()) {
+                for (Material material : entry.getValue()) {
                     setDFUs.add(new DFU(material, entry.getKey()));
                 }
             }
@@ -172,13 +172,13 @@ public class LowLevelCode {
 
             Set<DFU> setDFUs = new HashSet<>();
 
-            Map<Location, Set<Produto>> mapaMateriaisPorLocation = lowLevelCodeLocationsInternasEFornecedores
+            Map<Location, Set<Material>> mapaMateriaisPorLocation = lowLevelCodeLocationsInternasEFornecedores
                     .getOrDefault(lowLevelCode,
                             new HashMap<>());
 
-            for (Entry<Location, Set<Produto>> entry : mapaMateriaisPorLocation.entrySet()) {
+            for (Entry<Location, Set<Material>> entry : mapaMateriaisPorLocation.entrySet()) {
                 Location location = entry.getKey();
-                for (Produto material : entry.getValue()) {
+                for (Material material : entry.getValue()) {
                     setDFUs.add(new DFU(material, location));
                 }
             }
@@ -201,15 +201,15 @@ public class LowLevelCode {
         
         Map<Integer,Set<DFU>> mapaDFUs = new HashMap<>();
         
-        for (Entry<Integer, Map<Location, Set<Produto>>> entry1 : lowLevelCodeLocationsInternasEFornecedores.entrySet()) {
+        for (Entry<Integer, Map<Location, Set<Material>>> entry1 : lowLevelCodeLocationsInternasEFornecedores.entrySet()) {
             Set<DFU> dfuSetParaLowLevelCode = new HashSet<>();
             
             mapaDFUs.put(entry1.getKey(), dfuSetParaLowLevelCode);
             
-            for (Entry<Location,Set<Produto>> entry2 : entry1.getValue().entrySet()) {
+            for (Entry<Location,Set<Material>> entry2 : entry1.getValue().entrySet()) {
                 
                 Location location = entry2.getKey();
-                for (Produto material : entry2.getValue()) {
+                for (Material material : entry2.getValue()) {
                     
                     dfuSetParaLowLevelCode.add(new DFU(material, location));
                     
@@ -263,7 +263,7 @@ public class LowLevelCode {
         
         Set<Location> locationsInternasEFornecedores = locationProjection.getLocationsAtivasSetComTiposLocation(
                 LocationAbstract.TipoLocation.INTERNA, LocationAbstract.TipoLocation.PONTO_TRANSBORDO, LocationAbstract.TipoLocation.FORNECEDOR);
-        Set<Produto> materiaisAtivos = materialProjection.getMateriaisAtivos();
+        Set<Material> materiaisAtivos = materialProjection.getMateriaisAtivos();
         
         // cria todas as combinações de materiais com locations
         
@@ -289,7 +289,7 @@ public class LowLevelCode {
             Set<DFU> dfuSetLowLevelCode = mapaDFUsOrdenadosPorLowLevelCode.get(lowLevelCode);
             
             // mapa interno de Location -> Set<Produto>, onde Produto e a entidade fisica de material
-            Map<Location,Set<Produto>> mapaMateriaisPorLocation = dfuSetLowLevelCode.stream()
+            Map<Location,Set<Material>> mapaMateriaisPorLocation = dfuSetLowLevelCode.stream()
                     .collect(Collectors.groupingBy(
                             DFU::getLocation, 
                             Collectors.mapping(
@@ -317,7 +317,7 @@ public class LowLevelCode {
             Set<DFU> dfusRestantes,
             Map<Integer,Set<DFU>> mapaDFUsOrdenadosPorLowLevelCode,
             SupplyNetworkProjection supplyNetworkProjection,
-            VersaoMalha versaoMalha,
+            SupplyNetworkVersion versaoMalha,
             LocalDateTime dataHorarioReferenciaStatusMaterial) {
         
         // nenhum DFU restante a processar
@@ -341,7 +341,7 @@ public class LowLevelCode {
                 continue;
             }
             
-            Set<LinhaTransporte> linhasTransporteOutboundPrioritarias = supplyNetworkProjection.getLinhaTransportePrioritariaSetOutbound(
+            Set<TransportationLane> linhasTransporteOutboundPrioritarias = supplyNetworkProjection.getLinhaTransportePrioritariaSetOutbound(
                     versaoMalha, 
                     dfu.getLocation(), 
                     dfu.getProduto(), 
@@ -372,7 +372,7 @@ public class LowLevelCode {
 
             // o material e input de alguma lista tecnica prioritaria
             // de outro material output que faz parte das dfusRestantes?
-            Set<ListaTecnica> listasTecnicasOndeMaterialEInput = supplyNetworkProjection.getListaTecnicaViavelPrioritariaSetOndeMaterialEInput(
+            Set<BillOfMaterials> listasTecnicasOndeMaterialEInput = supplyNetworkProjection.getListaTecnicaViavelPrioritariaSetOndeMaterialEInput(
                     dfu.getLocation(), dfu.getProduto(), 
                     false, // o low level code usa somente o recorte produtivo do heurístico
                     materialProjection.getMateriaisAtivosOuNuloSeMaterialProjectionCompleto());

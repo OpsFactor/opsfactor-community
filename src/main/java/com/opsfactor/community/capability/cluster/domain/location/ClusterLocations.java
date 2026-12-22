@@ -1,9 +1,9 @@
 package com.opsfactor.community.capability.cluster.domain.location;
 
-import com.opsfactor.community.capability.configuration.domain.cluster.PerfilClusterizacao;
+import com.opsfactor.community.capability.configuration.domain.cluster.ClusteringProfile;
 import com.opsfactor.community.capability.cluster.domain.ClusterKey;
 
-import com.opsfactor.community.capability.configuration.domain.cluster.location.ParametrosClusterLocations;
+import com.opsfactor.community.capability.configuration.domain.cluster.location.LocationClusterParameters;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -40,7 +40,7 @@ public class ClusterLocations implements Serializable {
     /** Parte real da PK. LEGADO é compatibilidade explícita, nunca escolha de perfil ativo. */
     @Id @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "perfil_clusterizacao_id", nullable = false, updatable = false)
-    private PerfilClusterizacao perfilClusterizacao = PerfilClusterizacao.referenciaLegada();
+    private ClusteringProfile perfilClusterizacao = ClusteringProfile.referenciaLegada();
 
     @Id
     @GeneratedValue(strategy = GenerationType.TABLE, generator = "cluster_location_ids")
@@ -70,7 +70,7 @@ public class ClusterLocations implements Serializable {
      * referencia ClusterLocations de volta pela chave composta.
      */
     @OneToOne(cascade = CascadeType.ALL, mappedBy="parametrosClusterLocationsCompositeKey.clusterLocations", orphanRemoval = true, fetch = FetchType.LAZY)
-    private ParametrosClusterLocations parametrosClusterLocations;
+    private LocationClusterParameters parametrosClusterLocations;
 
     public ClusterLocations(String descricao, Boolean padrao, Integer prioridade) {
         this.descricao = descricao;
@@ -78,9 +78,9 @@ public class ClusterLocations implements Serializable {
         this.prioridade = prioridade;
     }
         
-    public ParametrosClusterLocations getParametrosClusterLocations() {
+    public LocationClusterParameters getParametrosClusterLocations() {
         if (parametrosClusterLocations == null) {
-            ParametrosClusterLocations parametrosClusterLocations = new ParametrosClusterLocations(new ParametrosClusterLocations.ParametrosClusterLocationsCompositeKey(this));
+            LocationClusterParameters parametrosClusterLocations = new LocationClusterParameters(new LocationClusterParameters.ParametrosClusterLocationsCompositeKey(this));
             setParametrosClusterLocations(parametrosClusterLocations);
             return parametrosClusterLocations;
         } else {
@@ -92,7 +92,7 @@ public class ClusterLocations implements Serializable {
      * subtipos simples validados por `ClusteringFrontService`.
      */
     @OneToMany(mappedBy = "clusterLocations",cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
-    private Set<RegraAlocacaoClusterLocations> regrasAlocacaoClusterLocations = new HashSet<>();
+    private Set<LocationClusterAssignmentRule> regrasAlocacaoClusterLocations = new HashSet<>();
 
     public Integer getPrioridade() {
         if (getPadrao()) {

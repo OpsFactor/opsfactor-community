@@ -8,7 +8,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.opsfactor.community.platform.integration.dto.IntegrationDataDtoAbstract;
 import com.opsfactor.community.platform.integration.dto.IntegrationPrimaryKeyDTOAbstract;
-import com.opsfactor.community.capability.transactionaldata.inventory.stock.domain.Estoque;
+import com.opsfactor.community.capability.transactionaldata.inventory.stock.domain.Stock;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
@@ -32,7 +32,7 @@ import java.time.LocalDateTime;
 @ToString 
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class EstoqueIntegrationDataDto extends IntegrationDataDtoAbstract<EstoqueIntegrationDataDto, EstoqueIntegrationDataDto.EstoquePrimaryKeyIntegrationDTO, Estoque> {
+public class EstoqueIntegrationDataDto extends IntegrationDataDtoAbstract<EstoqueIntegrationDataDto, EstoqueIntegrationDataDto.EstoquePrimaryKeyIntegrationDTO, Stock> {
 
     @IntegrationFileColumn(3)
     public String uomId;
@@ -41,7 +41,7 @@ public class EstoqueIntegrationDataDto extends IntegrationDataDtoAbstract<Estoqu
     public String delete;
 
     @EqualsAndHashCode
-    public static class EstoquePrimaryKeyIntegrationDTO extends IntegrationPrimaryKeyDTOAbstract<EstoquePrimaryKeyIntegrationDTO, Estoque> {
+    public static class EstoquePrimaryKeyIntegrationDTO extends IntegrationPrimaryKeyDTOAbstract<EstoquePrimaryKeyIntegrationDTO, Stock> {
 
         @IntegrationFileColumn(0)
         public String locationId;
@@ -61,7 +61,7 @@ public class EstoqueIntegrationDataDto extends IntegrationDataDtoAbstract<Estoqu
         }
 
         @Override
-        public boolean hasSameKeyAsEntity(Estoque entity) {
+        public boolean hasSameKeyAsEntity(Stock entity) {
             return entity.getLocation().getId().equals(this.locationId)
                     && entity.getProduto().getId().equals(this.materialId)
                     && entity.getDataReferencia().equals(this.referenceDate);

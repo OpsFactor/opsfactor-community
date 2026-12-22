@@ -6,10 +6,10 @@ import com.opsfactor.community.capability.supplyplanning.inventoryplan.integrati
 import com.opsfactor.community.capability.supplyplanning.inventoryplan.integration.mapper.InventoryPlanIntegrationMapper;
 import com.opsfactor.community.capability.supplyplanning.inventoryplan.integration.mapper.InventoryPlanIntegrationSupportData;
 import com.opsfactor.community.capability.supplyplanning.inventoryplan.integration.mapper.InventoryPlanIntegrationValidation;
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
-import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanLinha;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
+import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanItem;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.platform.exception.UnitOfMeasureConversionException;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.projection.UnidadeMedidaProjection;
@@ -249,24 +249,24 @@ public class InventoryPlanIntegrationService implements IntegrationServiceInterf
     }
 
     private List<InventoryPlanIntegrationDataDto> buildDtoList(
-            Collection<InventoryPlanLinha> inventoryPlanLinhaCollection,
+            Collection<InventoryPlanItem> inventoryPlanLinhaCollection,
             String collectionDescription) {
 
         if (inventoryPlanLinhaCollection == null) {
             throw new IllegalStateException(collectionDescription + " returned null.");
         }
 
-        ParametrosGlobais parametrosGlobais = parametrosGlobaisService.getParametrosGlobais();
-        UnidadeMedida unidadeMedidaPadraoSnp =
+        GlobalParameters parametrosGlobais = parametrosGlobaisService.getParametrosGlobais();
+        UnitOfMeasure unidadeMedidaPadraoSnp =
                 InventoryPlanIntegrationValidation.validaUnidadeMedidaPadraoSnp(parametrosGlobais);
         UnidadeMedidaProjection unidadeMedidaProjection =
                 unidadeMedidaProjectionFactory.getUnidadeMedidaProjectionComConversoes();
 
         List<InventoryPlanIntegrationDataDto> dtoList = inventoryPlanLinhaCollection.stream()
                 .sorted(Comparator
-                        .comparing((InventoryPlanLinha linha) -> linha.getLocation().getId())
+                        .comparing((InventoryPlanItem linha) -> linha.getLocation().getId())
                         .thenComparing(linha -> linha.getProduto().getId())
-                        .thenComparing(InventoryPlanLinha::getDataReferencia))
+                        .thenComparing(InventoryPlanItem::getDataReferencia))
                 .map(inventoryPlanLinha -> buildDTO(
                         inventoryPlanLinha,
                         parametrosGlobais,
@@ -282,13 +282,13 @@ public class InventoryPlanIntegrationService implements IntegrationServiceInterf
     }
 
     private InventoryPlanIntegrationDataDto buildDTO(
-            InventoryPlanLinha inventoryPlanLinha,
-            ParametrosGlobais parametrosGlobais,
-            UnidadeMedida unidadeMedidaPadraoSnp,
+            InventoryPlanItem inventoryPlanLinha,
+            GlobalParameters parametrosGlobais,
+            UnitOfMeasure unidadeMedidaPadraoSnp,
             UnidadeMedidaProjection unidadeMedidaProjection) {
 
-        Produto material = inventoryPlanLinha.getProduto();
-        UnidadeMedida unidadeMedidaInventoryPlanLinha =
+        Material material = inventoryPlanLinha.getProduto();
+        UnitOfMeasure unidadeMedidaInventoryPlanLinha =
                 inventoryPlanLinha.getUnidadeMedida(parametrosGlobais);
 
         InventoryPlanIntegrationDataDto dto =
@@ -324,10 +324,10 @@ public class InventoryPlanIntegrationService implements IntegrationServiceInterf
 
     private void populateDefaultSnpUnitQuantities(
             InventoryPlanIntegrationDataDto dto,
-            InventoryPlanLinha inventoryPlanLinha,
-            Produto material,
-            UnidadeMedida unidadeMedidaInventoryPlanLinha,
-            UnidadeMedida unidadeMedidaPadraoSnp,
+            InventoryPlanItem inventoryPlanLinha,
+            Material material,
+            UnitOfMeasure unidadeMedidaInventoryPlanLinha,
+            UnitOfMeasure unidadeMedidaPadraoSnp,
             UnidadeMedidaProjection unidadeMedidaProjection) {
 
         try {

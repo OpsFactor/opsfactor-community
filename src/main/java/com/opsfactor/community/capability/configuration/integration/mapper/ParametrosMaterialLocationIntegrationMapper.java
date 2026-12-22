@@ -2,10 +2,10 @@ package com.opsfactor.community.capability.configuration.integration.mapper;
 
 import com.opsfactor.community.capability.configuration.integration.dto.ParametrosMaterialLocationIntegrationDataDto;
 import com.opsfactor.community.platform.integration.mapper.IntegrationMapperInterface;
-import com.opsfactor.community.capability.configuration.domain.ParametrosProdutoLocation;
-import com.opsfactor.community.capability.configuration.domain.ParametrosProdutoLocation.ParametrosProdutoLocationCompositeKey;
+import com.opsfactor.community.capability.configuration.domain.MaterialLocationParameters;
+import com.opsfactor.community.capability.configuration.domain.MaterialLocationParameters.ParametrosProdutoLocationCompositeKey;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.platform.exception.MissingDependencyDataUploadException;
 import com.opsfactor.community.platform.exception.RequiresEnterpriseVersionException;
 import com.opsfactor.community.platform.utility.fileprocessing.ProcessedFileRow;
@@ -31,7 +31,7 @@ import java.util.Map;
 public class ParametrosMaterialLocationIntegrationMapper implements IntegrationMapperInterface<
         ParametrosMaterialLocationIntegrationDataDto,
         ParametrosMaterialLocationIntegrationDataDto.ParametrosMaterialLocationPrimaryKeyIntegrationDTO,
-        ParametrosProdutoLocation,
+        MaterialLocationParameters,
         ParametrosMaterialLocationIntegrationSupportData> {
 
 
@@ -72,7 +72,7 @@ public class ParametrosMaterialLocationIntegrationMapper implements IntegrationM
     }
 
     @Override
-    public ParametrosMaterialLocationIntegrationDataDto getDtoWithoutPrimaryKeyFromEntity(ParametrosProdutoLocation entity) {
+    public ParametrosMaterialLocationIntegrationDataDto getDtoWithoutPrimaryKeyFromEntity(MaterialLocationParameters entity) {
         return ParametrosMaterialLocationIntegrationDataDto.builder()
                 .active(entity.getAtivoCadastrado())
                 .introductionDate(entity.getDataIntroducao())
@@ -89,29 +89,29 @@ public class ParametrosMaterialLocationIntegrationMapper implements IntegrationM
 
     @Override
     public ParametrosMaterialLocationIntegrationDataDto.ParametrosMaterialLocationPrimaryKeyIntegrationDTO getPrimaryKeyDtoFromEntity(
-            ParametrosProdutoLocation parametrosProdutoLocation) {
+            MaterialLocationParameters parametrosProdutoLocation) {
         return new ParametrosMaterialLocationIntegrationDataDto.ParametrosMaterialLocationPrimaryKeyIntegrationDTO(
                 parametrosProdutoLocation.getLocation().getId(),
                 parametrosProdutoLocation.getProduto().getId());
     }
 
     @Override
-    public ParametrosProdutoLocation createNewEntityWithPrimaryKeyFromPrimaryKeyDTO(
+    public MaterialLocationParameters createNewEntityWithPrimaryKeyFromPrimaryKeyDTO(
             ParametrosMaterialLocationIntegrationDataDto.ParametrosMaterialLocationPrimaryKeyIntegrationDTO dto, ParametrosMaterialLocationIntegrationSupportData supportData) {
         
-        Produto material = supportData.mapaMaterialPorId.get(dto.materialId);
+        Material material = supportData.mapaMaterialPorId.get(dto.materialId);
         if (material == null) throw new MissingDependencyDataUploadException("Material " + dto.materialId + " not found", dto);
         Location location = supportData.mapaLocationPorId.get(dto.locationId);
         if (location == null) throw new MissingDependencyDataUploadException("Location " + dto.locationId + " not found", dto);
         
-        return new ParametrosProdutoLocation(new ParametrosProdutoLocationCompositeKey(
+        return new MaterialLocationParameters(new ParametrosProdutoLocationCompositeKey(
                 material, location));
         
     }
 
     @Override
     public void updateEntityNonPrimaryFieldsFromDTO(
-            ParametrosProdutoLocation entity, 
+            MaterialLocationParameters entity,
             ParametrosMaterialLocationIntegrationDataDto dto,
             ParametrosMaterialLocationIntegrationSupportData supportData,
             @Nullable Map<String,MetodoAtualizacaoCampo> camposASobrecrever) {
@@ -154,7 +154,7 @@ public class ParametrosMaterialLocationIntegrationMapper implements IntegrationM
     }
 
     @Override
-    public ProcessedFileRow convertEntityToProcessedFileRow(ParametrosProdutoLocation entity, ParametrosMaterialLocationIntegrationSupportData supportData) {
+    public ProcessedFileRow convertEntityToProcessedFileRow(MaterialLocationParameters entity, ParametrosMaterialLocationIntegrationSupportData supportData) {
         
         ProcessedFileRow linhaArquivo = new ProcessedFileRow();
         linhaArquivo.addContent(entity.getLocation().getId());

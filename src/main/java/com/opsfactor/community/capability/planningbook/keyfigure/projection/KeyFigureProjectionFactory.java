@@ -1,17 +1,17 @@
 package com.opsfactor.community.capability.planningbook.keyfigure.projection;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.demandplanning.configuration.domain.PerfilExecucaoDemandPlan;
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.demandplanning.configuration.domain.DemandPlanningExecutionProfile;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import com.opsfactor.community.capability.configuration.user.domain.ConfiguredView;
 import com.opsfactor.community.capability.configuration.user.domain.ConfiguredViewKeyFigure;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlan;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlanItem;
 import com.opsfactor.community.capability.supplyplanning.distributionplan.domain.DistributionPlanItem;
-import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanLinha;
-import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanLinha;
+import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanItem;
+import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanItem;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.platform.projection.inmemorybi.BIEmMemoria;
 import com.opsfactor.community.platform.projection.inmemorybi.applied.BIProjectionMaterialLocationPeriodo;
@@ -368,7 +368,7 @@ public class KeyFigureProjectionFactory {
                     case ESTOQUE_FISICO_PROJETADO:
                         atualizaKeyFigureProjectionSNPComEstoque(
                                 keyFigureProjection, keyFigure, tipoPlano,
-                                InventoryPlanLinha::getQuantidadeEstoqueFisicoProjetado);
+                                InventoryPlanItem::getQuantidadeEstoqueFisicoProjetado);
                         break;
                     case ESTOQUE_DIAS:
                         materializaKeyFigureSupplyPlanningForaDoCatalogoCommunity(
@@ -792,7 +792,7 @@ public class KeyFigureProjectionFactory {
 
         if (keyFigureProjection.supplyPlanningProjectionCache == null) {
             ConfiguredViewProjection configuredViewProjection = keyFigureProjection.configuredViewProjection;
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = keyFigureProjection.supplyPlan.getPerfilExecucaoSupplyPlan();
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = keyFigureProjection.supplyPlan.getPerfilExecucaoSupplyPlan();
 
             if (configuredViewProjection.getLocationsFiltradas().size() != 1) {
                 throw getUnsupportedSupplyPlanningKeyFigureProjectionLocationScopeException(configuredViewProjection);
@@ -942,11 +942,11 @@ public class KeyFigureProjectionFactory {
         Location location = supplyPlanningProjection.getLocation();
         Calendario calendario = supplyPlanningProjection.getCalendario();
         ConfiguredViewProjection configuredViewProjection = keyFigureProjection.configuredViewProjection;
-        ParametrosGlobais parametrosGlobais = supplyPlanningProjection.getCadastroEParametrosProjection().getParametrosGlobais();
+        GlobalParameters parametrosGlobais = supplyPlanningProjection.getCadastroEParametrosProjection().getParametrosGlobais();
 
         int posicaoPeriodoInicialDemandaDireta = calendario.getPosicaoPeriodoPresente();
 
-        for (Produto material : supplyPlanningProjection.getMaterialProjection().getMateriaisAtivosEmLocation(location)) {
+        for (Material material : supplyPlanningProjection.getMaterialProjection().getMateriaisAtivosEmLocation(location)) {
             for (int i = posicaoPeriodoInicialDemandaDireta; i < calendario.getNumeroPeriodosTotais(); i++) {
                 double demandaDireta = SupplyPlanning.getDemandaDiretaConsideradaParaEstoqueProjetado(
                         supplyPlanningProjection,
@@ -979,9 +979,9 @@ public class KeyFigureProjectionFactory {
         Location location = supplyPlanningProjection.getLocation();
         Calendario calendario = supplyPlanningProjection.getCalendario();
         ConfiguredViewProjection configuredViewProjection = keyFigureProjection.configuredViewProjection;
-        ParametrosGlobais parametrosGlobais = supplyPlanningProjection.getCadastroEParametrosProjection().getParametrosGlobais();
+        GlobalParameters parametrosGlobais = supplyPlanningProjection.getCadastroEParametrosProjection().getParametrosGlobais();
 
-        for (Produto material : supplyPlanningProjection.getMaterialProjection().getMateriaisAtivosEmLocation(location)) {
+        for (Material material : supplyPlanningProjection.getMaterialProjection().getMateriaisAtivosEmLocation(location)) {
             for (int i = calendario.getPosicaoPeriodoPresente(); i < calendario.getNumeroPeriodosTotais(); i++) {
                 double demandaDiretaPlanoDemanda = SupplyPlanning.getDemandaDiretaPlanoDemandaConsideradaParaEstoqueProjetado(
                         supplyPlanningProjection,
@@ -1018,11 +1018,11 @@ public class KeyFigureProjectionFactory {
         Location location = supplyPlanningProjection.getLocation();
         Calendario calendario = supplyPlanningProjection.getCalendario();
         ConfiguredViewProjection configuredViewProjection = keyFigureProjection.configuredViewProjection;
-        ParametrosGlobais parametrosGlobais = supplyPlanningProjection.getCadastroEParametrosProjection().getParametrosGlobais();
+        GlobalParameters parametrosGlobais = supplyPlanningProjection.getCadastroEParametrosProjection().getParametrosGlobais();
 
         int posicaoPeriodoInicialDemandaDireta = calendario.getPosicaoPeriodoPresente();
 
-        for (Produto material : supplyPlanningProjection.getMaterialProjection().getMateriaisAtivos()) {
+        for (Material material : supplyPlanningProjection.getMaterialProjection().getMateriaisAtivos()) {
             for (int i = posicaoPeriodoInicialDemandaDireta; i < calendario.getNumeroPeriodosTotais(); i++) {
                 double demandaDiretaEIndireta = SupplyPlanning.getDemandaDiretaConsideradaEIndiretaParaProjecaoEstoque(
                         supplyPlanningProjection,
@@ -1055,9 +1055,9 @@ public class KeyFigureProjectionFactory {
         Location location = supplyPlanningProjection.getLocation();
         Calendario calendario = supplyPlanningProjection.getCalendario();
         ConfiguredViewProjection configuredViewProjection = keyFigureProjection.configuredViewProjection;
-        ParametrosGlobais parametrosGlobais = supplyPlanningProjection.getCadastroEParametrosProjection().getParametrosGlobais();
+        GlobalParameters parametrosGlobais = supplyPlanningProjection.getCadastroEParametrosProjection().getParametrosGlobais();
 
-        for (Produto material : supplyPlanningProjection.getMaterialProjection().getMateriaisAtivos()) {
+        for (Material material : supplyPlanningProjection.getMaterialProjection().getMateriaisAtivos()) {
             for (int i = calendario.getPosicaoPeriodoPresente(); i < calendario.getNumeroPeriodosTotais(); i++) {
                 double demandaIndireta = SupplyPlanning.getDemandaIndireta(
                         supplyPlanningProjection,
@@ -1091,8 +1091,8 @@ public class KeyFigureProjectionFactory {
             case AJUSTE_DEMANDA -> atualizaKeyFigureProjectionDPComDemandPlanItem(keyFigureProjection, keyFigureStandard, demandPlanItem -> demandPlanItem.getQuantidadeAjusteDemanda());
             // vendas para períodos passados e futuros
             case HISTORICO_VENDAS -> {
-                ParametrosGlobais parametrosGlobais = keyFigureProjection.getSupplyNetworkProjection().getCadastroEParametrosProjection().getParametrosGlobais();
-                PerfilExecucaoDemandPlan perfilExecucaoDemandPlan = keyFigureProjection.getDemandPlan().getPerfilExecucaoDemandPlan();
+                GlobalParameters parametrosGlobais = keyFigureProjection.getSupplyNetworkProjection().getCadastroEParametrosProjection().getParametrosGlobais();
+                DemandPlanningExecutionProfile perfilExecucaoDemandPlan = keyFigureProjection.getDemandPlan().getPerfilExecucaoDemandPlan();
                 atualizaKeyFigureProjectionDPComSalesEmPeriodosPassadosEFuturos(keyFigureProjection, keyFigureStandard, perfilExecucaoDemandPlan.getTipoDocumentoVenda(parametrosGlobais));
             }
             default -> materializaKeyFigureDemandPlanningForaDoCatalogoCommunity(
@@ -1147,7 +1147,7 @@ public class KeyFigureProjectionFactory {
             Function<DemandPlanItem, Double> funcaoExtratoraDemandPlanItem) {
 
         UnidadeMedidaProjection unidadeMedidaProjection = keyFigureProjection.unidadeMedidaProjection;
-        ParametrosGlobais parametrosGlobais = unidadeMedidaProjection.getParametrosGlobais();
+        GlobalParameters parametrosGlobais = unidadeMedidaProjection.getParametrosGlobais();
         ConfiguredViewProjection configuredViewProjection = keyFigureProjection.configuredViewProjection;
 
         keyFigureProjection.demandPlanningProjectionReferenciaCache.getTodosDemandPlanItems().parallelStream().forEach(demandPlanItem -> {
@@ -1190,7 +1190,7 @@ public class KeyFigureProjectionFactory {
         Calendario calendario = keyFigureProjection.calendario;
 
         // Indexa os dados de entrada antes de somar para evitar buscas repetidas no BI em memoria.
-        Map<Location, Map<Produto, Map<LocalDateTime, List<DFUDataKeyFigurePadrao>>>> dadosIndexados = keyFigureProjection.getDadosKeyFigures(keyFiguresInput)
+        Map<Location, Map<Material, Map<LocalDateTime, List<DFUDataKeyFigurePadrao>>>> dadosIndexados = keyFigureProjection.getDadosKeyFigures(keyFiguresInput)
                 .parallelStream()
                 .filter(dadoKeyFigureInput -> {
                     if (periodoInicial != null || periodoFinal != null) {
@@ -1213,7 +1213,7 @@ public class KeyFigureProjectionFactory {
             Location location = subEntry1DadosIndexados.getKey();
 
             List<DFUDataKeyFigureAbstract> dadosKeyFigureSomaFiltrados = keyFigureProjection.getDadosKeyFigure(keyFigureOutputSoma, null, location);
-            Map<Produto, Map<LocalDateTime, DFUDataKeyFigurePadrao>> dadosKeyFigureSomaFiltradosIndexados1 =  dadosKeyFigureSomaFiltrados
+            Map<Material, Map<LocalDateTime, DFUDataKeyFigurePadrao>> dadosKeyFigureSomaFiltradosIndexados1 =  dadosKeyFigureSomaFiltrados
                     .parallelStream()
                     .filter(dadoKeyFigureSoma -> {
                         if (periodoInicial != null || periodoFinal != null) {
@@ -1231,7 +1231,7 @@ public class KeyFigureProjectionFactory {
                                     Function.identity())));
 
             subEntry1DadosIndexados.getValue().entrySet().parallelStream().forEach(subEntry2DadosIndexados -> {
-                Produto produto = subEntry2DadosIndexados.getKey();
+                Material produto = subEntry2DadosIndexados.getKey();
 
                 Map<LocalDateTime, DFUDataKeyFigurePadrao> dadosKeyFigureSomaFiltradosIndexados2 = dadosKeyFigureSomaFiltradosIndexados1
                         .getOrDefault(produto, new HashMap<>());
@@ -1275,7 +1275,7 @@ public class KeyFigureProjectionFactory {
             KeyFigureProjection keyFigureProjection,
             KeyFigureInterface keyFigure,
             Constantes.TipoPlano tipoPlano,
-            ToDoubleBiFunction<InventoryPlanLinha, Constantes.TipoPlano> funcaoExtratoraInventoryPlanLinha) {
+            ToDoubleBiFunction<InventoryPlanItem, Constantes.TipoPlano> funcaoExtratoraInventoryPlanLinha) {
 
         atualizaCacheKeyFigureProjectionComSupplyPlanningProjection(keyFigureProjection);
 
@@ -1283,7 +1283,7 @@ public class KeyFigureProjectionFactory {
         UnidadeMedidaProjection unidadeMedidaProjection = keyFigureProjection.unidadeMedidaProjection;
         ConfiguredViewProjection configuredViewProjection = keyFigureProjection.configuredViewProjection;
         CadastroEParametrosProjection cadastroEParametrosProjection = configuredViewProjection.getCadastroEParametrosProjection();
-        List<InventoryPlanLinha> inventoryPlanLinhaList = keyFigureProjection.supplyPlanningProjectionCache.getTodosInventoryPlanLinhas();
+        List<InventoryPlanItem> inventoryPlanLinhaList = keyFigureProjection.supplyPlanningProjectionCache.getTodosInventoryPlanLinhas();
 
         inventoryPlanLinhaList.stream()
                 .filter(x -> Math.abs(funcaoExtratoraInventoryPlanLinha.applyAsDouble(x, tipoPlano)) > 0.00001)
@@ -1410,7 +1410,7 @@ public class KeyFigureProjectionFactory {
         ConfiguredViewProjection configuredViewProjection = keyFigureProjection.configuredViewProjection;
         UnidadeMedidaProjection unidadeMedidaProjection = keyFigureProjection.unidadeMedidaProjection;
         CadastroEParametrosProjection cadastroEParametrosProjection = configuredViewProjection.getCadastroEParametrosProjection();
-        ParametrosGlobais parametrosGlobais = cadastroEParametrosProjection.getParametrosGlobais();
+        GlobalParameters parametrosGlobais = cadastroEParametrosProjection.getParametrosGlobais();
 
         LocalDateTime dataHorarioInicialPresente = keyFigureProjection.calendario.getDataHorarioInicialPresente();
 
@@ -1450,7 +1450,7 @@ public class KeyFigureProjectionFactory {
         ConfiguredViewProjection configuredViewProjection = keyFigureProjection.configuredViewProjection;
         UnidadeMedidaProjection unidadeMedidaProjection = keyFigureProjection.unidadeMedidaProjection;
         CadastroEParametrosProjection cadastroEParametrosProjection = configuredViewProjection.getCadastroEParametrosProjection();
-        ParametrosGlobais parametrosGlobais = cadastroEParametrosProjection.getParametrosGlobais();
+        GlobalParameters parametrosGlobais = cadastroEParametrosProjection.getParametrosGlobais();
 
         keyFigureProjection.salesProjectionCache.getSetSalesConsolidado().stream()
                 .forEach(ThrowingConsumer.unchecked(aggregatedByLocationMaterialUOMDate -> {
@@ -1480,7 +1480,7 @@ public class KeyFigureProjectionFactory {
             KeyFigureProjection keyFigureProjection,
             KeyFigureInterface keyFigure,
             Constantes.TipoPlano tipoPlano,
-            ToDoubleBiFunction<ProductionPlanLinha, Constantes.TipoPlano> funcaoExtratoraProducationPlanLinha) {
+            ToDoubleBiFunction<ProductionPlanItem, Constantes.TipoPlano> funcaoExtratoraProducationPlanLinha) {
 
         atualizaCacheKeyFigureProjectionComSupplyPlanningProjection(keyFigureProjection);
 
@@ -1488,7 +1488,7 @@ public class KeyFigureProjectionFactory {
         UnidadeMedidaProjection unidadeMedidaProjection = keyFigureProjection.unidadeMedidaProjection;
         ConfiguredViewProjection configuredViewProjection = keyFigureProjection.configuredViewProjection;
         CadastroEParametrosProjection cadastroEParametrosProjection = configuredViewProjection.getCadastroEParametrosProjection();
-        List<ProductionPlanLinha> productionPlanLinhaList = supplyPlanningProjection.getTodosProductionPlanLinhasOutput();
+        List<ProductionPlanItem> productionPlanLinhaList = supplyPlanningProjection.getTodosProductionPlanLinhasOutput();
 
         productionPlanLinhaList.stream()
                 .filter(x -> Math.abs(funcaoExtratoraProducationPlanLinha.applyAsDouble(x, tipoPlano)) > 0.00001)

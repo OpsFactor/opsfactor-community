@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.planningbook.keyfigure.domain.dfudata;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.planningbook.keyfigure.domain.KeyFigureStandard;
 import com.opsfactor.community.capability.planningbook.keyfigure.domain.KeyFigureStandardEnum;
 import org.junit.jupiter.api.Assertions;
@@ -65,7 +65,7 @@ class DFUDataKeyFigurePadraoCommunityContractTest {
             Double valor) {
 
         return DFUDataKeyFigurePadrao.builder()
-                .produto(new Produto("MAT"))
+                .produto(new Material("MAT"))
                 .location(new Location("PLANT"))
                 .data(LocalDateTime.of(2026, 1, 1, 0, 0))
                 .keyFigure(new KeyFigureStandard(KeyFigureStandardEnum.AJUSTE_DEMANDA))

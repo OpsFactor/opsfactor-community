@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.supplyplanning.supplyplan.repository;
 
-import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.DemandaDiretaConsideradaLinha;
+import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.ConsideredDirectDemandItem;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -52,7 +52,7 @@ public class DemandaDiretaConsideradaLinhaDAO {
         }
 
         jdbcTemplate.update(
-                "DELETE FROM demanda_direta_considerada_linha WHERE supply_plan_id = ?",
+                "DELETE FROM considered_direct_demand_item WHERE supply_plan_id = ?",
                 supplyPlanId);
 
     }
@@ -67,7 +67,7 @@ public class DemandaDiretaConsideradaLinhaDAO {
      * do setter JDBC. O Community publica PostgreSQL, portanto o DAO usa a
      * sintaxe de upsert desse motor diretamente.</p>
      */
-    public void saveInBatch(Collection<DemandaDiretaConsideradaLinha> demandaDiretaConsideradaLinhas) {
+    public void saveInBatch(Collection<ConsideredDirectDemandItem> demandaDiretaConsideradaLinhas) {
 
         validaDemandaDiretaConsideradaLinhasParaBatch(demandaDiretaConsideradaLinhas);
 
@@ -83,7 +83,7 @@ public class DemandaDiretaConsideradaLinhaDAO {
                     @Override
                     public void setValues(
                             PreparedStatement preparedStatement,
-                            DemandaDiretaConsideradaLinha demandaDiretaConsideradaLinha) throws SQLException {
+                            ConsideredDirectDemandItem demandaDiretaConsideradaLinha) throws SQLException {
                         setValores(preparedStatement, demandaDiretaConsideradaLinha);
                     }
                 });
@@ -94,7 +94,7 @@ public class DemandaDiretaConsideradaLinhaDAO {
      * qualquer getter da chave composta.
      */
     private void validaDemandaDiretaConsideradaLinhasParaBatch(
-            Collection<DemandaDiretaConsideradaLinha> demandaDiretaConsideradaLinhas) {
+            Collection<ConsideredDirectDemandItem> demandaDiretaConsideradaLinhas) {
 
         if (demandaDiretaConsideradaLinhas == null) {
             throw new IllegalArgumentException(
@@ -102,14 +102,14 @@ public class DemandaDiretaConsideradaLinhaDAO {
         }
 
         int indiceDemandaDiretaConsideradaLinha = 0;
-        for (DemandaDiretaConsideradaLinha demandaDiretaConsideradaLinha : demandaDiretaConsideradaLinhas) {
+        for (ConsideredDirectDemandItem demandaDiretaConsideradaLinha : demandaDiretaConsideradaLinhas) {
             if (demandaDiretaConsideradaLinha == null) {
                 throw new IllegalArgumentException(
                         "Direct demand considered JDBC batch line at index "
                                 + indiceDemandaDiretaConsideradaLinha
                                 + " is required.");
             }
-            DemandaDiretaConsideradaLinha.DemandaDiretaConsideradaLinhaCompositeKey compositeKey =
+            ConsideredDirectDemandItem.DemandaDiretaConsideradaLinhaCompositeKey compositeKey =
                     demandaDiretaConsideradaLinha.getDemandaDiretaConsideradaLinhaCompositeKey();
             if (compositeKey == null) {
                 throw new IllegalArgumentException(
@@ -176,7 +176,7 @@ public class DemandaDiretaConsideradaLinhaDAO {
     private String getSqlUpsertDemandaDiretaConsideradaLinhaPostgreSql() {
 
         return """
-                INSERT INTO demanda_direta_considerada_linha (
+                INSERT INTO considered_direct_demand_item (
                     data_referencia,
                     quantidade_carteira_original,
                     quantidade_carteira_original_propagada_location_interna,
@@ -222,7 +222,7 @@ public class DemandaDiretaConsideradaLinhaDAO {
 
     private void setValores(
             PreparedStatement preparedStatement,
-            DemandaDiretaConsideradaLinha demandaDiretaConsideradaLinha) throws SQLException {
+            ConsideredDirectDemandItem demandaDiretaConsideradaLinha) throws SQLException {
 
         /*
          * A ordem dos parametros precisa acompanhar exatamente a ordem dos

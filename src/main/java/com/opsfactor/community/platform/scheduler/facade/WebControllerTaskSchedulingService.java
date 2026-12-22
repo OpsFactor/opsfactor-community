@@ -3,7 +3,7 @@ package com.opsfactor.community.platform.scheduler.facade;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.opsfactor.community.web.dto.controller.ResponseDTO;
 import com.opsfactor.community.web.dto.controller.ProcessExecutionOutcome;
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
 import com.opsfactor.community.capability.configuration.service.ParametrosGlobaisService;
 import com.opsfactor.community.platform.exception.RequiresEnterpriseVersionException;
 import com.opsfactor.community.platform.utility.Constantes.ModoExecucaoProcesso;
@@ -82,7 +82,7 @@ public class WebControllerTaskSchedulingService {
             ModoExecucaoProcesso modoExecucaoProcesso) {
         
         validaModoExecucaoProcessoCommunity(modoExecucaoProcesso);
-        ParametrosGlobais parametrosGlobais = parametrosGlobaisService.getParametrosGlobais();
+        GlobalParameters parametrosGlobais = parametrosGlobaisService.getParametrosGlobais();
         
         String username = authenticationService.getAuthenticatedUserId();
         String timeZone = parametrosGlobais.getTimeZone();

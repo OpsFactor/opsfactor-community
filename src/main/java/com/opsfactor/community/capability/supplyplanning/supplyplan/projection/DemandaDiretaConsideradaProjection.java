@@ -1,10 +1,10 @@
 package com.opsfactor.community.capability.supplyplanning.supplyplan.projection;
 
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
-import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.DemandaDiretaConsideradaLinha;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
+import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.ConsideredDirectDemandItem;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.platform.projection.inmemorybi.BIEmMemoria;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
@@ -48,7 +48,7 @@ public class DemandaDiretaConsideradaProjection {
      * BI de demanda atendida e, quando configurado no perfil, propagada para
      * locations internas. A chave funcional Community e material/location/periodo.
      */
-    BIEmMemoria<DemandaDiretaConsideradaLinha> biEmMemoriaDemandPlanRestritoEIrrestritoLinha = new BIEmMemoria<>(DemandaDiretaConsideradaLinha.class);
+    BIEmMemoria<ConsideredDirectDemandItem> biEmMemoriaDemandPlanRestritoEIrrestritoLinha = new BIEmMemoria<>(ConsideredDirectDemandItem.class);
 
     /**
      * Cria a projection vazia e registra os indices usados pelas rotinas de
@@ -67,14 +67,14 @@ public class DemandaDiretaConsideradaProjection {
 
         biEmMemoriaDemandPlanRestritoEIrrestritoLinha.addObjectAttribute(
                 "material",
-                Produto.class,
-                DemandaDiretaConsideradaLinha::getMaterial,
+                Material.class,
+                ConsideredDirectDemandItem::getMaterial,
                 true);
 
         biEmMemoriaDemandPlanRestritoEIrrestritoLinha.addObjectAttribute(
                 "location",
                 Location.class,
-                DemandaDiretaConsideradaLinha::getLocation,
+                ConsideredDirectDemandItem::getLocation,
                 true);
 
         // cria apenas 1 atributo para período
@@ -89,7 +89,7 @@ public class DemandaDiretaConsideradaProjection {
      * Adiciona uma linha da demanda direta considerada, mantendo apenas uma
      * linha por material/location/periodo.
      */
-    public void addDemandPlanRestritoEIrrestritoLinha(DemandaDiretaConsideradaLinha demandaDiretaConsideradaLinha) {
+    public void addDemandPlanRestritoEIrrestritoLinha(ConsideredDirectDemandItem demandaDiretaConsideradaLinha) {
 
         validaDemandaDiretaConsideradaLinhaParaIndexacao(demandaDiretaConsideradaLinha);
         adicionaOuRetornaLinha(demandaDiretaConsideradaLinha);
@@ -97,8 +97,8 @@ public class DemandaDiretaConsideradaProjection {
     }
 
     /** Returns the one indexed row even when several demand sources reach the same bucket. */
-    private synchronized DemandaDiretaConsideradaLinha adicionaOuRetornaLinha(
-            DemandaDiretaConsideradaLinha demandaDiretaConsideradaLinha) {
+    private synchronized ConsideredDirectDemandItem adicionaOuRetornaLinha(
+            ConsideredDirectDemandItem demandaDiretaConsideradaLinha) {
 
         /*
          * A chave funcional da demanda considerada no Supply Plan e mensal. Se
@@ -129,14 +129,14 @@ public class DemandaDiretaConsideradaProjection {
      * aqui, antes de entrar no indice por material/location/periodo.</p>
      */
     private void validaDemandaDiretaConsideradaLinhaParaIndexacao(
-            DemandaDiretaConsideradaLinha demandaDiretaConsideradaLinha) {
+            ConsideredDirectDemandItem demandaDiretaConsideradaLinha) {
 
         if (demandaDiretaConsideradaLinha == null) {
             throw new IllegalArgumentException(
                     "Direct demand considered projection cannot index null line.");
         }
 
-        DemandaDiretaConsideradaLinha.DemandaDiretaConsideradaLinhaCompositeKey compositeKey =
+        ConsideredDirectDemandItem.DemandaDiretaConsideradaLinhaCompositeKey compositeKey =
                 demandaDiretaConsideradaLinha.getDemandaDiretaConsideradaLinhaCompositeKey();
         if (compositeKey == null
                 || compositeKey.getSupplyPlan() == null
@@ -164,9 +164,9 @@ public class DemandaDiretaConsideradaProjection {
     /**
      * Busca a linha unica de material/location/periodo.
      */
-    public Optional<DemandaDiretaConsideradaLinha> getDemandaDiretaConsideradaLinha(
+    public Optional<ConsideredDirectDemandItem> getDemandaDiretaConsideradaLinha(
             Location location,
-            Produto material,
+            Material material,
             int periodo) {
 
         return biEmMemoriaDemandPlanRestritoEIrrestritoLinha.getWhereEquals(
@@ -180,9 +180,9 @@ public class DemandaDiretaConsideradaProjection {
     /**
      * Retorna todas as linhas de uma DFU material/location.
      */
-    public List<DemandaDiretaConsideradaLinha> getDemandaDiretaConsideradaLinha(
+    public List<ConsideredDirectDemandItem> getDemandaDiretaConsideradaLinha(
             Location location,
-            Produto material) {
+            Material material) {
 
         return biEmMemoriaDemandPlanRestritoEIrrestritoLinha.getWhereEquals(
                 Pair.with("location", location),
@@ -192,7 +192,7 @@ public class DemandaDiretaConsideradaProjection {
 
     }
 
-    public List<DemandaDiretaConsideradaLinha> getDemandaDiretaConsideradaLinha(Location location) {
+    public List<ConsideredDirectDemandItem> getDemandaDiretaConsideradaLinha(Location location) {
 
         return biEmMemoriaDemandPlanRestritoEIrrestritoLinha.getWhereEquals(
                 Pair.with("location", location))
@@ -201,7 +201,7 @@ public class DemandaDiretaConsideradaProjection {
 
     }
 
-    public List<DemandaDiretaConsideradaLinha> getDemandaDiretaConsideradaLinha(int periodo) {
+    public List<ConsideredDirectDemandItem> getDemandaDiretaConsideradaLinha(int periodo) {
 
         return biEmMemoriaDemandPlanRestritoEIrrestritoLinha.getWhereEquals(
                         Pair.with("periodo", periodo))
@@ -210,15 +210,15 @@ public class DemandaDiretaConsideradaProjection {
 
     }
 
-    public DemandaDiretaConsideradaLinha getOrAddDemandaDiretaConsideradaLinha(
+    public ConsideredDirectDemandItem getOrAddDemandaDiretaConsideradaLinha(
             Location location,
-            Produto material,
+            Material material,
             int periodo) {
 
         return getDemandaDiretaConsideradaLinha(location, material, periodo)
                 .orElseGet(() -> {
-                    DemandaDiretaConsideradaLinha demandaDiretaConsideradaLinha = new DemandaDiretaConsideradaLinha(
-                            new DemandaDiretaConsideradaLinha.DemandaDiretaConsideradaLinhaCompositeKey(
+                    ConsideredDirectDemandItem demandaDiretaConsideradaLinha = new ConsideredDirectDemandItem(
+                            new ConsideredDirectDemandItem.DemandaDiretaConsideradaLinhaCompositeKey(
                                     supplyPlan,
                                     location,
                                     material,
@@ -232,11 +232,11 @@ public class DemandaDiretaConsideradaProjection {
 
     public double getQuantidadeConsideradaSupplyPlan(
             Location location,
-            Produto material,
+            Material material,
             int periodo,
-            DemandaDiretaConsideradaLinha.UsoDemandaDireta usoDemandaDireta,
+            ConsideredDirectDemandItem.UsoDemandaDireta usoDemandaDireta,
             Constantes.TipoPlano tipoPlano,
-            UnidadeMedida unidadeMedidaTarget) {
+            UnitOfMeasure unidadeMedidaTarget) {
 
         return getDemandaDiretaConsideradaLinha(location, material, periodo)
                 .stream()
@@ -248,11 +248,11 @@ public class DemandaDiretaConsideradaProjection {
 
     public double getQuantidadeOriginal(
             Location location,
-            Produto material,
+            Material material,
             int periodo,
-            DemandaDiretaConsideradaLinha.TipoDemandaDireta tipoDemandaDireta,
-            DemandaDiretaConsideradaLinha.PropagacaoDemandaDireta propagacaoDemandaDireta,
-            UnidadeMedida unidadeMedidaTarget) {
+            ConsideredDirectDemandItem.TipoDemandaDireta tipoDemandaDireta,
+            ConsideredDirectDemandItem.PropagacaoDemandaDireta propagacaoDemandaDireta,
+            UnitOfMeasure unidadeMedidaTarget) {
 
         return getDemandaDiretaConsideradaLinha(location, material, periodo)
                 .stream()
@@ -264,10 +264,10 @@ public class DemandaDiretaConsideradaProjection {
 
     public double getQuantidadeOriginal(
             Location location,
-            Produto material,
-            DemandaDiretaConsideradaLinha.TipoDemandaDireta tipoDemandaDireta,
-            DemandaDiretaConsideradaLinha.PropagacaoDemandaDireta propagacaoDemandaDireta,
-            UnidadeMedida unidadeMedidaTarget) {
+            Material material,
+            ConsideredDirectDemandItem.TipoDemandaDireta tipoDemandaDireta,
+            ConsideredDirectDemandItem.PropagacaoDemandaDireta propagacaoDemandaDireta,
+            UnitOfMeasure unidadeMedidaTarget) {
 
         return getDemandaDiretaConsideradaLinha(location, material)
                 .stream()
@@ -279,10 +279,10 @@ public class DemandaDiretaConsideradaProjection {
 
     public double getQuantidadeConsideradaSupplyPlan(
             Location location,
-            Produto material,
-            DemandaDiretaConsideradaLinha.UsoDemandaDireta usoDemandaDireta,
+            Material material,
+            ConsideredDirectDemandItem.UsoDemandaDireta usoDemandaDireta,
             Constantes.TipoPlano tipoPlano,
-            UnidadeMedida unidadeMedidaTarget) {
+            UnitOfMeasure unidadeMedidaTarget) {
 
         return getDemandaDiretaConsideradaLinha(location, material)
                 .stream()
@@ -302,9 +302,9 @@ public class DemandaDiretaConsideradaProjection {
      */
     public double getValorConsideradoSupplyPlan(
             Location location,
-            Produto material,
+            Material material,
             int periodo,
-            DemandaDiretaConsideradaLinha.ValorDemandaDireta valorDemandaDireta,
+            ConsideredDirectDemandItem.ValorDemandaDireta valorDemandaDireta,
             Constantes.TipoPlano tipoPlano) {
 
         return getDemandaDiretaConsideradaLinha(location, material, periodo)
@@ -322,14 +322,14 @@ public class DemandaDiretaConsideradaProjection {
      */
     public void updateQuantidadeConsideradaSupplyPlan(
             DoubleUnaryOperator funcaoAtualizacaoQuantidade,
-            UnidadeMedida unidadeMedidaQuantidade,
+            UnitOfMeasure unidadeMedidaQuantidade,
             Location location,
-            Produto material,
+            Material material,
             int periodo,
-            DemandaDiretaConsideradaLinha.UsoDemandaDireta usoDemandaDireta,
+            ConsideredDirectDemandItem.UsoDemandaDireta usoDemandaDireta,
             Constantes.TipoPlano tipoPlano) {
 
-        DemandaDiretaConsideradaLinha demandaDiretaConsideradaLinha = getOrAddDemandaDiretaConsideradaLinha(location, material, periodo);
+        ConsideredDirectDemandItem demandaDiretaConsideradaLinha = getOrAddDemandaDiretaConsideradaLinha(location, material, periodo);
 
         demandaDiretaConsideradaLinha.updateQuantidadeConsideradaSupplyPlan(
                 funcaoAtualizacaoQuantidade, unidadeMedidaQuantidade, usoDemandaDireta, tipoPlano, unidadeMedidaProjection);
@@ -338,11 +338,11 @@ public class DemandaDiretaConsideradaProjection {
 
     public void updateQuantidadeDemandaDiretaConsideradaSegregada(
             DoubleUnaryOperator funcaoAtualizacaoQuantidade,
-            UnidadeMedida unidadeMedidaQuantidade,
+            UnitOfMeasure unidadeMedidaQuantidade,
             Location location,
-            Produto material,
+            Material material,
             int periodo,
-            DemandaDiretaConsideradaLinha.TipoDemandaDireta tipoDemandaDireta,
+            ConsideredDirectDemandItem.TipoDemandaDireta tipoDemandaDireta,
             Constantes.TipoPlano tipoPlano) {
 
         /*
@@ -350,7 +350,7 @@ public class DemandaDiretaConsideradaProjection {
          * Community usa PLANO_DEMANDA; o segmento CARTEIRA permanece zerado
          * salvo quando uma extensao Enterprise alimentar esse canal.
          */
-        DemandaDiretaConsideradaLinha demandaDiretaConsideradaLinha = getOrAddDemandaDiretaConsideradaLinha(
+        ConsideredDirectDemandItem demandaDiretaConsideradaLinha = getOrAddDemandaDiretaConsideradaLinha(
                 location,
                 material,
                 periodo);
@@ -366,7 +366,7 @@ public class DemandaDiretaConsideradaProjection {
 
     public void atualizaPlanoIrrestritoCommunityComDemandPlan(
             PoliticaEstoquesProjection politicaEstoquesProjection,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan) {
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan) {
 
         CadastroEParametrosProjection cadastroEParametrosProjection = politicaEstoquesProjection.getCadastroEParametrosProjection();
 
@@ -386,16 +386,16 @@ public class DemandaDiretaConsideradaProjection {
 
     }
 
-    public List<DemandaDiretaConsideradaLinha> getAllDemandaDiretaConsideradaLinha() {
+    public List<ConsideredDirectDemandItem> getAllDemandaDiretaConsideradaLinha() {
         return biEmMemoriaDemandPlanRestritoEIrrestritoLinha.getAllRecords()
                 .stream()
                 .collect(Collectors.toList());
     }
 
-    public Set<Produto> getMateriaisComDemandaDiretaConsiderada() {
+    public Set<Material> getMateriaisComDemandaDiretaConsiderada() {
         return biEmMemoriaDemandPlanRestritoEIrrestritoLinha.getAllRecords()
                 .stream()
-                .map(DemandaDiretaConsideradaLinha::getMaterial)
+                .map(ConsideredDirectDemandItem::getMaterial)
                 .collect(Collectors.toSet());
     }
 
@@ -408,11 +408,11 @@ public class DemandaDiretaConsideradaProjection {
                 .collect(Collectors.toSet());
     }
 
-    public void eliminaDemandaDiretaAbaixoDeValorMinimo(UnidadeMedida unidadeMedidaReferencia, double valorMinimoPermitido) {
+    public void eliminaDemandaDiretaAbaixoDeValorMinimo(UnitOfMeasure unidadeMedidaReferencia, double valorMinimoPermitido) {
         biEmMemoriaDemandPlanRestritoEIrrestritoLinha.removeElementosDoBISeCondicao(
                 demandaDiretaConsideradaLinha -> demandaDiretaConsideradaLinha.getQuantidadeOriginal(
-                        DemandaDiretaConsideradaLinha.TipoDemandaDireta.TOTAL,
-                        DemandaDiretaConsideradaLinha.PropagacaoDemandaDireta.TOTAL,
+                        ConsideredDirectDemandItem.TipoDemandaDireta.TOTAL,
+                        ConsideredDirectDemandItem.PropagacaoDemandaDireta.TOTAL,
                         unidadeMedidaReferencia,
                         unidadeMedidaProjection) < valorMinimoPermitido);
     }

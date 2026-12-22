@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.repository;
 
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -14,9 +14,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
  * dependem de escala/conversao para calculos de Supply Planning.</p>
  */
 @Repository
-public interface UnidadeMedidaRepository extends JpaRepository<UnidadeMedida,String> {
+public interface UnidadeMedidaRepository extends JpaRepository<UnitOfMeasure,String> {
 
-    List<UnidadeMedida> findAll();
+    List<UnitOfMeasure> findAll();
 
     // OVERRIDES SAVE E DELETE PARA @CACHEEVICT -------------------------------------------------------------------------------------------
     // limpa caches dependentes em chamadas de saveAll e deleteAll (cacheEvict nao funciona em metodos @Override dos serviços de integração)
@@ -25,27 +25,27 @@ public interface UnidadeMedidaRepository extends JpaRepository<UnidadeMedida,Str
      */
     @Override
     @CacheEvict(value = {"unidadeMedidaProjection", "supplyNetworkProjection"}, allEntries = true)
-    public <S extends UnidadeMedida> S save(S entity);
+    public <S extends UnitOfMeasure> S save(S entity);
 
     /**
      * Salva unidades de medida em lote e invalida snapshots de unidade e malha.
      */
     @Override
     @CacheEvict(value = {"unidadeMedidaProjection", "supplyNetworkProjection"}, allEntries = true)
-    <S extends UnidadeMedida> List<S> saveAll(Iterable<S> entities);
+    <S extends UnitOfMeasure> List<S> saveAll(Iterable<S> entities);
 
     /**
      * Remove unidade de medida e invalida snapshots de unidade e malha.
      */
     @Override
     @CacheEvict(value = {"unidadeMedidaProjection", "supplyNetworkProjection"}, allEntries = true)
-    public void delete(UnidadeMedida entity);
+    public void delete(UnitOfMeasure entity);
 
     /**
      * Remove unidades de medida em lote e invalida snapshots de unidade e malha.
      */
     @Override
     @CacheEvict(value = {"unidadeMedidaProjection", "supplyNetworkProjection"}, allEntries = true)
-    void deleteAll(Iterable<? extends UnidadeMedida> entities);
+    void deleteAll(Iterable<? extends UnitOfMeasure> entities);
 
 }

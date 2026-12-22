@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.masterdata.product.material.domain;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
@@ -19,11 +19,11 @@ class ProdutoUnitPriceCommunityContractTest {
     @Test
     void unitPricesShouldPreserveRegisteredValuesAndResolveSalesUomOnlyWhenRead() {
 
-        Produto material = new Produto("MAT-UNIT-PRICE");
-        UnidadeMedida unidadeMedidaSnpGlobal = new UnidadeMedida("SNP-GLOBAL");
-        UnidadeMedida unidadeMedidaVendas = new UnidadeMedida("SALES-UOM");
-        UnidadeMedida unidadeMedidaPreco = new UnidadeMedida("PRICE-UOM");
-        ParametrosGlobais parametrosGlobais = new ParametrosGlobais();
+        Material material = new Material("MAT-UNIT-PRICE");
+        UnitOfMeasure unidadeMedidaSnpGlobal = new UnitOfMeasure("SNP-GLOBAL");
+        UnitOfMeasure unidadeMedidaVendas = new UnitOfMeasure("SALES-UOM");
+        UnitOfMeasure unidadeMedidaPreco = new UnitOfMeasure("PRICE-UOM");
+        GlobalParameters parametrosGlobais = new GlobalParameters();
         parametrosGlobais.setUnidadeMedidaPadraoSNP(unidadeMedidaSnpGlobal);
         material.setUnidadeMedidaVendas(unidadeMedidaVendas);
         material.setUnitGrossPrice(17.5d);
@@ -51,7 +51,7 @@ class ProdutoUnitPriceCommunityContractTest {
     void unitPriceUomShouldRemainLazyCommunityRelationWithoutExplicitColumnName()
             throws Exception {
 
-        Field unitPriceUnitOfMeasureField = Produto.class.getDeclaredField(
+        Field unitPriceUnitOfMeasureField = Material.class.getDeclaredField(
                 "unitPriceUnitOfMeasure");
         ManyToOne manyToOne = unitPriceUnitOfMeasureField.getAnnotation(ManyToOne.class);
 

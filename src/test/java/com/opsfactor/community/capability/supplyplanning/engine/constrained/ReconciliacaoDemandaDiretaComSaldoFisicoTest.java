@@ -1,13 +1,13 @@
 package com.opsfactor.community.capability.supplyplanning.engine.constrained;
 
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.projection.UnidadeMedidaProjection;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.supplyplanning.distributionplan.domain.DistributionPlanItem;
 import com.opsfactor.community.capability.supplyplanning.engine.SupplyPlanning;
 import com.opsfactor.community.capability.supplyplanning.service.spi.SupplyPlanHeuristicDemandRestrictionSpi;
-import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.DemandaDiretaConsideradaLinha;
+import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.ConsideredDirectDemandItem;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.projection.DemandaDiretaConsideradaProjection;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.projection.SupplyPlanningProjection;
 import org.junit.jupiter.api.Test;
@@ -28,15 +28,15 @@ class ReconciliacaoDemandaDiretaComSaldoFisicoTest {
     private final SupplyPlanningProjection projection = mock(SupplyPlanningProjection.class);
     private final UnidadeMedidaProjection conversoes = mock(UnidadeMedidaProjection.class);
     private final Location location = mock(Location.class);
-    private final Produto material = mock(Produto.class);
-    private final UnidadeMedida unidadePadrao = mock(UnidadeMedida.class);
-    private final DemandaDiretaConsideradaLinha linha = new DemandaDiretaConsideradaLinha();
+    private final Material material = mock(Material.class);
+    private final UnitOfMeasure unidadePadrao = mock(UnitOfMeasure.class);
+    private final ConsideredDirectDemandItem linha = new ConsideredDirectDemandItem();
     private final DistributionPlanItem expedicao = new DistributionPlanItem();
 
     ReconciliacaoDemandaDiretaComSaldoFisicoTest() {
 
-        UnidadeMedida unidadeLinha = mock(UnidadeMedida.class);
-        var chaveDemanda = new DemandaDiretaConsideradaLinha.DemandaDiretaConsideradaLinhaCompositeKey();
+        UnitOfMeasure unidadeLinha = mock(UnitOfMeasure.class);
+        var chaveDemanda = new ConsideredDirectDemandItem.DemandaDiretaConsideradaLinhaCompositeKey();
         chaveDemanda.setMaterial(material);
         linha.setDemandaDiretaConsideradaLinhaCompositeKey(chaveDemanda);
         linha.setUnidadeMedida(unidadeLinha);

@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.cluster.repository;
 
-import com.opsfactor.community.capability.configuration.domain.cluster.PerfilClusterizacao;
-import com.opsfactor.community.capability.cluster.domain.produto.ClusterProdutos;
+import com.opsfactor.community.capability.configuration.domain.cluster.ClusteringProfile;
+import com.opsfactor.community.capability.cluster.domain.produto.MaterialCluster;
 import com.opsfactor.community.capability.cluster.domain.location.ClusterLocations;
 import jakarta.persistence.EntityManager;
 import java.util.*;
@@ -35,7 +35,7 @@ public class ClusterProfilePersistenceImpl<T> implements ClusterProfilePersisten
     public <S extends T> List<S> saveAll(Iterable<S> entities) {
 
         Objects.requireNonNull(entities, "Informe os clusters");
-        Map<String, PerfilClusterizacao> perfisGerenciados = new HashMap<>();
+        Map<String, ClusteringProfile> perfisGerenciados = new HashMap<>();
         List<S> resultados = new ArrayList<>();
         // Uma unidade de trabalho e um cache de referências por lote: nenhum
         // findById/save de repositório em loop nem consulta adicional por item.
@@ -71,12 +71,12 @@ public class ClusterProfilePersistenceImpl<T> implements ClusterProfilePersisten
      * Perfil inexistente falha pela FK no flush, sem fallback ou criação.
      */
     private <S extends T> S persistirComPerfilGerenciado(S entity,
-            Map<String, PerfilClusterizacao> perfisGerenciados) {
+            Map<String, ClusteringProfile> perfisGerenciados) {
 
         Objects.requireNonNull(entity, "Informe o cluster");
-        PerfilClusterizacao perfil;
+        ClusteringProfile perfil;
         Long clusterId;
-        if (entity instanceof ClusterProdutos cluster) {
+        if (entity instanceof MaterialCluster cluster) {
             perfil = cluster.getPerfilClusterizacao();
             clusterId = cluster.getId();
         } else if (entity instanceof ClusterLocations cluster) {
@@ -88,9 +88,9 @@ public class ClusterProfilePersistenceImpl<T> implements ClusterProfilePersisten
         if (perfil == null || perfil.getId() == null || perfil.getId().isBlank()) {
             throw new IllegalArgumentException("O cluster exige um perfil de clusterização explícito");
         }
-        PerfilClusterizacao referencia = perfisGerenciados.computeIfAbsent(perfil.getId(),
-                id -> entityManager.getReference(PerfilClusterizacao.class, id));
-        if (entity instanceof ClusterProdutos cluster) {
+        ClusteringProfile referencia = perfisGerenciados.computeIfAbsent(perfil.getId(),
+                id -> entityManager.getReference(ClusteringProfile.class, id));
+        if (entity instanceof MaterialCluster cluster) {
             cluster.setPerfilClusterizacao(referencia);
         } else if (entity instanceof ClusterLocations cluster) {
             cluster.setPerfilClusterizacao(referencia);

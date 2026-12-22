@@ -1,8 +1,8 @@
 package com.opsfactor.community.capability.supplyplanning.productionplan.projection;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanLinha;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanItem;
 import com.opsfactor.community.platform.projection.inmemorybi.BIEmMemoria;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.projection.SupplyNetworkProjection;
 import org.javatuples.Pair;
@@ -15,22 +15,22 @@ import java.util.Set;
 public class ProductionPlanLinhaBiProjection {
 
     private final SupplyNetworkProjection supplyNetworkProjection;
-    private final BIEmMemoria<ProductionPlanLinha> productionPlanLinhaBi = new BIEmMemoria<>(ProductionPlanLinha.class);
+    private final BIEmMemoria<ProductionPlanItem> productionPlanLinhaBi = new BIEmMemoria<>(ProductionPlanItem.class);
     private final BIEmMemoria<ProductionPlanLinhaInputUsage> productionInputUsageBi = new BIEmMemoria<>(ProductionPlanLinhaInputUsage.class);
 
     public ProductionPlanLinhaBiProjection(SupplyNetworkProjection supplyNetworkProjection) {
 
         this.supplyNetworkProjection = supplyNetworkProjection;
-        productionPlanLinhaBi.addObjectAttribute("location", Location.class, ProductionPlanLinha::getLocation, true);
-        productionPlanLinhaBi.addObjectAttribute("materialOutput", Produto.class, ProductionPlanLinha::getMaterialOutput, true);
-        productionPlanLinhaBi.addLocalDateTimeAttribute("dataReferencia", ProductionPlanLinha::getDataReferencia, true);
+        productionPlanLinhaBi.addObjectAttribute("location", Location.class, ProductionPlanItem::getLocation, true);
+        productionPlanLinhaBi.addObjectAttribute("materialOutput", Material.class, ProductionPlanItem::getMaterialOutput, true);
+        productionPlanLinhaBi.addLocalDateTimeAttribute("dataReferencia", ProductionPlanItem::getDataReferencia, true);
         productionInputUsageBi.addObjectAttribute("location", Location.class,
                 productionPlanLinhaInputUsage -> productionPlanLinhaInputUsage.productionPlanLinha().getLocation(), true);
-        productionInputUsageBi.addObjectAttribute("materialInput", Produto.class, ProductionPlanLinhaInputUsage::materialInput, true);
+        productionInputUsageBi.addObjectAttribute("materialInput", Material.class, ProductionPlanLinhaInputUsage::materialInput, true);
 
     }
 
-    public void addDadoAoBI(ProductionPlanLinha productionPlanLinha) {
+    public void addDadoAoBI(ProductionPlanItem productionPlanLinha) {
 
         if (productionPlanLinhaBi.contains(productionPlanLinha)) {
             return;
@@ -41,19 +41,19 @@ public class ProductionPlanLinhaBiProjection {
 
     }
 
-    public Set<ProductionPlanLinha> getProductionPlanLinhasOutput(Location location, Collection<Produto> materiaisOutput) {
+    public Set<ProductionPlanItem> getProductionPlanLinhasOutput(Location location, Collection<Material> materiaisOutput) {
 
-        Set<Produto> materiaisOutputSet = new LinkedHashSet<>(materiaisOutput);
+        Set<Material> materiaisOutputSet = new LinkedHashSet<>(materiaisOutput);
         return productionPlanLinhaBi.getWhereEquals(Pair.with("location", location)).stream()
                 .filter(productionPlanLinha -> materiaisOutputSet.contains(productionPlanLinha.getMaterialOutput()))
                 .collect(java.util.stream.Collectors.toCollection(LinkedHashSet::new));
 
     }
 
-    public Set<ProductionPlanLinha> getProductionPlanLinhasComInput(Location location, Collection<Produto> materiaisInput) {
+    public Set<ProductionPlanItem> getProductionPlanLinhasComInput(Location location, Collection<Material> materiaisInput) {
 
-        Set<ProductionPlanLinha> productionPlanLinhas = new LinkedHashSet<>();
-        for (Produto materialInput : new LinkedHashSet<>(materiaisInput)) {
+        Set<ProductionPlanItem> productionPlanLinhas = new LinkedHashSet<>();
+        for (Material materialInput : new LinkedHashSet<>(materiaisInput)) {
             productionInputUsageBi.getWhereEquals(Pair.with("location", location), Pair.with("materialInput", materialInput)).stream()
                     .map(ProductionPlanLinhaInputUsage::productionPlanLinha)
                     .forEach(productionPlanLinhas::add);
@@ -62,14 +62,14 @@ public class ProductionPlanLinhaBiProjection {
 
     }
 
-    public Set<ProductionPlanLinha> getTodosProductionPlanLinhas() {
+    public Set<ProductionPlanItem> getTodosProductionPlanLinhas() {
 
         return productionPlanLinhaBi.getAllRecords().stream()
                 .collect(java.util.stream.Collectors.toCollection(LinkedHashSet::new));
 
     }
 
-    private record ProductionPlanLinhaInputUsage(ProductionPlanLinha productionPlanLinha, Produto materialInput) {
+    private record ProductionPlanLinhaInputUsage(ProductionPlanItem productionPlanLinha, Material materialInput) {
     }
 
 }

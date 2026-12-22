@@ -1,13 +1,13 @@
 package com.opsfactor.community.capability.demandplanning.demandplan.projection;
 
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.VersaoMalha;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.SupplyNetworkVersion;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlan;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlanItem;
-import com.opsfactor.community.capability.demandplanning.demandplan.domain.HistoricoDemandPlanItem;
+import com.opsfactor.community.capability.demandplanning.demandplan.domain.HistoricalDemandPlanItem;
 import com.opsfactor.community.capability.configuration.projection.cluster.ClusterizacaoProjection;
 import com.opsfactor.community.capability.configuration.projection.cluster.ClusterizacaoProjectionFactory;
 import com.opsfactor.community.capability.demandplanning.configuration.projection.ParametrosDemandPlanProjection;
@@ -97,7 +97,7 @@ public class DemandPlanProjectionFactory {
 
 
     public DemandPlanningProjection getDemandPlanningProjectionVazio(
-            DemandPlan demandPlan, Location location, Set<Produto> materiais,
+            DemandPlan demandPlan, Location location, Set<Material> materiais,
             UnidadeMedidaProjection unidadeMedidaProjection,
             ClusterizacaoProjection parametrosProjection,
             ParametrosDemandPlanProjection parametrosDemandPlanProjection,
@@ -110,7 +110,7 @@ public class DemandPlanProjectionFactory {
     }
 
     private DemandPlanningProjection getDemandPlanningProjectionVazio(
-            DemandPlan demandPlan, Location location, Set<Produto> materiais,
+            DemandPlan demandPlan, Location location, Set<Material> materiais,
             UnidadeMedidaProjection unidadeMedidaProjection,
             ClusterizacaoProjection parametrosProjection,
             ParametrosDemandPlanProjection parametrosDemandPlanProjection) {
@@ -128,7 +128,7 @@ public class DemandPlanProjectionFactory {
     }
 
     public DemandPlanningProjection getDemandPlanningProjectionVazio(
-            DemandPlan demandPlan, Set<Location> locations, Set<Produto> materiais,
+            DemandPlan demandPlan, Set<Location> locations, Set<Material> materiais,
             UnidadeMedidaProjection unidadeMedidaProjection,
             ClusterizacaoProjection clusterizacaoProjection,
             ParametrosDemandPlanProjection parametrosDemandPlanProjection,
@@ -141,7 +141,7 @@ public class DemandPlanProjectionFactory {
     }
 
     public DemandPlanningProjection getDemandPlanningProjectionVazio(
-            DemandPlan demandPlan, Set<Location> locations, Set<Produto> materiais,
+            DemandPlan demandPlan, Set<Location> locations, Set<Material> materiais,
             boolean efetuaCatchUpVendas) {
 
         validaCatchUpVendasCommunity(efetuaCatchUpVendas);
@@ -150,7 +150,7 @@ public class DemandPlanProjectionFactory {
     }
 
     private DemandPlanningProjection getDemandPlanningProjectionVazio(
-            DemandPlan demandPlan, Set<Location> locations, Set<Produto> materiais,
+            DemandPlan demandPlan, Set<Location> locations, Set<Material> materiais,
             UnidadeMedidaProjection unidadeMedidaProjection,
             ClusterizacaoProjection clusterizacaoProjection,
             ParametrosDemandPlanProjection parametrosDemandPlanProjection) {
@@ -174,7 +174,7 @@ public class DemandPlanProjectionFactory {
     private DemandPlanningProjection getDemandPlanningProjectionVazio(
             DemandPlan demandPlan,
             Set<Location> locations,
-            Set<Produto> materiais) {
+            Set<Material> materiais) {
 
 
         return getDemandPlanningProjectionVazio(
@@ -279,8 +279,8 @@ public class DemandPlanProjectionFactory {
             CalendarioSimples calendario,
             FiltroDFUProjection dfuProjection,
             boolean consolidacaoDemandaClientes,
-            PerfilExecucaoSupplyPlan.ModoPropagacaoDemanda modoPropagacaoDemanda,
-            VersaoMalha versaoMalha) {
+            SupplyPlanExecutionProfile.ModoPropagacaoDemanda modoPropagacaoDemanda,
+            SupplyNetworkVersion versaoMalha) {
 
         return new DemandPlanningProjection(
                 demandPlan,
@@ -360,7 +360,7 @@ public class DemandPlanProjectionFactory {
     public DemandPlanningProjection getDemandPlanningProjectionCompleto(
             DemandPlan demandPlan,
             Set<Location> locations,
-            Set<Produto> materiais,
+            Set<Material> materiais,
             boolean efetuaCatchUpVendas) {
 
 
@@ -419,7 +419,7 @@ public class DemandPlanProjectionFactory {
     public DemandPlanningProjection getDemandPlanningProjectionCompleto(
             DemandPlan demandPlan,
             Set<Location> locations,
-            Set<Produto> materiais,
+            Set<Material> materiais,
             UnidadeMedidaProjection unidadeMedidaProjection,
             ClusterizacaoProjection clusterizacaoProjection,
             ParametrosDemandPlanProjection parametrosDemandPlanProjection,
@@ -440,7 +440,7 @@ public class DemandPlanProjectionFactory {
     }
 
     public DemandPlanningProjection getDemandPlanningProjectionCompletoComDadosLag(
-            DemandPlan demandPlan, Set<Location> locations, Set<Produto> materiais,
+            DemandPlan demandPlan, Set<Location> locations, Set<Material> materiais,
             int lagPeriodos,
             UnidadeMedidaProjection unidadeMedidaProjection,
             ClusterizacaoProjection parametrosProjection,
@@ -469,7 +469,7 @@ public class DemandPlanProjectionFactory {
     public DemandPlanningProjection getDemandPlanningProjectionCompletoComDadosNoRangeDatas(
             DemandPlan demandPlan,
             Set<Location> locations,
-            Set<Produto> materiais,
+            Set<Material> materiais,
             LocalDateTime dataReferenciaInicial,
             LocalDateTime dataReferenciaFinal,
             UnidadeMedidaProjection unidadeMedidaProjection,
@@ -528,7 +528,7 @@ public class DemandPlanProjectionFactory {
     }
 
     public DemandPlanningProjection getDemandPlanningProjectionCompleto(
-            DemandPlan demandPlan, Location location, Set<Produto> materiais,
+            DemandPlan demandPlan, Location location, Set<Material> materiais,
             UnidadeMedidaProjection unidadeMedidaProjection,
             ClusterizacaoProjection parametrosProjection,
             ParametrosDemandPlanProjection parametrosDemandPlanProjection,
@@ -549,7 +549,7 @@ public class DemandPlanProjectionFactory {
     }
 
     public DemandPlanningProjection getDemandPlanningProjectionCompleto(
-            DemandPlan demandPlan, Location location, Set<Produto> materiais,
+            DemandPlan demandPlan, Location location, Set<Material> materiais,
             boolean efetuaCatchUpVendas) {
 
 
@@ -763,7 +763,7 @@ public class DemandPlanProjectionFactory {
 
         FiltroDFUProjection dfuProjection = demandPlanningProjection.getFiltroDfuProjection();
 
-        Collection<HistoricoDemandPlanItem> historicoDemandPlanItems = validaHistoricoDemandPlanItemRepositoryResult(
+        Collection<HistoricalDemandPlanItem> historicoDemandPlanItems = validaHistoricoDemandPlanItemRepositoryResult(
                 historicoDemandPlanItemRepository.customFindByHistoricoDemandPlanItemKeyDemandPlanIdAndHistoricoDemandPlanItemKeyLocationInAndHistoricoDemandPlanItemKeyProdutoIn(
                         demandPlanningProjection.getDemandPlan().getId(),
                         dfuProjection.getLocations(),
@@ -796,7 +796,7 @@ public class DemandPlanProjectionFactory {
 
     }
 
-    public void populaDemandPlanningProjectionComHistoricoDemandPlanItems(DemandPlanningProjection demandPlanningProjection, Collection<HistoricoDemandPlanItem> historicoDemandPlanItems) {
+    public void populaDemandPlanningProjectionComHistoricoDemandPlanItems(DemandPlanningProjection demandPlanningProjection, Collection<HistoricalDemandPlanItem> historicoDemandPlanItems) {
 
         validaDemandPlanningProjectionParaPopulacao(
                 demandPlanningProjection,
@@ -909,8 +909,8 @@ public class DemandPlanProjectionFactory {
 
     }
 
-    private Collection<HistoricoDemandPlanItem> validaHistoricoDemandPlanItemRepositoryResult(
-            Collection<HistoricoDemandPlanItem> historicoDemandPlanItemCollection,
+    private Collection<HistoricalDemandPlanItem> validaHistoricoDemandPlanItemRepositoryResult(
+            Collection<HistoricalDemandPlanItem> historicoDemandPlanItemCollection,
             String projectionDescription) {
 
         return validaHistoricoDemandPlanItemCollection(
@@ -921,8 +921,8 @@ public class DemandPlanProjectionFactory {
 
     }
 
-    private Collection<HistoricoDemandPlanItem> validaHistoricoDemandPlanItemInput(
-            Collection<HistoricoDemandPlanItem> historicoDemandPlanItemCollection,
+    private Collection<HistoricalDemandPlanItem> validaHistoricoDemandPlanItemInput(
+            Collection<HistoricalDemandPlanItem> historicoDemandPlanItemCollection,
             String projectionDescription) {
 
         return validaHistoricoDemandPlanItemCollection(
@@ -933,8 +933,8 @@ public class DemandPlanProjectionFactory {
 
     }
 
-    private Collection<HistoricoDemandPlanItem> validaHistoricoDemandPlanItemCollection(
-            Collection<HistoricoDemandPlanItem> historicoDemandPlanItemCollection,
+    private Collection<HistoricalDemandPlanItem> validaHistoricoDemandPlanItemCollection(
+            Collection<HistoricalDemandPlanItem> historicoDemandPlanItemCollection,
             String projectionDescription,
             String sourceDescription,
             java.util.function.Function<String, RuntimeException> exceptionFactory) {
@@ -947,7 +947,7 @@ public class DemandPlanProjectionFactory {
                             + " null historical line collection.");
         }
 
-        Set<HistoricoDemandPlanItem.HistoricoDemandPlanItemKey> chavesHistoricoDemandPlanItem =
+        Set<HistoricalDemandPlanItem.HistoricoDemandPlanItemKey> chavesHistoricoDemandPlanItem =
                 new HashSet<>();
 
         /*
@@ -1004,8 +1004,8 @@ public class DemandPlanProjectionFactory {
      */
     public static DemandPlanningProjection geraNovoProjectionComConsolidacaoDemandaClientesDeProjectionOriginal(
             DemandPlanningProjection demandPlanningProjectionOriginal,
-            PerfilExecucaoSupplyPlan.ModoPropagacaoDemanda modoPropagacaoDemanda,
-            VersaoMalha versaoMalha,
+            SupplyPlanExecutionProfile.ModoPropagacaoDemanda modoPropagacaoDemanda,
+            SupplyNetworkVersion versaoMalha,
             SupplyNetworkProjection supplyNetworkProjection) {
 
 
@@ -1032,16 +1032,16 @@ public class DemandPlanProjectionFactory {
 
         LocalDateTime dataHorarioReferencia = calendarioOriginal.getPrimeiraDataHorarioPeriodo(calendarioOriginal.getPosicaoPeriodoPresente());
 
-        Map<Location, Map<Produto, Location>> mapaLocationsOrigemConsideradasPorLocationCliente = demandPlanningProjectionOriginal
+        Map<Location, Map<Material, Location>> mapaLocationsOrigemConsideradasPorLocationCliente = demandPlanningProjectionOriginal
                 .getTodosDemandPlanItems()
                 .stream()
                 .map(demandPlanItem -> Pair.with(demandPlanItem.getLocation(), demandPlanItem.getProduto()))
                 .filter(pair -> modoPropagacaoDemanda.verificaSeRealizaPropagacao(pair.getValue0()))
                 .distinct()
                 .collect(Collectors.groupingBy(
-                        pair -> ((Pair<Location,Produto>) pair).getValue0(),
+                        pair -> ((Pair<Location,Material>) pair).getValue0(),
                         Collectors.toMap(
-                                pair -> ((Pair<Location,Produto>) pair).getValue1(),
+                                pair -> ((Pair<Location,Material>) pair).getValue1(),
                                 pair -> supplyNetworkProjection.getLocationOrigemPrioritaria(
                                                 modoPropagacaoDemanda.getTipoLocationDestinoPropagacao(),
                                                 versaoMalha,
@@ -1055,8 +1055,8 @@ public class DemandPlanProjectionFactory {
         demandPlanningProjectionOriginal.getLocationsComPlano()
                 .parallelStream()
                 .forEach(location -> {
-                    for (Produto material : demandPlanningProjectionOriginal.getMateriaisComPlanoNaLocation(location)) {
-                        UnidadeMedida unidadeMedidaPadraoDp = parametrosDemandPlanProjection
+                    for (Material material : demandPlanningProjectionOriginal.getMateriaisComPlanoNaLocation(location)) {
+                        UnitOfMeasure unidadeMedidaPadraoDp = parametrosDemandPlanProjection
                                 .getParametrosDemandPlanNivelClusterProjection(
                                         clusterizacaoProjection.getClusterLocationsDeLocation(location),
                                         clusterizacaoProjection.getClusterMateriaisDemandPlanning(material, location))
@@ -1137,9 +1137,9 @@ public class DemandPlanProjectionFactory {
     public DemandPlanningProjection getDemandPlanningComConsolidacaoDemandaClientes(
             DemandPlan demandPlan,
             Location location,
-            Set<Produto> materiais,
-            PerfilExecucaoSupplyPlan.ModoPropagacaoDemanda modoPropagacaoDemanda,
-            VersaoMalha versaoMalha,
+            Set<Material> materiais,
+            SupplyPlanExecutionProfile.ModoPropagacaoDemanda modoPropagacaoDemanda,
+            SupplyNetworkVersion versaoMalha,
             UnidadeMedidaProjection unidadeMedidaProjection,
             ClusterizacaoProjection parametrosProjection,
             SupplyNetworkProjection supplyNetworkProjection,

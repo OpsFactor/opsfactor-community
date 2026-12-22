@@ -3,7 +3,7 @@ package com.opsfactor.community.capability.masterdata.production.productionresou
 import com.opsfactor.community.capability.masterdata.production.productionresource.integration.dto.RecursoProdutivoIntegrationDataDto;
 import com.opsfactor.community.capability.masterdata.production.productionresource.integration.mapper.RecursoProdutivoIntegrationMapper;
 import com.opsfactor.community.capability.masterdata.production.productionresource.integration.mapper.RecursoProdutivoIntegrationSupportData;
-import com.opsfactor.community.capability.masterdata.production.productionresource.domain.RecursoProdutivo;
+import com.opsfactor.community.capability.masterdata.production.productionresource.domain.ProductionResource;
 import com.opsfactor.community.capability.masterdata.production.productionresource.repository.RecursoProdutivoRepository;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.repository.UnidadeMedidaRepository;
 import com.opsfactor.community.capability.masterdata.network.location.service.LocationService;
@@ -30,7 +30,7 @@ import static com.opsfactor.community.platform.integration.service.IntegrationSu
  * scheduling ficam no Enterprise.</p>
  */
 @Component
-public class RecursoProdutivoIntegrationService implements IntegrationServiceInterface<RecursoProdutivoIntegrationDataDto, RecursoProdutivoIntegrationDataDto.RecursoProdutivoPrimaryKeyIntegrationDTO, RecursoProdutivo, RecursoProdutivoIntegrationSupportData,RecursoProdutivoIntegrationMapper,EmptyIntegrationDataFilter> {
+public class RecursoProdutivoIntegrationService implements IntegrationServiceInterface<RecursoProdutivoIntegrationDataDto, RecursoProdutivoIntegrationDataDto.RecursoProdutivoPrimaryKeyIntegrationDTO, ProductionResource, RecursoProdutivoIntegrationSupportData,RecursoProdutivoIntegrationMapper,EmptyIntegrationDataFilter> {
 
     /**
      * Service de locations usado para montar support data sem expor filtros ou
@@ -72,7 +72,7 @@ public class RecursoProdutivoIntegrationService implements IntegrationServiceInt
      * seguinte veja os valores atualizados no mesmo ciclo operacional.
      */
     @Override
-    public List<RecursoProdutivo> saveEntityList(Collection<RecursoProdutivo> entityList) {
+    public List<ProductionResource> saveEntityList(Collection<ProductionResource> entityList) {
 
         if (!entityList.isEmpty()) {
             validaSavedEntityCollection(
@@ -89,7 +89,7 @@ public class RecursoProdutivoIntegrationService implements IntegrationServiceInt
      * Remove recursos produtivos em lote quando marcados para exclusao.
      */
     @Override
-    public void removeEntityList(Collection<RecursoProdutivo> entityList) {
+    public void removeEntityList(Collection<ProductionResource> entityList) {
 
         if (!entityList.isEmpty()) {
             recursoProdutivoRepository.deleteAll(entityList);
@@ -148,7 +148,7 @@ public class RecursoProdutivoIntegrationService implements IntegrationServiceInt
      * Busca somente recursos produtivos presentes no lote recebido.
      */
     @Override
-    public Collection<RecursoProdutivo> getPersistedEntityCollectionFromPrimaryKeyDtoCollection(Collection<RecursoProdutivoIntegrationDataDto.RecursoProdutivoPrimaryKeyIntegrationDTO> dtoBatchList) {
+    public Collection<ProductionResource> getPersistedEntityCollectionFromPrimaryKeyDtoCollection(Collection<RecursoProdutivoIntegrationDataDto.RecursoProdutivoPrimaryKeyIntegrationDTO> dtoBatchList) {
 
         validaRecursoProdutivoPrimaryKeyCollection(dtoBatchList);
 
@@ -207,7 +207,7 @@ public class RecursoProdutivoIntegrationService implements IntegrationServiceInt
      * Exporta todos os recursos produtivos persistidos.
      */
     @Override
-    public Collection<RecursoProdutivo> getAllPersistedEntities() {
+    public Collection<ProductionResource> getAllPersistedEntities() {
 
         return recursoProdutivoRepository.findAll();
 

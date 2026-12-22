@@ -1,8 +1,8 @@
 package com.opsfactor.community.capability.supplyplanning.service.heuristic;
 
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.LocationProjection;
@@ -84,7 +84,7 @@ public class HeuristicoService {
      */
     public void executaSupplyPlanHeuristico(
             SupplyPlan supplyPlan,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             SupplyNetworkProjection supplyNetworkProjection,
             BIProjectionCapacidadeProdutiva biProjectionCapacidadeProdutiva,
             PoliticaEstoquesProjection politicaEstoquesProjection,
@@ -218,7 +218,7 @@ public class HeuristicoService {
      */
     private void executaPlanoRestritoNiveladoPorLowLevelCode(
             SupplyPlan supplyPlan,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             MaterialProjection materialProjection,
             LocationProjection locationProjection,
             LowLevelCode lowLevelCode,
@@ -286,7 +286,7 @@ public class HeuristicoService {
      */
     private void executaPlanoPorLowLevelCode(
             SupplyPlan supplyPlan,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             MaterialProjection materialProjection,
             LocationProjection locationProjection,
             LowLevelCode lowLevelCode,
@@ -320,7 +320,7 @@ public class HeuristicoService {
     /** Executa todas as DFUs material/location pertencentes a um único nível. */
     private void executaPlanoPosicaoLowLevelCode(
             SupplyPlan supplyPlan,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             MaterialProjection materialProjection,
             LocationProjection locationProjection,
             LowLevelCode lowLevelCode,
@@ -355,7 +355,7 @@ public class HeuristicoService {
                     recalculoPosNivelamento ? "Recalculando" : "Gerando",
                     supplyPlan.getId(),
                     location.getId());
-            Set<Produto> produtosLocation = lowLevelCode.getMateriaisLowLevelCodeEmLocation(
+            Set<Material> produtosLocation = lowLevelCode.getMateriaisLowLevelCodeEmLocation(
                     posicaoLowLevelCode,
                     location);
             executaPlanoLocation(
@@ -377,14 +377,14 @@ public class HeuristicoService {
      * imediatamente as linhas alteradas ao snapshot compartilhado da rodada.
      */
     private void executaPlanoLocation(
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             MaterialProjection materialProjection,
             LocationProjection locationProjection,
             CadastroEParametrosProjection cadastroEParametrosProjection,
             SupplyPlanningProjectionLocationPolicy supplyPlanningProjectionLocationPolicy,
             SupplyPlanningBiProjection supplyPlanningBiProjection,
             Location location,
-            Set<Produto> produtosLocation,
+            Set<Material> produtosLocation,
             Constantes.TipoPlano tipoPlano) {
 
         MaterialProjection materialProjectionMateriaisLowLevelCodeLocationAtuais =
@@ -423,7 +423,7 @@ public class HeuristicoService {
      * the low-level-code/location loop.
      */
     private SupplyPlanningProjectionLocationPolicy getSupplyPlanningProjectionLocationPolicy(
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan) {
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan) {
 
         if (supplyPlanExecutionProfileLocationPolicySpi == null) {
             return null;
@@ -504,7 +504,7 @@ public class HeuristicoService {
      */
     private void validaEntradasHeuristicoCommunity(
             SupplyPlan supplyPlan,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             SupplyNetworkProjection supplyNetworkProjection,
             BIProjectionCapacidadeProdutiva biProjectionCapacidadeProdutiva,
             PoliticaEstoquesProjection politicaEstoquesProjection,
@@ -523,7 +523,7 @@ public class HeuristicoService {
             throw new IllegalStateException(
                     "Heuristic Supply Planning execution profile is null.");
         }
-        if (!PerfilExecucaoSupplyPlan.ModoExecucao.HEURISTICO.equals(
+        if (!SupplyPlanExecutionProfile.ModoExecucao.HEURISTICO.equals(
                 perfilExecucaoSupplyPlan.getModoExecucao())) {
             throw new RequiresEnterpriseVersionException("Supply Planning execution engine");
         }

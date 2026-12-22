@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.masterdata.calendar.temporalsplit.projection;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.platform.calendar.Calendario;
 import lombok.Getter;
 
@@ -34,7 +34,7 @@ public class SplitTemporalProjectionPorDfu extends SplitTemporalProjection {
      * projection por DFU, mas eles nao participam da escolha da curva nesta
      * edicao.</p>
      */
-    public SplitTemporalProjectionCurva getSplitTemporalProjectionCurva(Location location, Produto material) {
+    public SplitTemporalProjectionCurva getSplitTemporalProjectionCurva(Location location, Material material) {
         return splitTemporalProjectionCurvaBase;
 
     }
@@ -50,7 +50,7 @@ public class SplitTemporalProjectionPorDfu extends SplitTemporalProjection {
     }
 
     public double getValorNoCalendarioTargetSplitTemporal(
-            Location location, Produto material,
+            Location location, Material material,
             ToDoubleFunction<Integer> valorPorPeriodoCalendarioOriginal,
             int posicaoPeriodoCalendarioTarget) {
         // Seleção da curva continua polimórfica por DFU no Enterprise, mas a
@@ -62,7 +62,7 @@ public class SplitTemporalProjectionPorDfu extends SplitTemporalProjection {
     }
 
     public double getValorNoCalendarioTargetSplitTemporal(
-            Location location, Produto material,
+            Location location, Material material,
             ToDoubleFunction<Integer> valorPorPeriodoCalendarioOriginal,
             int posicaoPeriodoInicialCalendarioTarget, int posicaoPeriodoFinalCalendarioTarget) {
                 double valorAcumulado = 0;
@@ -73,7 +73,7 @@ public class SplitTemporalProjectionPorDfu extends SplitTemporalProjection {
             }
 
     /** Consulta deslocada por lead time em dias, sem diarizar a série inteira. */
-    public double getValorNoRangeSplitTemporal(Location location, Produto material,
+    public double getValorNoRangeSplitTemporal(Location location, Material material,
             ToDoubleFunction<Integer> valorPorPeriodoCalendarioOriginal,
             LocalDateTime inicioInclusivo, LocalDateTime fimInclusivo) {
 

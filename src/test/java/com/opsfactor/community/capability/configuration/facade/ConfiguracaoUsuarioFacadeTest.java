@@ -2,7 +2,7 @@ package com.opsfactor.community.capability.configuration.facade;
 
 import com.opsfactor.community.capability.configuration.user.facade.dto.ConfiguracaoUsuarioDTO;
 import com.opsfactor.community.capability.configuration.user.facade.mapper.ConfiguracaoUsuarioAutoMapper;
-import com.opsfactor.community.capability.configuration.user.domain.ConfiguracaoUsuario;
+import com.opsfactor.community.capability.configuration.user.domain.UserConfiguration;
 import com.opsfactor.community.capability.configuration.user.repository.ConfiguracaoUsuarioRepository;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -55,7 +55,7 @@ public class ConfiguracaoUsuarioFacadeTest {
 
         ConfiguracaoUsuarioFacade serviceComItemNulo =
                 criaConfiguracaoUsuarioFrontServiceParaListagem(
-                        Arrays.asList((ConfiguracaoUsuario) null),
+                        Arrays.asList((UserConfiguration) null),
                         List.of());
 
         IllegalStateException nullItemException = Assertions.assertThrows(
@@ -67,7 +67,7 @@ public class ConfiguracaoUsuarioFacadeTest {
 
         ConfiguracaoUsuarioFacade serviceComChaveNula =
                 criaConfiguracaoUsuarioFrontServiceParaListagem(
-                        List.of(new ConfiguracaoUsuario()),
+                        List.of(new UserConfiguration()),
                         List.of());
 
         IllegalStateException nullKeyException = Assertions.assertThrows(
@@ -95,7 +95,7 @@ public class ConfiguracaoUsuarioFacadeTest {
     public void getConfiguredViewDTOListShouldRejectBrokenMapperSnapshotBeforeReturning()
             throws Exception {
 
-        List<ConfiguracaoUsuario> configuracaoUsuarioList =
+        List<UserConfiguration> configuracaoUsuarioList =
                 List.of(getConfiguracaoUsuarioEntidade("admin", "planning-book", "last-view"));
 
         ConfiguracaoUsuarioFacade serviceComDTOListNula =
@@ -273,13 +273,13 @@ public class ConfiguracaoUsuarioFacadeTest {
 
     }
 
-    private static ConfiguracaoUsuario getConfiguracaoUsuarioEntidade(
+    private static UserConfiguration getConfiguracaoUsuarioEntidade(
             String userId,
             String tema,
             String parametro) {
 
-        return new ConfiguracaoUsuario(
-                new ConfiguracaoUsuario.ConfiguracaoUsuarioCompositeKey(
+        return new UserConfiguration(
+                new UserConfiguration.ConfiguracaoUsuarioCompositeKey(
                         userId,
                         tema,
                         parametro));
@@ -287,7 +287,7 @@ public class ConfiguracaoUsuarioFacadeTest {
     }
 
     private static ConfiguracaoUsuarioFacade criaConfiguracaoUsuarioFrontServiceParaListagem(
-            List<ConfiguracaoUsuario> configuracaoUsuarioList,
+            List<UserConfiguration> configuracaoUsuarioList,
             List<ConfiguracaoUsuarioDTO> configuracaoUsuarioDTOList) throws Exception {
 
         ConfiguracaoUsuarioFacade configuracaoUsuarioFrontService =
@@ -362,7 +362,7 @@ public class ConfiguracaoUsuarioFacadeTest {
     @SuppressWarnings("unchecked")
     private static void injetaMapperERepositoryParaSaveAllRetornando(
             ConfiguracaoUsuarioFacade configuracaoUsuarioFrontService,
-            List<ConfiguracaoUsuario> configuracaoUsuarioListSalva) throws Exception {
+            List<UserConfiguration> configuracaoUsuarioListSalva) throws Exception {
 
         ConfiguracaoUsuarioAutoMapper configuracaoUsuarioAutoMapper =
                 (ConfiguracaoUsuarioAutoMapper) Proxy.newProxyInstance(
@@ -374,8 +374,8 @@ public class ConfiguracaoUsuarioFacadeTest {
                                         (Collection<ConfiguracaoUsuarioDTO>) args[0];
                                 return configuracaoUsuarioDTOs.stream()
                                         .map(configuracaoUsuarioDTO ->
-                                                new ConfiguracaoUsuario(
-                                                        new ConfiguracaoUsuario.ConfiguracaoUsuarioCompositeKey(
+                                                new UserConfiguration(
+                                                        new UserConfiguration.ConfiguracaoUsuarioCompositeKey(
                                                                 configuracaoUsuarioDTO.userId,
                                                                 configuracaoUsuarioDTO.scope,
                                                                 configuracaoUsuarioDTO.parameter)))

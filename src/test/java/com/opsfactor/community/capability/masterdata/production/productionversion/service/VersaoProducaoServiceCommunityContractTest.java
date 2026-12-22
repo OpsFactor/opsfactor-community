@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.masterdata.production.productionversion.service;
 
-import com.opsfactor.community.capability.masterdata.production.productionversion.domain.VersaoProducao;
+import com.opsfactor.community.capability.masterdata.production.productionversion.domain.ProductionVersion;
 import com.opsfactor.community.capability.masterdata.production.productionversion.repository.VersaoProducaoRepository;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -17,12 +17,12 @@ class VersaoProducaoServiceCommunityContractTest {
     void shouldReturnThePersistedCanonicalSentinel() {
 
         VersaoProducaoRepository versaoProducaoRepository = Mockito.mock(VersaoProducaoRepository.class);
-        VersaoProducao sentinelaPersistida = criaSentinela();
-        Mockito.when(versaoProducaoRepository.findById(VersaoProducao.ID_VERSAO_PRODUCAO_VAZIA))
+        ProductionVersion sentinelaPersistida = criaSentinela();
+        Mockito.when(versaoProducaoRepository.findById(ProductionVersion.ID_VERSAO_PRODUCAO_VAZIA))
                 .thenReturn(Optional.of(sentinelaPersistida));
         VersaoProducaoService versaoProducaoService = criaService(versaoProducaoRepository);
 
-        VersaoProducao resultado = versaoProducaoService.getOuPersisteVersaoProducaoInexistente();
+        ProductionVersion resultado = versaoProducaoService.getOuPersisteVersaoProducaoInexistente();
 
         Assertions.assertSame(sentinelaPersistida, resultado);
         Mockito.verify(versaoProducaoRepository, Mockito.never()).save(Mockito.any());
@@ -33,15 +33,15 @@ class VersaoProducaoServiceCommunityContractTest {
     void shouldCreateTheCanonicalSentinelUsingTheGenericRepository() {
 
         VersaoProducaoRepository versaoProducaoRepository = Mockito.mock(VersaoProducaoRepository.class);
-        Mockito.when(versaoProducaoRepository.findById(VersaoProducao.ID_VERSAO_PRODUCAO_VAZIA))
+        Mockito.when(versaoProducaoRepository.findById(ProductionVersion.ID_VERSAO_PRODUCAO_VAZIA))
                 .thenReturn(Optional.empty());
-        Mockito.when(versaoProducaoRepository.save(Mockito.any(VersaoProducao.class)))
+        Mockito.when(versaoProducaoRepository.save(Mockito.any(ProductionVersion.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
         VersaoProducaoService versaoProducaoService = criaService(versaoProducaoRepository);
 
-        VersaoProducao resultado = versaoProducaoService.getOuPersisteVersaoProducaoInexistente();
+        ProductionVersion resultado = versaoProducaoService.getOuPersisteVersaoProducaoInexistente();
 
-        ArgumentCaptor<VersaoProducao> captor = ArgumentCaptor.forClass(VersaoProducao.class);
+        ArgumentCaptor<ProductionVersion> captor = ArgumentCaptor.forClass(ProductionVersion.class);
         Mockito.verify(versaoProducaoRepository).save(captor.capture());
         Assertions.assertSame(captor.getValue(), resultado);
         Assertions.assertTrue(resultado.isVersaoProducaoInexistente());
@@ -49,10 +49,10 @@ class VersaoProducaoServiceCommunityContractTest {
 
     }
 
-    private static VersaoProducao criaSentinela() {
+    private static ProductionVersion criaSentinela() {
 
-        VersaoProducao versaoProducao = new VersaoProducao();
-        versaoProducao.setId(VersaoProducao.ID_VERSAO_PRODUCAO_VAZIA);
+        ProductionVersion versaoProducao = new ProductionVersion();
+        versaoProducao.setId(ProductionVersion.ID_VERSAO_PRODUCAO_VAZIA);
         versaoProducao.setAtivo(false);
         return versaoProducao;
 

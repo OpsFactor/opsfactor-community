@@ -4,13 +4,13 @@ import com.opsfactor.community.capability.transactionaldata.inventory.stock.inte
 import com.opsfactor.community.capability.transactionaldata.inventory.stock.integration.dto.EstoqueIntegrationFiltroDto;
 import com.opsfactor.community.capability.transactionaldata.sales.sellout.integration.dto.SelloutIntegrationDataDto;
 import com.opsfactor.community.capability.transactionaldata.sales.sellout.integration.dto.SelloutIntegrationFiltroDto;
-import com.opsfactor.community.capability.transactionaldata.inventory.stock.domain.Estoque;
+import com.opsfactor.community.capability.transactionaldata.inventory.stock.domain.Stock;
 import com.opsfactor.community.capability.transactionaldata.sales.sellout.domain.Sellout;
 import com.opsfactor.community.capability.transactionaldata.inventory.stock.integration.mapper.EstoqueIntegrationMapper;
 import com.opsfactor.community.capability.transactionaldata.sales.sellout.integration.mapper.SelloutIntegrationMapper;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.platform.utility.fileprocessing.ProcessedFileRow;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -130,9 +130,9 @@ public class HistoricalDataIntegrationMapperCommunityTest {
         Sellout sellout = new Sellout(
                 new Location("LOC_01"),
                 LocalDateTime.of(2026, 1, 1, 0, 0),
-                new Produto("MAT_01"));
+                new Material("MAT_01"));
         sellout.setId("DOC_01");
-        sellout.setUnidadeMedida(new UnidadeMedida("UN"));
+        sellout.setUnidadeMedida(new UnitOfMeasure("UN"));
         sellout.setQuantidade(12.5d);
 
         ProcessedFileRow processedFileRow = selloutIntegrationMapper.convertEntityToProcessedFileRow(sellout, null);
@@ -169,13 +169,13 @@ public class HistoricalDataIntegrationMapperCommunityTest {
 
         EstoqueIntegrationMapper estoqueIntegrationMapper = new EstoqueIntegrationMapper();
         LocalDateTime referenceDate = LocalDateTime.of(2026, 1, 1, 0, 0);
-        Estoque estoque = new Estoque(
-                new Estoque.EstoqueCompositeKey(
+        Stock estoque = new Stock(
+                new Stock.EstoqueCompositeKey(
                         new Location("LOC_01"),
-                        new Produto("MAT_01"),
+                        new Material("MAT_01"),
                         referenceDate),
                 20.0d);
-        estoque.setUnidadeMedida(new UnidadeMedida("UN"));
+        estoque.setUnidadeMedida(new UnitOfMeasure("UN"));
 
         ProcessedFileRow processedFileRow = estoqueIntegrationMapper.convertEntityToProcessedFileRow(estoque, null);
 

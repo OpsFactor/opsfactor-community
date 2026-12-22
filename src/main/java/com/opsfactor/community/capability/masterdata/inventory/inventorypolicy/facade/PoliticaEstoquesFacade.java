@@ -1,9 +1,9 @@
 package com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.facade;
 
-import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.PoliticaEstoques;
-import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.PoliticaEstoquesMaterialLocation;
+import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.InventoryPolicy;
+import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.MaterialLocationInventoryPolicy;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.repository.PoliticaEstoquesMaterialLocationRepository;
 import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.repository.PoliticaEstoquesRepository;
 import com.opsfactor.community.capability.masterdata.network.location.repository.LocationRepository;
@@ -70,13 +70,13 @@ public class PoliticaEstoquesFacade {
      */
     public List<PoliticaEstoquesDTO> getPoliticaEstoquesDTOList() {
 
-        List<PoliticaEstoques> politicaEstoquesList =
+        List<InventoryPolicy> politicaEstoquesList =
                 politicaEstoquesRepository.customFindAllWithMaterialLocation();
         validaPoliticaEstoquesListCarregadaCommunity(politicaEstoquesList);
 
         return politicaEstoquesList
                 .stream()
-                .sorted(Comparator.comparing(PoliticaEstoques::getId))
+                .sorted(Comparator.comparing(InventoryPolicy::getId))
                 .map(this::getPoliticaEstoquesDTO)
                 .toList();
 
@@ -91,7 +91,7 @@ public class PoliticaEstoquesFacade {
      * antes da ordenacao por id ou da conversao para DTO.</p>
      */
     private void validaPoliticaEstoquesListCarregadaCommunity(
-            List<PoliticaEstoques> politicaEstoquesList) {
+            List<InventoryPolicy> politicaEstoquesList) {
 
         if (politicaEstoquesList == null) {
             throw new IllegalStateException(
@@ -99,7 +99,7 @@ public class PoliticaEstoquesFacade {
         }
 
         for (int index = 0; index < politicaEstoquesList.size(); index++) {
-            PoliticaEstoques politicaEstoques = politicaEstoquesList.get(index);
+            InventoryPolicy politicaEstoques = politicaEstoquesList.get(index);
             if (politicaEstoques == null) {
                 throw new IllegalStateException(
                         "Inventory policy repository returned null item at index "
@@ -146,7 +146,7 @@ public class PoliticaEstoquesFacade {
          * campos Enterprise ja foram bloqueados. Repositories podem assumir
          * payload estruturalmente completo.
          */
-        Optional<PoliticaEstoques> politicaEstoquesOptional = politicaEstoquesRepository
+        Optional<InventoryPolicy> politicaEstoquesOptional = politicaEstoquesRepository
                 .findById(politicaEstoquesDTO.getId());
 
         /*
@@ -161,8 +161,8 @@ public class PoliticaEstoquesFacade {
                             + ".");
         }
 
-        PoliticaEstoques politicaEstoques = politicaEstoquesOptional
-                .orElseGet(PoliticaEstoques::new);
+        InventoryPolicy politicaEstoques = politicaEstoquesOptional
+                .orElseGet(InventoryPolicy::new);
 
         politicaEstoques.setId(politicaEstoquesDTO.getId());
         politicaEstoques.setPrioridade(politicaEstoquesDTO.getPrioridade());
@@ -174,9 +174,9 @@ public class PoliticaEstoquesFacade {
          * evitar que uma persistencia quebrada deixe o cadastro sem filhos e
          * ainda assim retorne sucesso para a tela.
          */
-        PoliticaEstoques politicaEstoquesSalva = politicaEstoquesRepository.save(politicaEstoques);
+        InventoryPolicy politicaEstoquesSalva = politicaEstoquesRepository.save(politicaEstoques);
         validaPoliticaEstoquesSalvaCommunity(politicaEstoquesSalva);
-        final PoliticaEstoques politicaEstoquesParaLinhasMaterialLocation = politicaEstoquesSalva;
+        final InventoryPolicy politicaEstoquesParaLinhasMaterialLocation = politicaEstoquesSalva;
 
         /*
          * Community trata a lista material/location como snapshot completo da
@@ -186,7 +186,7 @@ public class PoliticaEstoquesFacade {
         politicaEstoquesMaterialLocationRepository
                 .removeByPoliticaEstoquesMaterialLocationCompositeKeyPoliticaEstoquesId(
                         politicaEstoquesParaLinhasMaterialLocation.getId());
-        List<PoliticaEstoquesMaterialLocation> politicaEstoquesMaterialLocationList =
+        List<MaterialLocationInventoryPolicy> politicaEstoquesMaterialLocationList =
                 politicaEstoquesDTO.getMaterialLocationList()
                         .stream()
                         .map(politicaEstoquesMaterialLocationDTO ->
@@ -194,7 +194,7 @@ public class PoliticaEstoquesFacade {
                                         politicaEstoquesParaLinhasMaterialLocation,
                                         politicaEstoquesMaterialLocationDTO))
                         .toList();
-        List<PoliticaEstoquesMaterialLocation> politicaEstoquesMaterialLocationListSalva =
+        List<MaterialLocationInventoryPolicy> politicaEstoquesMaterialLocationListSalva =
                 politicaEstoquesMaterialLocationRepository.saveAll(politicaEstoquesMaterialLocationList);
         validaPoliticaEstoquesMaterialLocationSalvaCommunity(
                 politicaEstoquesMaterialLocationListSalva,
@@ -261,20 +261,20 @@ public class PoliticaEstoquesFacade {
     @Transactional
     public void deletePoliticaEstoques(String politicaEstoquesId) {
 
-        PoliticaEstoques politicaEstoques = getPoliticaEstoquesObrigatoria(politicaEstoquesId);
+        InventoryPolicy politicaEstoques = getPoliticaEstoquesObrigatoria(politicaEstoquesId);
         politicaEstoquesMaterialLocationRepository
                 .removeByPoliticaEstoquesMaterialLocationCompositeKeyPoliticaEstoquesId(politicaEstoquesId);
         politicaEstoquesRepository.delete(politicaEstoques);
 
     }
 
-    private PoliticaEstoques getPoliticaEstoquesObrigatoria(String politicaEstoquesId) {
+    private InventoryPolicy getPoliticaEstoquesObrigatoria(String politicaEstoquesId) {
 
         if (politicaEstoquesId == null || politicaEstoquesId.isBlank()) {
             throw new IllegalArgumentException("Inventory policy id must be provided");
         }
 
-        Optional<PoliticaEstoques> politicaEstoquesOptional = politicaEstoquesRepository
+        Optional<InventoryPolicy> politicaEstoquesOptional = politicaEstoquesRepository
                 .customFindById(politicaEstoquesId);
 
         /*
@@ -294,7 +294,7 @@ public class PoliticaEstoquesFacade {
 
     }
 
-    private PoliticaEstoquesDTO getPoliticaEstoquesDTO(PoliticaEstoques politicaEstoques) {
+    private PoliticaEstoquesDTO getPoliticaEstoquesDTO(InventoryPolicy politicaEstoques) {
 
         PoliticaEstoquesDTO politicaEstoquesDTO = new PoliticaEstoquesDTO();
         politicaEstoquesDTO.setId(politicaEstoques.getId());
@@ -305,7 +305,7 @@ public class PoliticaEstoquesFacade {
                 politicaEstoques.getPoliticaEstoquesMaterialLocationList()
                         .stream()
                         .sorted(Comparator
-                                .comparing((PoliticaEstoquesMaterialLocation politicaEstoquesMaterialLocation) ->
+                                .comparing((MaterialLocationInventoryPolicy politicaEstoquesMaterialLocation) ->
                                         politicaEstoquesMaterialLocation.getMaterial().getId())
                                 .thenComparing(politicaEstoquesMaterialLocation ->
                                         politicaEstoquesMaterialLocation.getLocation().getId()))
@@ -316,7 +316,7 @@ public class PoliticaEstoquesFacade {
     }
 
     private PoliticaEstoquesDTO.PoliticaEstoquesMaterialLocationDTO getPoliticaEstoquesMaterialLocationDTO(
-            PoliticaEstoquesMaterialLocation politicaEstoquesMaterialLocation) {
+            MaterialLocationInventoryPolicy politicaEstoquesMaterialLocation) {
 
         PoliticaEstoquesDTO.PoliticaEstoquesMaterialLocationDTO politicaEstoquesMaterialLocationDTO =
                 new PoliticaEstoquesDTO.PoliticaEstoquesMaterialLocationDTO();
@@ -339,11 +339,11 @@ public class PoliticaEstoquesFacade {
 
     }
 
-    private PoliticaEstoquesMaterialLocation getPoliticaEstoquesMaterialLocation(
-            PoliticaEstoques politicaEstoques,
+    private MaterialLocationInventoryPolicy getPoliticaEstoquesMaterialLocation(
+            InventoryPolicy politicaEstoques,
             PoliticaEstoquesDTO.PoliticaEstoquesMaterialLocationDTO politicaEstoquesMaterialLocationDTO) {
 
-        Optional<Produto> materialOptional =
+        Optional<Material> materialOptional =
                 produtoRepository.findById(politicaEstoquesMaterialLocationDTO.getMaterialId());
 
         /*
@@ -358,7 +358,7 @@ public class PoliticaEstoquesFacade {
                             + ".");
         }
 
-        Produto material = materialOptional
+        Material material = materialOptional
                 .orElseThrow(() -> new NoSuchElementException(
                         "Material " + politicaEstoquesMaterialLocationDTO.getMaterialId() + " not found"));
         Optional<Location> locationOptional =
@@ -379,8 +379,8 @@ public class PoliticaEstoquesFacade {
                 .orElseThrow(() -> new NoSuchElementException(
                         "Location " + politicaEstoquesMaterialLocationDTO.getLocationId() + " not found"));
 
-        PoliticaEstoquesMaterialLocation politicaEstoquesMaterialLocation = new PoliticaEstoquesMaterialLocation(
-                new PoliticaEstoquesMaterialLocation.PoliticaEstoquesMaterialLocationCompositeKey(
+        MaterialLocationInventoryPolicy politicaEstoquesMaterialLocation = new MaterialLocationInventoryPolicy(
+                new MaterialLocationInventoryPolicy.PoliticaEstoquesMaterialLocationCompositeKey(
                         politicaEstoques,
                         material,
                         location));
@@ -426,7 +426,7 @@ public class PoliticaEstoquesFacade {
      * politica.</p>
      */
     protected Double getFrequenciaReabastecimentoDiasParaResposta(
-            PoliticaEstoquesMaterialLocation politicaEstoquesMaterialLocation) {
+            MaterialLocationInventoryPolicy politicaEstoquesMaterialLocation) {
 
         return null;
 
@@ -464,7 +464,7 @@ public class PoliticaEstoquesFacade {
      * Se o repository devolver nulo ou uma entidade sem id, a substituicao do
      * snapshot completo nao pode prosseguir para o remove/saveAll das linhas.</p>
      */
-    private void validaPoliticaEstoquesSalvaCommunity(PoliticaEstoques politicaEstoquesSalva) {
+    private void validaPoliticaEstoquesSalvaCommunity(InventoryPolicy politicaEstoquesSalva) {
 
         if (politicaEstoquesSalva == null) {
             throw new IllegalArgumentException("Saved inventory policy snapshot is required");
@@ -484,7 +484,7 @@ public class PoliticaEstoquesFacade {
      * fotografia parcial ou nao auditavel.</p>
      */
     private void validaPoliticaEstoquesMaterialLocationSalvaCommunity(
-            List<PoliticaEstoquesMaterialLocation> politicaEstoquesMaterialLocationListSalva,
+            List<MaterialLocationInventoryPolicy> politicaEstoquesMaterialLocationListSalva,
             int numeroPoliticasEstoquesMaterialLocationEsperado) {
 
         if (politicaEstoquesMaterialLocationListSalva == null) {
@@ -499,7 +499,7 @@ public class PoliticaEstoquesFacade {
                             + numeroPoliticasEstoquesMaterialLocationEsperado);
         }
         int indicePoliticaEstoquesMaterialLocation = 0;
-        for (PoliticaEstoquesMaterialLocation politicaEstoquesMaterialLocation :
+        for (MaterialLocationInventoryPolicy politicaEstoquesMaterialLocation :
                 politicaEstoquesMaterialLocationListSalva) {
 
             if (politicaEstoquesMaterialLocation == null) {

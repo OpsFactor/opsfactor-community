@@ -1,16 +1,16 @@
 package com.opsfactor.community.capability.configuration.facade;
 
 import org.springframework.test.util.ReflectionTestUtils;
-import com.opsfactor.community.capability.configuration.domain.cluster.PerfilClusterizacao;
+import com.opsfactor.community.capability.configuration.domain.cluster.ClusteringProfile;
 import com.opsfactor.community.capability.configuration.repository.cluster.PerfilClusterizacaoRepository;
 import org.mockito.Mockito;
-import com.opsfactor.community.capability.masterdata.calendar.profile.domain.PerfilCalendarioSimples;
+import com.opsfactor.community.capability.masterdata.calendar.profile.domain.SimpleCalendarProfile;
 import com.opsfactor.community.capability.masterdata.calendar.profile.repository.PerfilCalendarioSimplesRepository;
 import com.opsfactor.community.capability.demandplanning.configuration.facade.dto.PerfilExecucaoDemandPlanDTO;
 import com.opsfactor.community.capability.demandplanning.configuration.facade.mapper.PerfilExecucaoDemandPlanAutoMapper;
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
-import com.opsfactor.community.capability.demandplanning.configuration.domain.PerfilExecucaoDemandPlan;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
+import com.opsfactor.community.capability.demandplanning.configuration.domain.DemandPlanningExecutionProfile;
 import com.opsfactor.community.capability.demandplanning.configuration.repository.PerfilExecucaoDemandPlanRepository;
 import com.opsfactor.community.capability.configuration.service.ParametrosGlobaisService;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.service.UnidadeMedidaService;
@@ -190,7 +190,7 @@ public class PerfilExecucaoDemandPlanFacadeTest {
                 perfilExecucaoDemandPlanFrontService,
                 perfilExecucaoDemandPlanRepositoryStub.getRepository());
 
-        PerfilExecucaoDemandPlan perfilExecucaoDemandPlanPersistido = new PerfilExecucaoDemandPlan("PERFIL_PADRAO");
+        DemandPlanningExecutionProfile perfilExecucaoDemandPlanPersistido = new DemandPlanningExecutionProfile("PERFIL_PADRAO");
         perfilExecucaoDemandPlanPersistido.setTipoDocumentoVenda(Constantes.TipoDocumentoVenda.SELLOUT);
         perfilExecucaoDemandPlanRepositoryStub.existingEntity = perfilExecucaoDemandPlanPersistido;
 
@@ -213,7 +213,7 @@ public class PerfilExecucaoDemandPlanFacadeTest {
                 perfilExecucaoDemandPlanFrontService,
                 perfilExecucaoDemandPlanRepositoryStub.getRepository());
 
-        PerfilExecucaoDemandPlan perfilExecucaoDemandPlanPersistido = new PerfilExecucaoDemandPlan("PERFIL_PADRAO");
+        DemandPlanningExecutionProfile perfilExecucaoDemandPlanPersistido = new DemandPlanningExecutionProfile("PERFIL_PADRAO");
         perfilExecucaoDemandPlanPersistido.setTipoDocumentoVenda(Constantes.TipoDocumentoVenda.SELLOUT);
         perfilExecucaoDemandPlanRepositoryStub.existingEntity = perfilExecucaoDemandPlanPersistido;
 
@@ -279,7 +279,7 @@ public class PerfilExecucaoDemandPlanFacadeTest {
                 perfilExecucaoDemandPlanFrontService,
                 perfilExecucaoDemandPlanRepositoryStub.getRepository());
 
-        PerfilExecucaoDemandPlan perfilExecucaoDemandPlanPersistido = new PerfilExecucaoDemandPlan("PERFIL_PADRAO");
+        DemandPlanningExecutionProfile perfilExecucaoDemandPlanPersistido = new DemandPlanningExecutionProfile("PERFIL_PADRAO");
         perfilExecucaoDemandPlanPersistido.setTipoDocumentoVenda(Constantes.TipoDocumentoVenda.SELLOUT);
         perfilExecucaoDemandPlanRepositoryStub.existingEntity = perfilExecucaoDemandPlanPersistido;
 
@@ -289,7 +289,7 @@ public class PerfilExecucaoDemandPlanFacadeTest {
 
         perfilExecucaoDemandPlanFrontService.savePerfilExecucaoDemandPlanDTO(perfilExecucaoDemandPlanDTO);
 
-        ParametrosGlobais parametrosGlobais = new ParametrosGlobais();
+        GlobalParameters parametrosGlobais = new GlobalParameters();
         parametrosGlobais.setTipoDocumentoVenda(Constantes.TipoDocumentoVenda.SELLOUT);
 
         Assertions.assertEquals(
@@ -335,8 +335,8 @@ public class PerfilExecucaoDemandPlanFacadeTest {
                 createCalendarConfiguredFacade();
         PerfilExecucaoDemandPlanRepositoryStub perfilExecucaoDemandPlanRepositoryStub =
                 new PerfilExecucaoDemandPlanRepositoryStub();
-        PerfilExecucaoDemandPlan perfilExecucaoDemandPlanSalvoSemId =
-                new PerfilExecucaoDemandPlan();
+        DemandPlanningExecutionProfile perfilExecucaoDemandPlanSalvoSemId =
+                new DemandPlanningExecutionProfile();
         perfilExecucaoDemandPlanSalvoSemId.setId(" ");
         perfilExecucaoDemandPlanRepositoryStub.savedEntityReturnedBySave =
                 perfilExecucaoDemandPlanSalvoSemId;
@@ -524,14 +524,14 @@ public class PerfilExecucaoDemandPlanFacadeTest {
         PerfilExecucaoDemandPlanRepositoryStub perfilExecucaoDemandPlanRepositoryStub =
                 new PerfilExecucaoDemandPlanRepositoryStub();
         perfilExecucaoDemandPlanRepositoryStub.customFindAllResult =
-                List.of(new PerfilExecucaoDemandPlan("PERFIL_PADRAO"));
+                List.of(new DemandPlanningExecutionProfile("PERFIL_PADRAO"));
 
         setPerfilExecucaoDemandPlanRepository(
                 perfilExecucaoDemandPlanFrontService,
                 perfilExecucaoDemandPlanRepositoryStub.getRepository());
         setParametrosGlobaisService(
                 perfilExecucaoDemandPlanFrontService,
-                new ParametrosGlobaisServiceStub(new ParametrosGlobais()));
+                new ParametrosGlobaisServiceStub(new GlobalParameters()));
         setPerfilExecucaoDemandPlanAutoMapper(
                 perfilExecucaoDemandPlanFrontService,
                 getPerfilExecucaoDemandPlanAutoMapperComLista(perfilExecucaoDemandPlanDTOList));
@@ -673,10 +673,10 @@ public class PerfilExecucaoDemandPlanFacadeTest {
      */
     private static class PerfilExecucaoDemandPlanRepositoryStub implements InvocationHandler {
 
-        private PerfilExecucaoDemandPlan existingEntity;
-        private PerfilExecucaoDemandPlan savedEntity;
-        private PerfilExecucaoDemandPlan savedEntityReturnedBySave;
-        private List<PerfilExecucaoDemandPlan> customFindAllResult;
+        private DemandPlanningExecutionProfile existingEntity;
+        private DemandPlanningExecutionProfile savedEntity;
+        private DemandPlanningExecutionProfile savedEntityReturnedBySave;
+        private List<DemandPlanningExecutionProfile> customFindAllResult;
         private boolean customFindAllReturnsNull;
         private boolean findByIdReturnsNullOptional;
         private boolean saveReturnsNull;
@@ -700,7 +700,7 @@ public class PerfilExecucaoDemandPlanFacadeTest {
                         customFindAllResult
                         : existingEntity == null ? List.of() : List.of(existingEntity);
                 case "save" -> {
-                    savedEntity = (PerfilExecucaoDemandPlan) args[0];
+                    savedEntity = (DemandPlanningExecutionProfile) args[0];
                     existingEntity = savedEntity;
                     yield saveReturnsNull ? null
                             : savedEntityReturnedBySave != null ? savedEntityReturnedBySave : savedEntity;
@@ -715,28 +715,28 @@ public class PerfilExecucaoDemandPlanFacadeTest {
 
     private static class ParametrosGlobaisServiceStub extends ParametrosGlobaisService {
 
-        private final ParametrosGlobais parametrosGlobais;
+        private final GlobalParameters parametrosGlobais;
 
-        private ParametrosGlobaisServiceStub(ParametrosGlobais parametrosGlobais) {
+        private ParametrosGlobaisServiceStub(GlobalParameters parametrosGlobais) {
             this.parametrosGlobais = parametrosGlobais;
         }
 
         @Override
-        public ParametrosGlobais getParametrosGlobais() {
+        public GlobalParameters getParametrosGlobais() {
             return parametrosGlobais;
         }
     }
 
     private static class UnidadeMedidaServiceStub extends UnidadeMedidaService {
 
-        private final UnidadeMedida unidadeMedida;
+        private final UnitOfMeasure unidadeMedida;
 
-        private UnidadeMedidaServiceStub(UnidadeMedida unidadeMedida) {
+        private UnidadeMedidaServiceStub(UnitOfMeasure unidadeMedida) {
             this.unidadeMedida = unidadeMedida;
         }
 
         @Override
-        public UnidadeMedida getUnidadeMedidaDeId(String id) {
+        public UnitOfMeasure getUnidadeMedidaDeId(String id) {
             return unidadeMedida;
         }
     }
@@ -754,12 +754,12 @@ public class PerfilExecucaoDemandPlanFacadeTest {
 
         PerfilExecucaoDemandPlanFacade facade = new PerfilExecucaoDemandPlanFacade();
         PerfilClusterizacaoRepository profileRepository = Mockito.mock(PerfilClusterizacaoRepository.class);
-        Mockito.when(profileRepository.getReferenceById(PerfilClusterizacao.ID_LEGADO)).thenReturn(
-                new PerfilClusterizacao(PerfilClusterizacao.ID_LEGADO, "Default"));
+        Mockito.when(profileRepository.getReferenceById(ClusteringProfile.ID_LEGADO)).thenReturn(
+                new ClusteringProfile(ClusteringProfile.ID_LEGADO, "Default"));
         ReflectionTestUtils.setField(facade, "perfilClusterizacaoRepository", profileRepository);
         PerfilCalendarioSimplesRepository calendarRepository = Mockito.mock(PerfilCalendarioSimplesRepository.class);
         Mockito.when(calendarRepository.findById(Mockito.anyString())).thenReturn(Optional.of(
-                new PerfilCalendarioSimples("CALENDAR_TEST", Constantes.TamanhoBucket.MENSAL, 12)));
+                new SimpleCalendarProfile("CALENDAR_TEST", Constantes.TamanhoBucket.MENSAL, 12)));
         ReflectionTestUtils.setField(facade, "perfilCalendarioSimplesRepository", calendarRepository);
         return facade;
 

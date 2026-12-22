@@ -1,8 +1,8 @@
 package com.opsfactor.community.capability.transactionaldata.common.aggregation.projection;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
@@ -18,8 +18,8 @@ import lombok.Setter;
 public class AggregatedByLocationMaterialUOMImpl implements AggregatedByLocationMaterialUOM {
     
     private Location location;
-    private Produto material;
-    private UnidadeMedida uom; 
+    private Material material;
+    private UnitOfMeasure uom;
     
     private Double totalQuantity;
         

@@ -1,9 +1,9 @@
 package com.opsfactor.community.platform.bi.service;
 
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
 import com.opsfactor.community.capability.masterdata.network.location.domain.LocationAbstract;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjectionFactory;
@@ -94,14 +94,14 @@ public class CommunityProductionOverviewProjectionLoader {
         }
         UnidadeMedidaProjection unitOfMeasureProjection = unitOfMeasureProjectionFactory
                 .getUnidadeMedidaProjectionCompletoDeCache();
-        UnidadeMedida targetUnitOfMeasure = CommunitySupplyOverviewBaseFactory.SUM_OF_BASE_UOMS.equals(selectionDTO.uomId)
+        UnitOfMeasure targetUnitOfMeasure = CommunitySupplyOverviewBaseFactory.SUM_OF_BASE_UOMS.equals(selectionDTO.uomId)
                 ? null : getRequiredQuantityUnitOfMeasure(unitOfMeasureProjection, selectionDTO.uomId);
         CadastroEParametrosProjection clusterAndParametersProjection = clusterAndParametersProjectionFactory
                 .getParametrosProjectionCompletoDeCache();
         SupplyNetworkProjection supplyNetworkProjection = supplyNetworkProjectionFactory
                 .getSupplyNetworkProjectionCompletoDeCache();
         SupplyPlan supplyPlan = supplyPlanService.getSupplyPlanDeId(selectionDTO.supplyPlanId);
-        PerfilExecucaoSupplyPlan supplyExecutionProfile = supplyPlan.getPerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile supplyExecutionProfile = supplyPlan.getPerfilExecucaoSupplyPlan();
         Calendario supplyPlanCalendar = supplyPlan.getCalendarioDoSupplyPlan(
                 clusterAndParametersProjection.getParametrosGlobais());
         LocationProjection locationProjection = getLocationProjection(
@@ -152,11 +152,11 @@ public class CommunityProductionOverviewProjectionLoader {
     }
 
     /** A unidade de quantidade é obrigatória para evitar agregação incoerente entre materiais. */
-    static UnidadeMedida getRequiredQuantityUnitOfMeasure(
+    static UnitOfMeasure getRequiredQuantityUnitOfMeasure(
             UnidadeMedidaProjection unitOfMeasureProjection,
             String unitOfMeasureId) {
 
-        UnidadeMedida targetUnitOfMeasure = unitOfMeasureProjection.getUnidadeMedidaFromId(unitOfMeasureId);
+        UnitOfMeasure targetUnitOfMeasure = unitOfMeasureProjection.getUnidadeMedidaFromId(unitOfMeasureId);
         if (targetUnitOfMeasure == null) {
             throw new IllegalArgumentException("uomId is required for Production Overview");
         }
@@ -193,8 +193,8 @@ public class CommunityProductionOverviewProjectionLoader {
     public record CommunityProductionOverviewProjectionContext(
             SupplyPlan supplyPlan,
             Calendario calendar,
-            PerfilExecucaoSupplyPlan supplyExecutionProfile,
-            UnidadeMedida targetUnitOfMeasure,
+            SupplyPlanExecutionProfile supplyExecutionProfile,
+            UnitOfMeasure targetUnitOfMeasure,
             MaterialProjection materialProjection,
             SupplyNetworkProjection supplyNetworkProjection,
             BIProjectionCapacidadeProdutiva productionCapacityProjection,

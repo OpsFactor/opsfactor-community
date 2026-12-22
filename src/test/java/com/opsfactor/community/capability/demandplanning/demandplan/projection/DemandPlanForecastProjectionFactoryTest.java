@@ -1,8 +1,8 @@
 package com.opsfactor.community.capability.demandplanning.demandplan.projection;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.LocationProjection;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.LocationProjectionFactory;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.MaterialProjection;
@@ -31,9 +31,9 @@ public class DemandPlanForecastProjectionFactoryTest {
     public void bottomUpBottomUpShouldUseMaterialLocationSeriesAsExecutionUnits() {
 
         CalendarioSimples calendario = getCalendarioTeste();
-        UnidadeMedida unidadeMedida = new UnidadeMedida("UN");
+        UnitOfMeasure unidadeMedida = new UnitOfMeasure("UN");
         Location location = getLocation("LOCATION_A", true);
-        Produto material = getMaterial("MATERIAL_A", true);
+        Material material = getMaterial("MATERIAL_A", true);
         DemandPlanForecastProjectionMaterialLocation demandPlanForecastProjectionMaterialLocation =
                 getDemandPlanForecastProjectionMaterialLocation(
                         calendario,
@@ -65,11 +65,11 @@ public class DemandPlanForecastProjectionFactoryTest {
     public void topDownBottomUpShouldCreateOneAggregatePerLocation() {
 
         CalendarioSimples calendario = getCalendarioTeste();
-        UnidadeMedida unidadeMedida = new UnidadeMedida("UN");
+        UnitOfMeasure unidadeMedida = new UnitOfMeasure("UN");
         Location locationA = getLocation("LOCATION_A", true);
         Location locationB = getLocation("LOCATION_B", true);
-        Produto materialA = getMaterial("MATERIAL_A", true);
-        Produto materialB = getMaterial("MATERIAL_B", true);
+        Material materialA = getMaterial("MATERIAL_A", true);
+        Material materialB = getMaterial("MATERIAL_B", true);
         LocationProjection locationProjection = LocationProjectionFactory.getProjectionSetLocations(
                 Set.of(locationA, locationB),
                 null);
@@ -136,10 +136,10 @@ public class DemandPlanForecastProjectionFactoryTest {
     public void topDownBottomUpShouldSkipLocationWithoutMaterialLocationSeries() {
 
         CalendarioSimples calendario = getCalendarioTeste();
-        UnidadeMedida unidadeMedida = new UnidadeMedida("UN");
+        UnitOfMeasure unidadeMedida = new UnitOfMeasure("UN");
         Location locationComHistorico = getLocation("LOCATION_WITH_HISTORY", true);
         Location locationSemHistorico = getLocation("LOCATION_WITHOUT_HISTORY", true);
-        Produto material = getMaterial("MATERIAL_A", true);
+        Material material = getMaterial("MATERIAL_A", true);
         LocationProjection locationProjection = LocationProjectionFactory.getProjectionSetLocations(
                 Set.of(locationComHistorico, locationSemHistorico),
                 null);
@@ -174,7 +174,7 @@ public class DemandPlanForecastProjectionFactoryTest {
     public void topDownBottomUpShouldReturnEmptyListWhenThereAreNoMaterialLocationSeries() {
 
         CalendarioSimples calendario = getCalendarioTeste();
-        UnidadeMedida unidadeMedida = new UnidadeMedida("UN");
+        UnitOfMeasure unidadeMedida = new UnitOfMeasure("UN");
         Location location = getLocation("LOCATION_A", true);
         LocationProjection locationProjection = LocationProjectionFactory.getProjectionSetLocations(
                 Set.of(location),
@@ -205,7 +205,7 @@ public class DemandPlanForecastProjectionFactoryTest {
     public void topDownBottomUpShouldFailExplicitlyWhenLocationProjectionIsMissing() {
 
         CalendarioSimples calendario = getCalendarioTeste();
-        UnidadeMedida unidadeMedida = new UnidadeMedida("UN");
+        UnitOfMeasure unidadeMedida = new UnitOfMeasure("UN");
         DemandPlanForecastProjectionMaterialLocation demandPlanForecastProjectionMaterialLocation =
                 getDemandPlanForecastProjectionMaterialLocation(
                         calendario,
@@ -242,7 +242,7 @@ public class DemandPlanForecastProjectionFactoryTest {
     public void topDownBottomUpShouldFailWhenLocationScopeReturnsNullCollection() {
 
         CalendarioSimples calendario = getCalendarioTeste();
-        UnidadeMedida unidadeMedida = new UnidadeMedida("UN");
+        UnitOfMeasure unidadeMedida = new UnitOfMeasure("UN");
         DemandPlanForecastProjectionMaterialLocation demandPlanForecastProjectionMaterialLocation =
                 getDemandPlanForecastProjectionMaterialLocation(
                         calendario,
@@ -274,7 +274,7 @@ public class DemandPlanForecastProjectionFactoryTest {
     public void topDownBottomUpShouldFailWhenLocationScopeContainsNullItem() {
 
         CalendarioSimples calendario = getCalendarioTeste();
-        UnidadeMedida unidadeMedida = new UnidadeMedida("UN");
+        UnitOfMeasure unidadeMedida = new UnitOfMeasure("UN");
         DemandPlanForecastProjectionMaterialLocation demandPlanForecastProjectionMaterialLocation =
                 getDemandPlanForecastProjectionMaterialLocation(
                         calendario,
@@ -306,11 +306,11 @@ public class DemandPlanForecastProjectionFactoryTest {
     public void bottomUpTopDownShouldCreateOneAggregatePerMaterial() {
 
         CalendarioSimples calendario = getCalendarioTeste();
-        UnidadeMedida unidadeMedida = new UnidadeMedida("UN");
+        UnitOfMeasure unidadeMedida = new UnitOfMeasure("UN");
         Location locationA = getLocation("LOCATION_A", true);
         Location locationB = getLocation("LOCATION_B", true);
-        Produto materialA = getMaterial("MATERIAL_A", true);
-        Produto materialB = getMaterial("MATERIAL_B", true);
+        Material materialA = getMaterial("MATERIAL_A", true);
+        Material materialB = getMaterial("MATERIAL_B", true);
         MaterialProjection materialProjection = MaterialProjectionFactory.getProjectionSetMateriais(
                 Set.of(materialA, materialB),
                 null);
@@ -377,10 +377,10 @@ public class DemandPlanForecastProjectionFactoryTest {
     public void bottomUpTopDownShouldSkipMaterialWithoutMaterialLocationSeries() {
 
         CalendarioSimples calendario = getCalendarioTeste();
-        UnidadeMedida unidadeMedida = new UnidadeMedida("UN");
+        UnitOfMeasure unidadeMedida = new UnitOfMeasure("UN");
         Location location = getLocation("LOCATION_A", true);
-        Produto materialComHistorico = getMaterial("MATERIAL_WITH_HISTORY", true);
-        Produto materialSemHistorico = getMaterial("MATERIAL_WITHOUT_HISTORY", true);
+        Material materialComHistorico = getMaterial("MATERIAL_WITH_HISTORY", true);
+        Material materialSemHistorico = getMaterial("MATERIAL_WITHOUT_HISTORY", true);
         MaterialProjection materialProjection = MaterialProjectionFactory.getProjectionSetMateriais(
                 Set.of(materialComHistorico, materialSemHistorico),
                 null);
@@ -415,8 +415,8 @@ public class DemandPlanForecastProjectionFactoryTest {
     public void bottomUpTopDownShouldReturnEmptyListWhenThereAreNoMaterialLocationSeries() {
 
         CalendarioSimples calendario = getCalendarioTeste();
-        UnidadeMedida unidadeMedida = new UnidadeMedida("UN");
-        Produto material = getMaterial("MATERIAL_A", true);
+        UnitOfMeasure unidadeMedida = new UnitOfMeasure("UN");
+        Material material = getMaterial("MATERIAL_A", true);
         MaterialProjection materialProjection = MaterialProjectionFactory.getProjectionSetMateriais(
                 Set.of(material),
                 null);
@@ -446,7 +446,7 @@ public class DemandPlanForecastProjectionFactoryTest {
     public void bottomUpTopDownShouldFailExplicitlyWhenMaterialProjectionIsMissing() {
 
         CalendarioSimples calendario = getCalendarioTeste();
-        UnidadeMedida unidadeMedida = new UnidadeMedida("UN");
+        UnitOfMeasure unidadeMedida = new UnitOfMeasure("UN");
         DemandPlanForecastProjectionMaterialLocation demandPlanForecastProjectionMaterialLocation =
                 getDemandPlanForecastProjectionMaterialLocation(
                         calendario,
@@ -483,7 +483,7 @@ public class DemandPlanForecastProjectionFactoryTest {
     public void bottomUpTopDownShouldFailWhenMaterialScopeReturnsNullCollection() {
 
         CalendarioSimples calendario = getCalendarioTeste();
-        UnidadeMedida unidadeMedida = new UnidadeMedida("UN");
+        UnitOfMeasure unidadeMedida = new UnitOfMeasure("UN");
         DemandPlanForecastProjectionMaterialLocation demandPlanForecastProjectionMaterialLocation =
                 getDemandPlanForecastProjectionMaterialLocation(
                         calendario,
@@ -515,7 +515,7 @@ public class DemandPlanForecastProjectionFactoryTest {
     public void bottomUpTopDownShouldFailWhenMaterialScopeContainsNullItem() {
 
         CalendarioSimples calendario = getCalendarioTeste();
-        UnidadeMedida unidadeMedida = new UnidadeMedida("UN");
+        UnitOfMeasure unidadeMedida = new UnitOfMeasure("UN");
         DemandPlanForecastProjectionMaterialLocation demandPlanForecastProjectionMaterialLocation =
                 getDemandPlanForecastProjectionMaterialLocation(
                         calendario,
@@ -547,7 +547,7 @@ public class DemandPlanForecastProjectionFactoryTest {
     public void materialLocationSeriesListShouldBeRequiredBeforeAnyAggregationBranch() {
 
         CalendarioSimples calendario = getCalendarioTeste();
-        UnidadeMedida unidadeMedida = new UnidadeMedida("UN");
+        UnitOfMeasure unidadeMedida = new UnitOfMeasure("UN");
 
         IllegalArgumentException illegalArgumentException = Assertions.assertThrows(
                 IllegalArgumentException.class,
@@ -572,7 +572,7 @@ public class DemandPlanForecastProjectionFactoryTest {
     public void materialLocationSeriesListShouldNotContainNullItems() {
 
         CalendarioSimples calendario = getCalendarioTeste();
-        UnidadeMedida unidadeMedida = new UnidadeMedida("UN");
+        UnitOfMeasure unidadeMedida = new UnitOfMeasure("UN");
 
         IllegalStateException illegalStateException = Assertions.assertThrows(
                 IllegalStateException.class,
@@ -597,8 +597,8 @@ public class DemandPlanForecastProjectionFactoryTest {
     public void materialLocationSeriesConstructorShouldRequireLocationIdentity() {
 
         CalendarioSimples calendario = getCalendarioTeste();
-        UnidadeMedida unidadeMedida = new UnidadeMedida("UN");
-        Produto material = getMaterial("MATERIAL_A", true);
+        UnitOfMeasure unidadeMedida = new UnitOfMeasure("UN");
+        Material material = getMaterial("MATERIAL_A", true);
 
         IllegalArgumentException illegalArgumentException = Assertions.assertThrows(
                 IllegalArgumentException.class,
@@ -619,7 +619,7 @@ public class DemandPlanForecastProjectionFactoryTest {
     public void materialLocationSeriesConstructorShouldRequireMaterialIdentity() {
 
         CalendarioSimples calendario = getCalendarioTeste();
-        UnidadeMedida unidadeMedida = new UnidadeMedida("UN");
+        UnitOfMeasure unidadeMedida = new UnitOfMeasure("UN");
         Location location = getLocation("LOCATION_A", true);
 
         IllegalArgumentException illegalArgumentException = Assertions.assertThrows(
@@ -640,7 +640,7 @@ public class DemandPlanForecastProjectionFactoryTest {
     @Test
     public void aggregateExecutionShouldRequireCalendarioWhenThereAreMaterialLocationSeries() {
 
-        UnidadeMedida unidadeMedida = new UnidadeMedida("UN");
+        UnitOfMeasure unidadeMedida = new UnitOfMeasure("UN");
         DemandPlanForecastProjectionMaterialLocation demandPlanForecastProjectionMaterialLocation =
                 getDemandPlanForecastProjectionMaterialLocation(
                         getCalendarioTeste(),
@@ -675,7 +675,7 @@ public class DemandPlanForecastProjectionFactoryTest {
         DemandPlanForecastProjectionMaterialLocation demandPlanForecastProjectionMaterialLocation =
                 getDemandPlanForecastProjectionMaterialLocation(
                         calendario,
-                        new UnidadeMedida("UN"),
+                        new UnitOfMeasure("UN"),
                         "LOCATION_A",
                         "MATERIAL_A",
                         10.0d);
@@ -703,7 +703,7 @@ public class DemandPlanForecastProjectionFactoryTest {
     public void topDownTopDownShouldCreateSingleAggregateAndSetParentOnMaterialLocationSeries() {
 
         CalendarioSimples calendario = getCalendarioTeste();
-        UnidadeMedida unidadeMedida = new UnidadeMedida("UN");
+        UnitOfMeasure unidadeMedida = new UnitOfMeasure("UN");
 
         DemandPlanForecastProjectionMaterialLocation demandPlanForecastProjectionMaterialLocationA =
                 getDemandPlanForecastProjectionMaterialLocation(
@@ -757,7 +757,7 @@ public class DemandPlanForecastProjectionFactoryTest {
     public void aggregateRecalculationShouldNotDuplicatePreviouslyConsolidatedValues() {
 
         CalendarioSimples calendario = getCalendarioTeste();
-        UnidadeMedida unidadeMedida = new UnidadeMedida("UN");
+        UnitOfMeasure unidadeMedida = new UnitOfMeasure("UN");
 
         DemandPlanForecastProjectionMaterialLocation demandPlanForecastProjectionMaterialLocationA =
                 getDemandPlanForecastProjectionMaterialLocation(
@@ -807,7 +807,7 @@ public class DemandPlanForecastProjectionFactoryTest {
     public void topDownTopDownShouldReturnEmptyListWhenThereAreNoMaterialLocationSeries() {
 
         CalendarioSimples calendario = getCalendarioTeste();
-        UnidadeMedida unidadeMedida = new UnidadeMedida("UN");
+        UnitOfMeasure unidadeMedida = new UnitOfMeasure("UN");
 
         List<? extends DemandPlanForecastProjection> demandPlanForecastProjectionsExecucao =
                 DemandPlanForecastProjectionFactory.getDemandPlanForecastProjectionsExecucao(
@@ -829,7 +829,7 @@ public class DemandPlanForecastProjectionFactoryTest {
     public void missingAggregationTypesShouldUseConservativeTopDownTopDown() {
 
         CalendarioSimples calendario = getCalendarioTeste();
-        UnidadeMedida unidadeMedida = new UnidadeMedida("UN");
+        UnitOfMeasure unidadeMedida = new UnitOfMeasure("UN");
 
         DemandPlanForecastProjectionMaterialLocation demandPlanForecastProjectionMaterialLocationA =
                 getDemandPlanForecastProjectionMaterialLocation(
@@ -879,9 +879,9 @@ public class DemandPlanForecastProjectionFactoryTest {
     public void topDownBottomUpShouldSkipInactiveLocationWhenExecutionUsesOnlyActiveDfus() {
 
         CalendarioSimples calendario = getCalendarioTeste();
-        UnidadeMedida unidadeMedida = new UnidadeMedida("UN");
+        UnitOfMeasure unidadeMedida = new UnitOfMeasure("UN");
         Location inactiveLocation = getLocation("LOCATION_INACTIVE", false);
-        Produto material = getMaterial("MATERIAL_A", true);
+        Material material = getMaterial("MATERIAL_A", true);
         LocationProjection locationProjection = LocationProjectionFactory.getProjectionSetLocations(
                 Set.of(inactiveLocation),
                 null);
@@ -918,9 +918,9 @@ public class DemandPlanForecastProjectionFactoryTest {
     public void topDownBottomUpShouldKeepInactiveLocationWhenExecutionAllowsInactiveDfus() {
 
         CalendarioSimples calendario = getCalendarioTeste();
-        UnidadeMedida unidadeMedida = new UnidadeMedida("UN");
+        UnitOfMeasure unidadeMedida = new UnitOfMeasure("UN");
         Location inactiveLocation = getLocation("LOCATION_INACTIVE", false);
-        Produto material = getMaterial("MATERIAL_A", true);
+        Material material = getMaterial("MATERIAL_A", true);
         LocationProjection locationProjection = LocationProjectionFactory.getProjectionSetLocations(
                 Set.of(inactiveLocation),
                 null);
@@ -955,9 +955,9 @@ public class DemandPlanForecastProjectionFactoryTest {
     public void bottomUpTopDownShouldSkipInactiveMaterialWhenExecutionUsesOnlyActiveDfus() {
 
         CalendarioSimples calendario = getCalendarioTeste();
-        UnidadeMedida unidadeMedida = new UnidadeMedida("UN");
+        UnitOfMeasure unidadeMedida = new UnitOfMeasure("UN");
         Location location = getLocation("LOCATION_A", true);
-        Produto inactiveMaterial = getMaterial("MATERIAL_INACTIVE", false);
+        Material inactiveMaterial = getMaterial("MATERIAL_INACTIVE", false);
         MaterialProjection materialProjection = MaterialProjectionFactory.getProjectionSetMateriais(
                 Set.of(inactiveMaterial),
                 null);
@@ -995,9 +995,9 @@ public class DemandPlanForecastProjectionFactoryTest {
     public void bottomUpTopDownShouldKeepInactiveMaterialWhenExecutionAllowsInactiveDfus() {
 
         CalendarioSimples calendario = getCalendarioTeste();
-        UnidadeMedida unidadeMedida = new UnidadeMedida("UN");
+        UnitOfMeasure unidadeMedida = new UnitOfMeasure("UN");
         Location location = getLocation("LOCATION_A", true);
-        Produto inactiveMaterial = getMaterial("MATERIAL_INACTIVE", false);
+        Material inactiveMaterial = getMaterial("MATERIAL_INACTIVE", false);
         MaterialProjection materialProjection = MaterialProjectionFactory.getProjectionSetMateriais(
                 Set.of(inactiveMaterial),
                 null);
@@ -1042,13 +1042,13 @@ public class DemandPlanForecastProjectionFactoryTest {
 
     private static DemandPlanForecastProjectionMaterialLocation getDemandPlanForecastProjectionMaterialLocation(
             CalendarioSimples calendario,
-            UnidadeMedida unidadeMedida,
+            UnitOfMeasure unidadeMedida,
             String locationId,
             String materialId,
             double demandaHistorica) {
 
         Location location = getLocation(locationId, true);
-        Produto material = getMaterial(materialId, true);
+        Material material = getMaterial(materialId, true);
 
         return getDemandPlanForecastProjectionMaterialLocation(
                 calendario,
@@ -1061,9 +1061,9 @@ public class DemandPlanForecastProjectionFactoryTest {
 
     private static DemandPlanForecastProjectionMaterialLocation getDemandPlanForecastProjectionMaterialLocation(
             CalendarioSimples calendario,
-            UnidadeMedida unidadeMedida,
+            UnitOfMeasure unidadeMedida,
             Location location,
-            Produto material,
+            Material material,
             double demandaHistorica) {
 
         DemandPlanForecastProjectionMaterialLocation demandPlanForecastProjectionMaterialLocation =
@@ -1088,9 +1088,9 @@ public class DemandPlanForecastProjectionFactoryTest {
 
     }
 
-    private static Produto getMaterial(String materialId, boolean active) {
+    private static Material getMaterial(String materialId, boolean active) {
 
-        Produto material = new Produto(materialId);
+        Material material = new Material(materialId);
         material.setAtivo(active);
         return material;
 
@@ -1115,7 +1115,7 @@ public class DemandPlanForecastProjectionFactoryTest {
 
     private static DemandPlanForecastProjectionAgregado getUnicoAgregadoComMaterial(
             List<? extends DemandPlanForecastProjection> demandPlanForecastProjectionsExecucao,
-            Produto material) {
+            Material material) {
 
         List<DemandPlanForecastProjectionAgregado> demandPlanForecastProjectionAgregadoList =
                 demandPlanForecastProjectionsExecucao
@@ -1161,16 +1161,16 @@ public class DemandPlanForecastProjectionFactoryTest {
      */
     private static class MaterialProjectionComSnapshotQuebrado extends MaterialProjection {
 
-        private final Set<Produto> materiais;
+        private final Set<Material> materiais;
 
-        private MaterialProjectionComSnapshotQuebrado(Set<Produto> materiais) {
+        private MaterialProjectionComSnapshotQuebrado(Set<Material> materiais) {
 
             this.materiais = materiais;
 
         }
 
         @Override
-        public Set<Produto> getMateriaisAtivos() {
+        public Set<Material> getMateriaisAtivos() {
 
             return materiais;
 

@@ -2,8 +2,8 @@ package com.opsfactor.community.capability.masterdata.production.billofmaterials
 
 import com.opsfactor.community.capability.masterdata.production.billofmaterials.integration.dto.ListaTecnicaIntegrationDataDto;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.ListaTecnica;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.BillOfMaterials;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.platform.utility.fileprocessing.ProcessedFileRow;
 import com.opsfactor.community.platform.integration.validation.IntegrationInputContext;
 import com.opsfactor.community.platform.exception.DataUploadException;
@@ -23,7 +23,7 @@ class ListaTecnicaIntegrationMapperCommunityTest {
     void missingOutputMaterialShouldIdentifyExcelColumnAsForeignKey() {
 
         ListaTecnicaIntegrationMapper mapper = new ListaTecnicaIntegrationMapper();
-        ListaTecnica entity = createListaTecnica();
+        BillOfMaterials entity = createListaTecnica();
         ListaTecnicaIntegrationDataDto dto = ListaTecnicaIntegrationDataDto.builder()
                 .locationId("LOC")
                 .outputQuantity(10.0)
@@ -43,7 +43,7 @@ class ListaTecnicaIntegrationMapperCommunityTest {
     void unknownOutputMaterialShouldIdentifyJsonPropertyAndUnknownValue() {
 
         ListaTecnicaIntegrationMapper mapper = new ListaTecnicaIntegrationMapper();
-        ListaTecnica entity = createListaTecnica();
+        BillOfMaterials entity = createListaTecnica();
         ListaTecnicaIntegrationDataDto dto = ListaTecnicaIntegrationDataDto.builder()
                 .locationId("LOC")
                 .outputMaterialId("UNKNOWN")
@@ -79,7 +79,7 @@ class ListaTecnicaIntegrationMapperCommunityTest {
     void exportShouldKeepConfiguredProductionVersionUsageFlagAfterActiveColumn() {
 
         ListaTecnicaIntegrationMapper mapper = new ListaTecnicaIntegrationMapper();
-        ListaTecnica listaTecnica = createListaTecnica();
+        BillOfMaterials listaTecnica = createListaTecnica();
         listaTecnica.setHabilitadoParaUsoSemVersaoProducao(false);
 
         ProcessedFileRow processedFileRow = mapper.convertEntityToProcessedFileRow(listaTecnica, null);
@@ -111,7 +111,7 @@ class ListaTecnicaIntegrationMapperCommunityTest {
     void dtoAndEntityMappingShouldNotPersistEffectiveFallbackAsConfiguredValue() {
 
         ListaTecnicaIntegrationMapper mapper = new ListaTecnicaIntegrationMapper();
-        ListaTecnica listaTecnica = createListaTecnica();
+        BillOfMaterials listaTecnica = createListaTecnica();
 
         ListaTecnicaIntegrationDataDto exportedDto = mapper.getDtoWithoutPrimaryKeyFromEntity(listaTecnica);
         Assertions.assertTrue(listaTecnica.getHabilitadoParaUsoSemVersaoProducao());
@@ -136,14 +136,14 @@ class ListaTecnicaIntegrationMapperCommunityTest {
 
     }
 
-    private static ListaTecnica createListaTecnica() {
+    private static BillOfMaterials createListaTecnica() {
 
         Location location = new Location();
         location.setId("LOC");
-        Produto material = new Produto();
+        Material material = new Material();
         material.setId("MAT");
 
-        ListaTecnica listaTecnica = new ListaTecnica();
+        BillOfMaterials listaTecnica = new BillOfMaterials();
         listaTecnica.setId("BOM");
         listaTecnica.setDescricao("Bill of materials");
         listaTecnica.setLocation(location);
@@ -167,7 +167,7 @@ class ListaTecnicaIntegrationMapperCommunityTest {
 
     }
 
-    private static ListaTecnicaIntegrationSupportData getSupportData(ListaTecnica listaTecnica) {
+    private static ListaTecnicaIntegrationSupportData getSupportData(BillOfMaterials listaTecnica) {
 
         ListaTecnicaIntegrationSupportData supportData = new ListaTecnicaIntegrationSupportData();
         supportData.mapaLocationPorId = Map.of("LOC", listaTecnica.getLocation());

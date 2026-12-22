@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.demandplanning.configuration.projection.forecast;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
 import com.opsfactor.community.capability.demandplanning.configuration.domain.ParametrosModeloEstatisticoAbstract;
 import com.opsfactor.community.platform.utility.Constantes;
 import org.junit.jupiter.api.Assertions;
@@ -23,7 +23,7 @@ class ParametrosLimpezaHistoricoForecastTest {
                         null,
                         null,
                         null,
-                        new ParametrosGlobais());
+                        new GlobalParameters());
 
         Assertions.assertFalse(parametrosLimpezaHistoricoForecast.isConsideraDadosEstoque());
         Assertions.assertEquals(
@@ -71,7 +71,7 @@ class ParametrosLimpezaHistoricoForecastTest {
         ParametrosLimpezaHistoricoForecast parametrosLimpezaHistoricoForecast =
                 new ParametrosLimpezaHistoricoForecast(
                         parametrosModeloEstatisticoAbstract,
-                        new ParametrosGlobais());
+                        new GlobalParameters());
 
         Assertions.assertEquals(
                 Constantes.DPModeloNormalizacao.PERCENTIS,

@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.demandplanning.configuration.projection.forecast;
 
-import com.opsfactor.community.capability.demandplanning.configuration.domain.ParametrosDemandPlanNivelCluster;
+import com.opsfactor.community.capability.demandplanning.configuration.domain.DemandPlanClusterParameters;
 import com.opsfactor.community.platform.utility.Constantes;
 import lombok.Getter;
 
@@ -49,7 +49,7 @@ public class ParametrosAgregacaoForecast {
     }
 
     public ParametrosAgregacaoForecast(
-            ParametrosDemandPlanNivelCluster parametrosDemandPlanNivelCluster) {
+            DemandPlanClusterParameters parametrosDemandPlanNivelCluster) {
 
         if (parametrosDemandPlanNivelCluster == null) {
             throw new IllegalArgumentException(

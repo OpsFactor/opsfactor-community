@@ -1,8 +1,8 @@
 package com.opsfactor.community.capability.transactionaldata.sales.saleshistory.projection;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.platform.calendar.CalendarioSimples;
 import com.opsfactor.community.platform.utility.Constantes;
 import org.junit.jupiter.api.Assertions;
@@ -33,7 +33,7 @@ class FirstLastSalesProjectionTest {
 
         FirstLastSalesProjection firstLastSalesProjection = criaFirstLastSalesProjection();
         FirstLastRow firstLastRow = new FirstLastRow(
-                new Produto("MAT"),
+                new Material("MAT"),
                 new Location("LOC"),
                 LocalDateTime.of(2026, 1, 3, 0, 0),
                 LocalDateTime.of(2026, 1, 1, 0, 0));
@@ -94,7 +94,7 @@ class FirstLastSalesProjectionTest {
 
         FirstLastSalesProjection firstLastSalesProjection = criaFirstLastSalesProjection();
         FirstLastRow firstLastRow = new FirstLastRow(
-                new Produto("MAT"),
+                new Material("MAT"),
                 new Location(" "),
                 LocalDateTime.of(2026, 1, 1, 0, 0),
                 LocalDateTime.of(2026, 1, 3, 0, 0));
@@ -118,7 +118,7 @@ class FirstLastSalesProjectionTest {
                 IllegalArgumentException.class,
                 () -> firstLastSalesProjection.getFirstLastByMaterialLocation(
                         new Location("LOC"),
-                        new Produto(" ")));
+                        new Material(" ")));
         IllegalArgumentException materialException = Assertions.assertThrows(
                 IllegalArgumentException.class,
                 () -> firstLastSalesProjection.getFirstLastByMaterial(null));
@@ -150,7 +150,7 @@ class FirstLastSalesProjectionTest {
     private FirstLastRow criaFirstLastRowValida() {
 
         return new FirstLastRow(
-                new Produto("MAT"),
+                new Material("MAT"),
                 new Location("LOC"),
                 LocalDateTime.of(2026, 1, 1, 0, 0),
                 LocalDateTime.of(2026, 1, 3, 0, 0));
@@ -162,7 +162,7 @@ class FirstLastSalesProjectionTest {
             FirstLastByLocation,
             FirstLastByMaterial {
 
-        private final Produto material;
+        private final Material material;
 
         private final Location location;
 
@@ -171,7 +171,7 @@ class FirstLastSalesProjectionTest {
         private final LocalDateTime lastDateTime;
 
         private FirstLastRow(
-                Produto material,
+                Material material,
                 Location location,
                 LocalDateTime firstDateTime,
                 LocalDateTime lastDateTime) {
@@ -184,7 +184,7 @@ class FirstLastSalesProjectionTest {
         }
 
         @Override
-        public Produto getMaterial() {
+        public Material getMaterial() {
 
             return material;
 
@@ -219,7 +219,7 @@ class FirstLastSalesProjectionTest {
         }
 
         @Override
-        public UnidadeMedida getUom() {
+        public UnitOfMeasure getUom() {
 
             return null;
 

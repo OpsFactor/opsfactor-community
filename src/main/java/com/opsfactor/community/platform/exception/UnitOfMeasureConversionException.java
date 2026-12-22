@@ -1,7 +1,7 @@
 package com.opsfactor.community.platform.exception;
 
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import lombok.Getter;
 
 /**
@@ -10,11 +10,11 @@ import lombok.Getter;
 public class UnitOfMeasureConversionException extends RuntimeException {
 
     @Getter
-    private final Produto material;
+    private final Material material;
     @Getter
-    private final UnidadeMedida unidadeMedidaOrigem;
+    private final UnitOfMeasure unidadeMedidaOrigem;
     @Getter
-    private final UnidadeMedida unidadeMedidaDestino;
+    private final UnitOfMeasure unidadeMedidaDestino;
 
     /**
      * Cria a excecao funcional com mensagem publica de conversao.
@@ -44,8 +44,8 @@ public class UnitOfMeasureConversionException extends RuntimeException {
 
 
     /** Carries structured diagnostic context while preserving the historical public message. */
-    public UnitOfMeasureConversionException(String errorMessage, Produto material,
-            UnidadeMedida unidadeMedidaOrigem, UnidadeMedida unidadeMedidaDestino) {
+    public UnitOfMeasureConversionException(String errorMessage, Material material,
+            UnitOfMeasure unidadeMedidaOrigem, UnitOfMeasure unidadeMedidaDestino) {
 
         super(errorMessage);
         this.material = material;

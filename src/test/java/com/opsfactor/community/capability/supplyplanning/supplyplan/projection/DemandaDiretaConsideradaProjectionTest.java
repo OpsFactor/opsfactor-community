@@ -1,9 +1,9 @@
 package com.opsfactor.community.capability.supplyplanning.supplyplan.projection;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.DemandaDiretaConsideradaLinha;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.ConsideredDirectDemandItem;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.projection.UnidadeMedidaProjection;
 import com.opsfactor.community.platform.calendar.CalendarioSimples;
@@ -20,11 +20,11 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import static com.opsfactor.community.capability.supplyplanning.supplyplan.domain.DemandaDiretaConsideradaLinha.PropagacaoDemandaDireta.NAO_PROPAGADA;
-import static com.opsfactor.community.capability.supplyplanning.supplyplan.domain.DemandaDiretaConsideradaLinha.PropagacaoDemandaDireta.PROPAGADA;
-import static com.opsfactor.community.capability.supplyplanning.supplyplan.domain.DemandaDiretaConsideradaLinha.TipoDemandaDireta.CARTEIRA;
-import static com.opsfactor.community.capability.supplyplanning.supplyplan.domain.DemandaDiretaConsideradaLinha.TipoDemandaDireta.PLANO_DEMANDA;
-import static com.opsfactor.community.capability.supplyplanning.supplyplan.domain.DemandaDiretaConsideradaLinha.ValorDemandaDireta.GROSS;
+import static com.opsfactor.community.capability.supplyplanning.supplyplan.domain.ConsideredDirectDemandItem.PropagacaoDemandaDireta.NAO_PROPAGADA;
+import static com.opsfactor.community.capability.supplyplanning.supplyplan.domain.ConsideredDirectDemandItem.PropagacaoDemandaDireta.PROPAGADA;
+import static com.opsfactor.community.capability.supplyplanning.supplyplan.domain.ConsideredDirectDemandItem.TipoDemandaDireta.CARTEIRA;
+import static com.opsfactor.community.capability.supplyplanning.supplyplan.domain.ConsideredDirectDemandItem.TipoDemandaDireta.PLANO_DEMANDA;
+import static com.opsfactor.community.capability.supplyplanning.supplyplan.domain.ConsideredDirectDemandItem.ValorDemandaDireta.GROSS;
 import static java.util.concurrent.TimeUnit.SECONDS;
 
 /**
@@ -78,7 +78,7 @@ class DemandaDiretaConsideradaProjectionTest {
         IllegalArgumentException missingCompositeKeyException = Assertions.assertThrows(
                 IllegalArgumentException.class,
                 () -> demandaDiretaConsideradaProjection.addDemandPlanRestritoEIrrestritoLinha(
-                        new DemandaDiretaConsideradaLinha()));
+                        new ConsideredDirectDemandItem()));
         Assertions.assertEquals(
                 "Direct demand considered projection requires line with supply plan, location, material and reference date before indexing.",
                 missingCompositeKeyException.getMessage());
@@ -88,7 +88,7 @@ class DemandaDiretaConsideradaProjectionTest {
                 () -> demandaDiretaConsideradaProjection.addDemandPlanRestritoEIrrestritoLinha(
                         getDemandaDiretaConsideradaLinha(
                                 new Location(" "),
-                                new Produto("MAT-01"),
+                                new Material("MAT-01"),
                                 LocalDateTime.of(2026, 1, 1, 0, 0))));
         Assertions.assertEquals(
                 "Direct demand considered projection requires line location with id before indexing.",
@@ -99,7 +99,7 @@ class DemandaDiretaConsideradaProjectionTest {
                 () -> demandaDiretaConsideradaProjection.addDemandPlanRestritoEIrrestritoLinha(
                         getDemandaDiretaConsideradaLinha(
                                 new Location("LOC-01"),
-                                new Produto(" "),
+                                new Material(" "),
                                 LocalDateTime.of(2026, 1, 1, 0, 0))));
         Assertions.assertEquals(
                 "Direct demand considered projection requires line material with id before indexing.",
@@ -119,13 +119,13 @@ class DemandaDiretaConsideradaProjectionTest {
                         getCalendarioMensalTeste(),
                         Mockito.mock(UnidadeMedidaProjection.class));
         Location location = new Location("LOC-01");
-        Produto material = new Produto("MAT-01");
-        DemandaDiretaConsideradaLinha demandaDiretaConsideradaLinhaPrimeira =
+        Material material = new Material("MAT-01");
+        ConsideredDirectDemandItem demandaDiretaConsideradaLinhaPrimeira =
                 getDemandaDiretaConsideradaLinha(
                         location,
                         material,
                         LocalDateTime.of(2026, 1, 1, 0, 0));
-        DemandaDiretaConsideradaLinha demandaDiretaConsideradaLinhaDuplicada =
+        ConsideredDirectDemandItem demandaDiretaConsideradaLinhaDuplicada =
                 getDemandaDiretaConsideradaLinha(
                         location,
                         material,
@@ -159,8 +159,8 @@ class DemandaDiretaConsideradaProjectionTest {
         int fontes = 4;
         int parcelasPorFonte = 200;
         Location origem = new Location("LOC-01");
-        Produto material = new Produto("MAT-01");
-        UnidadeMedida unidade = new UnidadeMedida("EA");
+        Material material = new Material("MAT-01");
+        UnitOfMeasure unidade = new UnitOfMeasure("EA");
         UnidadeMedidaProjection conversao = Mockito.mock(UnidadeMedidaProjection.class);
         Mockito.when(conversao.getConversaoParaUnidadeDestino(material, unidade, unidade)).thenReturn(1.0);
         var projection = Mockito.spy(new DemandaDiretaConsideradaProjection(
@@ -175,7 +175,7 @@ class DemandaDiretaConsideradaProjectionTest {
             return resultado;
         }).when(projection).getDemandaDiretaConsideradaLinha(origem, material, 0);
 
-        List<Future<DemandaDiretaConsideradaLinha>> tarefas = new ArrayList<>();
+        List<Future<ConsideredDirectDemandItem>> tarefas = new ArrayList<>();
         try (var executor = Executors.newFixedThreadPool(fontes)) {
             for (int fonte = 0; fonte < fontes; fonte++) {
                 boolean remessaEmSeparacao = fonte % 2 == 0;
@@ -214,13 +214,13 @@ class DemandaDiretaConsideradaProjectionTest {
 
     }
 
-    private static DemandaDiretaConsideradaLinha getDemandaDiretaConsideradaLinha(
+    private static ConsideredDirectDemandItem getDemandaDiretaConsideradaLinha(
             Location location,
-            Produto material,
+            Material material,
             LocalDateTime dataReferencia) {
 
-        return new DemandaDiretaConsideradaLinha(
-                new DemandaDiretaConsideradaLinha.DemandaDiretaConsideradaLinhaCompositeKey(
+        return new ConsideredDirectDemandItem(
+                new ConsideredDirectDemandItem.DemandaDiretaConsideradaLinhaCompositeKey(
                         new SupplyPlan(),
                         location,
                         material,

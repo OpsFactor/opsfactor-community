@@ -2,10 +2,10 @@ package com.opsfactor.community.capability.masterdata.production.operation.integ
 
 import com.opsfactor.community.platform.integration.validation.IntegrationFieldValidation;
 
-import com.opsfactor.community.capability.masterdata.production.operation.domain.OperacaoRoteiro;
+import com.opsfactor.community.capability.masterdata.production.operation.domain.RoutingOperation;
 import com.opsfactor.community.capability.masterdata.production.operation.domain.UnidadeTempoOperacao;
-import com.opsfactor.community.capability.masterdata.production.productionresource.domain.RecursoProdutivo;
-import com.opsfactor.community.capability.masterdata.production.routing.domain.Roteiro;
+import com.opsfactor.community.capability.masterdata.production.productionresource.domain.ProductionResource;
+import com.opsfactor.community.capability.masterdata.production.routing.domain.Routing;
 import com.opsfactor.community.capability.masterdata.production.operation.repository.OperacaoRoteiroRepository;
 import com.opsfactor.community.capability.masterdata.production.productionresource.repository.RecursoProdutivoRepository;
 import com.opsfactor.community.capability.masterdata.production.routing.repository.RoteiroRepository;
@@ -78,8 +78,8 @@ public class OperacaoRoteiroIntegrationService {
         linhasArquivo.add(linhaHeader);
 
         // The administrative snapshot fetches routing and resource in one query, avoiding lazy N+1 reads.
-        for (OperacaoRoteiro operacaoRoteiro : operacaoRoteiroRepository.customFindAllForFront()) {
-            Roteiro roteiro = operacaoRoteiro.getRoteiro();
+        for (RoutingOperation operacaoRoteiro : operacaoRoteiroRepository.customFindAllForFront()) {
+            Routing roteiro = operacaoRoteiro.getRoteiro();
             List<Object> linhaDados = new ArrayList<>();
             linhaDados.add(roteiro.getId());
             linhaDados.add(operacaoRoteiro.getPosicao());
@@ -103,9 +103,9 @@ public class OperacaoRoteiroIntegrationService {
 
         validaProcessedFile(processedFile);
 
-        List<RecursoProdutivo> recursoProdutivo = recursoProdutivoRepository.findAll();
-        List<Roteiro> roteiros = roteiroRepository.findAll();
-        List<OperacaoRoteiro> operacoesRoteiro = operacaoRoteiroRepository.customFindAll();
+        List<ProductionResource> recursoProdutivo = recursoProdutivoRepository.findAll();
+        List<Routing> roteiros = roteiroRepository.findAll();
+        List<RoutingOperation> operacoesRoteiro = operacaoRoteiroRepository.customFindAll();
 
         /*
          * Essas listas sao snapshots de support data usados em memoria durante
@@ -113,18 +113,18 @@ public class OperacaoRoteiroIntegrationService {
          * base, antes de `Collectors.toMap` ou getters encadeados esconderem a
          * origem em NullPointerException.
          */
-        Map<String, RecursoProdutivo> mapaRecursoProdutivo = getMapaPorIdObrigatorio(
+        Map<String, ProductionResource> mapaRecursoProdutivo = getMapaPorIdObrigatorio(
                 recursoProdutivo,
-                RecursoProdutivo::getId,
+                ProductionResource::getId,
                 "Production resource snapshot");
-        Map<String, Roteiro> mapaRoteiros = getMapaPorIdObrigatorio(
+        Map<String, Routing> mapaRoteiros = getMapaPorIdObrigatorio(
                 roteiros,
-                Roteiro::getId,
+                Routing::getId,
                 "Routing snapshot");
-        Map<String, Map<String, OperacaoRoteiro>> mapaOperacoesRoteiro =
+        Map<String, Map<String, RoutingOperation>> mapaOperacoesRoteiro =
                 getMapaOperacoesRoteiroExistentes(operacoesRoteiro);
-        List<OperacaoRoteiro> listaObjetosASalvar = new ArrayList<>();
-        List<OperacaoRoteiro> listaObjetosADeletar = new ArrayList<>();
+        List<RoutingOperation> listaObjetosASalvar = new ArrayList<>();
+        List<RoutingOperation> listaObjetosADeletar = new ArrayList<>();
 
         for (int i = 0; i < processedFile.getFileRows().size(); i++) {
             int posicaoLinha = i + 1;
@@ -159,13 +159,13 @@ public class OperacaoRoteiroIntegrationService {
                 }
 
                 // roteiro é obrigatório
-                Roteiro optionalRoteiro = Optional.ofNullable(mapaRoteiros.get(routingId))
+                Routing optionalRoteiro = Optional.ofNullable(mapaRoteiros.get(routingId))
                         .orElseThrow(() -> new DataUploadException("Routing Id not found at line " + posicaoLinha));
 
                 // Deletion resolves only the existing operation key; duration/resource may be invalid.
                 if (delete.trim().equalsIgnoreCase("D")) {
-                    Map<String, OperacaoRoteiro> operacoesPorRoteiro = mapaOperacoesRoteiro.get(posicaoOperacao.toString());
-                    OperacaoRoteiro operacaoExistente = operacoesPorRoteiro == null
+                    Map<String, RoutingOperation> operacoesPorRoteiro = mapaOperacoesRoteiro.get(posicaoOperacao.toString());
+                    RoutingOperation operacaoExistente = operacoesPorRoteiro == null
                             ? null : operacoesPorRoteiro.get(routingId);
                     if (operacaoExistente == null) {
                         throw new DataUploadException("Routing operation not found for deletion at line " + posicaoLinha);
@@ -175,14 +175,14 @@ public class OperacaoRoteiroIntegrationService {
                 }
 
                 // recurso produtivo é obrigatório
-                RecursoProdutivo optionalRecursoProdutivo = Optional.ofNullable(mapaRecursoProdutivo.get(productionResourceId))
+                ProductionResource optionalRecursoProdutivo = Optional.ofNullable(mapaRecursoProdutivo.get(productionResourceId))
                         .orElseThrow(() -> new DataUploadException("Production Resource Id not found at line " + posicaoLinha));
 
                 // busca objeto em lista no banco de dados ou cria um novo
-                OperacaoRoteiro operacaoRoteiro = FuncoesMap.getOrAddElementoDeNestedMap(
+                RoutingOperation operacaoRoteiro = FuncoesMap.getOrAddElementoDeNestedMap(
                         mapaOperacoesRoteiro,
-                        OperacaoRoteiro.class,
-                        () -> new OperacaoRoteiro(new OperacaoRoteiro.OperacaoRoteiroCompositeKey(
+                        RoutingOperation.class,
+                        () -> new RoutingOperation(new RoutingOperation.OperacaoRoteiroCompositeKey(
                                 posicaoOperacao, optionalRoteiro)),
                         posicaoOperacao.toString(), routingId);
 
@@ -274,23 +274,23 @@ public class OperacaoRoteiroIntegrationService {
      * roteiro, continuar criaria uma operacao nova em paralelo ou falharia em
      * getter encadeado sem contexto funcional.</p>
      */
-    private Map<String, Map<String, OperacaoRoteiro>> getMapaOperacoesRoteiroExistentes(
-            List<OperacaoRoteiro> operacaoRoteiroList) throws DataUploadException {
+    private Map<String, Map<String, RoutingOperation>> getMapaOperacoesRoteiroExistentes(
+            List<RoutingOperation> operacaoRoteiroList) throws DataUploadException {
 
         if (operacaoRoteiroList == null) {
             throw new DataUploadException("Routing Operation snapshot returned null.");
         }
 
-        Map<String, Map<String, OperacaoRoteiro>> mapaOperacoesRoteiro = new LinkedHashMap<>();
+        Map<String, Map<String, RoutingOperation>> mapaOperacoesRoteiro = new LinkedHashMap<>();
         for (int indice = 0;
              indice < operacaoRoteiroList.size();
              indice++) {
-            OperacaoRoteiro operacaoRoteiro = operacaoRoteiroList.get(indice);
+            RoutingOperation operacaoRoteiro = operacaoRoteiroList.get(indice);
             if (operacaoRoteiro == null) {
                 throw new DataUploadException("Routing Operation snapshot returned null item at index " + indice + ".");
             }
 
-            OperacaoRoteiro.OperacaoRoteiroCompositeKey operacaoRoteiroCompositeKey =
+            RoutingOperation.OperacaoRoteiroCompositeKey operacaoRoteiroCompositeKey =
                     operacaoRoteiro.getOperacaoRoteiroCompositeKey();
             if (operacaoRoteiroCompositeKey == null) {
                 throw new DataUploadException("Routing Operation snapshot returned item without primary key at index " + indice + ".");
@@ -299,7 +299,7 @@ public class OperacaoRoteiroIntegrationService {
                 throw new DataUploadException("Routing Operation snapshot returned item without sequence at index " + indice + ".");
             }
 
-            Roteiro roteiro = operacaoRoteiroCompositeKey.getRoteiro();
+            Routing roteiro = operacaoRoteiroCompositeKey.getRoteiro();
             if (roteiro == null) {
                 throw new DataUploadException("Routing Operation snapshot returned item without routing at index " + indice + ".");
             }
@@ -308,7 +308,7 @@ public class OperacaoRoteiroIntegrationService {
             }
 
             String posicaoOperacao = operacaoRoteiroCompositeKey.getPosicao().toString();
-            Map<String, OperacaoRoteiro> mapaOperacoesRoteiroPorRoteiro =
+            Map<String, RoutingOperation> mapaOperacoesRoteiroPorRoteiro =
                     mapaOperacoesRoteiro.computeIfAbsent(
                             posicaoOperacao,
                             ignored -> new LinkedHashMap<>());

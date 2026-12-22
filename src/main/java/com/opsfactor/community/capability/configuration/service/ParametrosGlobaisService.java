@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.configuration.service;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
 import com.opsfactor.community.capability.configuration.repository.ParametrosGlobaisRepository;
 import com.opsfactor.community.platform.utility.Constantes;
 import org.springframework.stereotype.Service;
@@ -32,7 +32,7 @@ public class ParametrosGlobaisService {
 
         if (parametrosGlobaisRepository.initializeDefaultLocaleIfEmpty(locale) == 0
                 && !parametrosGlobaisRepository.existsById(0L)) {
-            ParametrosGlobais parametrosGlobais = new ParametrosGlobais();
+            GlobalParameters parametrosGlobais = new GlobalParameters();
             parametrosGlobais.setDefaultLocale(locale);
             saveParametrosGlobais(parametrosGlobais);
         }
@@ -43,8 +43,8 @@ public class ParametrosGlobaisService {
      * Retorna o registro unico de parametros globais ja neutralizado para o
      * recorte Community.
      */
-    public ParametrosGlobais getParametrosGlobais() {
-        Optional<ParametrosGlobais> optionalParametrosGlobais =
+    public GlobalParameters getParametrosGlobais() {
+        Optional<GlobalParameters> optionalParametrosGlobais =
                 validaOptionalParametrosGlobaisRepository(
                         parametrosGlobaisRepository.customFindComDependencias());
 
@@ -57,7 +57,7 @@ public class ParametrosGlobaisService {
                      * O service cria o registro default ja passando pelo mesmo
                      * recorte Community aplicado aos parametros existentes.
                      */
-                    ParametrosGlobais parametrosGlobais = new ParametrosGlobais();
+                    GlobalParameters parametrosGlobais = new GlobalParameters();
                     parametrosGlobais.setId(0L);
                     return saveParametrosGlobais(parametrosGlobais);
 
@@ -67,7 +67,7 @@ public class ParametrosGlobaisService {
     /**
      * Persiste parametros globais mantendo id fixo e defaults Community.
      */
-    public ParametrosGlobais saveParametrosGlobais(ParametrosGlobais parametrosGlobais) {
+    public GlobalParameters saveParametrosGlobais(GlobalParameters parametrosGlobais) {
 
         validaParametrosGlobaisObrigatorios(
                 parametrosGlobais,
@@ -86,8 +86,8 @@ public class ParametrosGlobaisService {
      * quebrado do repository/stub e precisa falhar antes de parecer ausencia
      * operacional do registro global.</p>
      */
-    protected Optional<ParametrosGlobais> validaOptionalParametrosGlobaisRepository(
-            Optional<ParametrosGlobais> optionalParametrosGlobais) {
+    protected Optional<GlobalParameters> validaOptionalParametrosGlobaisRepository(
+            Optional<GlobalParameters> optionalParametrosGlobais) {
 
         if (optionalParametrosGlobais == null) {
             throw new IllegalStateException(
@@ -102,7 +102,7 @@ public class ParametrosGlobaisService {
      * Valida a entidade recebida por bordas publicas de salvamento.
      */
     protected void validaParametrosGlobaisObrigatorios(
-            ParametrosGlobais parametrosGlobais,
+            GlobalParameters parametrosGlobais,
             String mensagemErro) {
 
         if (parametrosGlobais == null) {
@@ -114,8 +114,8 @@ public class ParametrosGlobaisService {
     /**
      * Valida o retorno de persistencia do registro unico.
      */
-    protected ParametrosGlobais validaParametrosGlobaisSalvos(
-            ParametrosGlobais parametrosGlobaisSalvos) {
+    protected GlobalParameters validaParametrosGlobaisSalvos(
+            GlobalParameters parametrosGlobaisSalvos) {
 
         if (parametrosGlobaisSalvos == null) {
             throw new IllegalStateException(
@@ -137,7 +137,7 @@ public class ParametrosGlobaisService {
      * O método é chamado tanto na leitura quanto no salvamento para proteger
      * bancos legados que já tragam valores Enterprise persistidos.
      */
-    private ParametrosGlobais aplicaRecorteCommunity(ParametrosGlobais parametrosGlobais) {
+    private GlobalParameters aplicaRecorteCommunity(GlobalParameters parametrosGlobais) {
 
         parametrosGlobais.setTipoDocumentoVenda(Constantes.TipoDocumentoVenda.SELLOUT);
         parametrosGlobais.setModeloDemandaBase(Constantes.DPModeloDemandaBase.DESATIVADO);

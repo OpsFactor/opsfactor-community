@@ -2,8 +2,8 @@ package com.opsfactor.community.capability.configuration.user.domain;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.planningbook.keyfigure.domain.KeyFigureStandardEnum;
 import com.opsfactor.community.platform.utility.MetodosUtilidade;
 import lombok.*;
@@ -81,7 +81,7 @@ public class ConfiguredView {
     
     @Getter(AccessLevel.NONE)
     @ManyToOne
-    private UnidadeMedida unidadeMedidaView;
+    private UnitOfMeasure unidadeMedidaView;
 
     /**
      * Campo temporário, apenas para ajustes no front-end DP
@@ -177,7 +177,7 @@ public class ConfiguredView {
         return (exibeLocations == null) ? false : exibeLocations;
     }
     
-    public UnidadeMedida getUnidadeMedidaView(ParametrosGlobais parametrosGlobais) {
+    public UnitOfMeasure getUnidadeMedidaView(GlobalParameters parametrosGlobais) {
         if (unidadeMedidaView == null) {
             switch (getTipoView()) {
                 case DEMANDPLANNINGBOOK:
@@ -200,7 +200,7 @@ public class ConfiguredView {
      * view que deliberadamente herda o default do seu Planning Book.</p>
      */
     @JsonIgnore
-    public UnidadeMedida getUnidadeMedidaViewCadastrada() {
+    public UnitOfMeasure getUnidadeMedidaViewCadastrada() {
 
         return unidadeMedidaView;
 

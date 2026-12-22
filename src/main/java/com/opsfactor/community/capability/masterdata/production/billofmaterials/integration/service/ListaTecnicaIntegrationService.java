@@ -3,7 +3,7 @@ package com.opsfactor.community.capability.masterdata.production.billofmaterials
 import com.opsfactor.community.capability.masterdata.production.billofmaterials.integration.dto.ListaTecnicaIntegrationDataDto;
 import com.opsfactor.community.capability.masterdata.production.billofmaterials.integration.mapper.ListaTecnicaIntegrationMapper;
 import com.opsfactor.community.capability.masterdata.production.billofmaterials.integration.mapper.ListaTecnicaIntegrationSupportData;
-import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.ListaTecnica;
+import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.BillOfMaterials;
 import com.opsfactor.community.capability.masterdata.production.billofmaterials.repository.ListaTecnicaRepository;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.repository.UnidadeMedidaRepository;
 import com.opsfactor.community.capability.masterdata.network.location.service.LocationService;
@@ -31,7 +31,7 @@ import static com.opsfactor.community.platform.integration.service.IntegrationSu
  * permanecem recortes Enterprise.</p>
  */
 @Component
-public class ListaTecnicaIntegrationService implements IntegrationServiceInterface<ListaTecnicaIntegrationDataDto, ListaTecnicaIntegrationDataDto.ListaTecnicaPrimaryKeyIntegrationDTO, ListaTecnica, ListaTecnicaIntegrationSupportData,ListaTecnicaIntegrationMapper,EmptyIntegrationDataFilter> {
+public class ListaTecnicaIntegrationService implements IntegrationServiceInterface<ListaTecnicaIntegrationDataDto, ListaTecnicaIntegrationDataDto.ListaTecnicaPrimaryKeyIntegrationDTO, BillOfMaterials, ListaTecnicaIntegrationSupportData,ListaTecnicaIntegrationMapper,EmptyIntegrationDataFilter> {
 
     /**
      * Service de locations usado para resolver a location operacional da BOM.
@@ -78,7 +78,7 @@ public class ListaTecnicaIntegrationService implements IntegrationServiceInterfa
      * importados depois enxergarem as novas listas tecnicas.
      */
     @Override
-    public List<ListaTecnica> saveEntityList(Collection<ListaTecnica> entityList) {
+    public List<BillOfMaterials> saveEntityList(Collection<BillOfMaterials> entityList) {
 
         if (!entityList.isEmpty()) {
             validaSavedEntityCollection(
@@ -95,7 +95,7 @@ public class ListaTecnicaIntegrationService implements IntegrationServiceInterfa
      * Remove BOMs em lote quando marcadas para exclusao.
      */
     @Override
-    public void removeEntityList(Collection<ListaTecnica> entityList) {
+    public void removeEntityList(Collection<BillOfMaterials> entityList) {
 
         if (!entityList.isEmpty()) {
             listaTecnicaRepository.deleteAll(entityList);
@@ -158,7 +158,7 @@ public class ListaTecnicaIntegrationService implements IntegrationServiceInterfa
      * Busca apenas BOMs presentes no lote recebido.
      */
     @Override
-    public Collection<ListaTecnica> getPersistedEntityCollectionFromPrimaryKeyDtoCollection(Collection<ListaTecnicaIntegrationDataDto.ListaTecnicaPrimaryKeyIntegrationDTO> dtoBatchList) {
+    public Collection<BillOfMaterials> getPersistedEntityCollectionFromPrimaryKeyDtoCollection(Collection<ListaTecnicaIntegrationDataDto.ListaTecnicaPrimaryKeyIntegrationDTO> dtoBatchList) {
 
         validaListaTecnicaPrimaryKeyCollection(dtoBatchList);
 
@@ -216,7 +216,7 @@ public class ListaTecnicaIntegrationService implements IntegrationServiceInterfa
      * Exporta todas as BOMs persistidas.
      */
     @Override
-    public Collection<ListaTecnica> getAllPersistedEntities() {
+    public Collection<BillOfMaterials> getAllPersistedEntities() {
 
         return listaTecnicaRepository.findAll();
 

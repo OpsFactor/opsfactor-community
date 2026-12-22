@@ -1,11 +1,11 @@
 package com.opsfactor.community.capability.supplyplanning.productionplan.service;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.production.productionresource.domain.RecursoProdutivo;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
-import com.opsfactor.community.capability.supplyplanning.productionplan.domain.CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlan;
+import com.opsfactor.community.capability.masterdata.production.productionresource.domain.ProductionResource;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
+import com.opsfactor.community.capability.supplyplanning.productionplan.domain.SupplyPlanEffectiveProductionResourceCapacity;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.projection.SupplyNetworkProjection;
 import com.opsfactor.community.capability.masterdata.production.productionresource.projection.BIProjectionCapacidadeProdutiva;
@@ -62,7 +62,7 @@ public class CapacidadeEfetivaSupplyPlanService {
     public void salvaCapacidadesEfetivasSupplyPlan(
             SupplyPlan supplyPlan,
             Calendario calendario,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             SupplyNetworkProjection supplyNetworkProjection,
             BIProjectionCapacidadeProdutiva biProjectionCapacidadeProdutiva) {
 
@@ -81,7 +81,7 @@ public class CapacidadeEfetivaSupplyPlanService {
          */
         removeBySupplyPlanId(supplyPlan.getId());
 
-        List<CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlan> capacidadesProdutivas =
+        List<SupplyPlanEffectiveProductionResourceCapacity> capacidadesProdutivas =
                 montaCapacidadesProdutivas(
                         supplyPlan,
                         calendario,
@@ -89,7 +89,7 @@ public class CapacidadeEfetivaSupplyPlanService {
                         supplyNetworkProjection,
                         biProjectionCapacidadeProdutiva);
 
-        List<CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlan> capacidadesProdutivasSalvas =
+        List<SupplyPlanEffectiveProductionResourceCapacity> capacidadesProdutivasSalvas =
                 capacidadeProdutivaEfetivaRecursoProdutivoSupplyPlanRepository.saveAll(capacidadesProdutivas);
         validaCapacidadesProdutivasSalvasCommunity(
                 capacidadesProdutivasSalvas,
@@ -97,20 +97,20 @@ public class CapacidadeEfetivaSupplyPlanService {
 
     }
 
-    public Map<RecursoProdutivo, Map<Integer, CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlan>>
+    public Map<ProductionResource, Map<Integer, SupplyPlanEffectiveProductionResourceCapacity>>
     getMapaCapacidadeProdutivaPorRecursoPeriodo(SupplyPlan supplyPlan, Calendario calendario) {
 
         validaEntradaConsultaCapacidadeEfetivaCommunity(
                 supplyPlan,
                 calendario);
 
-        Map<RecursoProdutivo, Map<Integer, CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlan>> mapaCapacidadePorRecursoPeriodo =
+        Map<ProductionResource, Map<Integer, SupplyPlanEffectiveProductionResourceCapacity>> mapaCapacidadePorRecursoPeriodo =
                 new HashMap<>();
-        List<CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlan> capacidadesProdutivas =
+        List<SupplyPlanEffectiveProductionResourceCapacity> capacidadesProdutivas =
                 capacidadeProdutivaEfetivaRecursoProdutivoSupplyPlanRepository.customFindBySupplyPlan(supplyPlan);
         validaCapacidadesProdutivasCarregadasCommunity(capacidadesProdutivas);
 
-        for (CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlan capacidade :
+        for (SupplyPlanEffectiveProductionResourceCapacity capacidade :
                 capacidadesProdutivas) {
             int periodo = calendario.getPosicaoPeriodo(capacidade.getDataReferencia());
             mapaCapacidadePorRecursoPeriodo
@@ -121,38 +121,38 @@ public class CapacidadeEfetivaSupplyPlanService {
 
     }
 
-    private List<CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlan> montaCapacidadesProdutivas(
+    private List<SupplyPlanEffectiveProductionResourceCapacity> montaCapacidadesProdutivas(
             SupplyPlan supplyPlan,
             Calendario calendario,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             SupplyNetworkProjection supplyNetworkProjection,
             BIProjectionCapacidadeProdutiva biProjectionCapacidadeProdutiva) {
 
-        ParametrosGlobais parametrosGlobais = supplyNetworkProjection
+        GlobalParameters parametrosGlobais = supplyNetworkProjection
                 .getCadastroEParametrosProjection()
                 .getParametrosGlobais();
         Set<Location> locationsConsideradas =
                 perfilExecucaoSupplyPlan.getLocationsConsideradas(supplyNetworkProjection.getCadastroEParametrosProjection());
         validaLocationsConsideradasCapacidadeEfetivaCommunity(locationsConsideradas);
 
-        List<CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlan> capacidadesProdutivas = new ArrayList<>();
+        List<SupplyPlanEffectiveProductionResourceCapacity> capacidadesProdutivas = new ArrayList<>();
 
         for (Location location : locationsConsideradas) {
-            Set<RecursoProdutivo> recursosProdutivosAtivos =
+            Set<ProductionResource> recursosProdutivosAtivos =
                     supplyNetworkProjection.getRecursoProdutivoAtivoSet(location);
             validaRecursosProdutivosAtivosCapacidadeEfetivaCommunity(
                     location,
                     recursosProdutivosAtivos);
 
-            for (RecursoProdutivo recursoProdutivo : recursosProdutivosAtivos) {
-                PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva tipoCapacidadeProdutiva =
+            for (ProductionResource recursoProdutivo : recursosProdutivosAtivos) {
+                SupplyPlanExecutionProfile.TipoCapacidadeProdutiva tipoCapacidadeProdutiva =
                         perfilExecucaoSupplyPlan.getTipoCapacidadeProdutiva(location);
                 if (tipoCapacidadeProdutiva == null) {
                     throw new IllegalArgumentException(
                             "Production capacity type is required for Community effective capacity snapshot.");
                 }
-                UnidadeMedida unidadeMedidaCapacidade = tipoCapacidadeProdutiva
-                        .equals(PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva.QUANTIDADE_POR_UOM)
+                UnitOfMeasure unidadeMedidaCapacidade = tipoCapacidadeProdutiva
+                        .equals(SupplyPlanExecutionProfile.TipoCapacidadeProdutiva.QUANTIDADE_POR_UOM)
                         ? recursoProdutivo.getUnidadeMedidaCapacidadeEmUom(parametrosGlobais)
                         : null;
 
@@ -161,9 +161,9 @@ public class CapacidadeEfetivaSupplyPlanService {
                             periodo,
                             recursoProdutivo,
                             BIProjectionCapacidadeProdutiva.MasterOrPlanningData.MASTER_DATA);
-                    CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlan capacidade =
-                            new CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlan(
-                                    new CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlan.CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlanCompositeKey(
+                    SupplyPlanEffectiveProductionResourceCapacity capacidade =
+                            new SupplyPlanEffectiveProductionResourceCapacity(
+                                    new SupplyPlanEffectiveProductionResourceCapacity.CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlanCompositeKey(
                                             supplyPlan,
                                             recursoProdutivo,
                                             getDataReferenciaPeriodo(calendario, periodo)));
@@ -186,7 +186,7 @@ public class CapacidadeEfetivaSupplyPlanService {
     private void validaEntradaPersistenciaCapacidadeEfetivaCommunity(
             SupplyPlan supplyPlan,
             Calendario calendario,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             SupplyNetworkProjection supplyNetworkProjection,
             BIProjectionCapacidadeProdutiva biProjectionCapacidadeProdutiva) {
 
@@ -276,14 +276,14 @@ public class CapacidadeEfetivaSupplyPlanService {
 
     private void validaRecursosProdutivosAtivosCapacidadeEfetivaCommunity(
             Location location,
-            Collection<RecursoProdutivo> recursosProdutivosAtivos) {
+            Collection<ProductionResource> recursosProdutivosAtivos) {
 
         if (recursosProdutivosAtivos == null) {
             throw new IllegalArgumentException(
                     "Active production resources are required for Community effective production capacity snapshot.");
         }
         int indiceRecursoProdutivo = 0;
-        for (RecursoProdutivo recursoProdutivo : recursosProdutivosAtivos) {
+        for (ProductionResource recursoProdutivo : recursosProdutivosAtivos) {
             if (recursoProdutivo == null) {
                 throw new IllegalArgumentException(
                         "Active production resource at index "
@@ -298,14 +298,14 @@ public class CapacidadeEfetivaSupplyPlanService {
     }
 
     private void validaCapacidadesProdutivasCarregadasCommunity(
-            List<CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlan> capacidadesProdutivas) {
+            List<SupplyPlanEffectiveProductionResourceCapacity> capacidadesProdutivas) {
 
         if (capacidadesProdutivas == null) {
             throw new IllegalArgumentException(
                     "Loaded effective production capacity snapshot collection is required for Community Supply Planning.");
         }
         int indiceCapacidade = 0;
-        for (CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlan capacidadeProdutiva : capacidadesProdutivas) {
+        for (SupplyPlanEffectiveProductionResourceCapacity capacidadeProdutiva : capacidadesProdutivas) {
             validaCapacidadeProdutivaEfetivaCommunity(
                     capacidadeProdutiva,
                     indiceCapacidade,
@@ -324,7 +324,7 @@ public class CapacidadeEfetivaSupplyPlanService {
      * e deve falhar antes de a rodada seguir como materializada.</p>
      */
     private void validaCapacidadesProdutivasSalvasCommunity(
-            List<CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlan> capacidadesProdutivas,
+            List<SupplyPlanEffectiveProductionResourceCapacity> capacidadesProdutivas,
             int quantidadeCapacidadesProdutivasEsperada) {
 
         if (capacidadesProdutivas == null) {
@@ -340,7 +340,7 @@ public class CapacidadeEfetivaSupplyPlanService {
                             + ".");
         }
         int indiceCapacidade = 0;
-        for (CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlan capacidadeProdutiva : capacidadesProdutivas) {
+        for (SupplyPlanEffectiveProductionResourceCapacity capacidadeProdutiva : capacidadesProdutivas) {
             validaCapacidadeProdutivaEfetivaCommunity(
                     capacidadeProdutiva,
                     indiceCapacidade,
@@ -355,7 +355,7 @@ public class CapacidadeEfetivaSupplyPlanService {
      * leitura por getters derivados da chave composta.
      */
     private void validaCapacidadeProdutivaEfetivaCommunity(
-            CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlan capacidadeProdutiva,
+            SupplyPlanEffectiveProductionResourceCapacity capacidadeProdutiva,
             int indiceCapacidade,
             String origemSnapshot) {
 
@@ -367,7 +367,7 @@ public class CapacidadeEfetivaSupplyPlanService {
                             + " is required for Community Supply Planning.");
         }
 
-        CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlan
+        SupplyPlanEffectiveProductionResourceCapacity
                 .CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlanCompositeKey compositeKey =
                 capacidadeProdutiva.getCapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlanCompositeKey();
         if (compositeKey == null) {

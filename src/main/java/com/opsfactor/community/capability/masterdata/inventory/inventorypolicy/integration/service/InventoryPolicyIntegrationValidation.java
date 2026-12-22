@@ -2,10 +2,10 @@ package com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.
 
 import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.integration.dto.PoliticaEstoquesIntegrationDataDto;
 import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.integration.dto.PoliticaEstoquesMaterialLocationIntegrationDataDto;
-import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.PoliticaEstoques;
-import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.PoliticaEstoquesMaterialLocation;
+import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.InventoryPolicy;
+import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.MaterialLocationInventoryPolicy;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.platform.exception.DataUploadException;
 import com.opsfactor.community.platform.exception.RequiresEnterpriseVersionException;
 
@@ -114,8 +114,8 @@ final class InventoryPolicyIntegrationValidation {
      * Valida snapshot de cabecalho persistido antes de exportar ou atualizar o
      * mapa de entidades persistidas.
      */
-    static Collection<PoliticaEstoques> validaPoliticaEstoquesEntityCollection(
-            Collection<PoliticaEstoques> entityCollection,
+    static Collection<InventoryPolicy> validaPoliticaEstoquesEntityCollection(
+            Collection<InventoryPolicy> entityCollection,
             String snapshotDescription) {
 
         if (entityCollection == null) {
@@ -123,7 +123,7 @@ final class InventoryPolicyIntegrationValidation {
         }
 
         int indice = 0;
-        for (PoliticaEstoques politicaEstoques : entityCollection) {
+        for (InventoryPolicy politicaEstoques : entityCollection) {
             if (politicaEstoques == null) {
                 throw new DataUploadException(snapshotDescription + " returned null item at index " + indice + ".");
             }
@@ -141,8 +141,8 @@ final class InventoryPolicyIntegrationValidation {
      * Valida snapshot de detalhe e as grandezas fisicas operacionais antes de
      * salvar/exportar.
      */
-    static Collection<PoliticaEstoquesMaterialLocation> validaPoliticaEstoquesMaterialLocationEntityCollection(
-            Collection<PoliticaEstoquesMaterialLocation> entityCollection,
+    static Collection<MaterialLocationInventoryPolicy> validaPoliticaEstoquesMaterialLocationEntityCollection(
+            Collection<MaterialLocationInventoryPolicy> entityCollection,
             String snapshotDescription) {
 
         return validaPoliticaEstoquesMaterialLocationEntityCollection(
@@ -160,8 +160,8 @@ final class InventoryPolicyIntegrationValidation {
      * este ponto estreito para aceitar somente valor finito e nao negativo,
      * preservando todas as demais validacoes estruturais e operacionais.</p>
      */
-    static Collection<PoliticaEstoquesMaterialLocation> validaPoliticaEstoquesMaterialLocationEntityCollection(
-            Collection<PoliticaEstoquesMaterialLocation> entityCollection,
+    static Collection<MaterialLocationInventoryPolicy> validaPoliticaEstoquesMaterialLocationEntityCollection(
+            Collection<MaterialLocationInventoryPolicy> entityCollection,
             String snapshotDescription,
             boolean aceitaFrequenciaReabastecimento) {
 
@@ -170,7 +170,7 @@ final class InventoryPolicyIntegrationValidation {
         }
 
         int indice = 0;
-        for (PoliticaEstoquesMaterialLocation politicaEstoquesMaterialLocation : entityCollection) {
+        for (MaterialLocationInventoryPolicy politicaEstoquesMaterialLocation : entityCollection) {
             validaPoliticaEstoquesMaterialLocationEntity(
                     politicaEstoquesMaterialLocation,
                     snapshotDescription,
@@ -184,7 +184,7 @@ final class InventoryPolicyIntegrationValidation {
     }
 
     private static void validaPoliticaEstoquesMaterialLocationEntity(
-            PoliticaEstoquesMaterialLocation politicaEstoquesMaterialLocation,
+            MaterialLocationInventoryPolicy politicaEstoquesMaterialLocation,
             String snapshotDescription,
             int indice,
             boolean aceitaFrequenciaReabastecimento) {
@@ -196,12 +196,12 @@ final class InventoryPolicyIntegrationValidation {
             throw new DataUploadException(snapshotDescription + " returned item without primary key at index " + indice + ".");
         }
 
-        PoliticaEstoques politicaEstoques = politicaEstoquesMaterialLocation.getPoliticaEstoques();
+        InventoryPolicy politicaEstoques = politicaEstoquesMaterialLocation.getPoliticaEstoques();
         if (politicaEstoques == null || politicaEstoques.getId() == null || politicaEstoques.getId().isBlank()) {
             throw new DataUploadException(snapshotDescription + " returned item without inventory policy id at index " + indice + ".");
         }
 
-        Produto material = politicaEstoquesMaterialLocation.getMaterial();
+        Material material = politicaEstoquesMaterialLocation.getMaterial();
         if (material == null || material.getId() == null || material.getId().isBlank()) {
             throw new DataUploadException(snapshotDescription + " returned item without material id at index " + indice + ".");
         }

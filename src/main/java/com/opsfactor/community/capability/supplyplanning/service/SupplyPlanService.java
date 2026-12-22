@@ -5,30 +5,30 @@ import com.opsfactor.community.capability.masterdata.network.supplynetwork.proje
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.projection.SupplyNetworkProjectionFactory;
 import com.opsfactor.community.capability.supplyplanning.distributionplan.domain.DistributionPlanItem;
 import com.opsfactor.community.capability.supplyplanning.distributionplan.repository.DistributionPlanItemRepository;
-import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanLinha;
+import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanItem;
 import com.opsfactor.community.capability.supplyplanning.inventoryplan.repository.InventoryPlanLinhaRepository;
-import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanLinha;
+import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanItem;
 import com.opsfactor.community.capability.supplyplanning.productionplan.repository.ProductionPlanLinhaDAO;
 import com.opsfactor.community.capability.supplyplanning.productionplan.repository.ProductionPlanLinhaRepository;
-import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.DemandaDiretaConsideradaLinha;
+import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.ConsideredDirectDemandItem;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.projection.DemandaDiretaConsideradaProjection;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.projection.SupplyPlanProjectionFactory;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.projection.SupplyPlanningMultiplasLocationsProjection;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.projection.SupplyPlanningProjection;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.repository.DemandaDiretaConsideradaLinhaDAO;
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.repository.DemandaDiretaConsideradaLinhaRepository;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.repository.SupplyPlanRepository;
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan.ModoExecucao;
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.optimizer.presetconstraint.RestricaoPredefinidaGrupo;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile.ModoExecucao;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.optimizer.presetconstraint.PresetConstraintGroup;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
 import com.opsfactor.community.capability.masterdata.network.location.domain.LocationAbstract;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.VersaoMalha;
-import com.opsfactor.community.capability.masterdata.production.productionversion.domain.VersaoProducao;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.SupplyNetworkVersion;
+import com.opsfactor.community.capability.masterdata.production.productionversion.domain.ProductionVersion;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlan;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjectionFactory;
@@ -463,7 +463,7 @@ public class SupplyPlanService {
         } else {
             supplyPlan = new SupplyPlan();
             supplyPlan.setSupplyPlanIdParaProjecaoEstoqueInicial(supplyPlanIdParaProjecaoEstoqueInicial);
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlanNovo =
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlanNovo =
                     getPerfilExecucaoSupplyPlanObrigatorio(perfilExecucaoSupplyPlanId);
             /*
              * O perfil novo e validado antes de demand plan, malha e projections
@@ -497,7 +497,7 @@ public class SupplyPlanService {
              */
             CadastroEParametrosProjection cadastroEParametrosProjection =
                     cadastroEParametrosProjectionFactory.getParametrosProjectionCompletoDeCache();
-            ParametrosGlobais parametrosGlobais =
+            GlobalParameters parametrosGlobais =
                     cadastroEParametrosProjection.getParametrosGlobais();
             Calendario calendarioSupplyPlan = supplyPlan.getCalendarioDoSupplyPlan(parametrosGlobais);
             supplyPlan.setDataInicioPlano(calendarioSupplyPlan.getDataHorarioInicial());
@@ -526,7 +526,7 @@ public class SupplyPlanService {
         }
 
 
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = supplyPlan.getPerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = supplyPlan.getPerfilExecucaoSupplyPlan();
         validaModoExecucaoCommunity(perfilExecucaoSupplyPlan);
         /*
          * A process chain precisa ser expandida antes da execucao interna para
@@ -535,7 +535,7 @@ public class SupplyPlanService {
          * interno, o fluxo Community prepararia os dados usando um perfil que
          * existe apenas como orquestrador Enterprise.
          */
-        if (PerfilExecucaoSupplyPlan.ModoExecucao.PROCESS_CHAIN.equals(perfilExecucaoSupplyPlan.getModoExecucao())) {
+        if (SupplyPlanExecutionProfile.ModoExecucao.PROCESS_CHAIN.equals(perfilExecucaoSupplyPlan.getModoExecucao())) {
             if (novoSupplyPlan) {
                 /*
                  * A process chain Enterprise reusa um unico Supply Plan fisico
@@ -578,7 +578,7 @@ public class SupplyPlanService {
      * fonte de verdade do grupo, evitando que payloads atrasados removam ou
      * troquem a configuração originalmente usada pela rodada.</p>
      */
-    protected RestricaoPredefinidaGrupo resolvePresetConstraintGroupParaNovoSupplyPlan(
+    protected PresetConstraintGroup resolvePresetConstraintGroupParaNovoSupplyPlan(
             String presetConstraintGroupId) {
 
         if (presetConstraintGroupId == null) {
@@ -590,7 +590,7 @@ public class SupplyPlanService {
                     "Supply Planning Preset Constraints");
         }
 
-        RestricaoPredefinidaGrupo presetConstraintGroup =
+        PresetConstraintGroup presetConstraintGroup =
                 supplyPlanPresetConstraintGroupSpi.resolvePresetConstraintGroup(
                         presetConstraintGroupId);
         if (presetConstraintGroup == null) {
@@ -636,10 +636,10 @@ public class SupplyPlanService {
      * heuristico. Se o id informado nao existir, seguir silenciosamente deixaria
      * a task parecer concluida sem nenhum plano operacional gerado.</p>
      */
-    private VersaoMalha getVersaoMalhaObrigatoria(String versaoMalhaId) {
+    private SupplyNetworkVersion getVersaoMalhaObrigatoria(String versaoMalhaId) {
 
 
-        Optional<VersaoMalha> versaoMalhaOptional =
+        Optional<SupplyNetworkVersion> versaoMalhaOptional =
                 versaoMalhaRepository.findById(versaoMalhaId);
         if (versaoMalhaOptional == null) {
             throw new IllegalStateException(
@@ -660,11 +660,11 @@ public class SupplyPlanService {
      * A falta desse cadastro deve falhar antes de montar projections para que a
      * origem do problema fique visivel na task/API.</p>
      */
-    private PerfilExecucaoSupplyPlan getPerfilExecucaoSupplyPlanObrigatorio(
+    private SupplyPlanExecutionProfile getPerfilExecucaoSupplyPlanObrigatorio(
             String perfilExecucaoSupplyPlanId) {
 
 
-        Optional<PerfilExecucaoSupplyPlan> perfilExecucaoSupplyPlanOptional =
+        Optional<SupplyPlanExecutionProfile> perfilExecucaoSupplyPlanOptional =
                 perfilExecucaoSupplyPlanRepository.customFindById(perfilExecucaoSupplyPlanId);
         if (perfilExecucaoSupplyPlanOptional == null) {
             throw new IllegalStateException(
@@ -741,7 +741,7 @@ public class SupplyPlanService {
     public void executeSupplyPlan(
             SupplyPlan supplyPlan,
             @Nullable SupplyPlan supplyPlanParaProjecaoEstoqueInicial,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             boolean novoSupplyPlan,
             boolean consideraRequisicoesEtapaAnterior,
             boolean consideraOrdensProducaoPlanejadasEtapaAnterior) {
@@ -755,7 +755,7 @@ public class SupplyPlanService {
          */
         validaModoExecucaoCommunity(perfilExecucaoSupplyPlan);
 
-        if (PerfilExecucaoSupplyPlan.ModoExecucao.PROCESS_CHAIN.equals(perfilExecucaoSupplyPlan.getModoExecucao())) {
+        if (SupplyPlanExecutionProfile.ModoExecucao.PROCESS_CHAIN.equals(perfilExecucaoSupplyPlan.getModoExecucao())) {
             /*
              * Process chain e um orquestrador Enterprise, nao um motor atomico
              * que consome a fotografia de projections deste metodo. Se uma
@@ -790,9 +790,9 @@ public class SupplyPlanService {
         CadastroEParametrosProjection cadastroEParametrosProjection =
                 cadastroEParametrosProjectionFactory.getParametrosProjectionCompletoDeCache();
 
-        ParametrosGlobais parametrosGlobais =
+        GlobalParameters parametrosGlobais =
                 cadastroEParametrosProjection.getParametrosGlobais();
-        VersaoMalha versaoMalha = supplyPlan.getVersaoMalha();
+        SupplyNetworkVersion versaoMalha = supplyPlan.getVersaoMalha();
         /*
          * Parametros de optimizer, P&L, cost-to-serve, line scheduling, soft
          * targets e penalidades economicas sao bloqueados na borda de
@@ -1087,7 +1087,7 @@ public class SupplyPlanService {
     protected void processaArtefatosComplementaresAposExecucaoSupplyPlan(
             SupplyPlan supplyPlan,
             Calendario calendarioSupply,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             SupplyNetworkProjection supplyNetworkProjection) {
 
         // Hook deliberadamente vazio no runtime Community.
@@ -1224,7 +1224,7 @@ public class SupplyPlanService {
      * repository lookup merely because this extension point exists.</p>
      */
     private LocationProjection getLocationProjectionComEscopoEnterprise(
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             CadastroEParametrosProjection cadastroEParametrosProjection,
             LocationProjection locationProjectionCommunity) {
 
@@ -1251,7 +1251,7 @@ public class SupplyPlanService {
      * chain execution.</p>
      */
     private MaterialProjection getMaterialProjectionComEscopoEnterprise(
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             CadastroEParametrosProjection cadastroEParametrosProjection,
             MaterialProjection materialProjectionCommunity) {
 
@@ -1288,7 +1288,7 @@ public class SupplyPlanService {
     public void atualizaSupplyPlanComEstoquesIniciaisOrdensProducaoTransferenciasComprasEstoqueEmTransito(
             SupplyPlan supplyPlan,
             @Nullable SupplyPlan supplyPlanParaProjecaoEstoqueInicial,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             SupplyNetworkProjection supplyNetworkProjection,
             PoliticaEstoquesProjection politicaEstoquesProjection,
             MaterialProjection materialProjection,
@@ -1299,11 +1299,11 @@ public class SupplyPlanService {
                 supplyNetworkProjection.getConversaoUnidadeMedidaProjection();
         CadastroEParametrosProjection cadastroEParametrosProjection =
                 supplyNetworkProjection.getCadastroEParametrosProjection();
-        ParametrosGlobais parametrosGlobais =
+        GlobalParameters parametrosGlobais =
                 cadastroEParametrosProjection.getParametrosGlobais();
 
         Calendario calendarioSupplyPlan = supplyPlan.getCalendarioDoSupplyPlan(parametrosGlobais);
-        VersaoMalha versaoMalha = supplyPlan.getVersaoMalha();
+        SupplyNetworkVersion versaoMalha = supplyPlan.getVersaoMalha();
 
         LocationProjection locationProjection = LocationProjectionFactory.getProjectionSetLocations(locations, cadastroEParametrosProjection);
 
@@ -1400,7 +1400,7 @@ public class SupplyPlanService {
      * restam apenas flags legadas que podem vir de perfil antigo ou payload
      * compartilhado ja convertido para entidade.</p>
      */
-    private void validaCurvasCustoLogisticoCommunity(PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan) {
+    private void validaCurvasCustoLogisticoCommunity(SupplyPlanExecutionProfile perfilExecucaoSupplyPlan) {
 
         if (perfilExecucaoSupplyPlan.getAplicaCurvasCustoFrete()
                 || perfilExecucaoSupplyPlan.getAplicaCurvasCustoLocation()) {
@@ -1419,9 +1419,9 @@ public class SupplyPlanService {
      * heuristicas continuam bloqueadas mesmo no runtime Enterprise, porque o
      * heuristico Community nao possui scheduling/AI solver.</p>
      */
-    private void validaOtimizadorInteligenciaArtificialCommunity(PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan) {
+    private void validaOtimizadorInteligenciaArtificialCommunity(SupplyPlanExecutionProfile perfilExecucaoSupplyPlan) {
 
-        if (!PerfilExecucaoSupplyPlan.OtimizadorInteligenciaArtificial.DESABILITADO
+        if (!SupplyPlanExecutionProfile.OtimizadorInteligenciaArtificial.DESABILITADO
                 .equals(perfilExecucaoSupplyPlan.getOtimizadorInteligenciaArtificial())
                 && !devePermitirOtimizadorInteligenciaArtificialNoOptimizerEnterprise(perfilExecucaoSupplyPlan)) {
             throw new RequiresEnterpriseVersionException("AI optimizer");
@@ -1440,9 +1440,9 @@ public class SupplyPlanService {
      * tambem tera modo `OTIMIZADOR` e sera permitido somente se a SPI existir.</p>
      */
     private boolean devePermitirOtimizadorInteligenciaArtificialNoOptimizerEnterprise(
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan) {
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan) {
 
-        return PerfilExecucaoSupplyPlan.ModoExecucao.OTIMIZADOR.equals(perfilExecucaoSupplyPlan.getModoExecucao())
+        return SupplyPlanExecutionProfile.ModoExecucao.OTIMIZADOR.equals(perfilExecucaoSupplyPlan.getModoExecucao())
                 && supplyPlanOptimizationService != null;
 
     }
@@ -1453,7 +1453,7 @@ public class SupplyPlanService {
      * ou process chain podem satisfazer o modo solicitado; sem esses beans, o
      * mesmo perfil falha com RequiresEnterpriseVersionException.
      */
-    private void validaModoExecucaoCommunity(PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan) {
+    private void validaModoExecucaoCommunity(SupplyPlanExecutionProfile perfilExecucaoSupplyPlan) {
 
         if (perfilExecucaoSupplyPlan == null) {
             /*
@@ -1535,7 +1535,7 @@ public class SupplyPlanService {
      * reabre ordens genéricas de produção, backlog carry-over, MTO sem forecast
      * ou process chain diretamente no Community.</p>
      */
-    private void validaPedidosTransacionaisCommunity(PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan) {
+    private void validaPedidosTransacionaisCommunity(SupplyPlanExecutionProfile perfilExecucaoSupplyPlan) {
 
         if (perfilExecucaoSupplyPlan.getConsideraOrdensProducao()) {
             throw new RequiresEnterpriseVersionException("Supply Planning transactional orders");
@@ -1573,12 +1573,12 @@ public class SupplyPlanService {
         }
 
         if (!perfilExecucaoSupplyPlan.getModeloMajoracaoDemandaDiretaProjecaoEstoque()
-                .equals(PerfilExecucaoSupplyPlan.ModeloMajoracaoDemandaDireta.SOMENTE_FORECAST)) {
+                .equals(SupplyPlanExecutionProfile.ModeloMajoracaoDemandaDireta.SOMENTE_FORECAST)) {
             throw new RequiresEnterpriseVersionException("Supply Planning customer orders");
         }
 
         if (!perfilExecucaoSupplyPlan.getModeloMajoracaoDemandaDiretaEstoqueSeguranca()
-                .equals(PerfilExecucaoSupplyPlan.ModeloMajoracaoDemandaDireta.SOMENTE_FORECAST)) {
+                .equals(SupplyPlanExecutionProfile.ModeloMajoracaoDemandaDireta.SOMENTE_FORECAST)) {
             throw new RequiresEnterpriseVersionException("Supply Planning customer orders");
         }
 
@@ -1595,14 +1595,14 @@ public class SupplyPlanService {
      * parâmetros que sabem executar.</p>
      */
     private boolean devePermitirPedidosTransacionaisEnterprise(
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan) {
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan) {
 
-        if (PerfilExecucaoSupplyPlan.ModoExecucao.OTIMIZADOR
+        if (SupplyPlanExecutionProfile.ModoExecucao.OTIMIZADOR
                 .equals(perfilExecucaoSupplyPlan.getModoExecucao())) {
             return supplyPlanOptimizationService != null;
         }
 
-        return PerfilExecucaoSupplyPlan.ModoExecucao.HEURISTICO
+        return SupplyPlanExecutionProfile.ModoExecucao.HEURISTICO
                 .equals(perfilExecucaoSupplyPlan.getModoExecucao())
                 && supplyPlanOpenOrdersHeuristicSpi != null;
 
@@ -1618,9 +1618,9 @@ public class SupplyPlanService {
      * interrompendo a rodada antes de projections e calculos.</p>
      */
     private boolean devePermitirBacklogCarryOverNoOptimizerEnterprise(
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan) {
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan) {
 
-        return PerfilExecucaoSupplyPlan.ModoExecucao.OTIMIZADOR.equals(
+        return SupplyPlanExecutionProfile.ModoExecucao.OTIMIZADOR.equals(
                 perfilExecucaoSupplyPlan.getModoExecucao())
                 && supplyPlanOptimizationService != null;
 
@@ -1636,9 +1636,9 @@ public class SupplyPlanService {
      * versus demanda seja efetivamente materializada.</p>
      */
     private boolean devePermitirForceMakeToOrderNoOptimizerEnterprise(
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan) {
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan) {
 
-        return PerfilExecucaoSupplyPlan.ModoExecucao.OTIMIZADOR.equals(
+        return SupplyPlanExecutionProfile.ModoExecucao.OTIMIZADOR.equals(
                 perfilExecucaoSupplyPlan.getModoExecucao())
                 && supplyPlanOptimizationService != null;
 
@@ -1671,7 +1671,7 @@ public class SupplyPlanService {
             throw new IllegalArgumentException("Supply Plan is required.");
         }
 
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = supplyPlan.getPerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = supplyPlan.getPerfilExecucaoSupplyPlan();
         boolean reiniciaPlanoInventarioIrrestrito =
                 perfilExecucaoSupplyPlan != null && perfilExecucaoSupplyPlan.getSalvaInventoryPlan();
 
@@ -1767,7 +1767,7 @@ public class SupplyPlanService {
     public void resetPlanoInventarioIrrestritoBySupplyPlanId(Long supplyPlanId) {
 
         resetQuantidadesRecalculadasBySupplyPlanId(
-                "inventory_plan_linha",
+                "inventory_plan_item",
                 supplyPlanId,
                 List.of(
                         "quantidade_estoque_seguranca_baseline",
@@ -1797,7 +1797,7 @@ public class SupplyPlanService {
     public void resetPlanoProducaoIrrestritoBySupplyPlanId(Long supplyPlanId) {
 
         resetQuantidadesRecalculadasBySupplyPlanId(
-                "production_plan_linha",
+                "production_plan_item",
                 supplyPlanId,
                 List.of("quantidade_sugestao_producao_baseline"),
                 List.of(
@@ -1908,7 +1908,7 @@ public class SupplyPlanService {
      * @param salvaZeros
      */
     public void saveProductionPlanLinhaCollection(
-            Collection<ProductionPlanLinha> productionPlanLinhaCollection,
+            Collection<ProductionPlanItem> productionPlanLinhaCollection,
             boolean salvaZeros) {
 
         validaProductionPlanLinhaCollectionCommunity(productionPlanLinhaCollection);
@@ -1924,7 +1924,7 @@ public class SupplyPlanService {
             productionPlanLinhaCollection.forEach(this::neutralizaOrdensFirmesCommunity);
         }
 
-        List<ProductionPlanLinha> productionPlanLinhas = productionPlanLinhaCollection.stream()
+        List<ProductionPlanItem> productionPlanLinhas = productionPlanLinhaCollection.stream()
                 .filter(x -> salvaZeros ||
                         Math.abs(x.getQuantidadeOrdemFirmeProducaoIrrestrita()) > 0.000001 ||
                         Math.abs(x.getQuantidadeOrdemPlanejadaProducaoIrrestrita()) > 0.000001 ||
@@ -1933,11 +1933,11 @@ public class SupplyPlanService {
                 .toList();
         if (productionPlanLinhas.isEmpty()) return;
 
-        VersaoProducao versaoProducaoInexistente = versaoProducaoService.getOuPersisteVersaoProducaoInexistente();
+        ProductionVersion versaoProducaoInexistente = versaoProducaoService.getOuPersisteVersaoProducaoInexistente();
 
         // versões de produção criadas artificialmente para acomodar roteiros/LTs sem versão devem ser apagadas antes de salvar,
         // pois não possuem correspondência na tabela de versões de produção (id nulo)
-        for (ProductionPlanLinha productionPlanLinha : productionPlanLinhaCollection) {
+        for (ProductionPlanItem productionPlanLinha : productionPlanLinhaCollection) {
             if (productionPlanLinha.getVersaoProducaoCadastrada().isVersaoProducaoTemporaria()) {
                 productionPlanLinha.getProductionPlanLinhaCompositeKey().setVersaoProducao(versaoProducaoInexistente);
             }
@@ -1952,7 +1952,7 @@ public class SupplyPlanService {
     }
 
     public void removeProductionPlanLinhaZeradosCollection(
-            Collection<ProductionPlanLinha> productionPlanLinhaCollection) {
+            Collection<ProductionPlanItem> productionPlanLinhaCollection) {
 
         validaProductionPlanLinhaCollectionCommunity(productionPlanLinhaCollection);
 
@@ -1965,7 +1965,7 @@ public class SupplyPlanService {
             productionPlanLinhaCollection.forEach(this::neutralizaOrdensFirmesCommunity);
         }
 
-        List<ProductionPlanLinha> productionPlanLinhasZerados = productionPlanLinhaCollection.stream()
+        List<ProductionPlanItem> productionPlanLinhasZerados = productionPlanLinhaCollection.stream()
                 .filter(x ->
                         Math.abs(x.getQuantidadeOrdemFirmeProducaoIrrestrita()) <= 0.000001 &&
                         Math.abs(x.getQuantidadeOrdemPlanejadaProducaoIrrestrita()) <= 0.000001 &&
@@ -2079,7 +2079,7 @@ public class SupplyPlanService {
      * quebrado de calculo, nao ausencia operacional.</p>
      */
     private void validaProductionPlanLinhaCollectionCommunity(
-            Collection<ProductionPlanLinha> productionPlanLinhaCollection) {
+            Collection<ProductionPlanItem> productionPlanLinhaCollection) {
 
         if (productionPlanLinhaCollection == null) {
             throw new IllegalArgumentException(
@@ -2087,7 +2087,7 @@ public class SupplyPlanService {
         }
 
         int indiceProductionPlanLinha = 0;
-        for (ProductionPlanLinha productionPlanLinha : productionPlanLinhaCollection) {
+        for (ProductionPlanItem productionPlanLinha : productionPlanLinhaCollection) {
             if (productionPlanLinha == null) {
                 throw new IllegalArgumentException(
                         "Production Plan line at index "
@@ -2134,7 +2134,7 @@ public class SupplyPlanService {
      * assumir que o plano foi materializado corretamente.</p>
      */
     private void validaProductionPlanLinhasSalvasCommunity(
-            Collection<ProductionPlanLinha> productionPlanLinhasSalvas,
+            Collection<ProductionPlanItem> productionPlanLinhasSalvas,
             int quantidadeProductionPlanLinhasEsperada) {
 
         if (productionPlanLinhasSalvas == null) {
@@ -2151,7 +2151,7 @@ public class SupplyPlanService {
         }
 
         int indiceProductionPlanLinha = 0;
-        for (ProductionPlanLinha productionPlanLinhaSalva : productionPlanLinhasSalvas) {
+        for (ProductionPlanItem productionPlanLinhaSalva : productionPlanLinhasSalvas) {
             if (productionPlanLinhaSalva == null) {
                 throw new IllegalStateException(
                         "Saved Production Plan line at index "
@@ -2231,11 +2231,11 @@ public class SupplyPlanService {
      * fotografia correta.</p>
      */
     private void validaProductionPlanLinhasParaDeleteCommunity(
-            Collection<ProductionPlanLinha> productionPlanLinhasParaDelete) {
+            Collection<ProductionPlanItem> productionPlanLinhasParaDelete) {
 
         Set<String> chavesProductionPlanLinha = new HashSet<>();
         int indiceProductionPlanLinha = 0;
-        for (ProductionPlanLinha productionPlanLinha : productionPlanLinhasParaDelete) {
+        for (ProductionPlanItem productionPlanLinha : productionPlanLinhasParaDelete) {
             if (hasProductionPlanLinhaKeyIncompletaCommunity(productionPlanLinha)) {
                 throw new IllegalArgumentException(
                         "Production Plan line at index "
@@ -2267,11 +2267,11 @@ public class SupplyPlanService {
      * persistida Community, falham antes do `saveAll`.</p>
      */
     private void validaProductionPlanLinhasParaPersistenciaCommunity(
-            Collection<ProductionPlanLinha> productionPlanLinhasParaPersistencia) {
+            Collection<ProductionPlanItem> productionPlanLinhasParaPersistencia) {
 
         Set<String> chavesProductionPlanLinha = new HashSet<>();
         int indiceProductionPlanLinha = 0;
-        for (ProductionPlanLinha productionPlanLinha : productionPlanLinhasParaPersistencia) {
+        for (ProductionPlanItem productionPlanLinha : productionPlanLinhasParaPersistencia) {
             if (hasProductionPlanLinhaKeyIncompletaCommunity(productionPlanLinha)) {
                 throw new IllegalArgumentException(
                         "Production Plan line at index "
@@ -2294,7 +2294,7 @@ public class SupplyPlanService {
     }
 
     private boolean hasProductionPlanLinhaKeyIncompletaCommunity(
-            ProductionPlanLinha productionPlanLinha) {
+            ProductionPlanItem productionPlanLinha) {
 
         return productionPlanLinha.getProductionPlanLinhaCompositeKey() == null ||
                 productionPlanLinha.getSupplyPlan() == null ||
@@ -2308,7 +2308,7 @@ public class SupplyPlanService {
     }
 
     private String getMensagemChaveProductionPlanLinhaCommunity(
-            ProductionPlanLinha productionPlanLinha) {
+            ProductionPlanItem productionPlanLinha) {
 
         return "supplyPlanId="
                 + productionPlanLinha.getSupplyPlan().getId()
@@ -2441,7 +2441,7 @@ public class SupplyPlanService {
 
     }
 
-    private void neutralizaOrdensFirmesCommunity(ProductionPlanLinha productionPlanLinha) {
+    private void neutralizaOrdensFirmesCommunity(ProductionPlanItem productionPlanLinha) {
 
         productionPlanLinha.setQuantidadeOrdemFirmeProducaoIrrestrita(0.0);
         productionPlanLinha.setQuantidadeOrdemFirmeProducaoRestrita(0.0);
@@ -2539,7 +2539,7 @@ public class SupplyPlanService {
     }
 
     public void saveDemandaDiretaConsideradaLinhaCollection(
-            Collection<DemandaDiretaConsideradaLinha> demandaDiretaConsideradaLinhaCollection,
+            Collection<ConsideredDirectDemandItem> demandaDiretaConsideradaLinhaCollection,
             boolean salvaZeros) {
 
         validaDemandaDiretaConsideradaLinhaCollectionCommunity(demandaDiretaConsideradaLinhaCollection);
@@ -2558,7 +2558,7 @@ public class SupplyPlanService {
                     linha.registraAtendimentoHeuristico(linha.getQuantidadeDemandaDiretaCarteiraRestrita()));
         }
 
-        List<DemandaDiretaConsideradaLinha> demandaDiretaConsideradaLinhasASalvar = demandaDiretaConsideradaLinhaCollection.stream()
+        List<ConsideredDirectDemandItem> demandaDiretaConsideradaLinhasASalvar = demandaDiretaConsideradaLinhaCollection.stream()
                 .filter(x -> salvaZeros ||
                         Math.abs(x.getQuantidadePlanoDemandaOriginal()) > 0.00001 ||
                         Math.abs(x.getQuantidadePlanoDemandaOriginalPropagadaLocationInterna()) > 0.00001 ||
@@ -2584,7 +2584,7 @@ public class SupplyPlanService {
      * e deve falhar antes de stream ou DAO gerarem NPE sem contexto.</p>
      */
     private void validaDemandaDiretaConsideradaLinhaCollectionCommunity(
-            Collection<DemandaDiretaConsideradaLinha> demandaDiretaConsideradaLinhaCollection) {
+            Collection<ConsideredDirectDemandItem> demandaDiretaConsideradaLinhaCollection) {
 
         if (demandaDiretaConsideradaLinhaCollection == null) {
             throw new IllegalArgumentException(
@@ -2592,7 +2592,7 @@ public class SupplyPlanService {
         }
 
         int indiceDemandaDiretaConsideradaLinha = 0;
-        for (DemandaDiretaConsideradaLinha demandaDiretaConsideradaLinha : demandaDiretaConsideradaLinhaCollection) {
+        for (ConsideredDirectDemandItem demandaDiretaConsideradaLinha : demandaDiretaConsideradaLinhaCollection) {
             if (demandaDiretaConsideradaLinha == null) {
                 throw new IllegalArgumentException(
                         "Direct demand considered line at index "
@@ -2614,11 +2614,11 @@ public class SupplyPlanService {
      * para o upsert batch.</p>
      */
     private void validaDemandaDiretaConsideradaLinhasParaBatchCommunity(
-            Collection<DemandaDiretaConsideradaLinha> demandaDiretaConsideradaLinhasParaBatch) {
+            Collection<ConsideredDirectDemandItem> demandaDiretaConsideradaLinhasParaBatch) {
 
         Set<String> chavesDemandaDiretaConsideradaLinha = new HashSet<>();
         int indiceDemandaDiretaConsideradaLinha = 0;
-        for (DemandaDiretaConsideradaLinha demandaDiretaConsideradaLinha : demandaDiretaConsideradaLinhasParaBatch) {
+        for (ConsideredDirectDemandItem demandaDiretaConsideradaLinha : demandaDiretaConsideradaLinhasParaBatch) {
             if (hasDemandaDiretaConsideradaLinhaKeyIncompletaCommunity(demandaDiretaConsideradaLinha)) {
                 throw new IllegalArgumentException(
                         "Direct demand considered line at index "
@@ -2641,7 +2641,7 @@ public class SupplyPlanService {
     }
 
     private boolean hasDemandaDiretaConsideradaLinhaKeyIncompletaCommunity(
-            DemandaDiretaConsideradaLinha demandaDiretaConsideradaLinha) {
+            ConsideredDirectDemandItem demandaDiretaConsideradaLinha) {
 
         return demandaDiretaConsideradaLinha.getDemandaDiretaConsideradaLinhaCompositeKey() == null ||
                 demandaDiretaConsideradaLinha.getSupplyPlan() == null ||
@@ -2652,7 +2652,7 @@ public class SupplyPlanService {
     }
 
     private String getMensagemChaveDemandaDiretaConsideradaLinhaCommunity(
-            DemandaDiretaConsideradaLinha demandaDiretaConsideradaLinha) {
+            ConsideredDirectDemandItem demandaDiretaConsideradaLinha) {
 
         return "supplyPlanId="
                 + demandaDiretaConsideradaLinha.getSupplyPlan().getId()
@@ -2674,7 +2674,7 @@ public class SupplyPlanService {
      * Demand Plan e a quantidade de safety stock operacional.</p>
      */
     private void neutralizaCarteiraEValoresDemandaDiretaCommunity(
-            DemandaDiretaConsideradaLinha demandaDiretaConsideradaLinha) {
+            ConsideredDirectDemandItem demandaDiretaConsideradaLinha) {
 
         demandaDiretaConsideradaLinha.setQuantidadeCarteiraOriginal(0.0);
         demandaDiretaConsideradaLinha.setQuantidadeCarteiraOriginalPropagadaLocationInterna(0.0);
@@ -2712,12 +2712,12 @@ public class SupplyPlanService {
     }
 
     public void saveInventoryPlanLinhaCollection(
-            Collection<InventoryPlanLinha> inventoryPlanLinhaCollection,
+            Collection<InventoryPlanItem> inventoryPlanLinhaCollection,
             boolean salvaZeros) {
 
         validaInventoryPlanLinhaCollectionCommunity(inventoryPlanLinhaCollection);
 
-        List<InventoryPlanLinha> inventoryPlanLinhas = inventoryPlanLinhaCollection.stream()
+        List<InventoryPlanItem> inventoryPlanLinhas = inventoryPlanLinhaCollection.stream()
                 .filter(x -> salvaZeros ||
                         Math.abs(x.getQuantidadeEstoqueProjetadoTrabalho()) > 0.00001 ||
                         Math.abs(x.getQuantidadeEstoqueProjetadoIrrestrito()) > 0.00001 ||
@@ -2730,7 +2730,7 @@ public class SupplyPlanService {
         if (inventoryPlanLinhas.isEmpty()) return;
 
         validaInventoryPlanLinhasParaPersistenciaCommunity(inventoryPlanLinhas);
-        List<InventoryPlanLinha> inventoryPlanLinhasSalvas =
+        List<InventoryPlanItem> inventoryPlanLinhasSalvas =
                 inventoryPlanLinhaRepository.saveAll(inventoryPlanLinhas);
         validaInventoryPlanLinhasSalvasCommunity(
                 inventoryPlanLinhasSalvas,
@@ -2740,11 +2740,11 @@ public class SupplyPlanService {
     }
 
     public void removeInventoryPlanLinhaZeradosCollection(
-            Collection<InventoryPlanLinha> inventoryPlanLinhaCollection) {
+            Collection<InventoryPlanItem> inventoryPlanLinhaCollection) {
 
         validaInventoryPlanLinhaCollectionCommunity(inventoryPlanLinhaCollection);
 
-        List<InventoryPlanLinha> inventoryPlanLinhasZerados = inventoryPlanLinhaCollection.stream()
+        List<InventoryPlanItem> inventoryPlanLinhasZerados = inventoryPlanLinhaCollection.stream()
                 .filter(x ->
                         Math.abs(x.getQuantidadeEstoqueProjetadoTrabalho()) <= 0.00001 &&
                         Math.abs(x.getQuantidadeEstoqueProjetadoIrrestrito()) <= 0.00001 &&
@@ -2764,16 +2764,16 @@ public class SupplyPlanService {
     }
 
     public void saveEstoqueEmTransitoDeInventoryPlanLinhaCollection(
-            Collection<InventoryPlanLinha> inventoryPlanLinhaCollection) {
+            Collection<InventoryPlanItem> inventoryPlanLinhaCollection) {
 
         validaInventoryPlanLinhaCollectionCommunity(inventoryPlanLinhaCollection);
 
-        List<InventoryPlanLinha> inventoryPlanLinhas = inventoryPlanLinhaCollection.stream()
+        List<InventoryPlanItem> inventoryPlanLinhas = inventoryPlanLinhaCollection.stream()
                 .filter(x -> Math.abs(x.getQuantidadeEstoqueTransitoInbound()) > 0.00001)
                 .toList();
         if (inventoryPlanLinhas.isEmpty()) return;
         validaInventoryPlanLinhasParaPersistenciaCommunity(inventoryPlanLinhas);
-        List<InventoryPlanLinha> inventoryPlanLinhasSalvas =
+        List<InventoryPlanItem> inventoryPlanLinhasSalvas =
                 inventoryPlanLinhaRepository.saveAll(inventoryPlanLinhas);
         validaInventoryPlanLinhasSalvasCommunity(
                 inventoryPlanLinhasSalvas,
@@ -2791,7 +2791,7 @@ public class SupplyPlanService {
      * repository.</p>
      */
     private void validaInventoryPlanLinhaCollectionCommunity(
-            Collection<InventoryPlanLinha> inventoryPlanLinhaCollection) {
+            Collection<InventoryPlanItem> inventoryPlanLinhaCollection) {
 
         if (inventoryPlanLinhaCollection == null) {
             throw new IllegalArgumentException(
@@ -2799,7 +2799,7 @@ public class SupplyPlanService {
         }
 
         int indiceInventoryPlanLinha = 0;
-        for (InventoryPlanLinha inventoryPlanLinha : inventoryPlanLinhaCollection) {
+        for (InventoryPlanItem inventoryPlanLinha : inventoryPlanLinhaCollection) {
             if (inventoryPlanLinha == null) {
                 throw new IllegalArgumentException(
                         "Inventory Plan line at index "
@@ -2815,11 +2815,11 @@ public class SupplyPlanService {
      * Valida as linhas de Inventory Plan que serao removidas do snapshot.
      */
     private void validaInventoryPlanLinhasParaDeleteCommunity(
-            Collection<InventoryPlanLinha> inventoryPlanLinhasParaDelete) {
+            Collection<InventoryPlanItem> inventoryPlanLinhasParaDelete) {
 
         Set<String> chavesInventoryPlanLinha = new HashSet<>();
         int indiceInventoryPlanLinha = 0;
-        for (InventoryPlanLinha inventoryPlanLinha : inventoryPlanLinhasParaDelete) {
+        for (InventoryPlanItem inventoryPlanLinha : inventoryPlanLinhasParaDelete) {
             if (hasInventoryPlanLinhaKeyIncompletaCommunity(inventoryPlanLinha)) {
                 throw new IllegalArgumentException(
                         "Inventory Plan line at index "
@@ -2850,11 +2850,11 @@ public class SupplyPlanService {
      * por `Set` antes do `saveAll`.</p>
      */
     private void validaInventoryPlanLinhasParaPersistenciaCommunity(
-            Collection<InventoryPlanLinha> inventoryPlanLinhasParaPersistencia) {
+            Collection<InventoryPlanItem> inventoryPlanLinhasParaPersistencia) {
 
         Set<String> chavesInventoryPlanLinha = new HashSet<>();
         int indiceInventoryPlanLinha = 0;
-        for (InventoryPlanLinha inventoryPlanLinha : inventoryPlanLinhasParaPersistencia) {
+        for (InventoryPlanItem inventoryPlanLinha : inventoryPlanLinhasParaPersistencia) {
             if (hasInventoryPlanLinhaKeyIncompletaCommunity(inventoryPlanLinha)) {
                 throw new IllegalArgumentException(
                         "Inventory Plan line at index "
@@ -2877,7 +2877,7 @@ public class SupplyPlanService {
     }
 
     private boolean hasInventoryPlanLinhaKeyIncompletaCommunity(
-            InventoryPlanLinha inventoryPlanLinha) {
+            InventoryPlanItem inventoryPlanLinha) {
 
         return inventoryPlanLinha.getInventoryPlanLinhaCompositeKey() == null ||
                 inventoryPlanLinha.getSupplyPlan() == null ||
@@ -2888,7 +2888,7 @@ public class SupplyPlanService {
     }
 
     private String getMensagemChaveInventoryPlanLinhaCommunity(
-            InventoryPlanLinha inventoryPlanLinha) {
+            InventoryPlanItem inventoryPlanLinha) {
 
         return "supplyPlanId="
                 + inventoryPlanLinha.getSupplyPlan().getId()
@@ -2911,7 +2911,7 @@ public class SupplyPlanService {
      * explicito e imediato.</p>
      */
     private void validaInventoryPlanLinhasSalvasCommunity(
-            Collection<InventoryPlanLinha> inventoryPlanLinhasSalvas,
+            Collection<InventoryPlanItem> inventoryPlanLinhasSalvas,
             int quantidadeInventoryPlanLinhasEsperada) {
 
         if (inventoryPlanLinhasSalvas == null) {
@@ -2928,7 +2928,7 @@ public class SupplyPlanService {
         }
 
         int indiceInventoryPlanLinha = 0;
-        for (InventoryPlanLinha inventoryPlanLinhaSalva : inventoryPlanLinhasSalvas) {
+        for (InventoryPlanItem inventoryPlanLinhaSalva : inventoryPlanLinhasSalvas) {
             if (inventoryPlanLinhaSalva == null) {
                 throw new IllegalStateException(
                         "Saved Inventory Plan line at index "
@@ -2967,11 +2967,11 @@ public class SupplyPlanService {
     }
 
     public void saveEstoqueInicialETransitoDePlanningProjection(SupplyPlanningProjection supplyPlanningProjection, boolean salvaZeros) {
-        List<InventoryPlanLinha> inventoryPlanLinhasASalvar = new ArrayList<>();
+        List<InventoryPlanItem> inventoryPlanLinhasASalvar = new ArrayList<>();
 
         inventoryPlanLinhasASalvar.addAll(supplyPlanningProjection.getInventoryPlanLinhaPlanLinha(-1));
 
-        List<InventoryPlanLinha> inventoryPlanLinhasComEstoqueTransito = supplyPlanningProjection.getTodosInventoryPlanLinhas().stream()
+        List<InventoryPlanItem> inventoryPlanLinhasComEstoqueTransito = supplyPlanningProjection.getTodosInventoryPlanLinhas().stream()
                 .filter(x -> Math.abs(x.getQuantidadeEstoqueTransitoInbound()) > 0.00001)
                 .toList();
 
@@ -3028,9 +3028,9 @@ public class SupplyPlanService {
             CadastroEParametrosProjection cadastroEParametrosProjection,
             UnidadeMedidaProjection unidadeMedidaProjection) {
 
-        ParametrosGlobais parametrosGlobais =
+        GlobalParameters parametrosGlobais =
                 cadastroEParametrosProjection.getParametrosGlobais();
-        UnidadeMedida unidadeMedidaPadraoSnp =
+        UnitOfMeasure unidadeMedidaPadraoSnp =
                 parametrosGlobais.getUnidadeMedidaPadraoSNP();
 
         return estoqueProjectionFactory.getEstoqueProjectionLocationProduto(
@@ -3045,7 +3045,7 @@ public class SupplyPlanService {
 
     public EstoqueProjectionProduto getEstoqueProjectionProdutoProjetadoAPartirUltimoEstoqueCadastradoESupplyPlanPassado(
             LocalDateTime  dataHorarioEstoqueAProjetar,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             Location location,
             MaterialProjection materialProjection,
             @Nullable SupplyPlan supplyPlanParaProjecaoEstoqueInicial,
@@ -3058,12 +3058,12 @@ public class SupplyPlanService {
                     "Supply Network projection is required for projected initial stock projection.");
         }
         CadastroEParametrosProjection cadastroEParametrosProjection = supplyNetworkProjection.getCadastroEParametrosProjection();
-        ParametrosGlobais parametrosGlobais =
+        GlobalParameters parametrosGlobais =
                 cadastroEParametrosProjection.getParametrosGlobais();
-        UnidadeMedida unidadeMedidaSnp = parametrosGlobais.getUnidadeMedidaPadraoSNP();
+        UnitOfMeasure unidadeMedidaSnp = parametrosGlobais.getUnidadeMedidaPadraoSNP();
 
         LocationProjection locationProjectionCompleto = LocationProjectionFactory.getLocationProjectionCompleto(cadastroEParametrosProjection);
-        Set<Produto> materiaisAtivosNaLocation = materialProjection.getMateriaisAtivosEmLocation(location);
+        Set<Material> materiaisAtivosNaLocation = materialProjection.getMateriaisAtivosEmLocation(location);
         MaterialProjection materialProjectionNaLocationAtual = MaterialProjectionFactory.getProjectionSetMateriais(materiaisAtivosNaLocation, cadastroEParametrosProjection);
 
         LocalDateTime ultimaDataHorarioComEstoqueAntesReferencia = estoqueRepository
@@ -3090,7 +3090,7 @@ public class SupplyPlanService {
              * uma copia ajustada do perfil para isolar a projecao de estoque
              * inicial de carteira/orders.
              */
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlanProjectionParaProjecaoEstoqueInicial = perfilExecucaoSupplyPlan;
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlanProjectionParaProjecaoEstoqueInicial = perfilExecucaoSupplyPlan;
 
             SupplyPlanningProjection supplyPlanningProjectionParaProjecaoEstoqueInicial = supplyPlanProjectionFactory.getSupplyPlanningProjectionVazio(
                     supplyPlanParaProjecaoEstoqueInicial,
@@ -3148,9 +3148,9 @@ public class SupplyPlanService {
                     .conversaoUnidadeMedidaProjection(unidadeMedidaProjection)
                     .build();
 
-            for (Produto material : materialProjection.getMateriaisAtivos()) {
+            for (Material material : materialProjection.getMateriaisAtivos()) {
 
-                UnidadeMedida unidadeMedidaPadraoMaterial = cadastroEParametrosProjection.getSNPUnidadeMedidaPadrao(material, location);
+                UnitOfMeasure unidadeMedidaPadraoMaterial = cadastroEParametrosProjection.getSNPUnidadeMedidaPadrao(material, location);
 
                 double posicaoEstoqueInicial = SupplyPlanning.getEstoqueProjetadoDeSupplyPlanningProjectionCalendarioOrigemParaPeriodoCalendarioTarget(
                         // calendario com bucket size = supply plan antigo usado para projeção estoque inicial
@@ -3237,7 +3237,7 @@ public class SupplyPlanService {
      */
     public void atualizaSupplyPlanComDemandaDiretaConsiderada(
             SupplyPlan supplyPlan,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             DemandPlanningProjection demandPlanningProjection,
             SplitTemporalProjectionPorDfu splitTemporalProjectionPorDfu,
             PoliticaEstoquesProjection politicaEstoquesProjection, // usado para tratar modelo de majoração considerando MTS/MTO (cadastro da política)
@@ -3268,7 +3268,7 @@ public class SupplyPlanService {
      */
     public DemandaDiretaConsideradaProjection preparaDemandaDiretaConsiderada(
             SupplyPlan supplyPlan,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             DemandPlanningProjection demandPlanningProjection,
             SplitTemporalProjectionPorDfu splitTemporalProjectionPorDfu,
             PoliticaEstoquesProjection politicaEstoquesProjection, // usado para tratar modelo de majoração considerando MTS/MTO (cadastro da política)
@@ -3284,7 +3284,7 @@ public class SupplyPlanService {
                         politicaEstoquesProjection,
                         supplyNetworkProjection,
                         unidadeMedidaProjection);
-        ParametrosGlobais parametrosGlobais =
+        GlobalParameters parametrosGlobais =
                 cadastroEParametrosProjection.getParametrosGlobais();
         Calendario calendarioSupplyPlan = supplyPlan.getCalendarioDoSupplyPlan(parametrosGlobais);
 
@@ -3332,7 +3332,7 @@ public class SupplyPlanService {
         // PROCESSA PLANO DE DEMANDA, 1 LOCATION POR VEZ ----------------------------------------------------------------------------------------------
         locationsClientesFinaisSemExclusaoNoPerfilExecucao.parallelStream().forEach(locationComPlanoDemanda -> {
 
-            for (Produto material : demandPlanningProjection.getMateriaisComPlanoNaLocation(locationComPlanoDemanda)) {
+            for (Material material : demandPlanningProjection.getMateriaisComPlanoNaLocation(locationComPlanoDemanda)) {
                 // checa se material não foi excluído no perfil de execução
                 if (!materialProjection.getMaterialSet().contains(material)) continue;
 
@@ -3352,7 +3352,7 @@ public class SupplyPlanService {
                 if (optionalLocationConsiderada.isEmpty()
                         && perfilExecucaoSupplyPlan.getLocationsClienteApenasPropagamDemanda()
                         && locationComPlanoDemanda.getTipoLocation().equals(LocationAbstract.TipoLocation.CLIENTE_FINAL)
-                        && perfilExecucaoSupplyPlan.getModoPropagacaoDemanda().equals(PerfilExecucaoSupplyPlan.ModoPropagacaoDemanda.PROPAGACAO_DEMANDA_REGIOES_COMERCIAIS)) {
+                        && perfilExecucaoSupplyPlan.getModoPropagacaoDemanda().equals(SupplyPlanExecutionProfile.ModoPropagacaoDemanda.PROPAGACAO_DEMANDA_REGIOES_COMERCIAIS)) {
                     optionalLocationConsiderada = supplyNetworkProjection.getLocationOrigemPrioritaria(
                             supplyPlan.getVersaoMalha(),
                             locationComPlanoDemanda,
@@ -3370,7 +3370,7 @@ public class SupplyPlanService {
                                         + material.getId()
                                         + " and demand location "
                                         + locationComPlanoDemanda.getId() + "."));
-                UnidadeMedida unidadeMedidaPadrao = cadastroEParametrosProjection.getSNPUnidadeMedidaPadrao(material, locationConsiderada);
+                UnitOfMeasure unidadeMedidaPadrao = cadastroEParametrosProjection.getSNPUnidadeMedidaPadrao(material, locationConsiderada);
 
                 boolean houveConsolidacaoDemandaClienteEmLocationInterna = !locationConsiderada.equals(locationComPlanoDemanda);
 
@@ -3400,7 +3400,7 @@ public class SupplyPlanService {
 
                     // gera novo demanda direta considerada ou obtém objeto já preexistente
                     // (por ex. se 2 locations cliente enviam demanda para a mesma location origem)
-                    DemandaDiretaConsideradaLinha demandaDiretaConsideradaLinha = demandaDiretaConsideradaProjection
+                    ConsideredDirectDemandItem demandaDiretaConsideradaLinha = demandaDiretaConsideradaProjection
                             .getOrAddDemandaDiretaConsideradaLinha(
                                     locationConsiderada,
                                     material,
@@ -3411,10 +3411,10 @@ public class SupplyPlanService {
                     demandaDiretaConsideradaLinha.addQuantidadeOriginal(
                             quantidadeDemandPlanNoBucketSupply,
                             unidadeMedidaPadrao,
-                            DemandaDiretaConsideradaLinha.TipoDemandaDireta.PLANO_DEMANDA,
+                            ConsideredDirectDemandItem.TipoDemandaDireta.PLANO_DEMANDA,
                             (houveConsolidacaoDemandaClienteEmLocationInterna) ?
-                                    DemandaDiretaConsideradaLinha.PropagacaoDemandaDireta.PROPAGADA
-                                    : DemandaDiretaConsideradaLinha.PropagacaoDemandaDireta.NAO_PROPAGADA,
+                                    ConsideredDirectDemandItem.PropagacaoDemandaDireta.PROPAGADA
+                                    : ConsideredDirectDemandItem.PropagacaoDemandaDireta.NAO_PROPAGADA,
                             unidadeMedidaProjection);
                     // Community materializa apenas quantidades de demanda direta; valores gross,
                     // impostos e frete pertencem ao fluxo economico Enterprise.
@@ -3442,7 +3442,7 @@ public class SupplyPlanService {
      */
     private CadastroEParametrosProjection validaEntradasDemandaDiretaConsideradaCommunity(
             SupplyPlan supplyPlan,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             DemandPlanningProjection demandPlanningProjection,
             SplitTemporalProjectionPorDfu splitTemporalProjectionPorDfu,
             PoliticaEstoquesProjection politicaEstoquesProjection,
@@ -3506,8 +3506,8 @@ public class SupplyPlanService {
             SplitTemporalProjectionPorDfu splitTemporalProjectionPorDfu,
             int posicaoPeriodoCalendarioSupply,
             Location locationComPlanoDemanda,
-            Produto material,
-            UnidadeMedida unidadeMedidaPadrao) {
+            Material material,
+            UnitOfMeasure unidadeMedidaPadrao) {
 
         double quantidadeBaseline = demandPlanningProjection.getValorDemandPlanItemNoCalendarioTargetSplitTemporal(
                 splitTemporalProjectionPorDfu,
@@ -3531,7 +3531,7 @@ public class SupplyPlanService {
     }
 
     public void atualizaPlanoTrabalhoComRestritoOuIrrestrito(SupplyPlan supplyPlan) {
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = supplyPlan.getPerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = supplyPlan.getPerfilExecucaoSupplyPlan();
         Constantes.TipoPlano tipoPlanoTrabalho = perfilExecucaoSupplyPlan.getTipoPlanoTrabalho();
             log.info("Updating working version = " + tipoPlanoTrabalho.toString() + " for supply plan " + supplyPlan.getId());
             switch(tipoPlanoTrabalho) {

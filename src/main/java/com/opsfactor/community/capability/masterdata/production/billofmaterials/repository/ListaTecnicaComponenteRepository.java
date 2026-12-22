@@ -1,8 +1,8 @@
 package com.opsfactor.community.capability.masterdata.production.billofmaterials.repository;
 
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.ListaTecnicaComponente;
+import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.BillOfMaterialsComponent;
 import java.util.Collection;
 import org.springframework.stereotype.Repository;
 
@@ -15,8 +15,8 @@ import org.springframework.data.jpa.repository.Query;
  * Repository JPA de ListaTecnicaComponenteRepository.
  */
 @Repository
-public interface ListaTecnicaComponenteRepository extends JpaRepository<ListaTecnicaComponente,ListaTecnicaComponente.ListaTecnicaComponenteCompositeKey> {
-    List<ListaTecnicaComponente> findAll();
+public interface ListaTecnicaComponenteRepository extends JpaRepository<BillOfMaterialsComponent,BillOfMaterialsComponent.ListaTecnicaComponenteCompositeKey> {
+    List<BillOfMaterialsComponent> findAll();
 
     /**
      * Carrega o snapshot administrativo dos componentes de BOM com todas as
@@ -26,16 +26,16 @@ public interface ListaTecnicaComponenteRepository extends JpaRepository<ListaTec
      * de cada linha. Os fetch joins evitam que esse mapeamento transforme uma
      * única listagem em consultas adicionais por componente.</p>
      */
-    @Query("SELECT ltc FROM ListaTecnicaComponente ltc "
+    @Query("SELECT ltc FROM BillOfMaterialsComponent ltc "
             + "LEFT JOIN FETCH ltc.listaTecnicaComponenteCompositeKey.listaTecnica lt "
             + "LEFT JOIN FETCH ltc.listaTecnicaComponenteCompositeKey.materialComponente mc "
             + "LEFT JOIN FETCH ltc.unidadeMedidaMaterialComponente")
-    List<ListaTecnicaComponente> customFindAll();
+    List<BillOfMaterialsComponent> customFindAll();
 
-    List<ListaTecnicaComponente> findAllByListaTecnicaComponenteCompositeKeyListaTecnicaLocationInAndListaTecnicaComponenteCompositeKeyListaTecnicaMaterialOutputIn(
-            Collection<Location> locations, Collection<Produto> produtos);
+    List<BillOfMaterialsComponent> findAllByListaTecnicaComponenteCompositeKeyListaTecnicaLocationInAndListaTecnicaComponenteCompositeKeyListaTecnicaMaterialOutputIn(
+            Collection<Location> locations, Collection<Material> produtos);
 
-    List<ListaTecnicaComponente> findAllByListaTecnicaComponenteCompositeKeyListaTecnicaIdIn(Collection<String> idsListasTecnicas);
+    List<BillOfMaterialsComponent> findAllByListaTecnicaComponenteCompositeKeyListaTecnicaIdIn(Collection<String> idsListasTecnicas);
 
     // OVERRIDES SAVE E DELETE PARA @CACHEEVICT -------------------------------------------------------------------------------------------
     // limpa caches dependentes em chamadas de saveAll e deleteAll (cacheEvict nao funciona em metodos @Override dos serviços de integração)
@@ -44,27 +44,27 @@ public interface ListaTecnicaComponenteRepository extends JpaRepository<ListaTec
      */
     @Override
     @CacheEvict(value = "supplyNetworkProjection", allEntries = true)
-    public <S extends ListaTecnicaComponente> S save(S entity);
+    public <S extends BillOfMaterialsComponent> S save(S entity);
 
     /**
      * Salva componentes de lista tecnica em lote e invalida snapshot da malha de suprimentos.
      */
     @Override
     @CacheEvict(value = "supplyNetworkProjection", allEntries = true)
-    <S extends ListaTecnicaComponente> List<S> saveAll(Iterable<S> entities);
+    <S extends BillOfMaterialsComponent> List<S> saveAll(Iterable<S> entities);
 
     /**
      * Remove componente de lista tecnica e invalida snapshot da malha de suprimentos.
      */
     @Override
     @CacheEvict(value = "supplyNetworkProjection", allEntries = true)
-    public void delete(ListaTecnicaComponente entity);
+    public void delete(BillOfMaterialsComponent entity);
 
     /**
      * Remove componentes de lista tecnica em lote e invalida snapshot da malha de suprimentos.
      */
     @Override
     @CacheEvict(value = "supplyNetworkProjection", allEntries = true)
-    void deleteAll(Iterable<? extends ListaTecnicaComponente> entities);
+    void deleteAll(Iterable<? extends BillOfMaterialsComponent> entities);
 
 }

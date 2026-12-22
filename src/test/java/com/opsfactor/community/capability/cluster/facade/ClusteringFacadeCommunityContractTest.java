@@ -7,9 +7,9 @@ import com.opsfactor.community.capability.cluster.facade.dto.RegraAlocaoClusterL
 import com.opsfactor.community.capability.cluster.facade.dto.RegraAlocaoClusterProdutosDTO;
 import com.opsfactor.community.capability.masterdata.classification.characteristic.facade.dto.CaracteristicaProdutoDTO;
 import com.opsfactor.community.capability.cluster.domain.location.ClusterLocations;
-import com.opsfactor.community.capability.cluster.domain.location.RegraAlocacaoClusterLocations;
-import com.opsfactor.community.capability.cluster.domain.produto.ClusterMateriais;
-import com.opsfactor.community.capability.cluster.domain.produto.RegraAlocacaoClusterProdutos;
+import com.opsfactor.community.capability.cluster.domain.location.LocationClusterAssignmentRule;
+import com.opsfactor.community.capability.cluster.domain.produto.MaterialClusterDefinition;
+import com.opsfactor.community.capability.cluster.domain.produto.MaterialClusterAssignmentRule;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
 import com.opsfactor.community.capability.cluster.repository.location.ClusterLocationsRepository;
 import com.opsfactor.community.capability.cluster.repository.material.ClusterMateriaisRepository;
@@ -205,7 +205,7 @@ public class ClusteringFacadeCommunityContractTest {
 
         ClusteringFacade serviceComClusterSemId =
                 criaClusteringFrontServiceComListaClusterMateriais(
-                        List.of(new ClusterMateriais()));
+                        List.of(new MaterialClusterDefinition()));
 
         IllegalStateException missingIdException = Assertions.assertThrows(
                 IllegalStateException.class,
@@ -214,7 +214,7 @@ public class ClusteringFacadeCommunityContractTest {
                 "Material cluster at index 0 has no id for material cluster listing.",
                 missingIdException.getMessage());
 
-        ClusterMateriais clusterMateriaisSemPadrao =
+        MaterialClusterDefinition clusterMateriaisSemPadrao =
                 criaClusterMateriaisDemandPlanningComId(1L);
         clusterMateriaisSemPadrao.setPadrao(null);
 
@@ -229,7 +229,7 @@ public class ClusteringFacadeCommunityContractTest {
                 "Material cluster at index 0 has no default flag for material cluster listing.",
                 missingDefaultFlagException.getMessage());
 
-        ClusterMateriais clusterMateriaisSemRegras =
+        MaterialClusterDefinition clusterMateriaisSemRegras =
                 criaClusterMateriaisDemandPlanningComId(1L);
         clusterMateriaisSemRegras.setRegrasAlocacaoClusterProdutos(null);
 
@@ -400,7 +400,7 @@ public class ClusteringFacadeCommunityContractTest {
 
         ClusteringFacade clusteringFrontServiceComSnapshotSemId =
                 criaClusteringFrontServiceComClusterMateriaisSalvo(
-                        new ClusterMateriais(null, false, null));
+                        new MaterialClusterDefinition(null, false, null));
 
         IllegalStateException snapshotSemIdException = Assertions.assertThrows(
                 IllegalStateException.class,
@@ -415,8 +415,8 @@ public class ClusteringFacadeCommunityContractTest {
     public void alocaRegrasAoClusterProdutosShouldRejectBrokenSavedRuleSnapshot()
             throws Exception {
 
-        ClusterMateriais clusterMateriaisDemandPlanning =
-                new ClusterMateriais(null, false, null);
+        MaterialClusterDefinition clusterMateriaisDemandPlanning =
+                new MaterialClusterDefinition(null, false, null);
         clusterMateriaisDemandPlanning.setId(20L);
 
         ClusterProdutosDTO clusterProdutosDTO = new ClusterProdutosDTO();
@@ -439,8 +439,8 @@ public class ClusteringFacadeCommunityContractTest {
                 "Saved material cluster allocation rule snapshot is required.",
                 snapshotNuloException.getMessage());
 
-        RegraAlocacaoClusterProdutos regraAlocacaoClusterProdutosSemId =
-                new RegraAlocacaoClusterProdutos();
+        MaterialClusterAssignmentRule regraAlocacaoClusterProdutosSemId =
+                new MaterialClusterAssignmentRule();
         regraAlocacaoClusterProdutosSemId.setClusterProdutos(clusterMateriaisDemandPlanning);
         ClusteringFacade clusteringFrontServiceComSnapshotSemId =
                 criaClusteringFrontServiceComRegraMaterialSalva(regraAlocacaoClusterProdutosSemId);
@@ -612,8 +612,8 @@ public class ClusteringFacadeCommunityContractTest {
                 "Saved location cluster allocation rule snapshot is required.",
                 snapshotNuloException.getMessage());
 
-        RegraAlocacaoClusterLocations regraAlocacaoClusterLocationsSemId =
-                new RegraAlocacaoClusterLocations();
+        LocationClusterAssignmentRule regraAlocacaoClusterLocationsSemId =
+                new LocationClusterAssignmentRule();
         regraAlocacaoClusterLocationsSemId.setClusterLocations(clusterLocations);
         ClusteringFacade clusteringFrontServiceComSnapshotSemId =
                 criaClusteringFrontServiceComRegraLocationSalva(regraAlocacaoClusterLocationsSemId);
@@ -633,10 +633,10 @@ public class ClusteringFacadeCommunityContractTest {
     public void alocaRegrasAoClusterProdutosShouldMatchExistingRuleIdsByValue() {
 
         ClusteringFacade clusteringFrontService = new ClusteringFacade();
-        ClusterMateriais clusterMateriaisDemandPlanning =
-                new ClusterMateriais(null, false, null);
-        RegraAlocacaoClusterProdutos regraAlocacaoClusterProdutosExistente =
-                new RegraAlocacaoClusterProdutos();
+        MaterialClusterDefinition clusterMateriaisDemandPlanning =
+                new MaterialClusterDefinition(null, false, null);
+        MaterialClusterAssignmentRule regraAlocacaoClusterProdutosExistente =
+                new MaterialClusterAssignmentRule();
         Long regraAlocacaoClusterProdutosIdPersistido = Long.valueOf(1000L);
         Long regraAlocacaoClusterProdutosIdPayload = Long.parseLong("1000");
         Assertions.assertNotSame(
@@ -678,8 +678,8 @@ public class ClusteringFacadeCommunityContractTest {
 
         ClusteringFacade clusteringFrontService = new ClusteringFacade();
         ClusterLocations clusterLocations = new ClusterLocations();
-        RegraAlocacaoClusterLocations regraAlocacaoClusterLocationsExistente =
-                new RegraAlocacaoClusterLocations();
+        LocationClusterAssignmentRule regraAlocacaoClusterLocationsExistente =
+                new LocationClusterAssignmentRule();
         Long regraAlocacaoClusterLocationsIdPersistido = Long.valueOf(1000L);
         Long regraAlocacaoClusterLocationsIdPayload = Long.parseLong("1000");
         Assertions.assertNotSame(
@@ -787,7 +787,7 @@ public class ClusteringFacadeCommunityContractTest {
     }
 
     private static ClusteringFacade criaClusteringFrontServiceComClusterMateriaisSalvo(
-            ClusterMateriais clusterMateriaisDemandPlanningSalvo) throws Exception {
+            MaterialClusterDefinition clusterMateriaisDemandPlanningSalvo) throws Exception {
 
         ClusteringFacade clusteringFrontService = new ClusteringFacade();
         setPrivateField(
@@ -800,7 +800,7 @@ public class ClusteringFacadeCommunityContractTest {
     }
 
     private static ClusteringFacade criaClusteringFrontServiceComListaClusterMateriais(
-            List<ClusterMateriais> clusterMateriaisDemandPlanningList) throws Exception {
+            List<MaterialClusterDefinition> clusterMateriaisDemandPlanningList) throws Exception {
 
         ClusteringFacade clusteringFrontService = new ClusteringFacade();
         setPrivateField(
@@ -812,10 +812,10 @@ public class ClusteringFacadeCommunityContractTest {
 
     }
 
-    private static ClusterMateriais criaClusterMateriaisDemandPlanningComId(Long id) {
+    private static MaterialClusterDefinition criaClusterMateriaisDemandPlanningComId(Long id) {
 
-        ClusterMateriais clusterMateriaisDemandPlanning =
-                new ClusterMateriais();
+        MaterialClusterDefinition clusterMateriaisDemandPlanning =
+                new MaterialClusterDefinition();
         clusterMateriaisDemandPlanning.setId(id);
         return clusterMateriaisDemandPlanning;
 
@@ -823,7 +823,7 @@ public class ClusteringFacadeCommunityContractTest {
 
     private static ClusterMateriaisRepository
     getClusterProdutosDemandPlanningRepositoryComListagemRetornando(
-            List<ClusterMateriais> clusterMateriaisDemandPlanningList) {
+            List<MaterialClusterDefinition> clusterMateriaisDemandPlanningList) {
 
         InvocationHandler invocationHandler = (proxy, method, args) -> {
             if ("customFindAllComRegrasAlocacaoEStatusProduto".equals(method.getName())
@@ -846,7 +846,7 @@ public class ClusteringFacadeCommunityContractTest {
 
     private static ClusterMateriaisRepository
     getClusterProdutosDemandPlanningRepositoryComFindByIdRetornando(
-            Optional<ClusterMateriais> optionalClusterProdutosDemandPlanning) {
+            Optional<MaterialClusterDefinition> optionalClusterProdutosDemandPlanning) {
 
         InvocationHandler invocationHandler = (proxy, method, args) -> {
             if ("findById".equals(method.getName())) {
@@ -868,7 +868,7 @@ public class ClusteringFacadeCommunityContractTest {
 
     private static ClusterMateriaisRepository
     getClusterProdutosDemandPlanningRepositoryComSaveRetornando(
-            ClusterMateriais clusterMateriaisDemandPlanningSalvo) {
+            MaterialClusterDefinition clusterMateriaisDemandPlanningSalvo) {
 
         InvocationHandler invocationHandler = (proxy, method, args) -> {
             if ("findById".equals(method.getName())) {
@@ -990,7 +990,7 @@ public class ClusteringFacadeCommunityContractTest {
     }
 
     private static ClusteringFacade criaClusteringFrontServiceComRegraMaterialSalva(
-            RegraAlocacaoClusterProdutos regraAlocacaoClusterProdutosSalva) throws Exception {
+            MaterialClusterAssignmentRule regraAlocacaoClusterProdutosSalva) throws Exception {
 
         ClusteringFacade clusteringFrontService = new ClusteringFacade();
         setPrivateField(
@@ -1004,7 +1004,7 @@ public class ClusteringFacadeCommunityContractTest {
 
     private static RegraAlocacaoClusterProdutosRepository
     getRegraAlocacaoClusterProdutosRepositoryComSaveRetornando(
-            RegraAlocacaoClusterProdutos regraAlocacaoClusterProdutosSalva) {
+            MaterialClusterAssignmentRule regraAlocacaoClusterProdutosSalva) {
 
         InvocationHandler invocationHandler = (proxy, method, args) -> {
             if ("save".equals(method.getName())) {
@@ -1025,7 +1025,7 @@ public class ClusteringFacadeCommunityContractTest {
     }
 
     private static ClusteringFacade criaClusteringFrontServiceComRegraLocationSalva(
-            RegraAlocacaoClusterLocations regraAlocacaoClusterLocationsSalva) throws Exception {
+            LocationClusterAssignmentRule regraAlocacaoClusterLocationsSalva) throws Exception {
 
         ClusteringFacade clusteringFrontService = new ClusteringFacade();
         setPrivateField(
@@ -1039,7 +1039,7 @@ public class ClusteringFacadeCommunityContractTest {
 
     private static RegraAlocacaoClusterLocationsRepository
     getRegraAlocacaoClusterLocationsRepositoryComSaveRetornando(
-            RegraAlocacaoClusterLocations regraAlocacaoClusterLocationsSalva) {
+            LocationClusterAssignmentRule regraAlocacaoClusterLocationsSalva) {
 
         InvocationHandler invocationHandler = (proxy, method, args) -> {
             if ("save".equals(method.getName())) {

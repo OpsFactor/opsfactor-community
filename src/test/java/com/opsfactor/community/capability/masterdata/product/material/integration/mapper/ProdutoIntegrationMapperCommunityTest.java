@@ -2,8 +2,8 @@ package com.opsfactor.community.capability.masterdata.product.material.integrati
 
 import com.opsfactor.community.capability.masterdata.product.material.integration.dto.ProdutoIntegrationDataDto;
 import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.Caracteristica;
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaProduto;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.MaterialCharacteristic;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.platform.exception.RequiresEnterpriseVersionException;
 import com.opsfactor.community.platform.utility.Constantes;
 import com.opsfactor.community.platform.utility.fileprocessing.ProcessedFileRow;
@@ -42,12 +42,12 @@ public class ProdutoIntegrationMapperCommunityTest {
     public void materialShouldSaveCharacteristicsCommunity() {
 
         ProdutoIntegrationMapper produtoIntegrationMapper = new ProdutoIntegrationMapper();
-        CaracteristicaProduto caracteristicaProduto = getMaterialCharacteristic("BRAND", "Brand");
+        MaterialCharacteristic caracteristicaProduto = getMaterialCharacteristic("BRAND", "Brand");
         ProdutoIntegrationDataDto produtoIntegrationDataDto =
                 ProdutoIntegrationDataDto.builder()
                         .valueByCharacteristic(Map.of("BRAND", "A"))
                         .build();
-        Produto material = new Produto("MAT_01");
+        Material material = new Material("MAT_01");
 
         produtoIntegrationMapper.updateEntityNonPrimaryFieldsFromDTO(
                 material,
@@ -85,7 +85,7 @@ public class ProdutoIntegrationMapperCommunityTest {
             Assertions.assertThrows(
                     RequiresEnterpriseVersionException.class,
                     () -> produtoIntegrationMapper.updateEntityNonPrimaryFieldsFromDTO(
-                            new Produto("MAT_01"),
+                            new Material("MAT_01"),
                             produtoIntegrationDataDto,
                             getProdutoIntegrationSupportData(),
                             null));
@@ -97,7 +97,7 @@ public class ProdutoIntegrationMapperCommunityTest {
     public void materialTemplateShouldExposeDynamicCharacteristicsAfterFixedColumns() {
 
         ProdutoIntegrationMapper produtoIntegrationMapper = new ProdutoIntegrationMapper();
-        CaracteristicaProduto caracteristicaProduto = getMaterialCharacteristic("BRAND", "Brand");
+        MaterialCharacteristic caracteristicaProduto = getMaterialCharacteristic("BRAND", "Brand");
         List<String> processedFileHeaders = produtoIntegrationMapper.getProcessedFileHeaders(java.util.Locale.ENGLISH);
         ProcessedFileRow headerRow = produtoIntegrationMapper.getFileHeaderRows(
                 getProdutoIntegrationSupportData(caracteristicaProduto)).get(0);
@@ -135,7 +135,7 @@ public class ProdutoIntegrationMapperCommunityTest {
     public void materialShouldPreserveOperationalModelConfigurationAndFallback() {
 
         ProdutoIntegrationMapper produtoIntegrationMapper = new ProdutoIntegrationMapper();
-        Produto material = new Produto("MAT_01");
+        Material material = new Material("MAT_01");
 
         produtoIntegrationMapper.updateEntityNonPrimaryFieldsFromDTO(
                 material,
@@ -169,7 +169,7 @@ public class ProdutoIntegrationMapperCommunityTest {
     public void materialFileShouldRoundTripOperationalModelAtDedicatedColumn() {
 
         ProdutoIntegrationMapper produtoIntegrationMapper = new ProdutoIntegrationMapper();
-        Produto material = new Produto("MAT_01");
+        Material material = new Material("MAT_01");
         material.setModeloOperacional(Constantes.SNPModeloOperacional.MTO);
 
         ProcessedFileRow processedFileRow = produtoIntegrationMapper.convertEntityToProcessedFileRow(
@@ -198,7 +198,7 @@ public class ProdutoIntegrationMapperCommunityTest {
     }
 
     private ProdutoIntegrationSupportData getProdutoIntegrationSupportData(
-            CaracteristicaProduto... caracteristicaProdutoArray) {
+            MaterialCharacteristic... caracteristicaProdutoArray) {
 
         return ProdutoIntegrationSupportData.builder()
                 .caracteristicaProdutoList(List.of(caracteristicaProdutoArray))
@@ -207,9 +207,9 @@ public class ProdutoIntegrationMapperCommunityTest {
 
     }
 
-    private CaracteristicaProduto getMaterialCharacteristic(String id, String description) {
+    private MaterialCharacteristic getMaterialCharacteristic(String id, String description) {
 
-        CaracteristicaProduto caracteristicaProduto = new CaracteristicaProduto();
+        MaterialCharacteristic caracteristicaProduto = new MaterialCharacteristic();
         caracteristicaProduto.setId(id);
         caracteristicaProduto.setDescricao(description);
         caracteristicaProduto.setTipoCaracteristica(Caracteristica.TipoCaracteristica.CATEGORICO);

@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.planningbook;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.FiltroDFUProjection;
 import com.opsfactor.community.capability.planningbook.domain.PlanningBookDfuScope;
@@ -25,9 +25,9 @@ public class PlanningBookDfuScopeCommunityContractTest {
     @Test
     public void scopeShouldCopyAndExposeImmutableMaterialLocationSets() {
 
-        Produto material = new Produto("MAT_01", "Material 01");
+        Material material = new Material("MAT_01", "Material 01");
         Location location = new Location("LOC_01", "Location 01");
-        Set<Produto> materiais = new HashSet<>(Set.of(material));
+        Set<Material> materiais = new HashSet<>(Set.of(material));
         Set<Location> locations = new HashSet<>(Set.of(location));
 
         PlanningBookDfuScope planningBookDfuScope = PlanningBookDfuScope.deMateriaisELocations(
@@ -41,7 +41,7 @@ public class PlanningBookDfuScopeCommunityContractTest {
         Assertions.assertEquals(Set.of(location), planningBookDfuScope.getLocations());
         Assertions.assertThrows(
                 UnsupportedOperationException.class,
-                () -> planningBookDfuScope.getMateriais().add(new Produto("MAT_02", "Material 02")));
+                () -> planningBookDfuScope.getMateriais().add(new Material("MAT_02", "Material 02")));
 
     }
 
@@ -57,7 +57,7 @@ public class PlanningBookDfuScopeCommunityContractTest {
                 "PlanningBookDfuScope material set is required.",
                 nullMaterialSetException.getMessage());
 
-        Set<Produto> materiaisComItemNulo = new HashSet<>();
+        Set<Material> materiaisComItemNulo = new HashSet<>();
         materiaisComItemNulo.add(null);
         IllegalArgumentException nullMaterialException = Assertions.assertThrows(
                 IllegalArgumentException.class,
@@ -71,7 +71,7 @@ public class PlanningBookDfuScopeCommunityContractTest {
         IllegalArgumentException blankLocationIdException = Assertions.assertThrows(
                 IllegalArgumentException.class,
                 () -> PlanningBookDfuScope.deMaterialLocation(
-                        new Produto("MAT_01", "Material 01"),
+                        new Material("MAT_01", "Material 01"),
                         new Location("", "Location 01")));
         Assertions.assertEquals(
                 "PlanningBookDfuScope location id is required.",
@@ -83,7 +83,7 @@ public class PlanningBookDfuScopeCommunityContractTest {
     public void intersectionShouldRejectMissingProjectionInputsBeforeLoop() {
 
         PlanningBookDfuScope planningBookDfuScope = PlanningBookDfuScope.deMaterialLocation(
-                new Produto("MAT_01", "Material 01"),
+                new Material("MAT_01", "Material 01"),
                 new Location("LOC_01", "Location 01"));
 
         IllegalArgumentException missingFilterException = Assertions.assertThrows(
@@ -97,7 +97,7 @@ public class PlanningBookDfuScopeCommunityContractTest {
 
         FiltroDFUProjection filtroDFUProjection = new FiltroDFUProjection(
                 Set.of(new Location("LOC_01", "Location 01")),
-                Set.of(new Produto("MAT_01", "Material 01")),
+                Set.of(new Material("MAT_01", "Material 01")),
                 new CadastroEParametrosProjection());
         IllegalArgumentException missingClusterProjectionException = Assertions.assertThrows(
                 IllegalArgumentException.class,
@@ -114,7 +114,7 @@ public class PlanningBookDfuScopeCommunityContractTest {
     public void planningBookColumnsShouldUseDomainDescriptionDefaultsWhenDescriptionIsMissing() {
 
         PlanningBookDfuScope planningBookDfuScope = PlanningBookDfuScope.deMaterialLocation(
-                new Produto("MAT_01"),
+                new Material("MAT_01"),
                 new Location("LOC_01", "Location 01"));
 
         Assertions.assertEquals(
@@ -127,7 +127,7 @@ public class PlanningBookDfuScopeCommunityContractTest {
     public void planningBookColumnsShouldUseMaterialLocationDescriptionsForDfuRows() {
 
         PlanningBookDfuScope planningBookDfuScope = PlanningBookDfuScope.deMaterialLocation(
-                new Produto("MAT_01", "Material 01"),
+                new Material("MAT_01", "Material 01"),
                 new Location("LOC_01", "Location 01"));
 
         Map<String, String> materialColumns = planningBookDfuScope.getColunasMaterialPlanningBook();

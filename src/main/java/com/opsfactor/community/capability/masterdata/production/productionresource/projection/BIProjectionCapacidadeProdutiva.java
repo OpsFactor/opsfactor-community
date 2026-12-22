@@ -1,10 +1,10 @@
 package com.opsfactor.community.capability.masterdata.production.productionresource.projection;
 
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.production.productionresource.domain.DisponibilidadeRecursoProdutivo;
-import com.opsfactor.community.capability.masterdata.production.productionresource.domain.RecursoProdutivo;
-import com.opsfactor.community.capability.supplyplanning.productionplan.domain.CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlan;
+import com.opsfactor.community.capability.masterdata.production.productionresource.domain.ProductionResourceAvailability;
+import com.opsfactor.community.capability.masterdata.production.productionresource.domain.ProductionResource;
+import com.opsfactor.community.capability.supplyplanning.productionplan.domain.SupplyPlanEffectiveProductionResourceCapacity;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.platform.projection.inmemorybi.BIEmMemoria;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
@@ -47,20 +47,20 @@ public class BIProjectionCapacidadeProdutiva {
      * antigos e para permitir que o Enterprise substitua a origem desse valor
      * sem alterar as rotinas consumidoras.</p>
      */
-    Map<RecursoProdutivo, PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva> tipoCapacidadeProdutivaPorRecurso;
+    Map<ProductionResource, SupplyPlanExecutionProfile.TipoCapacidadeProdutiva> tipoCapacidadeProdutivaPorRecurso;
 
     /**
      * Snapshot efetivo persistido por Supply Plan. Quando preenchido, tem precedencia
      * sobre dados mestres para relatorios de planos ja executados.
      */
-    Map<RecursoProdutivo, Map<Integer, Double>> mapaCapacidadeEfetivaSupplyPlanPorRecursoPeriodo = new HashMap<>();
+    Map<ProductionResource, Map<Integer, Double>> mapaCapacidadeEfetivaSupplyPlanPorRecursoPeriodo = new HashMap<>();
 
     /**
      * Unidade da própria fotografia persistida, identificada por recurso e
      * período. O mapa conserva a unidade usada na rodada sem reabrir o
      * cadastro mestre do recurso durante leituras posteriores.
      */
-    Map<RecursoProdutivo, Map<Integer, String>> unitOfMeasureIdByProductionResourceAndPeriod =
+    Map<ProductionResource, Map<Integer, String>> unitOfMeasureIdByProductionResourceAndPeriod =
             new HashMap<>();
 
     /**
@@ -70,7 +70,7 @@ public class BIProjectionCapacidadeProdutiva {
      * quantidade e turnos pertencem ao Enterprise e nao possuem indice paralelo
      * nesta projection.</p>
      */
-    BIEmMemoria<DisponibilidadeRecursoProdutivo> biEmMemoriaCapacidadeDiaria = new BIEmMemoria<>(DisponibilidadeRecursoProdutivo.class);
+    BIEmMemoria<ProductionResourceAvailability> biEmMemoriaCapacidadeDiaria = new BIEmMemoria<>(ProductionResourceAvailability.class);
 
     /**
      * Chaves recurso/data ja carregadas do master data de capacidade diaria.
@@ -95,13 +95,13 @@ public class BIProjectionCapacidadeProdutiva {
         this.supplyPlan = supplyPlan;
         this.calendario = calendario;
 
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = supplyPlan.getPerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = supplyPlan.getPerfilExecucaoSupplyPlan();
 
         tipoCapacidadeProdutivaPorRecurso = new HashMap<>();
         for (Location location : perfilExecucaoSupplyPlan.getLocationsConsideradas(cadastroEParametrosProjection)) {
-            for (RecursoProdutivo recursoProdutivo : supplyNetworkProjection.getRecursoProdutivoAtivoSet(location)) {
+            for (ProductionResource recursoProdutivo : supplyNetworkProjection.getRecursoProdutivoAtivoSet(location)) {
                 // futuramente trocar por algo que extraia o tipo de capacidade do próprio recurso produtivo ao invés da location
-                PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva tipoCapacidadeProdutiva = perfilExecucaoSupplyPlan.getTipoCapacidadeProdutiva(location);
+                SupplyPlanExecutionProfile.TipoCapacidadeProdutiva tipoCapacidadeProdutiva = perfilExecucaoSupplyPlan.getTipoCapacidadeProdutiva(location);
                 tipoCapacidadeProdutivaPorRecurso.put(recursoProdutivo, tipoCapacidadeProdutiva);
             }
         }
@@ -114,12 +114,12 @@ public class BIProjectionCapacidadeProdutiva {
                 true);
         biEmMemoriaCapacidadeDiaria.addObjectAttribute(
                 "recursoProdutivo",
-                RecursoProdutivo.class,
-                DisponibilidadeRecursoProdutivo::getRecursoProdutivo,
+                ProductionResource.class,
+                ProductionResourceAvailability::getRecursoProdutivo,
                 true);
         biEmMemoriaCapacidadeDiaria.addFloatAttribute(
                 "horasDisponiveis",
-                DisponibilidadeRecursoProdutivo::getHorasDisponiveis,
+                ProductionResourceAvailability::getHorasDisponiveis,
                 false);
         biEmMemoriaCapacidadeDiaria.addIntegerAttribute(
                 "posicaoPeriodoReferencia",
@@ -135,9 +135,9 @@ public class BIProjectionCapacidadeProdutiva {
     /**
      * Adiciona disponibilidade diaria de master data ao BI em memoria.
      */
-    public void addDadoAoBI(DisponibilidadeRecursoProdutivo disponibilidadeRecursoProdutivo) {
+    public void addDadoAoBI(ProductionResourceAvailability disponibilidadeRecursoProdutivo) {
 
-        DisponibilidadeRecursoProdutivo disponibilidadeRecursoProdutivoObrigatoria =
+        ProductionResourceAvailability disponibilidadeRecursoProdutivoObrigatoria =
                 disponibilidadeRecursoProdutivo;
         String chaveDisponibilidadeRecursoProdutivo =
                 disponibilidadeRecursoProdutivoObrigatoria.getRecursoProdutivo().getId()
@@ -163,9 +163,9 @@ public class BIProjectionCapacidadeProdutiva {
      * escrita para o mesmo recurso/periodo devem falhar como contrato de
      * persistencia, e nao virar capacidade sobrescrita silenciosamente.</p>
      */
-    public void addDadoAoBI(CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlan capacidadeProdutivaEfetiva) {
+    public void addDadoAoBI(SupplyPlanEffectiveProductionResourceCapacity capacidadeProdutivaEfetiva) {
 
-        RecursoProdutivo recursoProdutivo = capacidadeProdutivaEfetiva.getRecursoProdutivo();
+        ProductionResource recursoProdutivo = capacidadeProdutivaEfetiva.getRecursoProdutivo();
         int periodo = calendario.getPosicaoPeriodo(capacidadeProdutivaEfetiva.getDataReferencia());
         Double capacidadeEfetiva = capacidadeProdutivaEfetiva.getCapacidadeEfetiva();
 
@@ -202,36 +202,36 @@ public class BIProjectionCapacidadeProdutiva {
 
     public double getCapacidadeEmQuantidadeEmPosicaoPeriodo(
             int posicaoPeriodo,
-            RecursoProdutivo recursoProdutivo) {
+            ProductionResource recursoProdutivo) {
 
-        PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva tipoCapacidadeProdutiva = getTipoCapacidadeProdutiva(recursoProdutivo);
+        SupplyPlanExecutionProfile.TipoCapacidadeProdutiva tipoCapacidadeProdutiva = getTipoCapacidadeProdutiva(recursoProdutivo);
         validaTipoCapacidadeProdutivaCommunity(tipoCapacidadeProdutiva);
         OptionalDouble capacidadeEfetivaSupplyPlan = getCapacidadeEfetivaSupplyPlan(posicaoPeriodo, recursoProdutivo);
         if (capacidadeEfetivaSupplyPlan.isPresent()) {
             return capacidadeEfetivaSupplyPlan.getAsDouble();
         }
 
-        if (!tipoCapacidadeProdutiva.equals(PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva.QUANTIDADE_POR_UOM)) {
+        if (!tipoCapacidadeProdutiva.equals(SupplyPlanExecutionProfile.TipoCapacidadeProdutiva.QUANTIDADE_POR_UOM)) {
             throw getUnsupportedTipoCapacidadeProdutivaCommunityException(tipoCapacidadeProdutiva);
         }
 
         return biEmMemoriaCapacidadeDiaria.getWhereEqualsConsolidadoEmDouble(
-                DisponibilidadeRecursoProdutivo::getCapacidadeEmQuantidade, 
+                ProductionResourceAvailability::getCapacidadeEmQuantidade,
                 Pair.with("posicaoPeriodoReferencia", posicaoPeriodo),
                 Pair.with("recursoProdutivo", recursoProdutivo));
         
     }
 
-    public PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva getTipoCapacidadeProdutiva(RecursoProdutivo recursoProdutivo) {
+    public SupplyPlanExecutionProfile.TipoCapacidadeProdutiva getTipoCapacidadeProdutiva(ProductionResource recursoProdutivo) {
         return tipoCapacidadeProdutivaPorRecurso.get(recursoProdutivo);
     }
     
     public double getCapacidadeEmHorasEmPosicaoPeriodo(
             int posicaoPeriodo, 
-            RecursoProdutivo recursoProdutivo,
+            ProductionResource recursoProdutivo,
             MasterOrPlanningData masterOrPlanningData) {
 
-        PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva tipoCapacidadeProdutiva = getTipoCapacidadeProdutiva(recursoProdutivo);
+        SupplyPlanExecutionProfile.TipoCapacidadeProdutiva tipoCapacidadeProdutiva = getTipoCapacidadeProdutiva(recursoProdutivo);
         validaTipoCapacidadeProdutivaCommunity(tipoCapacidadeProdutiva);
         OptionalDouble capacidadeEfetivaSupplyPlan = getCapacidadeEfetivaSupplyPlan(posicaoPeriodo, recursoProdutivo);
         if (capacidadeEfetivaSupplyPlan.isPresent()) {
@@ -241,7 +241,7 @@ public class BIProjectionCapacidadeProdutiva {
         switch (tipoCapacidadeProdutiva) {
             case HORAS_POR_DIA:
                 return biEmMemoriaCapacidadeDiaria.getWhereEqualsConsolidadoEmDouble(
-                        DisponibilidadeRecursoProdutivo::getHorasDisponiveis,
+                        ProductionResourceAvailability::getHorasDisponiveis,
                         Pair.with("posicaoPeriodoReferencia", posicaoPeriodo),
                         Pair.with("recursoProdutivo", recursoProdutivo));
             default:
@@ -261,17 +261,17 @@ public class BIProjectionCapacidadeProdutiva {
      */
     public double getCapacidadeEmQuantidadeOuHorasEmPosicaoPeriodo(
             int posicaoPeriodo, 
-            RecursoProdutivo recursoProdutivo,
+            ProductionResource recursoProdutivo,
             MasterOrPlanningData masterOrPlanningData) {
 
-        PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva tipoCapacidadeProdutiva = getTipoCapacidadeProdutiva(recursoProdutivo);
+        SupplyPlanExecutionProfile.TipoCapacidadeProdutiva tipoCapacidadeProdutiva = getTipoCapacidadeProdutiva(recursoProdutivo);
         validaTipoCapacidadeProdutivaCommunity(tipoCapacidadeProdutiva);
         OptionalDouble capacidadeEfetivaSupplyPlan = getCapacidadeEfetivaSupplyPlan(posicaoPeriodo, recursoProdutivo);
         if (capacidadeEfetivaSupplyPlan.isPresent()) {
             return capacidadeEfetivaSupplyPlan.getAsDouble();
         }
 
-        if (PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva.HORAS_POR_DIA.equals(tipoCapacidadeProdutiva)) {
+        if (SupplyPlanExecutionProfile.TipoCapacidadeProdutiva.HORAS_POR_DIA.equals(tipoCapacidadeProdutiva)) {
             return getCapacidadeEmHorasEmPosicaoPeriodo(posicaoPeriodo, recursoProdutivo, masterOrPlanningData);
         }
 
@@ -281,16 +281,16 @@ public class BIProjectionCapacidadeProdutiva {
 
     public double getNumeroHorasDisponiveisEmPosicaoPeriodo(
             int posicaoPeriodo,
-            RecursoProdutivo recursoProdutivo,
+            ProductionResource recursoProdutivo,
             MasterOrPlanningData masterOrPlanningData) {
 
-        PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva tipoCapacidadeProdutiva = getTipoCapacidadeProdutiva(recursoProdutivo);
+        SupplyPlanExecutionProfile.TipoCapacidadeProdutiva tipoCapacidadeProdutiva = getTipoCapacidadeProdutiva(recursoProdutivo);
         validaTipoCapacidadeProdutivaCommunity(tipoCapacidadeProdutiva);
 
         switch (tipoCapacidadeProdutiva) {
             case HORAS_POR_DIA:
                 return biEmMemoriaCapacidadeDiaria.getWhereEqualsConsolidadoEmDouble(
-                        DisponibilidadeRecursoProdutivo::getHorasDisponiveis,
+                        ProductionResourceAvailability::getHorasDisponiveis,
                         Pair.with("posicaoPeriodoReferencia", posicaoPeriodo),
                         Pair.with("recursoProdutivo", recursoProdutivo));
             default:
@@ -308,22 +308,22 @@ public class BIProjectionCapacidadeProdutiva {
      * legados carregados de Supply Plans antigos.</p>
      */
     private void validaTipoCapacidadeProdutivaCommunity(
-            PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva tipoCapacidadeProdutiva) {
+            SupplyPlanExecutionProfile.TipoCapacidadeProdutiva tipoCapacidadeProdutiva) {
 
         if (tipoCapacidadeProdutiva == null) {
             throw getUnsupportedTipoCapacidadeProdutivaCommunityException(null);
         }
-        if (PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva.QUANTIDADE_POR_UOM.equals(tipoCapacidadeProdutiva)) {
+        if (SupplyPlanExecutionProfile.TipoCapacidadeProdutiva.QUANTIDADE_POR_UOM.equals(tipoCapacidadeProdutiva)) {
             throw new RequiresEnterpriseVersionException("Quantity-based production capacity");
         }
-        if (PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva.ALOCACAO_TURNOS.equals(tipoCapacidadeProdutiva)) {
+        if (SupplyPlanExecutionProfile.TipoCapacidadeProdutiva.ALOCACAO_TURNOS.equals(tipoCapacidadeProdutiva)) {
             throw new RequiresEnterpriseVersionException("Shift-based production capacity");
         }
 
     }
 
     private IllegalArgumentException getUnsupportedTipoCapacidadeProdutivaCommunityException(
-            PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva tipoCapacidadeProdutiva) {
+            SupplyPlanExecutionProfile.TipoCapacidadeProdutiva tipoCapacidadeProdutiva) {
 
         return new IllegalArgumentException(
                 "BIProjectionCapacidadeProdutiva Community supports only HORAS_POR_DIA; received "
@@ -332,7 +332,7 @@ public class BIProjectionCapacidadeProdutiva {
 
     }
 
-    private OptionalDouble getCapacidadeEfetivaSupplyPlan(int posicaoPeriodo, RecursoProdutivo recursoProdutivo) {
+    private OptionalDouble getCapacidadeEfetivaSupplyPlan(int posicaoPeriodo, ProductionResource recursoProdutivo) {
         Double capacidadeEfetiva = mapaCapacidadeEfetivaSupplyPlanPorRecursoPeriodo
                 .getOrDefault(recursoProdutivo, new HashMap<>())
                 .get(posicaoPeriodo);

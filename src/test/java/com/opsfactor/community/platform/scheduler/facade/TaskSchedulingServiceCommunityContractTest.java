@@ -5,7 +5,7 @@ import com.opsfactor.community.platform.scheduler.services.*;
 import com.opsfactor.community.platform.utility.Constantes.ModoExecucaoProcesso;
 import com.opsfactor.community.platform.scheduler.domain.ScheduledTaskAbstract;
 import com.opsfactor.community.platform.scheduler.domain.ScheduledTaskExecution;
-import com.opsfactor.community.platform.scheduler.domain.ScheduledTaskImediato;
+import com.opsfactor.community.platform.scheduler.domain.ImmediateScheduledTask;
 import com.opsfactor.community.platform.scheduler.facade.dto.TaskSchedulingDTO;
 import com.opsfactor.community.platform.scheduler.exception.TaskSchedulingException;
 import com.opsfactor.community.platform.scheduler.repository.ScheduledTaskAbstractRepository;
@@ -264,7 +264,7 @@ public class TaskSchedulingServiceCommunityContractTest {
     public void inactiveInstantTaskShouldSkipSynchronousSupplierExecution() throws Exception {
 
         TaskSchedulingService taskSchedulingService = new TaskSchedulingService();
-        ScheduledTaskImediato scheduledTaskImediato = new ScheduledTaskImediato("Task-1");
+        ImmediateScheduledTask scheduledTaskImediato = new ImmediateScheduledTask("Task-1");
         AtomicBoolean supplierExecutado = new AtomicBoolean(false);
         Supplier<String> supplier = () -> {
             supplierExecutado.set(true);
@@ -274,7 +274,7 @@ public class TaskSchedulingServiceCommunityContractTest {
 
         Method executeInstantTaskSameThreadMethod = TaskSchedulingService.class.getDeclaredMethod(
                 "executeInstantTaskSameThread",
-                ScheduledTaskImediato.class,
+                ImmediateScheduledTask.class,
                 Supplier.class);
         executeInstantTaskSameThreadMethod.setAccessible(true);
         Assertions.assertTrue(
@@ -308,7 +308,7 @@ public class TaskSchedulingServiceCommunityContractTest {
 
         Mockito.when(scheduledTaskImediatoRepository.customFindById(Mockito.anyString()))
                 .thenReturn(Optional.empty());
-        Mockito.when(scheduledTaskImediatoRepository.save(Mockito.any(ScheduledTaskImediato.class)))
+        Mockito.when(scheduledTaskImediatoRepository.save(Mockito.any(ImmediateScheduledTask.class)))
                 .thenAnswer(invocationOnMock -> invocationOnMock.getArgument(0));
         Mockito.when(scheduledTaskExecutionRepository.save(Mockito.any(ScheduledTaskExecution.class)))
                 .thenAnswer(invocationOnMock -> invocationOnMock.getArgument(0));
@@ -368,7 +368,7 @@ public class TaskSchedulingServiceCommunityContractTest {
 
         Mockito.when(scheduledTaskImediatoRepository.customFindById("Task-1"))
                 .thenReturn(Optional.empty());
-        Mockito.when(scheduledTaskImediatoRepository.save(Mockito.any(ScheduledTaskImediato.class)))
+        Mockito.when(scheduledTaskImediatoRepository.save(Mockito.any(ImmediateScheduledTask.class)))
                 .thenAnswer(invocationOnMock -> invocationOnMock.getArgument(0));
         Mockito.when(scheduledTaskAbstractRepository.save(Mockito.any(ScheduledTaskAbstract.class)))
                 .thenAnswer(invocationOnMock -> invocationOnMock.getArgument(0));
@@ -433,7 +433,7 @@ public class TaskSchedulingServiceCommunityContractTest {
         Mockito.verify(scheduledTaskAbstractRepository)
                 .save(Mockito.any(ScheduledTaskAbstract.class));
         Mockito.verify(scheduledTaskImediatoRepository)
-                .save(Mockito.any(ScheduledTaskImediato.class));
+                .save(Mockito.any(ImmediateScheduledTask.class));
 
     }
 
@@ -443,8 +443,8 @@ public class TaskSchedulingServiceCommunityContractTest {
         TaskSchedulingService taskSchedulingService = new TaskSchedulingService();
         ScheduledTaskImediatoRepository scheduledTaskImediatoRepository =
                 Mockito.mock(ScheduledTaskImediatoRepository.class);
-        ScheduledTaskImediato scheduledTaskImediatoExistente =
-                new ScheduledTaskImediato("TestProcess-admin-2026-06-24T00:00");
+        ImmediateScheduledTask scheduledTaskImediatoExistente =
+                new ImmediateScheduledTask("TestProcess-admin-2026-06-24T00:00");
 
         Mockito.when(scheduledTaskImediatoRepository.customFindById("TestProcess-admin-2026-06-24T00:00"))
                 .thenReturn(Optional.of(scheduledTaskImediatoExistente));
@@ -487,7 +487,7 @@ public class TaskSchedulingServiceCommunityContractTest {
 
         Mockito.when(scheduledTaskImediatoRepository.customFindById("Task-1"))
                 .thenReturn(Optional.empty());
-        Mockito.when(scheduledTaskImediatoRepository.save(Mockito.any(ScheduledTaskImediato.class)))
+        Mockito.when(scheduledTaskImediatoRepository.save(Mockito.any(ImmediateScheduledTask.class)))
                 .thenAnswer(invocationOnMock -> invocationOnMock.getArgument(0));
         Mockito.when(applicationContext.getBeanNamesForType(TestService.class))
                 .thenReturn(new String[]{"testService"});
@@ -503,7 +503,7 @@ public class TaskSchedulingServiceCommunityContractTest {
          * A resolucao precisa ser explicita, sem depender da primeira posicao
          * de um array opaco do ApplicationContext.
          */
-        ScheduledTaskImediato scheduledTaskImediato =
+        ImmediateScheduledTask scheduledTaskImediato =
                 taskSchedulingService.criaScheduledTaskImediato(
                         TestTask.class,
                         "TestProcess",
@@ -530,7 +530,7 @@ public class TaskSchedulingServiceCommunityContractTest {
 
         Mockito.when(scheduledTaskImediatoRepository.customFindById("Task-1"))
                 .thenReturn(Optional.empty());
-        Mockito.when(scheduledTaskImediatoRepository.save(Mockito.any(ScheduledTaskImediato.class)))
+        Mockito.when(scheduledTaskImediatoRepository.save(Mockito.any(ImmediateScheduledTask.class)))
                 .thenReturn(null);
         Mockito.when(applicationContext.getBeanNamesForType(TestService.class))
                 .thenReturn(new String[]{"testService"});
@@ -563,7 +563,7 @@ public class TaskSchedulingServiceCommunityContractTest {
         TaskSchedulingService taskSchedulingService = new TaskSchedulingService();
         ScheduledTaskExecutionRepository scheduledTaskExecutionRepository =
                 Mockito.mock(ScheduledTaskExecutionRepository.class);
-        ScheduledTaskImediato scheduledTaskImediato = new ScheduledTaskImediato("Task-1");
+        ImmediateScheduledTask scheduledTaskImediato = new ImmediateScheduledTask("Task-1");
         scheduledTaskImediato.setTimeZone("UTC");
 
         Mockito.when(scheduledTaskExecutionRepository.save(Mockito.any(ScheduledTaskExecution.class)))
@@ -589,7 +589,7 @@ public class TaskSchedulingServiceCommunityContractTest {
         TaskSchedulingService taskSchedulingService = new TaskSchedulingService();
         ScheduledTaskAbstractRepository scheduledTaskAbstractRepository =
                 Mockito.mock(ScheduledTaskAbstractRepository.class);
-        ScheduledTaskImediato scheduledTaskImediato = new ScheduledTaskImediato("Task-1");
+        ImmediateScheduledTask scheduledTaskImediato = new ImmediateScheduledTask("Task-1");
 
         Mockito.when(scheduledTaskAbstractRepository.save(Mockito.any(ScheduledTaskAbstract.class)))
                 .thenReturn(null);
@@ -677,7 +677,7 @@ public class TaskSchedulingServiceCommunityContractTest {
     @Test
     public void scheduledTaskShouldTreatDuplicateExecutionAsStateConflict() {
 
-        ScheduledTaskImediato scheduledTaskImediato = new ScheduledTaskImediato("Task-1");
+        ImmediateScheduledTask scheduledTaskImediato = new ImmediateScheduledTask("Task-1");
         ScheduledTaskExecution scheduledTaskExecution = new ScheduledTaskExecution(
                 new ScheduledTaskExecution.ScheduledTaskExecutionCompositeKey(
                         scheduledTaskImediato,
@@ -730,7 +730,7 @@ public class TaskSchedulingServiceCommunityContractTest {
 
         TaskSchedulingService taskSchedulingService = new TaskSchedulingService();
         TaskSchedulingDTO taskSchedulingDTO = new TaskSchedulingDTO();
-        ScheduledTaskImediato scheduledTaskImediato = new ScheduledTaskImediato("Task-1");
+        ImmediateScheduledTask scheduledTaskImediato = new ImmediateScheduledTask("Task-1");
         LocalDateTime horarioCriacao = LocalDateTime.of(2026, 6, 24, 10, 30);
         scheduledTaskImediato.setHorarioCriacao(horarioCriacao);
 
@@ -782,7 +782,7 @@ public class TaskSchedulingServiceCommunityContractTest {
 
         Mockito.when(scheduledTaskAbstractRepository.findAllProcessStatusRows())
                 .thenReturn(List.of(new ScheduledTaskHistoryRowSnapshot(
-                        new ScheduledTaskImediato(),
+                        new ImmediateScheduledTask(),
                         null,
                         null,
                         null,
@@ -808,7 +808,7 @@ public class TaskSchedulingServiceCommunityContractTest {
         TaskSchedulingService taskSchedulingService = new TaskSchedulingService();
         ScheduledTaskAbstractRepository scheduledTaskAbstractRepository =
                 Mockito.mock(ScheduledTaskAbstractRepository.class);
-        ScheduledTaskImediato scheduledTaskImediato = new ScheduledTaskImediato("Task-1");
+        ImmediateScheduledTask scheduledTaskImediato = new ImmediateScheduledTask("Task-1");
         scheduledTaskImediato.setHorarioCriacao(LocalDateTime.of(2026, 8, 19, 10, 0));
 
         Mockito.when(scheduledTaskAbstractRepository.findAllProcessStatusRows())
@@ -839,7 +839,7 @@ public class TaskSchedulingServiceCommunityContractTest {
         ScheduledTaskAbstractRepository scheduledTaskAbstractRepository =
                 Mockito.mock(ScheduledTaskAbstractRepository.class);
 
-        ScheduledTaskImediato scheduledTaskImediato = new ScheduledTaskImediato("Task-1");
+        ImmediateScheduledTask scheduledTaskImediato = new ImmediateScheduledTask("Task-1");
         Mockito.when(scheduledTaskAbstractRepository.findAllProcessStatusRows())
                 .thenReturn(List.of(
                         new ScheduledTaskHistoryRowSnapshot(

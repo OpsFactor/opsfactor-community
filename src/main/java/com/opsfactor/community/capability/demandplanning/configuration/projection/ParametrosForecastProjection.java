@@ -5,7 +5,7 @@ import java.util.HashSet;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
 import com.opsfactor.community.capability.demandplanning.configuration.domain.ParametrosModeloEstatisticoAbstract;
 import com.opsfactor.community.capability.demandplanning.configuration.projection.forecast.ParametrosArima;
 import com.opsfactor.community.capability.demandplanning.configuration.projection.forecast.ParametrosChronos;
@@ -323,7 +323,7 @@ public class ParametrosForecastProjection {
         this.parametrosLimpezaHistoricoForecast =
                 new ParametrosLimpezaHistoricoForecast(
                         parametrosLimpezaHistoricoForecast,
-                        new ParametrosGlobais());
+                        new GlobalParameters());
         this.modeloUplift = (modeloUplift == null) ? Constantes.DPModeloUplift.DESATIVADO : modeloUplift;
         this.dpModeloSplit = (dpModeloSplit == null) ? Constantes.DPModeloSplit.HISTORICAL_SALES : dpModeloSplit;
         this.numeroDiasSplitTopDown =
@@ -341,7 +341,7 @@ public class ParametrosForecastProjection {
      */
     public ParametrosForecastProjection(
             ParametrosModeloEstatisticoAbstract parametrosModeloEstatisticoAbstract,
-            ParametrosGlobais parametrosGlobais) {
+            GlobalParameters parametrosGlobais) {
 
         this(
                 parametrosModeloEstatisticoAbstract.getDpModeloEstatistico(),
@@ -362,7 +362,7 @@ public class ParametrosForecastProjection {
 
     public ParametrosForecastProjection(
             ParametrosForecastProjection parametrosForecastProjection,
-            ParametrosGlobais parametrosGlobais) {
+            GlobalParameters parametrosGlobais) {
 
         this(
                 parametrosForecastProjection.getDpModeloEstatistico(),

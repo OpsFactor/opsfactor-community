@@ -7,9 +7,9 @@ import com.opsfactor.community.capability.masterdata.network.supplynetwork.integ
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.integration.mapper.LinhaTransporteProdutoIntegrationMapper;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.integration.mapper.LinhaTransporteProdutoIntegrationSupportData;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.LinhaTransporte;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.LinhaTransporteProduto;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.VersaoMalha;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.TransportationLane;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.TransportationLaneMaterial;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.SupplyNetworkVersion;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.repository.LinhaTransporteProdutoRepository;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.repository.LinhaTransporteRepository;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.repository.VersaoMalhaRepository;
@@ -106,7 +106,7 @@ public class LinhaTransporteFacade {
          * duas relacoes de origem, evitando um select lazy por versao de
          * malha durante a serializacao da lista administrativa.
          */
-        List<VersaoMalha> versaoMalhaList = versaoMalhaRepository.customFindAll();
+        List<SupplyNetworkVersion> versaoMalhaList = versaoMalhaRepository.customFindAll();
         validaVersaoMalhaListCarregadaCommunity(versaoMalhaList);
 
         List<VersaoMalhaDTO> versaoMalhaDTOList =
@@ -125,7 +125,7 @@ public class LinhaTransporteFacade {
 
         validaVersaoMalhaDTOCommunity(versaoMalhaDTO);
 
-        VersaoMalha versaoMalha = getVersaoMalhaParaSaveCommunity(versaoMalhaDTO.getId());
+        SupplyNetworkVersion versaoMalha = getVersaoMalhaParaSaveCommunity(versaoMalhaDTO.getId());
         versaoMalha.setDescricao(versaoMalhaDTO.getDescription());
         versaoMalha.setLeadTimeDiasLocationOrigemPadraoMateriasPrimas(
                 getLeadTimeDiasOrigemPadraoMateriaPrimaValidadoCommunity(versaoMalhaDTO));
@@ -137,7 +137,7 @@ public class LinhaTransporteFacade {
          * Validar a fotografia devolvida pelo repository evita sucesso
          * silencioso quando a persistencia retorna nulo ou sem chave.
          */
-        VersaoMalha versaoMalhaSalva = versaoMalhaRepository.save(versaoMalha);
+        SupplyNetworkVersion versaoMalhaSalva = versaoMalhaRepository.save(versaoMalha);
         validaVersaoMalhaSalvaCommunity(
                 versaoMalhaSalva,
                 versaoMalhaDTO.getId());
@@ -176,9 +176,9 @@ public class LinhaTransporteFacade {
      * Carrega a versao existente para preservar os atributos fora do contrato
      * Community; em uma criacao, monta somente o agregado minimo pelo id.
      */
-    private VersaoMalha getVersaoMalhaParaSaveCommunity(String versaoMalhaId) {
+    private SupplyNetworkVersion getVersaoMalhaParaSaveCommunity(String versaoMalhaId) {
 
-        Optional<VersaoMalha> versaoMalhaOptional = versaoMalhaRepository.findById(versaoMalhaId);
+        Optional<SupplyNetworkVersion> versaoMalhaOptional = versaoMalhaRepository.findById(versaoMalhaId);
         if (versaoMalhaOptional == null) {
             throw new IllegalStateException(
                     "Supply Network Version repository returned null Optional for front save id "
@@ -186,7 +186,7 @@ public class LinhaTransporteFacade {
                             + ".");
         }
 
-        VersaoMalha versaoMalha = versaoMalhaOptional.orElse(new VersaoMalha(versaoMalhaId));
+        SupplyNetworkVersion versaoMalha = versaoMalhaOptional.orElse(new SupplyNetworkVersion(versaoMalhaId));
         if (isBlank(versaoMalha.getId()) || !versaoMalhaId.equals(versaoMalha.getId())) {
             throw new IllegalStateException(
                     "Loaded Supply Network Version id must match front save id "
@@ -257,14 +257,14 @@ public class LinhaTransporteFacade {
      * ter id, pois lanes origem/destino e lanes por material usam esse
      * cabecalho como parte da chave funcional do Supply Network Community.</p>
      */
-    private void validaVersaoMalhaListCarregadaCommunity(List<VersaoMalha> versaoMalhaList) {
+    private void validaVersaoMalhaListCarregadaCommunity(List<SupplyNetworkVersion> versaoMalhaList) {
 
         if (versaoMalhaList == null) {
             throw new IllegalStateException("Supply Network Version list snapshot is required.");
         }
 
         for (int index = 0; index < versaoMalhaList.size(); index++) {
-            VersaoMalha versaoMalha = versaoMalhaList.get(index);
+            SupplyNetworkVersion versaoMalha = versaoMalhaList.get(index);
 
             if (versaoMalha == null) {
                 throw new IllegalStateException(
@@ -316,7 +316,7 @@ public class LinhaTransporteFacade {
      * conseguem formar chave funcional para o heuristico.</p>
      */
     private void validaVersaoMalhaSalvaCommunity(
-            VersaoMalha versaoMalhaSalva,
+            SupplyNetworkVersion versaoMalhaSalva,
             String versaoMalhaIdEsperada) {
 
         if (versaoMalhaSalva == null) {
@@ -340,10 +340,10 @@ public class LinhaTransporteFacade {
      * erro estrutural e deve falhar antes de consultar lanes origem/destino ou
      * lanes material-especificas.</p>
      */
-    private VersaoMalha getVersaoMalhaObrigatoriaTransportationLaneFrontCommunity(
+    private SupplyNetworkVersion getVersaoMalhaObrigatoriaTransportationLaneFrontCommunity(
             String versaoMalhaId) {
 
-        Optional<VersaoMalha> versaoMalhaOptional = versaoMalhaRepository.findById(versaoMalhaId);
+        Optional<SupplyNetworkVersion> versaoMalhaOptional = versaoMalhaRepository.findById(versaoMalhaId);
 
         if (versaoMalhaOptional == null) {
             throw new IllegalStateException(
@@ -352,7 +352,7 @@ public class LinhaTransporteFacade {
                             + ".");
         }
 
-        VersaoMalha versaoMalha = versaoMalhaOptional
+        SupplyNetworkVersion versaoMalha = versaoMalhaOptional
                 .orElseThrow(() -> new NoResultException("Supply Network Id " + versaoMalhaId + " not found"));
         if (isBlank(versaoMalha.getId())) {
             throw new IllegalStateException(
@@ -378,7 +378,7 @@ public class LinhaTransporteFacade {
 
         validaVersaoMalhaIdCommunity(versaoMalhaId);
 
-        VersaoMalha versaoMalha =
+        SupplyNetworkVersion versaoMalha =
                 getVersaoMalhaObrigatoriaTransportationLaneFrontCommunity(versaoMalhaId);
 
         /*
@@ -386,7 +386,7 @@ public class LinhaTransporteFacade {
          * carregada antes do mapper para evitar que uma consulta quebrada seja
          * mascarada por conversao parcial de DTO.
          */
-        List<LinhaTransporte> linhaTransporteList =
+        List<TransportationLane> linhaTransporteList =
                 linhaTransporteRepository.customFindForFrontByVersaoMalha(versaoMalha);
         validaLinhaTransporteListCarregadaCommunity(
                 linhaTransporteList,
@@ -413,7 +413,7 @@ public class LinhaTransporteFacade {
         List<LinhaTransporteIntegrationDataDto.LinhaTransportePrimaryKeyIntegrationDTO> dtoBatchList =
                 List.of(linhaTransporteIntegrationDTO.primaryKeyDto);
 
-        LinhaTransporte linhaTransporteSalva = linhaTransporteRepository.save(linhaTransporteIntegrationMapper.convertDTOToEntity(
+        TransportationLane linhaTransporteSalva = linhaTransporteRepository.save(linhaTransporteIntegrationMapper.convertDTOToEntity(
                 linhaTransporteIntegrationDTO, 
                 linhaTransporteIntegrationService.getPersistedEntityMapFromPrimaryKeyDtoCollection(dtoBatchList),
                 linhaTransporteIntegrationService.getSupportData(),
@@ -431,7 +431,7 @@ public class LinhaTransporteFacade {
 
         validaLinhaTransporteIntegrationDataDtoListCommunity(linhaTransporteIntegrationDTOList);
 
-        List<LinhaTransporte> entitiesToDelete = new ArrayList<>();
+        List<TransportationLane> entitiesToDelete = new ArrayList<>();
         
         LinhaTransporteIntegrationSupportData supportData = linhaTransporteIntegrationService.getSupportData();
 
@@ -440,7 +440,7 @@ public class LinhaTransporteFacade {
                 .map(linhaTransporteIntegrationDTO -> linhaTransporteIntegrationDTO.primaryKeyDto)
                 .collect(Collectors.toList());
 
-        Map<LinhaTransporteIntegrationDataDto.LinhaTransportePrimaryKeyIntegrationDTO, LinhaTransporte> persistedEntitiesByPrimaryKey =
+        Map<LinhaTransporteIntegrationDataDto.LinhaTransportePrimaryKeyIntegrationDTO, TransportationLane> persistedEntitiesByPrimaryKey =
                 linhaTransporteIntegrationService.getPersistedEntityMapFromPrimaryKeyDtoCollection(primaryKeyDtoList);
 
         for (LinhaTransporteIntegrationDataDto dto : linhaTransporteIntegrationDTOList) {
@@ -463,7 +463,7 @@ public class LinhaTransporteFacade {
 
         validaVersaoMalhaIdCommunity(versaoMalhaId);
 
-        VersaoMalha versaoMalha =
+        SupplyNetworkVersion versaoMalha =
                 getVersaoMalhaObrigatoriaTransportationLaneFrontCommunity(versaoMalhaId);
 
         /*
@@ -471,7 +471,7 @@ public class LinhaTransporteFacade {
          * explicita evita que produto sem chave ou lane de outra versao de
          * malha passe para o mapper e gere uma tela aparentemente consistente.
          */
-        List<LinhaTransporteProduto> linhaTransporteProdutoList =
+        List<TransportationLaneMaterial> linhaTransporteProdutoList =
                 linhaTransporteProdutoRepository.customFindForFrontByVersaoMalha(versaoMalha);
         validaLinhaTransporteProdutoListCarregadaCommunity(
                 linhaTransporteProdutoList,
@@ -498,7 +498,7 @@ public class LinhaTransporteFacade {
         List<LinhaTransporteProdutoIntegrationDataDto.LinhaTransporteProdutoPrimaryKeyIntegrationDTO> dtoBatchList =
                 List.of(linhaTransporteProdutoIntegrationDTO.primaryKeyDto);
         
-        LinhaTransporteProduto linhaTransporteProdutoSalva = linhaTransporteProdutoRepository.save(linhaTransporteProdutoIntegrationMapper.convertDTOToEntity(
+        TransportationLaneMaterial linhaTransporteProdutoSalva = linhaTransporteProdutoRepository.save(linhaTransporteProdutoIntegrationMapper.convertDTOToEntity(
                 linhaTransporteProdutoIntegrationDTO, 
                 linhaTransporteProdutoIntegrationService.getPersistedEntityMapFromPrimaryKeyDtoCollection(dtoBatchList),
                 linhaTransporteProdutoIntegrationService.getSupportData(),
@@ -515,7 +515,7 @@ public class LinhaTransporteFacade {
 
         validaLinhaTransporteProdutoIntegrationDataDtoListCommunity(linhaTransporteProdutoIntegrationDTOList);
 
-        List<LinhaTransporteProduto> entitiesToDelete = new ArrayList<>();
+        List<TransportationLaneMaterial> entitiesToDelete = new ArrayList<>();
 
         LinhaTransporteProdutoIntegrationSupportData supportData = linhaTransporteProdutoIntegrationService.getSupportData();
 
@@ -524,7 +524,7 @@ public class LinhaTransporteFacade {
                 .map(linhaTransporteProdutoIntegrationDTO -> linhaTransporteProdutoIntegrationDTO.primaryKeyDto)
                 .collect(Collectors.toList());
 
-        Map<LinhaTransporteProdutoIntegrationDataDto.LinhaTransporteProdutoPrimaryKeyIntegrationDTO, LinhaTransporteProduto> persistedEntitiesByPrimaryKey =
+        Map<LinhaTransporteProdutoIntegrationDataDto.LinhaTransporteProdutoPrimaryKeyIntegrationDTO, TransportationLaneMaterial> persistedEntitiesByPrimaryKey =
                 linhaTransporteProdutoIntegrationService.getPersistedEntityMapFromPrimaryKeyDtoCollection(primaryKeyDtoList);
 
         for (LinhaTransporteProdutoIntegrationDataDto dto : linhaTransporteProdutoIntegrationDTOList) {
@@ -644,7 +644,7 @@ public class LinhaTransporteFacade {
      * da solicitada indicam inconsistência estrutural da consulta.</p>
      */
     private void validaLinhaTransporteListCarregadaCommunity(
-            List<LinhaTransporte> linhaTransporteList,
+            List<TransportationLane> linhaTransporteList,
             String versaoMalhaId) {
 
         if (linhaTransporteList == null) {
@@ -657,7 +657,7 @@ public class LinhaTransporteFacade {
         for (int indiceLinhaTransporte = 0;
                 indiceLinhaTransporte < linhaTransporteList.size();
                 indiceLinhaTransporte++) {
-            LinhaTransporte linhaTransporte = linhaTransporteList.get(indiceLinhaTransporte);
+            TransportationLane linhaTransporte = linhaTransporteList.get(indiceLinhaTransporte);
 
             if (linhaTransporte == null) {
                 throw new IllegalStateException(
@@ -690,7 +690,7 @@ public class LinhaTransporteFacade {
      * listagem front.
      */
     private void validaLinhaTransporteProdutoListCarregadaCommunity(
-            List<LinhaTransporteProduto> linhaTransporteProdutoList,
+            List<TransportationLaneMaterial> linhaTransporteProdutoList,
             String versaoMalhaId) {
 
         if (linhaTransporteProdutoList == null) {
@@ -703,7 +703,7 @@ public class LinhaTransporteFacade {
         for (int indiceLinhaTransporteProduto = 0;
                 indiceLinhaTransporteProduto < linhaTransporteProdutoList.size();
                 indiceLinhaTransporteProduto++) {
-            LinhaTransporteProduto linhaTransporteProduto =
+            TransportationLaneMaterial linhaTransporteProduto =
                     linhaTransporteProdutoList.get(indiceLinhaTransporteProduto);
 
             if (linhaTransporteProduto == null) {
@@ -871,14 +871,14 @@ public class LinhaTransporteFacade {
      * entidade nula ou chave parcial.</p>
      */
     private void validaLinhaTransporteEntityListParaDeleteCommunity(
-            List<LinhaTransporte> linhaTransporteListParaDelete) {
+            List<TransportationLane> linhaTransporteListParaDelete) {
 
         if (linhaTransporteListParaDelete == null || linhaTransporteListParaDelete.isEmpty()) {
             throw new IllegalStateException("Mapped Transportation Line entity list is required for delete.");
         }
 
         int indiceLinhaTransporte = 0;
-        for (LinhaTransporte linhaTransporte : linhaTransporteListParaDelete) {
+        for (TransportationLane linhaTransporte : linhaTransporteListParaDelete) {
             if (linhaTransporte == null) {
                 throw new IllegalStateException(
                         "Mapped Transportation Line entity at index "
@@ -900,14 +900,14 @@ public class LinhaTransporteFacade {
      * Valida as entidades material-especificas antes do `deleteAll`.
      */
     private void validaLinhaTransporteProdutoEntityListParaDeleteCommunity(
-            List<LinhaTransporteProduto> linhaTransporteProdutoListParaDelete) {
+            List<TransportationLaneMaterial> linhaTransporteProdutoListParaDelete) {
 
         if (linhaTransporteProdutoListParaDelete == null || linhaTransporteProdutoListParaDelete.isEmpty()) {
             throw new IllegalStateException("Mapped Transportation Line - Material entity list is required for delete.");
         }
 
         int indiceLinhaTransporteProduto = 0;
-        for (LinhaTransporteProduto linhaTransporteProduto : linhaTransporteProdutoListParaDelete) {
+        for (TransportationLaneMaterial linhaTransporteProduto : linhaTransporteProdutoListParaDelete) {
             if (linhaTransporteProduto == null) {
                 throw new IllegalStateException(
                         "Mapped Transportation Line - Material entity at index "
@@ -931,7 +931,7 @@ public class LinhaTransporteFacade {
     /**
      * Valida a transportation lane salva antes de retornar sucesso ao front.
      */
-    private void validaLinhaTransporteSalvaCommunity(LinhaTransporte linhaTransporteSalva) {
+    private void validaLinhaTransporteSalvaCommunity(TransportationLane linhaTransporteSalva) {
 
         if (linhaTransporteSalva == null) {
             throw new IllegalStateException("Saved Transportation Line snapshot is required.");
@@ -950,7 +950,7 @@ public class LinhaTransporteFacade {
      * aplicar override material-especifico de prioridade, lead time ou lotes.</p>
      */
     private void validaLinhaTransporteProdutoSalvaCommunity(
-            LinhaTransporteProduto linhaTransporteProdutoSalva) {
+            TransportationLaneMaterial linhaTransporteProdutoSalva) {
 
         if (linhaTransporteProdutoSalva == null) {
             throw new IllegalStateException("Saved Transportation Line - Material snapshot is required.");
@@ -965,7 +965,7 @@ public class LinhaTransporteFacade {
     }
 
     private boolean hasLinhaTransporteKeyIncompletaCommunity(
-            LinhaTransporte linhaTransporte) {
+            TransportationLane linhaTransporte) {
 
         return linhaTransporte == null
                 || linhaTransporte.getLinhaTransporteCompositeKey() == null

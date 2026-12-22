@@ -2,10 +2,10 @@ package com.opsfactor.community.capability.demandplanning.demandplan.facade;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.opsfactor.community.capability.planningbook.facade.dto.SelectedPlanningBookCellDTO;
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.demandplanning.configuration.domain.PerfilExecucaoDemandPlan;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.demandplanning.configuration.domain.DemandPlanningExecutionProfile;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlan;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlanItem;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
@@ -703,7 +703,7 @@ class DemandPlanningFacadeCommunityContractTest {
         DemandPlanningFacade demandPlanningFrontService = new DemandPlanningFacade();
         ConfiguredViewProjection configuredViewProjection = getConfiguredViewProjection(
                 Set.of(),
-                Set.of(new Produto("MAT-1")));
+                Set.of(new Material("MAT-1")));
 
         InvocationTargetException invocationTargetException = Assertions.assertThrows(
                 InvocationTargetException.class,
@@ -833,7 +833,7 @@ class DemandPlanningFacadeCommunityContractTest {
         DemandPlanningFacade demandPlanningFrontService = new DemandPlanningFacade();
         FiltroDFUProjection filtroDFUProjectionAgregado = new FiltroDFUProjection(
                 Set.of(new Location("LOC-1"), new Location("LOC-2")),
-                Set.of(new Produto("MAT-1")),
+                Set.of(new Material("MAT-1")),
                 null);
 
         /*
@@ -1090,7 +1090,7 @@ class DemandPlanningFacadeCommunityContractTest {
         setField(
                 demandPlanningFrontService,
                 "parametrosGlobaisService",
-                new TestParametrosGlobaisService(new ParametrosGlobais()));
+                new TestParametrosGlobaisService(new GlobalParameters()));
         setField(
                 demandPlanningFrontService,
                 "demandPlanAutoMapper",
@@ -1215,7 +1215,7 @@ class DemandPlanningFacadeCommunityContractTest {
         DemandPlan demandPlan = new DemandPlan();
         demandPlan.setId(demandPlanId);
         if (perfilExecucaoDemandPlanId != null) {
-            demandPlan.setPerfilExecucaoDemandPlan(new PerfilExecucaoDemandPlan(perfilExecucaoDemandPlanId));
+            demandPlan.setPerfilExecucaoDemandPlan(new DemandPlanningExecutionProfile(perfilExecucaoDemandPlanId));
         }
         demandPlan.setHorarioGeracao(horarioGeracao);
         demandPlan.setDataInicioPlano(LocalDateTime.of(2026, 1, 1, 0, 0));
@@ -1250,17 +1250,17 @@ class DemandPlanningFacadeCommunityContractTest {
 
     private static class TestParametrosGlobaisService extends ParametrosGlobaisService {
 
-        private final ParametrosGlobais parametrosGlobais;
+        private final GlobalParameters parametrosGlobais;
 
         private TestParametrosGlobaisService(
-                ParametrosGlobais parametrosGlobais) {
+                GlobalParameters parametrosGlobais) {
 
             this.parametrosGlobais = parametrosGlobais;
 
         }
 
         @Override
-        public ParametrosGlobais getParametrosGlobais() {
+        public GlobalParameters getParametrosGlobais() {
 
             return parametrosGlobais;
 
@@ -1310,17 +1310,17 @@ class DemandPlanningFacadeCommunityContractTest {
 
     private static class TestCadastroEParametrosProjection extends CadastroEParametrosProjection {
 
-        private final ParametrosGlobais parametrosGlobais;
+        private final GlobalParameters parametrosGlobais;
 
         private TestCadastroEParametrosProjection(
-                ParametrosGlobais parametrosGlobais) {
+                GlobalParameters parametrosGlobais) {
 
             this.parametrosGlobais = parametrosGlobais;
 
         }
 
         @Override
-        public ParametrosGlobais getParametrosGlobais() {
+        public GlobalParameters getParametrosGlobais() {
 
             return parametrosGlobais;
 
@@ -1350,17 +1350,17 @@ class DemandPlanningFacadeCommunityContractTest {
 
     private static class TestUnidadeMedidaProjection extends UnidadeMedidaProjection {
 
-        private final ParametrosGlobais parametrosGlobais;
+        private final GlobalParameters parametrosGlobais;
 
         private TestUnidadeMedidaProjection(
-                ParametrosGlobais parametrosGlobais) {
+                GlobalParameters parametrosGlobais) {
 
             this.parametrosGlobais = parametrosGlobais;
 
         }
 
         @Override
-        public ParametrosGlobais getParametrosGlobais() {
+        public GlobalParameters getParametrosGlobais() {
 
             return parametrosGlobais;
 
@@ -1381,7 +1381,7 @@ class DemandPlanningFacadeCommunityContractTest {
 
         @Override
         public ParametrosDemandPlanProjection getParametrosDemandPlanProjection(
-                PerfilExecucaoDemandPlan perfilExecucaoDemandPlan) {
+                DemandPlanningExecutionProfile perfilExecucaoDemandPlan) {
 
             return parametrosDemandPlanProjection;
 
@@ -1390,7 +1390,7 @@ class DemandPlanningFacadeCommunityContractTest {
 
     private static ConfiguredViewProjection getConfiguredViewProjection(
             Set<Location> locations,
-            Set<Produto> materiais) {
+            Set<Material> materiais) {
 
         ConfiguredViewProjection configuredViewProjection = new ConfiguredViewProjection();
         configuredViewProjection.setDfuProjectionFiltrado(

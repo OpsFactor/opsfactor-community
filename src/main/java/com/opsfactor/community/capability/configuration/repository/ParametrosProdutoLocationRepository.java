@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.configuration.repository;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosProdutoLocation;
+import com.opsfactor.community.capability.configuration.domain.MaterialLocationParameters;
 import com.opsfactor.community.capability.masterdata.network.location.domain.LocationAbstract;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -21,26 +21,26 @@ import java.util.List;
  * Many-to-One necessarios para carga, projections e calculos basicos.</p>
  */
 @Repository
-public interface ParametrosProdutoLocationRepository extends JpaRepository<ParametrosProdutoLocation,ParametrosProdutoLocation.ParametrosProdutoLocationCompositeKey> {
+public interface ParametrosProdutoLocationRepository extends JpaRepository<MaterialLocationParameters,MaterialLocationParameters.ParametrosProdutoLocationCompositeKey> {
 
-    @Query("SELECT DISTINCT ppl FROM ParametrosProdutoLocation ppl "
+    @Query("SELECT DISTINCT ppl FROM MaterialLocationParameters ppl "
         + "LEFT JOIN FETCH ppl.parametrosProdutoLocationCompositeKey.produto p "
         + "LEFT JOIN FETCH ppl.parametrosProdutoLocationCompositeKey.location l "
         + "LEFT JOIN FETCH ppl.unidadeMedidaLoteMinimoMultiploProducao umlmmp "
         + "LEFT JOIN FETCH ppl.unidadeMedidaPadrao ump")
-    public List<ParametrosProdutoLocation> customFindAllComFetchAtributosManyToOne();
+    public List<MaterialLocationParameters> customFindAllComFetchAtributosManyToOne();
 
     /** Restringe o snapshot de parâmetros aos materiais solicitados. */
-    @Query("SELECT ppl FROM ParametrosProdutoLocation ppl "
+    @Query("SELECT ppl FROM MaterialLocationParameters ppl "
             + "JOIN FETCH ppl.parametrosProdutoLocationCompositeKey.produto p "
             + "JOIN FETCH ppl.parametrosProdutoLocationCompositeKey.location l "
             + "LEFT JOIN FETCH ppl.unidadeMedidaLoteMinimoMultiploProducao "
             + "LEFT JOIN FETCH ppl.unidadeMedidaPadrao "
             + "WHERE p.id IN :materialIds")
-    List<ParametrosProdutoLocation> findForMaterialIds(@Param("materialIds") Collection<String> materialIds);
+    List<MaterialLocationParameters> findForMaterialIds(@Param("materialIds") Collection<String> materialIds);
 
-    public List<ParametrosProdutoLocation> findByParametrosProdutoLocationCompositeKeyLocationId(String locationId);
-    public List<ParametrosProdutoLocation> findByParametrosProdutoLocationCompositeKeyLocationTipoLocation(LocationAbstract.TipoLocation tipoLocation);
+    public List<MaterialLocationParameters> findByParametrosProdutoLocationCompositeKeyLocationId(String locationId);
+    public List<MaterialLocationParameters> findByParametrosProdutoLocationCompositeKeyLocationTipoLocation(LocationAbstract.TipoLocation tipoLocation);
 
     // OVERRIDES SAVE E DELETE PARA @CACHEEVICT -------------------------------------------------------------------------------------------
     // limpa caches dependentes em chamadas de saveAll e deleteAll (cacheEvict nao funciona em metodos @Override dos serviços de integração)
@@ -49,27 +49,27 @@ public interface ParametrosProdutoLocationRepository extends JpaRepository<Param
      */
     @Override
     @CacheEvict(value = {"cadastroEParametrosProjection", "clusterizacaoProjection", "supplyNetworkProjection"}, allEntries = true)
-    public <S extends ParametrosProdutoLocation> S save(S entity);
+    public <S extends MaterialLocationParameters> S save(S entity);
 
     /**
      * Salva parametros material-location em lote e invalida snapshots de parametros/cluster e malha.
      */
     @Override
     @CacheEvict(value = {"cadastroEParametrosProjection", "clusterizacaoProjection", "supplyNetworkProjection"}, allEntries = true)
-    <S extends ParametrosProdutoLocation> List<S> saveAll(Iterable<S> entities);
+    <S extends MaterialLocationParameters> List<S> saveAll(Iterable<S> entities);
 
     /**
      * Remove parametros material-location e invalida snapshots de parametros/cluster e malha.
      */
     @Override
     @CacheEvict(value = {"cadastroEParametrosProjection", "clusterizacaoProjection", "supplyNetworkProjection"}, allEntries = true)
-    public void delete(ParametrosProdutoLocation entity);
+    public void delete(MaterialLocationParameters entity);
 
     /**
      * Remove parametros material-location em lote e invalida snapshots de parametros/cluster e malha.
      */
     @Override
     @CacheEvict(value = {"cadastroEParametrosProjection", "clusterizacaoProjection", "supplyNetworkProjection"}, allEntries = true)
-    void deleteAll(Iterable<? extends ParametrosProdutoLocation> entities);
+    void deleteAll(Iterable<? extends MaterialLocationParameters> entities);
 
 }

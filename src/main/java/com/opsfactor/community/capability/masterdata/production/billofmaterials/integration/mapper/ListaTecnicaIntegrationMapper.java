@@ -2,7 +2,7 @@ package com.opsfactor.community.capability.masterdata.production.billofmaterials
 
 import com.opsfactor.community.capability.masterdata.production.billofmaterials.integration.dto.ListaTecnicaIntegrationDataDto;
 import com.opsfactor.community.platform.integration.mapper.IntegrationMapperInterface;
-import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.ListaTecnica;
+import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.BillOfMaterials;
 import com.opsfactor.community.platform.utility.fileprocessing.ProcessedFileRow;
 import org.springframework.stereotype.Component;
 import com.opsfactor.community.platform.exception.DataUploadException;
@@ -21,7 +21,7 @@ import java.util.Map;
  * informacoes economicas sao recortes Enterprise.</p>
  */
 @Component
-public class ListaTecnicaIntegrationMapper implements IntegrationMapperInterface<ListaTecnicaIntegrationDataDto, ListaTecnicaIntegrationDataDto.ListaTecnicaPrimaryKeyIntegrationDTO,ListaTecnica, ListaTecnicaIntegrationSupportData> {
+public class ListaTecnicaIntegrationMapper implements IntegrationMapperInterface<ListaTecnicaIntegrationDataDto, ListaTecnicaIntegrationDataDto.ListaTecnicaPrimaryKeyIntegrationDTO,BillOfMaterials, ListaTecnicaIntegrationSupportData> {
 
     /**
      * Headers publicados para a BOM simples Community.
@@ -64,7 +64,7 @@ public class ListaTecnicaIntegrationMapper implements IntegrationMapperInterface
 
 
     @Override
-    public ListaTecnicaIntegrationDataDto getDtoWithoutPrimaryKeyFromEntity(ListaTecnica entity) {
+    public ListaTecnicaIntegrationDataDto getDtoWithoutPrimaryKeyFromEntity(BillOfMaterials entity) {
         
         return ListaTecnicaIntegrationDataDto.builder()
                 .description(entity.getDescricao())
@@ -80,17 +80,17 @@ public class ListaTecnicaIntegrationMapper implements IntegrationMapperInterface
     }
 
     @Override
-    public ListaTecnicaIntegrationDataDto.ListaTecnicaPrimaryKeyIntegrationDTO getPrimaryKeyDtoFromEntity(ListaTecnica listaTecnica) {
+    public ListaTecnicaIntegrationDataDto.ListaTecnicaPrimaryKeyIntegrationDTO getPrimaryKeyDtoFromEntity(BillOfMaterials listaTecnica) {
         return new ListaTecnicaIntegrationDataDto.ListaTecnicaPrimaryKeyIntegrationDTO(
                 listaTecnica.getId());
     }
 
     @Override
-    public ListaTecnica createNewEntityWithPrimaryKeyFromPrimaryKeyDTO(
+    public BillOfMaterials createNewEntityWithPrimaryKeyFromPrimaryKeyDTO(
             ListaTecnicaIntegrationDataDto.ListaTecnicaPrimaryKeyIntegrationDTO dto,
             ListaTecnicaIntegrationSupportData supportData) {
         
-        ListaTecnica entity = new ListaTecnica();
+        BillOfMaterials entity = new BillOfMaterials();
         entity.setId(dto.id);
         
         return entity;
@@ -99,7 +99,7 @@ public class ListaTecnicaIntegrationMapper implements IntegrationMapperInterface
     
     @Override
     public void updateEntityNonPrimaryFieldsFromDTO(
-            ListaTecnica entity,
+            BillOfMaterials entity,
             ListaTecnicaIntegrationDataDto dto,
             ListaTecnicaIntegrationSupportData supportData,
             @Nullable Map<String,MetodoAtualizacaoCampo> camposASobrecrever) {
@@ -140,7 +140,7 @@ public class ListaTecnicaIntegrationMapper implements IntegrationMapperInterface
     }
 
     @Override
-    public ProcessedFileRow convertEntityToProcessedFileRow(ListaTecnica entity, ListaTecnicaIntegrationSupportData supportData) {
+    public ProcessedFileRow convertEntityToProcessedFileRow(BillOfMaterials entity, ListaTecnicaIntegrationSupportData supportData) {
         
         ProcessedFileRow linhaArquivo = new ProcessedFileRow();
         linhaArquivo.addContent(entity.getId());

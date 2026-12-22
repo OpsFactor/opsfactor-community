@@ -2,7 +2,7 @@ package com.opsfactor.community.web.restcontroller.dataupload.masterdata.malha;
 
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.integration.dto.LinhaTransporteProdutoIntegrationDataDto;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.integration.dto.LinhaTransporteProdutoIntegrationOptionsDto;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.LinhaTransporteProduto;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.TransportationLaneMaterial;
 import com.opsfactor.community.platform.integration.service.EmptyIntegrationDataFilter;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.integration.service.LinhaTransporteProdutoIntegrationService;
 import com.opsfactor.community.web.restcontroller.dataupload.IntegrationControllerAbstract;
@@ -26,7 +26,7 @@ import java.util.List;
  */
 @Slf4j
 @RestController
-public class LinhaTransporteMaterialIntegrationController extends IntegrationControllerAbstract<LinhaTransporteProduto, LinhaTransporteProdutoIntegrationDataDto, LinhaTransporteProdutoIntegrationDataDto.LinhaTransporteProdutoPrimaryKeyIntegrationDTO, EmptyIntegrationDataFilter, LinhaTransporteProdutoIntegrationService, LinhaTransporteProdutoIntegrationOptionsDto> {
+public class LinhaTransporteMaterialIntegrationController extends IntegrationControllerAbstract<TransportationLaneMaterial, LinhaTransporteProdutoIntegrationDataDto, LinhaTransporteProdutoIntegrationDataDto.LinhaTransporteProdutoPrimaryKeyIntegrationDTO, EmptyIntegrationDataFilter, LinhaTransporteProdutoIntegrationService, LinhaTransporteProdutoIntegrationOptionsDto> {
 
     @Override
     protected String getSubPath() {

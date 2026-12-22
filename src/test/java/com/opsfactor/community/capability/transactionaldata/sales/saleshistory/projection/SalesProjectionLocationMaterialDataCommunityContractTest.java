@@ -1,8 +1,8 @@
 package com.opsfactor.community.capability.transactionaldata.sales.saleshistory.projection;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.transactionaldata.common.aggregation.projection.AggregatedByLocationMaterialUOMDateImpl;
 import com.opsfactor.community.capability.transactionaldata.common.aggregation.projection.AggregatedByLocationMaterialUOMImpl;
 import com.opsfactor.community.capability.transactionaldata.common.aggregation.projection.AggregatedByMaterialUOMDateImpl;
@@ -46,11 +46,11 @@ class SalesProjectionLocationMaterialDataCommunityContractTest {
     void deveDistinguirPrimeiraVendaFuturaDeRegistroHistoricoComQuantidadeZero() {
 
         var vendas = SalesProjectionLocationMaterialData.builder().build();
-        var produto = new Produto("MAT");
+        var produto = new Material("MAT");
         var location = new Location("LOC");
         var dezembro = LocalDate.of(2026, 12, 1);
         vendas.addSalesAgregado(AggregatedByLocationMaterialUOMDateImpl.builder().material(produto)
-                .location(location).referenceDate(dezembro).uom(new UnidadeMedida("UN")).totalQuantity(0.0).build());
+                .location(location).referenceDate(dezembro).uom(new UnitOfMeasure("UN")).totalQuantity(0.0).build());
 
         Assertions.assertFalse(vendas.temRegistroSalesNoPeriodo(produto, location, dezembro.minusMonths(6), dezembro.minusDays(1)));
         Assertions.assertTrue(vendas.temRegistroSalesNoPeriodo(produto, location, dezembro, dezembro));
@@ -61,7 +61,7 @@ class SalesProjectionLocationMaterialDataCommunityContractTest {
     @Test
     void allSalesProjectionBuildersShouldCreateUsableEmptyIndexes() {
 
-        Produto material = new Produto("MAT");
+        Material material = new Material("MAT");
         Location location = new Location("LOC");
         LocalDate referenceDate = LocalDate.of(2026, 7, 5);
 
@@ -103,9 +103,9 @@ class SalesProjectionLocationMaterialDataCommunityContractTest {
                 IllegalArgumentException.class,
                 () -> salesProjectionLocationMaterialData.addSalesAgregado(
                         AggregatedByLocationMaterialUOMDateImpl.builder()
-                                .material(new Produto("MAT"))
+                                .material(new Material("MAT"))
                                 .location(null)
-                                .uom(new UnidadeMedida("UN"))
+                                .uom(new UnitOfMeasure("UN"))
                                 .referenceDate(LocalDate.of(2026, 7, 5))
                                 .totalQuantity(10.0)
                                 .build()));
@@ -128,9 +128,9 @@ class SalesProjectionLocationMaterialDataCommunityContractTest {
                 IllegalArgumentException.class,
                 () -> salesProjectionLocationMaterialData.addSalesAgregado(
                         AggregatedByLocationMaterialUOMDateImpl.builder()
-                                .material(new Produto(" "))
+                                .material(new Material(" "))
                                 .location(new Location("LOC"))
-                                .uom(new UnidadeMedida("UN"))
+                                .uom(new UnitOfMeasure("UN"))
                                 .referenceDate(LocalDate.of(2026, 7, 5))
                                 .totalQuantity(10.0)
                                 .build()));
@@ -138,9 +138,9 @@ class SalesProjectionLocationMaterialDataCommunityContractTest {
                 IllegalArgumentException.class,
                 () -> salesProjectionLocationMaterialData.addSalesAgregado(
                         AggregatedByLocationMaterialUOMDateImpl.builder()
-                                .material(new Produto("MAT"))
+                                .material(new Material("MAT"))
                                 .location(new Location(" "))
-                                .uom(new UnidadeMedida("UN"))
+                                .uom(new UnitOfMeasure("UN"))
                                 .referenceDate(LocalDate.of(2026, 7, 5))
                                 .totalQuantity(10.0)
                                 .build()));
@@ -166,8 +166,8 @@ class SalesProjectionLocationMaterialDataCommunityContractTest {
                 IllegalArgumentException.class,
                 () -> salesProjectionMaterialData.addSalesAgregado(
                         AggregatedByMaterialUOMDateImpl.builder()
-                                .material(new Produto("MAT"))
-                                .uom(new UnidadeMedida("UN"))
+                                .material(new Material("MAT"))
+                                .uom(new UnitOfMeasure("UN"))
                                 .referenceDate(LocalDate.of(2026, 7, 5))
                                 .totalQuantity(Double.NaN)
                                 .build()));
@@ -177,7 +177,7 @@ class SalesProjectionLocationMaterialDataCommunityContractTest {
                 illegalArgumentException.getMessage());
         Assertions.assertTrue(
                 salesProjectionMaterialData.getSetSalesAgregado(
-                                new Produto("MAT"),
+                                new Material("MAT"),
                                 LocalDate.of(2026, 7, 5))
                         .isEmpty());
 
@@ -193,7 +193,7 @@ class SalesProjectionLocationMaterialDataCommunityContractTest {
                 IllegalArgumentException.class,
                 () -> salesProjectionLocationMaterial.addSalesAgregado(
                         AggregatedByLocationMaterialUOMImpl.builder()
-                                .material(new Produto("MAT"))
+                                .material(new Material("MAT"))
                                 .location(new Location("LOC"))
                                 .uom(null)
                                 .totalQuantity(10.0)
@@ -205,7 +205,7 @@ class SalesProjectionLocationMaterialDataCommunityContractTest {
         Assertions.assertTrue(
                 salesProjectionLocationMaterial
                         .getSetSalesConsolidado(
-                                new Produto("MAT"),
+                                new Material("MAT"),
                                 new Location("LOC"))
                         .isEmpty());
 
@@ -236,7 +236,7 @@ class SalesProjectionLocationMaterialDataCommunityContractTest {
         IllegalArgumentException illegalArgumentException = Assertions.assertThrows(
                 IllegalArgumentException.class,
                 () -> salesProjectionLocationMaterialData.getQuantidadeSales(
-                        new Produto("MAT"),
+                        new Material("MAT"),
                         new Location("LOC"),
                         calendarioSemanal,
                         0,

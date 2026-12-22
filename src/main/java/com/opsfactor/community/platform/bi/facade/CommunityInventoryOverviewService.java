@@ -1,11 +1,11 @@
 package com.opsfactor.community.platform.bi.facade;
 
 import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.projection.PoliticaEstoquesProjection;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
 import com.opsfactor.community.capability.masterdata.network.location.domain.LocationAbstract.TipoLocation;
-import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanLinha;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanItem;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.projection.SupplyPlanningProjection;
 import com.opsfactor.community.capability.supplyplanning.engine.SupplyPlanning;
@@ -91,7 +91,7 @@ public class CommunityInventoryOverviewService {
             CadastroEParametrosProjection clusterAndParametersProjection = locationProjection
                     .getSupplyNetworkProjection()
                     .getCadastroEParametrosProjection();
-            for (Produto material : projectionContext.materialProjection().getMateriaisAtivos()) {
+            for (Material material : projectionContext.materialProjection().getMateriaisAtivos()) {
 
                 if (!clusterAndParametersProjection.isDfuAtiva(material, location)) {
                     continue;
@@ -140,7 +140,7 @@ public class CommunityInventoryOverviewService {
     /** Soma estoque fechado e somente os dois fluxos físicos que o consomem. */
     private CommunityInventoryOverviewMaterialLocationDetailDTO getMaterialLocationDetail(
             SupplyPlanningProjection locationProjection,
-            Produto material,
+            Material material,
             CommunityInventoryOverviewProjectionContext projectionContext,
             int firstFuturePeriod,
             int finalFuturePeriod) {
@@ -155,11 +155,11 @@ public class CommunityInventoryOverviewService {
         for (int period = firstFuturePeriod; period <= finalFuturePeriod; period++) {
 
             int displayedPeriodIndex = period - firstFuturePeriod;
-            Optional<InventoryPlanLinha> inventoryLine = locationProjection.getInventoryPlanLinha(period, material);
+            Optional<InventoryPlanItem> inventoryLine = locationProjection.getInventoryPlanLinha(period, material);
             if (inventoryLine.isPresent()) {
-                InventoryPlanLinha line = inventoryLine.get();
-                UnidadeMedida targetUnit = projectionContext.targetUnitOfMeasure();
-                UnidadeMedida sourceUnit = line.getUnidadeMedida(
+                InventoryPlanItem line = inventoryLine.get();
+                UnitOfMeasure targetUnit = projectionContext.targetUnitOfMeasure();
+                UnitOfMeasure sourceUnit = line.getUnidadeMedida(
                         locationProjection.getCadastroEParametrosProjection().getParametrosGlobais());
                 double conversion = locationProjection.getConversaoUnidadeMedidaProjection()
                         .getConversaoParaUnidadeDestino(material, sourceUnit, targetUnit);
@@ -235,12 +235,12 @@ public class CommunityInventoryOverviewService {
      */
     private Double getMaximumStock(
             SupplyPlanningProjection projection,
-            Produto material,
+            Material material,
             int period,
             Constantes.TipoPlano planType,
-            InventoryPlanLinha inventoryLine,
+            InventoryPlanItem inventoryLine,
             double conversion,
-            UnidadeMedida targetUnit) {
+            UnitOfMeasure targetUnit) {
 
         Location location = projection.getLocation();
         if (location.getTipoLocation() != TipoLocation.INTERNA) {
@@ -266,11 +266,11 @@ public class CommunityInventoryOverviewService {
     /** Usa a mesma cobertura do Supply Plan para converter a política em dias em quantidade. */
     private Double getMaximumFromPolicy(
             SupplyPlanningProjection projection,
-            Produto material,
+            Material material,
             Location location,
             int period,
             Constantes.TipoPlano planType,
-            UnidadeMedida targetUnit,
+            UnitOfMeasure targetUnit,
             PoliticaEstoquesProjection policy) {
 
         double safetyStock = policy.getSNPEstoqueSegurancaDrpOuTargetKanban(period, material, location);
@@ -285,7 +285,7 @@ public class CommunityInventoryOverviewService {
         if (limit == 0) {
             return 0.0;
         }
-        UnidadeMedida planningUnit = projection.getCadastroEParametrosProjection()
+        UnitOfMeasure planningUnit = projection.getCadastroEParametrosProjection()
                 .getSNPUnidadeMedidaPadrao(material, location);
         if (policy.getSNPModeloCalculoSafetyStock(period, material, location) == Constantes.SNPCalculoSafetyStock.DAYS) {
             if (period >= projection.getCalendario().getPosicaoPeriodoFinalFuturo()) {
@@ -344,7 +344,7 @@ public class CommunityInventoryOverviewService {
 
     /** Includes only assigned values; a characteristic can legitimately not apply to a given material. */
     private Map<String, String> getMaterialCharacteristicValues(
-            Produto material,
+            Material material,
             CommunityInventoryOverviewProjectionContext projectionContext) {
 
         Map<String, String> values = new LinkedHashMap<>();
@@ -362,7 +362,7 @@ public class CommunityInventoryOverviewService {
     private double getStockConsumption(
             SupplyPlanningProjection locationProjection,
             int period,
-            Produto material,
+            Material material,
             Constantes.TipoPlano planType,
             CommunityInventoryOverviewProjectionContext projectionContext) {
 

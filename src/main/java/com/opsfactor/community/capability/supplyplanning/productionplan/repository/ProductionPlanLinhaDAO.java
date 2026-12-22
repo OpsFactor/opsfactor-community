@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.supplyplanning.productionplan.repository;
 
-import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanLinha;
+import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanItem;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -41,7 +41,7 @@ public class ProductionPlanLinhaDAO {
     /**
      * Insere ou atualiza as linhas de producao sem materializar o grafo JPA.
      */
-    public void saveInBatch(Collection<ProductionPlanLinha> productionPlanLinhas) {
+    public void saveInBatch(Collection<ProductionPlanItem> productionPlanLinhas) {
 
         validaProductionPlanLinhasParaBatch(productionPlanLinhas);
         if (productionPlanLinhas.isEmpty()) {
@@ -56,7 +56,7 @@ public class ProductionPlanLinhaDAO {
                     @Override
                     public void setValues(
                             PreparedStatement preparedStatement,
-                            ProductionPlanLinha productionPlanLinha) throws SQLException {
+                            ProductionPlanItem productionPlanLinha) throws SQLException {
                         setValoresUpsert(preparedStatement, productionPlanLinha);
                     }
                 });
@@ -67,7 +67,7 @@ public class ProductionPlanLinhaDAO {
      * Remove em lote as linhas zeradas calculadas no checkpoint atual, sem
      * remover outros outputs da mesma versão de produção no mesmo período.
      */
-    public void deleteInBatch(Collection<ProductionPlanLinha> productionPlanLinhas) {
+    public void deleteInBatch(Collection<ProductionPlanItem> productionPlanLinhas) {
 
         validaProductionPlanLinhasParaBatch(productionPlanLinhas);
         if (productionPlanLinhas.isEmpty()) {
@@ -76,7 +76,7 @@ public class ProductionPlanLinhaDAO {
 
         jdbcTemplate.batchUpdate(
                 """
-                DELETE FROM production_plan_linha
+                DELETE FROM production_plan_item
                 WHERE data_referencia = ?
                   AND lista_tecnica_id = ?
                   AND location_id = ?
@@ -91,7 +91,7 @@ public class ProductionPlanLinhaDAO {
                     @Override
                     public void setValues(
                             PreparedStatement preparedStatement,
-                            ProductionPlanLinha productionPlanLinha) throws SQLException {
+                            ProductionPlanItem productionPlanLinha) throws SQLException {
                         setValoresChave(preparedStatement, productionPlanLinha);
                     }
                 });
@@ -102,7 +102,7 @@ public class ProductionPlanLinhaDAO {
      * Valida a chave e as referencias gravadas antes de abrir o batch JDBC.
      */
     private void validaProductionPlanLinhasParaBatch(
-            Collection<ProductionPlanLinha> productionPlanLinhas) {
+            Collection<ProductionPlanItem> productionPlanLinhas) {
 
         if (productionPlanLinhas == null) {
             throw new IllegalArgumentException(
@@ -110,7 +110,7 @@ public class ProductionPlanLinhaDAO {
         }
 
         int indiceProductionPlanLinha = 0;
-        for (ProductionPlanLinha productionPlanLinha : productionPlanLinhas) {
+        for (ProductionPlanItem productionPlanLinha : productionPlanLinhas) {
             if (productionPlanLinha == null) {
                 throw new IllegalArgumentException(
                         "Production Plan JDBC batch line at index "
@@ -204,7 +204,7 @@ public class ProductionPlanLinhaDAO {
     protected String getSqlInsertProductionPlanLinha() {
 
         return """
-                INSERT INTO production_plan_linha (
+                INSERT INTO production_plan_item (
                     data_referencia,
                     quantidade_ordem_firme_producao_irrestrita,
                     quantidade_ordem_firme_producao_restrita,
@@ -233,7 +233,7 @@ public class ProductionPlanLinhaDAO {
      */
     private void setValoresUpsert(
             PreparedStatement preparedStatement,
-            ProductionPlanLinha productionPlanLinha) throws SQLException {
+            ProductionPlanItem productionPlanLinha) throws SQLException {
 
         preparedStatement.setTimestamp(1, Timestamp.valueOf(productionPlanLinha.getDataReferencia()));
         preparedStatement.setObject(2, productionPlanLinha.getQuantidadeOrdemFirmeProducaoIrrestrita(), Types.DOUBLE);
@@ -262,7 +262,7 @@ public class ProductionPlanLinhaDAO {
      */
     private void setValoresChave(
             PreparedStatement preparedStatement,
-            ProductionPlanLinha productionPlanLinha) throws SQLException {
+            ProductionPlanItem productionPlanLinha) throws SQLException {
 
         preparedStatement.setTimestamp(1, Timestamp.valueOf(productionPlanLinha.getDataReferencia()));
         preparedStatement.setObject(2, productionPlanLinha.getListaTecnica().getId(), Types.VARCHAR);

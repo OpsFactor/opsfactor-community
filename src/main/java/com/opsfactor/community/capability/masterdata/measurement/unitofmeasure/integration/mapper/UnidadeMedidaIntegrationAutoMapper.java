@@ -3,7 +3,7 @@ package com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.
 import com.opsfactor.community.platform.integration.validation.IntegrationFieldValidation;
 
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.integration.dto.UnidadeMedidaDataUploadDTO;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -16,9 +16,9 @@ public interface UnidadeMedidaIntegrationAutoMapper {
     
     @Mapping(source = "id", target = "id")
     @Mapping(source = "descricao", target = "description")
-    public UnidadeMedidaDataUploadDTO converteEntidadeParaDTO(UnidadeMedida unidadeMedida);
+    public UnidadeMedidaDataUploadDTO converteEntidadeParaDTO(UnitOfMeasure unidadeMedida);
     
-    public List<UnidadeMedidaDataUploadDTO> converteColecaoEntidadesParaListaDTO(Collection<UnidadeMedida> unidadeMedidaCollection);
+    public List<UnidadeMedidaDataUploadDTO> converteColecaoEntidadesParaListaDTO(Collection<UnitOfMeasure> unidadeMedidaCollection);
     
     /**
      * Converte uma linha de um arquivo para o DTO
@@ -60,7 +60,7 @@ public interface UnidadeMedidaIntegrationAutoMapper {
      * @param colecaoEntidades
      * @return 
      */
-    public default List<List<Object>> converteColecaoEntidadesParaArquivo(Collection<UnidadeMedida> colecaoEntidades) {
+    public default List<List<Object>> converteColecaoEntidadesParaArquivo(Collection<UnitOfMeasure> colecaoEntidades) {
         
         List<List<Object>> linhasArquivo = new ArrayList<>();
               
@@ -72,7 +72,7 @@ public interface UnidadeMedidaIntegrationAutoMapper {
         linhasArquivo.add(linhaHeader);
         
         // insere as demais linhas com dados
-        for (UnidadeMedida unidadeMedida : colecaoEntidades) {
+        for (UnitOfMeasure unidadeMedida : colecaoEntidades) {
             List<Object> linhaArquivo = converteEntidadeParaLinhaArquivo(unidadeMedida);
             linhasArquivo.add(linhaArquivo);
         }
@@ -86,7 +86,7 @@ public interface UnidadeMedidaIntegrationAutoMapper {
      * @param unidadeMedida
      * @return 
      */
-    public default List<Object> converteEntidadeParaLinhaArquivo(UnidadeMedida unidadeMedida) {
+    public default List<Object> converteEntidadeParaLinhaArquivo(UnitOfMeasure unidadeMedida) {
                 
         List<Object> linhaArquivo = new ArrayList<>();
         linhaArquivo.add(unidadeMedida.getId());

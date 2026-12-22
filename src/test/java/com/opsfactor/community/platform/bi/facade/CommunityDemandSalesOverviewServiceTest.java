@@ -2,10 +2,10 @@ package com.opsfactor.community.platform.bi.facade;
 
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.FiltroDFUProjection;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaLocation;
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaProduto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.LocationCharacteristic;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.MaterialCharacteristic;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlan;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlanItem;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
@@ -62,11 +62,11 @@ class CommunityDemandSalesOverviewServiceTest {
         ReflectionTestUtils.setField(service, "demandPlanProjectionFactory", demandPlanProjectionFactory);
 
         DemandPlan demandPlan = Mockito.mock(DemandPlan.class);
-        UnidadeMedida unitOfMeasure = Mockito.mock(UnidadeMedida.class);
+        UnitOfMeasure unitOfMeasure = Mockito.mock(UnitOfMeasure.class);
         UnidadeMedidaProjection unitOfMeasureProjection = Mockito.mock(UnidadeMedidaProjection.class);
         CadastroEParametrosProjection clusterProjection = Mockito.mock(CadastroEParametrosProjection.class);
         Location location = Mockito.mock(Location.class);
-        Produto material = Mockito.mock(Produto.class);
+        Material material = Mockito.mock(Material.class);
         Mockito.when(location.getId()).thenReturn("LOC-1");
         Mockito.when(material.getId()).thenReturn("MAT-1");
         Mockito.when(clusterProjection.getLocationsAtivas()).thenReturn(Set.of(location));
@@ -75,8 +75,8 @@ class CommunityDemandSalesOverviewServiceTest {
         Mockito.when(clusterProjection.getMateriais(true)).thenReturn(Set.of(material));
         Mockito.when(clusterProjection.getMateriaisAtivosEmLocation(location)).thenReturn(Set.of(material));
         Mockito.when(clusterProjection.isDfuAtiva(material, location)).thenReturn(true);
-        CaracteristicaProduto materialCharacteristic = Mockito.mock(CaracteristicaProduto.class);
-        CaracteristicaLocation locationCharacteristic = Mockito.mock(CaracteristicaLocation.class);
+        MaterialCharacteristic materialCharacteristic = Mockito.mock(MaterialCharacteristic.class);
+        LocationCharacteristic locationCharacteristic = Mockito.mock(LocationCharacteristic.class);
         Mockito.when(clusterProjection.getCaracteristicaProdutoMap())
                 .thenReturn(Map.of("PRODUCT_FAMILY", materialCharacteristic));
         Mockito.when(clusterProjection.getCaracteristicaLocationMap())
@@ -192,11 +192,11 @@ class CommunityDemandSalesOverviewServiceTest {
         ReflectionTestUtils.setField(service, "demandPlanningService", demandPlanningService);
         ReflectionTestUtils.setField(service, "demandPlanProjectionFactory", demandPlanProjectionFactory);
 
-        UnidadeMedida unitOfMeasure = Mockito.mock(UnidadeMedida.class);
+        UnitOfMeasure unitOfMeasure = Mockito.mock(UnitOfMeasure.class);
         UnidadeMedidaProjection unitOfMeasureProjection = Mockito.mock(UnidadeMedidaProjection.class);
         CadastroEParametrosProjection clusterProjection = Mockito.mock(CadastroEParametrosProjection.class);
         Location location = Mockito.mock(Location.class);
-        Produto material = Mockito.mock(Produto.class);
+        Material material = Mockito.mock(Material.class);
         Mockito.when(location.getId()).thenReturn("LOC-1");
         Mockito.when(material.getId()).thenReturn("MAT-1");
         Mockito.when(clusterProjection.getLocations(true)).thenReturn(Set.of(location));
@@ -273,8 +273,8 @@ class CommunityDemandSalesOverviewServiceTest {
         CadastroEParametrosProjection clusterProjection = Mockito.mock(CadastroEParametrosProjection.class);
         Location firstLocation = Mockito.mock(Location.class);
         Location secondLocation = Mockito.mock(Location.class);
-        Produto firstMaterial = Mockito.mock(Produto.class);
-        Produto secondMaterial = Mockito.mock(Produto.class);
+        Material firstMaterial = Mockito.mock(Material.class);
+        Material secondMaterial = Mockito.mock(Material.class);
 
         Mockito.when(firstLocation.getId()).thenReturn("LOC-1");
         Mockito.when(secondLocation.getId()).thenReturn("LOC-2");

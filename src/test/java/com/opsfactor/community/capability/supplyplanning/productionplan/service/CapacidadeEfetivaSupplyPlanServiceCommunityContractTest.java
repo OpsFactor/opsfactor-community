@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.supplyplanning.productionplan.service;
 
-import com.opsfactor.community.capability.masterdata.production.productionresource.domain.RecursoProdutivo;
-import com.opsfactor.community.capability.supplyplanning.productionplan.domain.CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlan;
+import com.opsfactor.community.capability.masterdata.production.productionresource.domain.ProductionResource;
+import com.opsfactor.community.capability.supplyplanning.productionplan.domain.SupplyPlanEffectiveProductionResourceCapacity;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.capability.supplyplanning.productionplan.repository.CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlanRepository;
 import com.opsfactor.community.platform.calendar.CalendarioSimples;
@@ -124,7 +124,7 @@ class CapacidadeEfetivaSupplyPlanServiceCommunityContractTest {
 
         CapacidadeEfetivaSupplyPlanService capacidadeEfetivaSupplyPlanService =
                 new CapacidadeEfetivaSupplyPlanService();
-        List<CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlan> capacidadesProdutivas =
+        List<SupplyPlanEffectiveProductionResourceCapacity> capacidadesProdutivas =
                 new ArrayList<>();
         capacidadesProdutivas.add(null);
         setField(
@@ -153,7 +153,7 @@ class CapacidadeEfetivaSupplyPlanServiceCommunityContractTest {
                 capacidadeEfetivaSupplyPlanService,
                 "capacidadeProdutivaEfetivaRecursoProdutivoSupplyPlanRepository",
                 new CapacidadeEfetivaRepositoryInvocationHandler(List.of(
-                        new CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlan())).getProxy());
+                        new SupplyPlanEffectiveProductionResourceCapacity())).getProxy());
 
         IllegalArgumentException illegalArgumentException = Assertions.assertThrows(
                 IllegalArgumentException.class,
@@ -219,7 +219,7 @@ class CapacidadeEfetivaSupplyPlanServiceCommunityContractTest {
     void savedCapacitySnapshotShouldRejectNullRepositoryItem() throws Exception {
 
         IllegalArgumentException illegalArgumentException =
-                getSavedCapacityValidationFailure(Arrays.asList((CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlan) null));
+                getSavedCapacityValidationFailure(Arrays.asList((SupplyPlanEffectiveProductionResourceCapacity) null));
 
         Assertions.assertEquals(
                 "Saved effective production capacity snapshot item at index 0 is required for Community Supply Planning.",
@@ -232,7 +232,7 @@ class CapacidadeEfetivaSupplyPlanServiceCommunityContractTest {
 
         IllegalArgumentException illegalArgumentException =
                 getSavedCapacityValidationFailure(List.of(
-                        new CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlan()));
+                        new SupplyPlanEffectiveProductionResourceCapacity()));
 
         Assertions.assertEquals(
                 "Saved effective production capacity snapshot item at index 0 must have a composite key.",
@@ -272,7 +272,7 @@ class CapacidadeEfetivaSupplyPlanServiceCommunityContractTest {
     }
 
     private static IllegalArgumentException getSavedCapacityValidationFailure(
-            List<CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlan> capacidadesProdutivas) throws Exception {
+            List<SupplyPlanEffectiveProductionResourceCapacity> capacidadesProdutivas) throws Exception {
 
         return getSavedCapacityValidationFailure(
                 capacidadesProdutivas,
@@ -281,7 +281,7 @@ class CapacidadeEfetivaSupplyPlanServiceCommunityContractTest {
     }
 
     private static IllegalArgumentException getSavedCapacityValidationFailure(
-            List<CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlan> capacidadesProdutivas,
+            List<SupplyPlanEffectiveProductionResourceCapacity> capacidadesProdutivas,
             int quantidadeCapacidadesProdutivasEsperada) throws Exception {
 
         CapacidadeEfetivaSupplyPlanService capacidadeEfetivaSupplyPlanService =
@@ -305,13 +305,13 @@ class CapacidadeEfetivaSupplyPlanServiceCommunityContractTest {
 
     }
 
-    private static CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlan criaCapacidadeProdutivaEfetivaParaTeste(
+    private static SupplyPlanEffectiveProductionResourceCapacity criaCapacidadeProdutivaEfetivaParaTeste(
             String recursoProdutivoId) {
 
-        RecursoProdutivo recursoProdutivo = new RecursoProdutivo();
+        ProductionResource recursoProdutivo = new ProductionResource();
         recursoProdutivo.setId(recursoProdutivoId);
-        return new CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlan(
-                new CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlan
+        return new SupplyPlanEffectiveProductionResourceCapacity(
+                new SupplyPlanEffectiveProductionResourceCapacity
                         .CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlanCompositeKey(
                         getSupplyPlanComId(100L),
                         recursoProdutivo,
@@ -321,14 +321,14 @@ class CapacidadeEfetivaSupplyPlanServiceCommunityContractTest {
 
     private static class CapacidadeEfetivaRepositoryInvocationHandler implements InvocationHandler {
 
-        private final List<CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlan> capacidadesProdutivas;
+        private final List<SupplyPlanEffectiveProductionResourceCapacity> capacidadesProdutivas;
 
         private boolean removeBySupplyPlanIdCalled;
 
         private boolean saveAllCalled;
 
         private CapacidadeEfetivaRepositoryInvocationHandler(
-                List<CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlan> capacidadesProdutivas) {
+                List<SupplyPlanEffectiveProductionResourceCapacity> capacidadesProdutivas) {
 
             this.capacidadesProdutivas = capacidadesProdutivas;
 

@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.transactionaldata.inventory.stock.projection;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.transactionaldata.common.aggregation.projection.AggregatedByLocationMaterialUOMDateImpl;
 import com.opsfactor.community.capability.transactionaldata.common.aggregation.projection.AggregatedByLocationMaterialUOMImpl;
 import com.opsfactor.community.capability.transactionaldata.common.aggregation.projection.AggregatedByMaterialUOMImpl;
@@ -32,9 +32,9 @@ class EstoqueProjectionCommunityContractTest {
 
         Assertions.assertTrue(estoqueProjectionLocationProdutoData.getEstoques().isEmpty());
         Assertions.assertTrue(
-                estoqueProjectionLocationProduto.getEstoques(new Produto("MAT")).isEmpty());
+                estoqueProjectionLocationProduto.getEstoques(new Material("MAT")).isEmpty());
         Assertions.assertTrue(
-                estoqueProjectionProduto.getEstoques(new Produto("MAT")).isEmpty());
+                estoqueProjectionProduto.getEstoques(new Material("MAT")).isEmpty());
 
     }
 
@@ -55,7 +55,7 @@ class EstoqueProjectionCommunityContractTest {
                 IllegalArgumentException.class,
                 () -> estoqueProjectionLocationProdutoData.addEstoque(
                         AggregatedByLocationMaterialUOMDateImpl.builder()
-                                .material(new Produto(" "))
+                                .material(new Material(" "))
                                 .location(new Location("LOC"))
                                 .referenceDate(LocalDate.of(2026, 1, 1))
                                 .totalQuantity(10.0d)
@@ -68,7 +68,7 @@ class EstoqueProjectionCommunityContractTest {
                 IllegalArgumentException.class,
                 () -> estoqueProjectionLocationProdutoData.addEstoque(
                         AggregatedByLocationMaterialUOMDateImpl.builder()
-                                .material(new Produto("MAT"))
+                                .material(new Material("MAT"))
                                 .location(new Location(" "))
                                 .referenceDate(LocalDate.of(2026, 1, 1))
                                 .totalQuantity(10.0d)
@@ -81,7 +81,7 @@ class EstoqueProjectionCommunityContractTest {
                 IllegalArgumentException.class,
                 () -> estoqueProjectionLocationProdutoData.addEstoque(
                         AggregatedByLocationMaterialUOMDateImpl.builder()
-                                .material(new Produto("MAT"))
+                                .material(new Material("MAT"))
                                 .location(new Location("LOC"))
                                 .totalQuantity(10.0d)
                                 .build()));
@@ -93,7 +93,7 @@ class EstoqueProjectionCommunityContractTest {
                 IllegalArgumentException.class,
                 () -> estoqueProjectionLocationProdutoData.addEstoque(
                         AggregatedByLocationMaterialUOMDateImpl.builder()
-                                .material(new Produto("MAT"))
+                                .material(new Material("MAT"))
                                 .location(new Location("LOC"))
                                 .referenceDate(LocalDate.of(2026, 1, 1))
                                 .totalQuantity(Double.POSITIVE_INFINITY)
@@ -118,28 +118,28 @@ class EstoqueProjectionCommunityContractTest {
 
         estoqueProjectionLocationProdutoData.addEstoque(
                 AggregatedByLocationMaterialUOMDateImpl.builder()
-                        .material(new Produto("MAT"))
+                        .material(new Material("MAT"))
                         .location(new Location("LOC"))
                         .referenceDate(LocalDate.of(2026, 1, 1))
                         .totalQuantity(10.0d)
                         .build());
         estoqueProjectionLocationProduto.addEstoque(
                 AggregatedByLocationMaterialUOMImpl.builder()
-                        .material(new Produto("MAT"))
+                        .material(new Material("MAT"))
                         .location(new Location("LOC"))
                         .totalQuantity(10.0d)
                         .build());
         estoqueProjectionProduto.addEstoque(
                 AggregatedByMaterialUOMImpl.builder()
-                        .material(new Produto("MAT"))
+                        .material(new Material("MAT"))
                         .totalQuantity(10.0d)
                         .build());
 
         Assertions.assertEquals(1, estoqueProjectionLocationProdutoData.getEstoques().size());
         Assertions.assertEquals(
                 1,
-                estoqueProjectionLocationProduto.getEstoques(new Produto("MAT")).size());
-        Assertions.assertEquals(1, estoqueProjectionProduto.getEstoques(new Produto("MAT")).size());
+                estoqueProjectionLocationProduto.getEstoques(new Material("MAT")).size());
+        Assertions.assertEquals(1, estoqueProjectionProduto.getEstoques(new Material("MAT")).size());
 
     }
 
@@ -155,7 +155,7 @@ class EstoqueProjectionCommunityContractTest {
                 IllegalArgumentException.class,
                 () -> estoqueProjectionLocationProduto.addEstoque(
                         AggregatedByLocationMaterialUOMImpl.builder()
-                                .material(new Produto("MAT"))
+                                .material(new Material("MAT"))
                                 .totalQuantity(10.0d)
                                 .build()));
         Assertions.assertEquals(
@@ -166,7 +166,7 @@ class EstoqueProjectionCommunityContractTest {
                 IllegalArgumentException.class,
                 () -> estoqueProjectionProduto.addEstoque(
                         AggregatedByMaterialUOMImpl.builder()
-                                .material(new Produto("MAT"))
+                                .material(new Material("MAT"))
                                 .build()));
         Assertions.assertEquals(
                 "Stock projection aggregate quantity is required for material stock projection.",

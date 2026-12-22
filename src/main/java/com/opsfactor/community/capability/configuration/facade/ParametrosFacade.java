@@ -2,13 +2,13 @@ package com.opsfactor.community.capability.configuration.facade;
 
 import com.opsfactor.community.capability.configuration.projection.cluster.ClusterizacaoProjection;
 
-import com.opsfactor.community.capability.configuration.domain.cluster.PerfilClusterizacao;
+import com.opsfactor.community.capability.configuration.domain.cluster.ClusteringProfile;
 import com.opsfactor.community.capability.configuration.service.cluster.PerfilClusterizacaoService;
 import com.opsfactor.community.capability.cluster.domain.location.ClusterLocations;
-import com.opsfactor.community.capability.configuration.domain.ParametrosProdutoLocation;
-import com.opsfactor.community.capability.configuration.domain.cluster.location.ParametrosClusterLocations;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.configuration.domain.MaterialLocationParameters;
+import com.opsfactor.community.capability.configuration.domain.cluster.location.LocationClusterParameters;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
 import com.opsfactor.community.capability.cluster.repository.location.ClusterLocationsRepository;
 import com.opsfactor.community.capability.configuration.repository.cluster.location.ParametrosClusterLocationsRepository;
@@ -40,7 +40,7 @@ import java.util.Set;
  * Fachada Community de parametros simples por cluster, material e
  * material/location.
  *
- * <p>O service preserva a entidade fisica historica `Produto`, mas a borda
+ * <p>O service preserva a entidade fisica historica `Material`, mas a borda
  * publica nova usa material. Pricing, novos materiais, caracteristicas
  * dinamicas e parametros Enterprise permanecem bloqueados ou neutros.</p>
  */
@@ -64,7 +64,7 @@ public class ParametrosFacade {
     private ClusterLocationsRepository clusterLocationsRepository;
 
     /**
-     * Repository de materiais da entidade fisica `Produto`.
+     * Repository de materiais da entidade fisica `Material`.
      */
     @Autowired
     private ProdutoRepository produtoRepository;
@@ -98,7 +98,7 @@ public class ParametrosFacade {
     @Transactional
     public List<ParametroClusterLocationDTO> getParametroClusterLocationDTO() {
 
-        return getParametroClusterLocationDTO(PerfilClusterizacao.ID_LEGADO);
+        return getParametroClusterLocationDTO(ClusteringProfile.ID_LEGADO);
 
     }
 
@@ -110,7 +110,7 @@ public class ParametrosFacade {
 
         List<ParametroClusterLocationDTO> result = new ArrayList<>();
         for (ClusterLocations cluster : clusterLocationsRepository.findAllByPerfilClusterizacaoId(perfilClusterizacaoId)) {
-            ParametrosClusterLocations parameters = cluster.getParametrosClusterLocations();
+            LocationClusterParameters parameters = cluster.getParametrosClusterLocations();
             ParametroClusterLocationDTO dto = new ParametroClusterLocationDTO();
             dto.setPerfilClusterizacaoId(perfilClusterizacaoId);
             dto.setId(cluster.getId());
@@ -140,10 +140,10 @@ public class ParametrosFacade {
         }
         ClusterLocations cluster = optionalCluster
                 .orElseThrow(() -> new IllegalArgumentException("Cluster/location inexistente no perfil informado."));
-        ParametrosClusterLocations parameters = cluster.getParametrosClusterLocations();
+        LocationClusterParameters parameters = cluster.getParametrosClusterLocations();
         parameters.setPlanejaDP(parametroClusterLocationDTO.getPlanejaDP());
         
-        ParametrosClusterLocations saved = parametrosClusterLocationsRepository.save(parameters);
+        LocationClusterParameters saved = parametrosClusterLocationsRepository.save(parameters);
         validaParametrosClusterLocationsSalvosCommunity(saved);
         return true;
 
@@ -177,7 +177,7 @@ public class ParametrosFacade {
      * `false`, nao sucesso silencioso.</p>
      */
     private void validaParametrosClusterLocationsSalvosCommunity(
-            ParametrosClusterLocations parametrosClusterLocationsSalvos) {
+            LocationClusterParameters parametrosClusterLocationsSalvos) {
 
         if (parametrosClusterLocationsSalvos == null) {
             throw new IllegalStateException("Saved cluster/location parameter snapshot is required.");
@@ -192,14 +192,14 @@ public class ParametrosFacade {
     
     /**
      * Lista os parametros operacionais de material expostos na configuracao
-     * Community. A entidade fisica ainda e `Produto`, mas o DTO publico novo
+     * Community. A entidade fisica ainda e `Material`, mas o DTO publico novo
      * usa a nomenclatura material.
      */
     public List<ParametrosMaterialDTO> getParametrosMaterialDTO() {
 
         List<ParametrosMaterialDTO> parametrosMaterialDTOList = new ArrayList<>();
         try {
-            for (Produto produto : produtoRepository.findAll()) {
+            for (Material produto : produtoRepository.findAll()) {
                 ParametrosMaterialDTO dto = new ParametrosMaterialDTO();
                 dto.setId(produto.getId());
                 dto.setDescricao(produto.getDescricao());
@@ -228,13 +228,13 @@ public class ParametrosFacade {
              * retorna `false`. Optional nulo denuncia repository quebrado e
              * tambem deve falhar de forma nomeada antes de alterar a entidade.
              */
-            Optional<Produto> optionalProduto = produtoRepository.findById(parametrosMaterialDTO.getId());
+            Optional<Material> optionalProduto = produtoRepository.findById(parametrosMaterialDTO.getId());
             if (optionalProduto == null) {
                 throw new IllegalStateException(
                         "Material parameter repository returned null Optional for Community material id "
                                 + parametrosMaterialDTO.getId() + ".");
             }
-            Produto produto = optionalProduto.orElseThrow(() -> new IllegalStateException(
+            Material produto = optionalProduto.orElseThrow(() -> new IllegalStateException(
                     "Material " + parametrosMaterialDTO.getId()
                             + " not found for Community material parameters"));
             produto.setDescricao(parametrosMaterialDTO.getDescricao());
@@ -245,7 +245,7 @@ public class ParametrosFacade {
              * falha dentro deste bloco e preserva o contrato publico `false`
              * para a tela.
              */
-            Produto produtoSalvo = produtoRepository.save(produto);
+            Material produtoSalvo = produtoRepository.save(produto);
             validaMaterialSalvoCommunity(produtoSalvo);
             return true;
         } catch (RuntimeException runtimeException) {
@@ -282,7 +282,7 @@ public class ParametrosFacade {
      * quebrada e deve fazer o fluxo administrativo retornar `false`, nao
      * sucesso silencioso.</p>
      */
-    private void validaMaterialSalvoCommunity(Produto produtoSalvo) {
+    private void validaMaterialSalvoCommunity(Material produtoSalvo) {
 
         if (produtoSalvo == null) {
             throw new IllegalStateException("Saved material parameter snapshot is required.");
@@ -304,8 +304,8 @@ public class ParametrosFacade {
 
         List<ParametrosMaterialLocationDTO> parametrosMaterialLocationDTOList = new ArrayList<>();
         try {
-            List<Produto> materialList = produtoRepository.findAll();
-            Map<String, Map<String, ParametrosProdutoLocation>> parametrosPorLocationEMaterial =
+            List<Material> materialList = produtoRepository.findAll();
+            Map<String, Map<String, MaterialLocationParameters>> parametrosPorLocationEMaterial =
                     indexaParametrosProdutoLocationPorLocationEMaterial();
             for (Location location : locationService.findAll()) {
                 montaListaParametrosMaterialLocationDTO(
@@ -335,7 +335,7 @@ public class ParametrosFacade {
         List<ParametrosMaterialLocationDTO> parametrosMaterialLocationDTOList = new ArrayList<>();
         try {
             Location location = locationService.getLocation(locationId);
-            List<Produto> materialList = produtoRepository.findAll();
+            List<Material> materialList = produtoRepository.findAll();
             montaListaParametrosMaterialLocationDTO(
                     parametrosMaterialLocationDTOList,
                     location,
@@ -359,14 +359,14 @@ public class ParametrosFacade {
     private void montaListaParametrosMaterialLocationDTO(
             List<ParametrosMaterialLocationDTO> parametrosMaterialLocationDTOList,
             Location location,
-            List<Produto> materialList,
-            Map<String, Map<String, ParametrosProdutoLocation>> parametrosPorLocationEMaterial) {
+            List<Material> materialList,
+            Map<String, Map<String, MaterialLocationParameters>> parametrosPorLocationEMaterial) {
 
-        Map<String, ParametrosProdutoLocation> parametrosPorMaterial =
+        Map<String, MaterialLocationParameters> parametrosPorMaterial =
                 parametrosPorLocationEMaterial.getOrDefault(location.getId(), Map.of());
-        for (Produto produto : materialList) {
+        for (Material produto : materialList) {
             ParametrosMaterialLocationDTO dto = new ParametrosMaterialLocationDTO();
-            ParametrosProdutoLocation parametrosProdutoLocation = parametrosPorMaterial.get(produto.getId());
+            MaterialLocationParameters parametrosProdutoLocation = parametrosPorMaterial.get(produto.getId());
             dto.setMaterialID(produto.getId());
             dto.setMaterial(produto.getDescricao());
             dto.setLocationID(location.getId());
@@ -432,19 +432,19 @@ public class ParametrosFacade {
      * {@code Location.mapaParametrosProdutoLocation}, que é LAZY e produziria
      * N+1 consultas em uma tela com muitas combinações.</p>
      */
-    private Map<String, Map<String, ParametrosProdutoLocation>>
+    private Map<String, Map<String, MaterialLocationParameters>>
     indexaParametrosProdutoLocationPorLocationEMaterial() {
 
-        List<ParametrosProdutoLocation> parametrosProdutoLocationList =
+        List<MaterialLocationParameters> parametrosProdutoLocationList =
                 parametrosProdutoLocationRepository.customFindAllComFetchAtributosManyToOne();
         if (parametrosProdutoLocationList == null) {
             throw new IllegalStateException(
                     "Material/location parameter repository returned null fetch result.");
         }
 
-        Map<String, Map<String, ParametrosProdutoLocation>> parametrosPorLocationEMaterial =
+        Map<String, Map<String, MaterialLocationParameters>> parametrosPorLocationEMaterial =
                 new HashMap<>();
-        for (ParametrosProdutoLocation parametrosProdutoLocation : parametrosProdutoLocationList) {
+        for (MaterialLocationParameters parametrosProdutoLocation : parametrosProdutoLocationList) {
             validaParametrosProdutoLocationCarregadoCommunity(parametrosProdutoLocation);
             parametrosPorLocationEMaterial
                     .computeIfAbsent(
@@ -461,7 +461,7 @@ public class ParametrosFacade {
      * confundida com ausência de override durante a montagem da resposta.
      */
     private void validaParametrosProdutoLocationCarregadoCommunity(
-            ParametrosProdutoLocation parametrosProdutoLocation) {
+            MaterialLocationParameters parametrosProdutoLocation) {
 
         if (parametrosProdutoLocation == null
                 || parametrosProdutoLocation.getProduto() == null
@@ -488,15 +488,15 @@ public class ParametrosFacade {
              * combinacao material/location. Uma unica consulta em lote evita
              * transformar dois overrides em round-trips por linha da tela.
              */
-            Map<String, UnidadeMedida> unidadeMedidaPorId = resolveUnidadesMedidaConfiguradas(
+            Map<String, UnitOfMeasure> unidadeMedidaPorId = resolveUnidadesMedidaConfiguradas(
                     parametrosMaterialLocationDTO.getDefaultUomId(),
                     parametrosMaterialLocationDTO.getProductionMinimumMultipleUomId());
             Location location = locationService.getLocation(parametrosMaterialLocationDTO.getLocationID());
-            Produto produto = materialService.getMaterialDeId(parametrosMaterialLocationDTO.getMaterialID());
-            ParametrosProdutoLocation.ParametrosProdutoLocationCompositeKey compositeKey =
-                    new ParametrosProdutoLocation.ParametrosProdutoLocationCompositeKey(produto, location);
+            Material produto = materialService.getMaterialDeId(parametrosMaterialLocationDTO.getMaterialID());
+            MaterialLocationParameters.ParametrosProdutoLocationCompositeKey compositeKey =
+                    new MaterialLocationParameters.ParametrosProdutoLocationCompositeKey(produto, location);
             
-            Optional<ParametrosProdutoLocation> optionalParametrosProdutoLocation = parametrosProdutoLocationRepository.findById(compositeKey);
+            Optional<MaterialLocationParameters> optionalParametrosProdutoLocation = parametrosProdutoLocationRepository.findById(compositeKey);
             if (optionalParametrosProdutoLocation == null) {
                 throw new IllegalStateException(
                         "Material/location parameter repository returned null Optional for Community material "
@@ -505,8 +505,8 @@ public class ParametrosFacade {
                                 + parametrosMaterialLocationDTO.getLocationID()
                                 + ".");
             }
-            ParametrosProdutoLocation parametrosProdutoLocation = optionalParametrosProdutoLocation
-                    .orElseGet(() -> new ParametrosProdutoLocation(compositeKey));
+            MaterialLocationParameters parametrosProdutoLocation = optionalParametrosProdutoLocation
+                    .orElseGet(() -> new MaterialLocationParameters(compositeKey));
             // Campo ausente no payload Community significa que a combinacao
             // material/location permanece ativa.
             parametrosProdutoLocation.setAtivo(!Boolean.TRUE.equals(parametrosMaterialLocationDTO.getInativo()));
@@ -541,7 +541,7 @@ public class ParametrosFacade {
              * Demand Planning. Repository quebrado deve manter o contrato
              * publico `false`, mas nao pode virar sucesso silencioso.
              */
-            ParametrosProdutoLocation parametrosProdutoLocationSalvo =
+            MaterialLocationParameters parametrosProdutoLocationSalvo =
                     parametrosProdutoLocationRepository.save(parametrosProdutoLocation);
             validaParametrosProdutoLocationSalvoCommunity(parametrosProdutoLocationSalvo);
             return true;
@@ -629,7 +629,7 @@ public class ParametrosFacade {
      * repository. Valores nulos significam limpeza explicita e nao participam
      * da consulta; ids presentes precisam existir, sem fallback silencioso.
      */
-    private Map<String, UnidadeMedida> resolveUnidadesMedidaConfiguradas(
+    private Map<String, UnitOfMeasure> resolveUnidadesMedidaConfiguradas(
             String defaultUomId,
             String productionMinimumMultipleUomId) {
 
@@ -642,13 +642,13 @@ public class ParametrosFacade {
             return Map.of();
         }
 
-        Iterable<UnidadeMedida> unidadeMedidaIterable = unidadeMedidaRepository.findAllById(unidadeMedidaIdSet);
+        Iterable<UnitOfMeasure> unidadeMedidaIterable = unidadeMedidaRepository.findAllById(unidadeMedidaIdSet);
         if (unidadeMedidaIterable == null) {
             throw new IllegalStateException("Unit of measure repository returned null batch result.");
         }
 
-        Map<String, UnidadeMedida> unidadeMedidaPorId = new HashMap<>();
-        for (UnidadeMedida unidadeMedida : unidadeMedidaIterable) {
+        Map<String, UnitOfMeasure> unidadeMedidaPorId = new HashMap<>();
+        for (UnitOfMeasure unidadeMedida : unidadeMedidaIterable) {
             if (unidadeMedida == null || isBlank(unidadeMedida.getId())) {
                 throw new IllegalStateException("Unit of measure repository returned an invalid configured unit.");
             }
@@ -669,14 +669,14 @@ public class ParametrosFacade {
      * Recupera a unidade previamente validada, preservando {@code null} como
      * instrucao de limpeza do override local.
      */
-    private UnidadeMedida getUnidadeMedidaConfigurada(
-            Map<String, UnidadeMedida> unidadeMedidaPorId,
+    private UnitOfMeasure getUnidadeMedidaConfigurada(
+            Map<String, UnitOfMeasure> unidadeMedidaPorId,
             String unidadeMedidaId) {
 
         if (unidadeMedidaId == null) {
             return null;
         }
-        UnidadeMedida unidadeMedida = unidadeMedidaPorId.get(unidadeMedidaId);
+        UnitOfMeasure unidadeMedida = unidadeMedidaPorId.get(unidadeMedidaId);
         if (unidadeMedida == null) {
             throw new IllegalStateException(
                     "Configured unit of measure " + unidadeMedidaId + " disappeared after batch resolution.");
@@ -718,7 +718,7 @@ public class ParametrosFacade {
      * Extrai o id cadastrado para serializacao administrativa sem aplicar a
      * cascata de unidade efetiva usada no calculo.
      */
-    private String getUnidadeMedidaId(UnidadeMedida unidadeMedida) {
+    private String getUnidadeMedidaId(UnitOfMeasure unidadeMedida) {
 
         return (unidadeMedida == null) ? null : unidadeMedida.getId();
 
@@ -732,7 +732,7 @@ public class ParametrosFacade {
      * de persistencia e precisa fazer o save administrativo retornar `false`.</p>
      */
     private void validaParametrosProdutoLocationSalvoCommunity(
-            ParametrosProdutoLocation parametrosProdutoLocationSalvo) {
+            MaterialLocationParameters parametrosProdutoLocationSalvo) {
 
         if (parametrosProdutoLocationSalvo == null) {
             throw new IllegalStateException("Saved material/location parameter snapshot is required.");

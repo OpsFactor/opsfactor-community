@@ -4,8 +4,8 @@ import com.opsfactor.community.capability.supplyplanning.supplyplan.integration.
 
 import com.opsfactor.community.platform.integration.dto.IntegrationDto;
 import com.opsfactor.community.platform.integration.dto.IntegrationOptionsDto;
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.supplyplanning.distributionplan.domain.DistributionPlanItem;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.capability.supplyplanning.distributionplan.repository.DistributionPlanItemRepository;
@@ -240,7 +240,7 @@ public class DistributionPlanIntegrationService implements IntegrationServiceInt
             throw new IllegalStateException(collectionDescription + " returned null.");
         }
 
-        ParametrosGlobais parametrosGlobais = parametrosGlobaisService.getParametrosGlobais();
+        GlobalParameters parametrosGlobais = parametrosGlobaisService.getParametrosGlobais();
         com.opsfactor.community.capability.supplyplanning.distributionplan.integration.DistributionPlanIntegrationValidation.validaUnidadeMedidaPadraoSnp(parametrosGlobais);
 
         List<DistributionPlanIntegrationDataDto> dtoList = new ArrayList<>();
@@ -272,9 +272,9 @@ public class DistributionPlanIntegrationService implements IntegrationServiceInt
 
     private DistributionPlanIntegrationDataDto buildDTO(
             DistributionPlanItem distributionPlanItem,
-            ParametrosGlobais parametrosGlobais) {
+            GlobalParameters parametrosGlobais) {
 
-        UnidadeMedida unidadeMedidaDistributionPlanItem =
+        UnitOfMeasure unidadeMedidaDistributionPlanItem =
                 distributionPlanItem.getUnidadeMedida(parametrosGlobais);
 
         return DistributionPlanIntegrationDataDto.builder()

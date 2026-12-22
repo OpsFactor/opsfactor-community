@@ -4,7 +4,7 @@ import com.opsfactor.community.capability.transactionaldata.inventory.stock.inte
 import com.opsfactor.community.capability.transactionaldata.inventory.stock.integration.dto.EstoqueIntegrationDataDto;
 import com.opsfactor.community.capability.transactionaldata.sales.sellout.integration.dto.SelloutIntegrationDataDto;
 import com.opsfactor.community.capability.transactionaldata.sales.sellout.integration.dto.SelloutIntegrationFiltroDto;
-import com.opsfactor.community.capability.transactionaldata.inventory.stock.domain.Estoque;
+import com.opsfactor.community.capability.transactionaldata.inventory.stock.domain.Stock;
 import com.opsfactor.community.capability.transactionaldata.sales.sellout.domain.Sellout;
 import com.opsfactor.community.capability.transactionaldata.inventory.stock.integration.service.EstoqueIntegrationService;
 import com.opsfactor.community.capability.transactionaldata.sales.sellout.integration.service.SelloutIntegrationService;
@@ -192,8 +192,8 @@ class HistoricalDataIntegrationServicesCommunityContractTest {
                         "saveAll",
                         List.of(selloutUm)));
 
-        Estoque estoqueUm = new Estoque();
-        Estoque estoqueDois = new Estoque();
+        Stock estoqueUm = new Stock();
+        Stock estoqueDois = new Stock();
         EstoqueIntegrationService estoqueIntegrationService = new EstoqueIntegrationService();
         ReflectionTestUtils.setField(
                 estoqueIntegrationService,

@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.demandplanning.demandplan.domain;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -20,7 +20,7 @@ class HistoricoDemandPlanItemCommunityContractTest {
     @Test
     void aliasesShouldReadAndWriteLegacyHistoricalQuantityFields() {
 
-        HistoricoDemandPlanItem historicoDemandPlanItem = new HistoricoDemandPlanItem();
+        HistoricalDemandPlanItem historicoDemandPlanItem = new HistoricalDemandPlanItem();
 
         historicoDemandPlanItem.setVendaHistoricaTratamentoStockouts(12.5d);
         historicoDemandPlanItem.setVendaHistoricaTratamentoOutliers(11.0d);
@@ -55,7 +55,7 @@ class HistoricoDemandPlanItemCommunityContractTest {
     @Test
     void aliasesShouldKeepZeroFallbackAndRegisteredNullSemantics() {
 
-        HistoricoDemandPlanItem historicoDemandPlanItem = new HistoricoDemandPlanItem();
+        HistoricalDemandPlanItem historicoDemandPlanItem = new HistoricalDemandPlanItem();
 
         Assertions.assertEquals(
                 0.0d,
@@ -75,7 +75,7 @@ class HistoricoDemandPlanItemCommunityContractTest {
     @Test
     void treatedHistoricalSalesShouldRejectNegativeRegisteredValues() {
 
-        HistoricoDemandPlanItem historicoDemandPlanItem =
+        HistoricalDemandPlanItem historicoDemandPlanItem =
                 criaHistoricoDemandPlanItem();
         historicoDemandPlanItem.setVendaHistoricaTratamentoStockouts(-1.0d);
 
@@ -94,7 +94,7 @@ class HistoricoDemandPlanItemCommunityContractTest {
     @Test
     void treatedHistoricalSalesShouldRejectNonFiniteRegisteredValues() {
 
-        HistoricoDemandPlanItem historicoDemandPlanItem =
+        HistoricalDemandPlanItem historicoDemandPlanItem =
                 criaHistoricoDemandPlanItem();
         historicoDemandPlanItem.setVendaHistoricaTratamentoOutliers(Double.NaN);
 
@@ -113,7 +113,7 @@ class HistoricoDemandPlanItemCommunityContractTest {
     @Test
     void trendAndSeasonalComponentsShouldKeepSignedStatisticalSemantics() {
 
-        HistoricoDemandPlanItem historicoDemandPlanItem = new HistoricoDemandPlanItem();
+        HistoricalDemandPlanItem historicoDemandPlanItem = new HistoricalDemandPlanItem();
         historicoDemandPlanItem.setQuantidadeTrend(-2.0d);
         historicoDemandPlanItem.setQuantidadeSeasonal(-3.0d);
 
@@ -128,13 +128,13 @@ class HistoricoDemandPlanItemCommunityContractTest {
 
     }
 
-    private static HistoricoDemandPlanItem criaHistoricoDemandPlanItem() {
+    private static HistoricalDemandPlanItem criaHistoricoDemandPlanItem() {
 
-        return new HistoricoDemandPlanItem(
-                new HistoricoDemandPlanItem.HistoricoDemandPlanItemKey(
+        return new HistoricalDemandPlanItem(
+                new HistoricalDemandPlanItem.HistoricoDemandPlanItemKey(
                         new DemandPlan(),
                         new Location("LOC_01"),
-                        new Produto("MAT_01"),
+                        new Material("MAT_01"),
                         LocalDateTime.of(2026, 1, 1, 0, 0)));
 
     }

@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.transactionaldata.sales.saleshistory.projection;
 
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.transactionaldata.common.aggregation.projection.AggregatedByMaterialUOM;
 import com.pivovarit.function.ThrowingFunction;
 import lombok.AccessLevel;
@@ -31,7 +31,7 @@ public class SalesProjectionMaterial extends SalesProjectionAbstract {
      */
     @Builder.Default
     @Getter(AccessLevel.NONE)
-    private Map<Produto,Set<AggregatedByMaterialUOM>> mapaVendasAgregadasPorMaterial = new HashMap<>();
+    private Map<Material,Set<AggregatedByMaterialUOM>> mapaVendasAgregadasPorMaterial = new HashMap<>();
     
     public void addSalesAgregado(AggregatedByMaterialUOM aggregatedByMaterialUOM) {
 
@@ -48,7 +48,7 @@ public class SalesProjectionMaterial extends SalesProjectionAbstract {
 
     }
     
-    public Set<AggregatedByMaterialUOM> getSetSalesAgregado(Produto produto) {
+    public Set<AggregatedByMaterialUOM> getSetSalesAgregado(Material produto) {
         if (!mapaVendasAgregadasPorMaterial.containsKey(produto)) {
             return new HashSet<>();
         } else {
@@ -56,14 +56,14 @@ public class SalesProjectionMaterial extends SalesProjectionAbstract {
         }
     }
     
-    public Float getQuantidadeSales(Produto produto, UnidadeMedida unidadeMedida) {
+    public Float getQuantidadeSales(Material produto, UnitOfMeasure unidadeMedida) {
         return (float) getSetSalesAgregado(produto).stream()
                 .map(ThrowingFunction.unchecked(x -> x.getTotalQuantity() * conversaoUnidadeMedidaProjection.getConversaoParaUnidadeDestino(produto, x.getUom(), unidadeMedida)))
                 .mapToDouble(x -> x)
                 .sum();
     }
 
-    public Set<Produto> getMateriaisComSales() {
+    public Set<Material> getMateriaisComSales() {
         return mapaVendasAgregadasPorMaterial.keySet();
     }
 

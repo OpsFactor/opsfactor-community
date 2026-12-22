@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.supplyplanning.service;
 
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -16,24 +16,24 @@ class SupplyPlanningExecutionModelCatalogTest {
     void communityCatalogShouldExposeOnlyHeuristicExecutionModel() {
 
         Assertions.assertEquals(
-                Set.of(PerfilExecucaoSupplyPlan.ModoExecucao.HEURISTICO),
+                Set.of(SupplyPlanExecutionProfile.ModoExecucao.HEURISTICO),
                 SupplyPlanningExecutionModelCatalog.getModosExecucaoSupplyPlanCommunity());
         Assertions.assertTrue(
                 SupplyPlanningExecutionModelCatalog.isModoExecucaoSupplyPlanCommunity(
-                        PerfilExecucaoSupplyPlan.ModoExecucao.HEURISTICO));
+                        SupplyPlanExecutionProfile.ModoExecucao.HEURISTICO));
         Assertions.assertFalse(
                 SupplyPlanningExecutionModelCatalog.isModoExecucaoSupplyPlanCommunity(
-                        PerfilExecucaoSupplyPlan.ModoExecucao.OTIMIZADOR));
+                        SupplyPlanExecutionProfile.ModoExecucao.OTIMIZADOR));
         Assertions.assertFalse(
                 SupplyPlanningExecutionModelCatalog.isModoExecucaoSupplyPlanCommunity(
-                        PerfilExecucaoSupplyPlan.ModoExecucao.PROCESS_CHAIN));
+                        SupplyPlanExecutionProfile.ModoExecucao.PROCESS_CHAIN));
 
     }
 
     @Test
     void communityExecutionModelSetShouldBeImmutable() {
 
-        Set<PerfilExecucaoSupplyPlan.ModoExecucao> modosExecucaoSupplyPlanCommunity =
+        Set<SupplyPlanExecutionProfile.ModoExecucao> modosExecucaoSupplyPlanCommunity =
                 SupplyPlanningExecutionModelCatalog.getModosExecucaoSupplyPlanCommunity();
 
         /*
@@ -43,7 +43,7 @@ class SupplyPlanningExecutionModelCatalogTest {
          */
         Assertions.assertThrows(
                 UnsupportedOperationException.class,
-                () -> modosExecucaoSupplyPlanCommunity.add(PerfilExecucaoSupplyPlan.ModoExecucao.OTIMIZADOR));
+                () -> modosExecucaoSupplyPlanCommunity.add(SupplyPlanExecutionProfile.ModoExecucao.OTIMIZADOR));
 
     }
 

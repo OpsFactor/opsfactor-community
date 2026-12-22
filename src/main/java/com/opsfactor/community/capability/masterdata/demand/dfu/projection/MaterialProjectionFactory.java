@@ -1,9 +1,9 @@
 package com.opsfactor.community.capability.masterdata.demand.dfu.projection;
 
-import com.opsfactor.community.capability.cluster.domain.produto.ClusterProdutos;
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaProduto;
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.cluster.domain.produto.MaterialCluster;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.MaterialCharacteristic;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.configuration.projection.cluster.ClusterizacaoProjection;
 
@@ -27,7 +27,7 @@ public class MaterialProjectionFactory {
     private MaterialProjectionFactory() {
     }
     
-    public static MaterialProjection getProjectionUnicoMaterial(Produto material, CadastroEParametrosProjection cadastroEParametrosProjection) {
+    public static MaterialProjection getProjectionUnicoMaterial(Material material, CadastroEParametrosProjection cadastroEParametrosProjection) {
 
         validaMaterial(material, "MaterialProjectionFactory received null material for single-material projection.");
 
@@ -43,11 +43,11 @@ public class MaterialProjectionFactory {
 
         validaDfus(dfus);
 
-        Set<Produto> materiais = dfus.stream().map(DFU::getProduto).collect(Collectors.toSet());
+        Set<Material> materiais = dfus.stream().map(DFU::getProduto).collect(Collectors.toSet());
         return getProjectionSetMateriais(materiais, cadastroEParametrosProjection);
     }
 
-    public static MaterialProjection getProjectionSetMateriais(Collection<Produto> materiais, CadastroEParametrosProjection cadastroEParametrosProjection) {
+    public static MaterialProjection getProjectionSetMateriais(Collection<Material> materiais, CadastroEParametrosProjection cadastroEParametrosProjection) {
 
         validaMateriais(materiais);
 
@@ -59,7 +59,7 @@ public class MaterialProjectionFactory {
         
     }
 
-    public static MaterialProjection getProjectionClusterMateriais(ClusterProdutos clusterMateriais, ClusterizacaoProjection clusterizacaoProjection, boolean somenteMateriaisAtivos) {
+    public static MaterialProjection getProjectionClusterMateriais(MaterialCluster clusterMateriais, ClusterizacaoProjection clusterizacaoProjection, boolean somenteMateriaisAtivos) {
 
         validaCadastroEParametrosProjection(clusterizacaoProjection.getCadastroEParametrosProjection());
         if (clusterMateriais == null) {
@@ -100,14 +100,14 @@ public class MaterialProjectionFactory {
 
         validaCadastroEParametrosProjection(cadastroEParametrosProjection);
         validateCommunityMaterialCharacteristicFilters(valuesByMaterialCharacteristicId);
-        Set<Produto> sourceMaterials = cadastroEParametrosProjection.getMateriais(activeMaterialsOnly);
+        Set<Material> sourceMaterials = cadastroEParametrosProjection.getMateriais(activeMaterialsOnly);
         Set<String> requestedMaterialIds = getRequestedMaterialIds(valuesByMaterialCharacteristicId);
 
         if (requestedMaterialIds.isEmpty()) {
             return getProjectionSetMateriais(sourceMaterials, cadastroEParametrosProjection);
         }
 
-        Set<Produto> filteredMaterials = sourceMaterials.stream()
+        Set<Material> filteredMaterials = sourceMaterials.stream()
                 .filter(material -> requestedMaterialIds.stream()
                         .anyMatch(requestedId -> requestedId.equalsIgnoreCase(material.getId())))
                 .collect(Collectors.toSet());
@@ -150,20 +150,20 @@ public class MaterialProjectionFactory {
     public static MaterialProjection getMaterialProjectionFiltroCombinacoesCaracteristicasIds(
             Map<String, ? extends Collection<String>> valuesByMaterialCharacteristicId,
             Collection<String> materialIds,
-            Collection<Produto> candidateMaterials,
+            Collection<Material> candidateMaterials,
             CadastroEParametrosProjection cadastroEParametrosProjection) {
 
         validaCadastroEParametrosProjection(cadastroEParametrosProjection);
         validaMateriais(candidateMaterials);
 
-        Map<CaracteristicaProduto, Set<String>> valuesByMaterialCharacteristic =
+        Map<MaterialCharacteristic, Set<String>> valuesByMaterialCharacteristic =
                 resolveMaterialCharacteristicValues(
                         valuesByMaterialCharacteristicId,
                         cadastroEParametrosProjection);
-        Set<Produto> filteredMaterials = new LinkedHashSet<>(candidateMaterials);
+        Set<Material> filteredMaterials = new LinkedHashSet<>(candidateMaterials);
 
         if (materialIds != null && !materialIds.isEmpty()) {
-            Set<Produto> explicitlySelectedMaterials = materialIds.stream()
+            Set<Material> explicitlySelectedMaterials = materialIds.stream()
                     .map(cadastroEParametrosProjection::getMaterialPersistido)
                     .collect(Collectors.toSet());
             filteredMaterials.retainAll(explicitlySelectedMaterials);
@@ -181,7 +181,7 @@ public class MaterialProjectionFactory {
     }
     
     public static MaterialProjection getMaterialProjectionDePerfilExecucaoSupplyPlan(
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             CadastroEParametrosProjection cadastroEParametrosProjection) {
 
         if (perfilExecucaoSupplyPlan == null) {
@@ -222,14 +222,14 @@ public class MaterialProjectionFactory {
      * Colecao nula ou item nulo indica snapshot quebrado de DFU/filtro tecnico
      * e deve falhar antes de virar NPE em calculo paralelo.</p>
      */
-    private static void validaMateriais(Collection<Produto> materiais) {
+    private static void validaMateriais(Collection<Material> materiais) {
 
         if (materiais == null) {
             throw new IllegalArgumentException("MaterialProjectionFactory received null material collection.");
         }
 
         int indice = 0;
-        for (Produto material : materiais) {
+        for (Material material : materiais) {
             validaMaterial(
                     material,
                     "MaterialProjectionFactory received null material at index " + indice + ".");
@@ -307,7 +307,7 @@ public class MaterialProjectionFactory {
      * Resolve ids de características no mapa indexado do snapshot e descarta
      * somente dimensões com seleção vazia, que não restringem o escopo.
      */
-    private static Map<CaracteristicaProduto, Set<String>> resolveMaterialCharacteristicValues(
+    private static Map<MaterialCharacteristic, Set<String>> resolveMaterialCharacteristicValues(
             Map<String, ? extends Collection<String>> valuesByMaterialCharacteristicId,
             CadastroEParametrosProjection cadastroEParametrosProjection) {
 
@@ -315,7 +315,7 @@ public class MaterialProjectionFactory {
             return Map.of();
         }
 
-        Map<CaracteristicaProduto, Set<String>> resolvedValues = new LinkedHashMap<>();
+        Map<MaterialCharacteristic, Set<String>> resolvedValues = new LinkedHashMap<>();
         for (Map.Entry<String, ? extends Collection<String>> entry :
                 valuesByMaterialCharacteristicId.entrySet()) {
             if (entry.getValue() == null) {
@@ -326,7 +326,7 @@ public class MaterialProjectionFactory {
                 continue;
             }
 
-            CaracteristicaProduto materialCharacteristic =
+            MaterialCharacteristic materialCharacteristic =
                     cadastroEParametrosProjection.getCaracteristicaProdutoDeId(entry.getKey());
             Set<String> selectedValues = new LinkedHashSet<>();
             for (String selectedValue : entry.getValue()) {
@@ -348,8 +348,8 @@ public class MaterialProjectionFactory {
      * da mesma característica, com comparação case-insensitive do legado.
      */
     private static boolean matchesAllMaterialCharacteristics(
-            Produto material,
-            Map<CaracteristicaProduto, Set<String>> valuesByMaterialCharacteristic) {
+            Material material,
+            Map<MaterialCharacteristic, Set<String>> valuesByMaterialCharacteristic) {
 
         return valuesByMaterialCharacteristic.entrySet().stream()
                 .allMatch(entry -> entry.getKey()
@@ -362,7 +362,7 @@ public class MaterialProjectionFactory {
     }
 
     private static void validaMaterial(
-            Produto material,
+            Material material,
             String mensagemErro) {
 
         if (material == null) {

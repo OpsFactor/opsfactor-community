@@ -2,7 +2,7 @@ package com.opsfactor.community.capability.masterdata.production.routing.integra
 
 import com.opsfactor.community.capability.masterdata.production.routing.integration.dto.RoteiroIntegrationDataDto;
 import com.opsfactor.community.platform.integration.mapper.IntegrationMapperInterface;
-import com.opsfactor.community.capability.masterdata.production.routing.domain.Roteiro;
+import com.opsfactor.community.capability.masterdata.production.routing.domain.Routing;
 import com.opsfactor.community.platform.exception.RequiresEnterpriseVersionException;
 import com.opsfactor.community.platform.utility.fileprocessing.ProcessedFileRow;
 import org.springframework.stereotype.Component;
@@ -23,7 +23,7 @@ import java.util.Map;
  * scheduling nao entram neste mapper.</p>
  */
 @Component
-public class RoteiroIntegrationMapper implements IntegrationMapperInterface<RoteiroIntegrationDataDto, RoteiroIntegrationDataDto.RoteiroPrimaryKeyIntegrationDTO,Roteiro, RoteiroIntegrationSupportData> {
+public class RoteiroIntegrationMapper implements IntegrationMapperInterface<RoteiroIntegrationDataDto, RoteiroIntegrationDataDto.RoteiroPrimaryKeyIntegrationDTO,Routing, RoteiroIntegrationSupportData> {
 
     /**
      * Headers publicados para roteiros Community.
@@ -66,7 +66,7 @@ public class RoteiroIntegrationMapper implements IntegrationMapperInterface<Rote
 
 
     @Override
-    public RoteiroIntegrationDataDto getDtoWithoutPrimaryKeyFromEntity(Roteiro entity) {
+    public RoteiroIntegrationDataDto getDtoWithoutPrimaryKeyFromEntity(Routing entity) {
         
         return RoteiroIntegrationDataDto.builder()
                 .description(entity.getDescricao())
@@ -84,17 +84,17 @@ public class RoteiroIntegrationMapper implements IntegrationMapperInterface<Rote
     }
 
     @Override
-    public RoteiroIntegrationDataDto.RoteiroPrimaryKeyIntegrationDTO getPrimaryKeyDtoFromEntity(Roteiro roteiro) {
+    public RoteiroIntegrationDataDto.RoteiroPrimaryKeyIntegrationDTO getPrimaryKeyDtoFromEntity(Routing roteiro) {
         return new RoteiroIntegrationDataDto.RoteiroPrimaryKeyIntegrationDTO(
                 roteiro.getId());
     }
 
     @Override
-    public Roteiro createNewEntityWithPrimaryKeyFromPrimaryKeyDTO(
+    public Routing createNewEntityWithPrimaryKeyFromPrimaryKeyDTO(
             RoteiroIntegrationDataDto.RoteiroPrimaryKeyIntegrationDTO dto,
             RoteiroIntegrationSupportData supportData) {
         
-        Roteiro roteiro = new Roteiro();
+        Routing roteiro = new Routing();
         roteiro.setId(dto.id);
         
         return roteiro;
@@ -103,7 +103,7 @@ public class RoteiroIntegrationMapper implements IntegrationMapperInterface<Rote
     
     @Override
     public void updateEntityNonPrimaryFieldsFromDTO(
-            Roteiro entity,
+            Routing entity,
             RoteiroIntegrationDataDto dto,
             RoteiroIntegrationSupportData supportData,
             @Nullable Map<String,MetodoAtualizacaoCampo> camposASobrecrever) {
@@ -156,7 +156,7 @@ public class RoteiroIntegrationMapper implements IntegrationMapperInterface<Rote
     }
 
     @Override
-    public ProcessedFileRow convertEntityToProcessedFileRow(Roteiro entity, RoteiroIntegrationSupportData supportData) {
+    public ProcessedFileRow convertEntityToProcessedFileRow(Routing entity, RoteiroIntegrationSupportData supportData) {
         
         ProcessedFileRow linhaArquivo = new ProcessedFileRow();
         linhaArquivo.addContent(entity.getId());

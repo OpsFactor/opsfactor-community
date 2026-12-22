@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.demandplanning.configuration.projection.forecast;
 
-import com.opsfactor.community.capability.demandplanning.configuration.domain.ParametrosDemandPlanNivelCluster;
+import com.opsfactor.community.capability.demandplanning.configuration.domain.DemandPlanClusterParameters;
 import com.opsfactor.community.platform.utility.Constantes;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -74,7 +74,7 @@ class ParametrosAgregacaoForecastTest {
 
         IllegalArgumentException illegalArgumentException = Assertions.assertThrows(
                 IllegalArgumentException.class,
-                () -> new ParametrosAgregacaoForecast((ParametrosDemandPlanNivelCluster) null));
+                () -> new ParametrosAgregacaoForecast((DemandPlanClusterParameters) null));
 
         Assertions.assertEquals(
                 "ParametrosDemandPlanNivelCluster e obrigatorio para derivar ParametrosAgregacaoForecast",

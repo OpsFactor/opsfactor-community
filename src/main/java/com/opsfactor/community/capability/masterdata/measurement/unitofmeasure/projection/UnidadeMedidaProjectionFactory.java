@@ -1,11 +1,11 @@
 package com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.projection;
 
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.ConversaoUnidade;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.ConversaoUnidadeProduto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasureConversion;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.MaterialUnitOfMeasureConversion;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasureConversionLegacyRatioState;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
 import com.opsfactor.community.platform.exception.UnitOfMeasureConversionException;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.repository.ConversaoUnidadeProdutoRepository;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.repository.ConversaoUnidadeRepository;
@@ -64,10 +64,10 @@ public class UnidadeMedidaProjectionFactory {
      */
     public UnidadeMedidaProjection getUnidadeMedidaProjectionComConversoes() {
 
-        List<UnidadeMedida> unidadeMedidaList = unidadeMedidaRepository.findAll();
-        List<ConversaoUnidade> conversoesUnidadePadrao = conversaoUnidadeRepository.customFindAllJoinUnidades();
-        List<ConversaoUnidadeProduto> conversoesUnidadePorProduto = conversaoUnidadeProdutoRepository.customFindAllJoinProdutoEUnidades();
-        ParametrosGlobais parametrosGlobais = parametrosGlobaisService.getParametrosGlobais();
+        List<UnitOfMeasure> unidadeMedidaList = unidadeMedidaRepository.findAll();
+        List<UnitOfMeasureConversion> conversoesUnidadePadrao = conversaoUnidadeRepository.customFindAllJoinUnidades();
+        List<MaterialUnitOfMeasureConversion> conversoesUnidadePorProduto = conversaoUnidadeProdutoRepository.customFindAllJoinProdutoEUnidades();
+        GlobalParameters parametrosGlobais = parametrosGlobaisService.getParametrosGlobais();
 
         validaUnidadeMedidaList(unidadeMedidaList);
         validaConversoesUnidadePadrao(conversoesUnidadePadrao, unidadeMedidaList);
@@ -79,9 +79,9 @@ public class UnidadeMedidaProjectionFactory {
         unidadeMedidaProjection.unidadeMedidaSet = new HashSet(unidadeMedidaList);
 
         // adiciona conversões padrão ao projection (ex. kg->pc)
-        for (ConversaoUnidade conversaoUnidade : conversoesUnidadePadrao) {
-            UnidadeMedida unidadeMedidaOrigem = conversaoUnidade.getUnidadeMedidaOrigem();
-            UnidadeMedida unidadeMedidaDestino = conversaoUnidade.getUnidadeMedidaDestino();
+        for (UnitOfMeasureConversion conversaoUnidade : conversoesUnidadePadrao) {
+            UnitOfMeasure unidadeMedidaOrigem = conversaoUnidade.getUnidadeMedidaOrigem();
+            UnitOfMeasure unidadeMedidaDestino = conversaoUnidade.getUnidadeMedidaDestino();
             double conversao = conversaoUnidade.getQuantidadeUnidadeDestinoPorUnidadeOrigem();
 
             if (!Double.isFinite(conversao) || conversao <= 0) {
@@ -101,9 +101,9 @@ public class UnidadeMedidaProjectionFactory {
         }
 
         // adiciona conversões padrão ao projection, no sentido inverso (ex. pc->kg)
-        for (ConversaoUnidade conversaoUnidade : conversoesUnidadePadrao) {
-            UnidadeMedida unidadeMedidaOrigem = conversaoUnidade.getUnidadeMedidaDestino();
-            UnidadeMedida unidadeMedidaDestino = conversaoUnidade.getUnidadeMedidaOrigem();
+        for (UnitOfMeasureConversion conversaoUnidade : conversoesUnidadePadrao) {
+            UnitOfMeasure unidadeMedidaOrigem = conversaoUnidade.getUnidadeMedidaDestino();
+            UnitOfMeasure unidadeMedidaDestino = conversaoUnidade.getUnidadeMedidaOrigem();
             double conversao = 1 / conversaoUnidade.getQuantidadeUnidadeDestinoPorUnidadeOrigem(); // inverso
 
             if (!unidadeMedidaProjection.mapaConversoesPadrao.containsKey(unidadeMedidaOrigem)) {
@@ -115,10 +115,10 @@ public class UnidadeMedidaProjectionFactory {
         }
 
         // adiciona conversões por produto ao projection (ex. kg->pc)
-        for (ConversaoUnidadeProduto conversaoUnidadeProduto : conversoesUnidadePorProduto) {
-            Produto produto = conversaoUnidadeProduto.getProduto();
+        for (MaterialUnitOfMeasureConversion conversaoUnidadeProduto : conversoesUnidadePorProduto) {
+            Material produto = conversaoUnidadeProduto.getProduto();
 
-            UnidadeMedida unidadeMedidaOrigem = conversaoUnidadeProduto.getUnidadeMedidaOrigem();
+            UnitOfMeasure unidadeMedidaOrigem = conversaoUnidadeProduto.getUnidadeMedidaOrigem();
             /*
              * Normaliza a instancia da unidade para o catalogo carregado no
              * projection. Isso evita que proxies JPA equivalentes entrem como
@@ -126,7 +126,7 @@ public class UnidadeMedidaProjectionFactory {
              */
             unidadeMedidaOrigem = unidadeMedidaProjection.getUnidadeMedidaFromId(unidadeMedidaOrigem.getId());
 
-            UnidadeMedida unidadeMedidaDestino = conversaoUnidadeProduto.getUnidadeMedidaDestino();
+            UnitOfMeasure unidadeMedidaDestino = conversaoUnidadeProduto.getUnidadeMedidaDestino();
             /*
              * Mesmo motivo da unidade origem: manter chaves canonicas no mapa
              * de conversoes por material.
@@ -153,17 +153,17 @@ public class UnidadeMedidaProjectionFactory {
             }
 
             // Escrita em etapas para deixar explicita a chave material -> origem -> destino.
-            Map<UnidadeMedida,Map<UnidadeMedida,Double>> subMapa = unidadeMedidaProjection.mapaConversoesPorProduto.get(produto);
-            Map<UnidadeMedida,Double> subSubMapa = subMapa.get(unidadeMedidaOrigem);
+            Map<UnitOfMeasure,Map<UnitOfMeasure,Double>> subMapa = unidadeMedidaProjection.mapaConversoesPorProduto.get(produto);
+            Map<UnitOfMeasure,Double> subSubMapa = subMapa.get(unidadeMedidaOrigem);
             subSubMapa.put(unidadeMedidaDestino, conversao);
 
         }
 
         // adiciona conversões por produto ao projection, no sentido inverso (ex. pc->kg)
-        for (ConversaoUnidadeProduto conversaoUnidadeProduto : conversoesUnidadePorProduto) {
-            Produto produto = conversaoUnidadeProduto.getProduto();
-            UnidadeMedida unidadeMedidaOrigem = conversaoUnidadeProduto.getUnidadeMedidaDestino();
-            UnidadeMedida unidadeMedidaDestino = conversaoUnidadeProduto.getUnidadeMedidaOrigem();
+        for (MaterialUnitOfMeasureConversion conversaoUnidadeProduto : conversoesUnidadePorProduto) {
+            Material produto = conversaoUnidadeProduto.getProduto();
+            UnitOfMeasure unidadeMedidaOrigem = conversaoUnidadeProduto.getUnidadeMedidaDestino();
+            UnitOfMeasure unidadeMedidaDestino = conversaoUnidadeProduto.getUnidadeMedidaOrigem();
             double conversao = 1 / conversaoUnidadeProduto.getQuantidadeUnidadeDestinoPorUnidadeOrigem();
 
             if (!unidadeMedidaProjection.mapaConversoesPorProduto.containsKey(produto)) {
@@ -191,7 +191,7 @@ public class UnidadeMedidaProjectionFactory {
      * quebrado do repository e devem falhar antes de qualquer conversao tentar
      * normalizar proxies ou montar mapas.</p>
      */
-    private void validaUnidadeMedidaList(List<UnidadeMedida> unidadeMedidaList) {
+    private void validaUnidadeMedidaList(List<UnitOfMeasure> unidadeMedidaList) {
 
         if (unidadeMedidaList == null) {
             throw new IllegalStateException("Unit of Measure repository returned null collection.");
@@ -199,7 +199,7 @@ public class UnidadeMedidaProjectionFactory {
 
         Set<String> idsCarregados = new HashSet<>();
         for (int indice = 0; indice < unidadeMedidaList.size(); indice++) {
-            UnidadeMedida unidadeMedida = unidadeMedidaList.get(indice);
+            UnitOfMeasure unidadeMedida = unidadeMedidaList.get(indice);
             if (unidadeMedida == null) {
                 throw new IllegalStateException("Unit of Measure repository returned null item at index " + indice + ".");
             }
@@ -217,8 +217,8 @@ public class UnidadeMedidaProjectionFactory {
      * Valida conversoes globais antes de popular os mapas direto e inverso.
      */
     private void validaConversoesUnidadePadrao(
-            List<ConversaoUnidade> conversoesUnidadePadrao,
-            List<UnidadeMedida> unidadeMedidaList) {
+            List<UnitOfMeasureConversion> conversoesUnidadePadrao,
+            List<UnitOfMeasure> unidadeMedidaList) {
 
         if (conversoesUnidadePadrao == null) {
             throw new IllegalStateException("Global UOM conversion repository returned null collection.");
@@ -227,7 +227,7 @@ public class UnidadeMedidaProjectionFactory {
         Set<String> unidadeMedidaIdSet = getUnidadeMedidaIdSet(unidadeMedidaList);
         Set<String> chavesConversao = new HashSet<>();
         for (int indice = 0; indice < conversoesUnidadePadrao.size(); indice++) {
-            ConversaoUnidade conversaoUnidade = conversoesUnidadePadrao.get(indice);
+            UnitOfMeasureConversion conversaoUnidade = conversoesUnidadePadrao.get(indice);
             if (conversaoUnidade == null) {
                 throw new IllegalStateException("Global UOM conversion repository returned null item at index " + indice + ".");
             }
@@ -236,9 +236,9 @@ public class UnidadeMedidaProjectionFactory {
                         + indice + ".");
             }
 
-            UnidadeMedida unidadeMedidaOrigem =
+            UnitOfMeasure unidadeMedidaOrigem =
                     conversaoUnidade.getConversaoUnidadeCompositeKey().getUnidadeMedidaOrigem();
-            UnidadeMedida unidadeMedidaDestino =
+            UnitOfMeasure unidadeMedidaDestino =
                     conversaoUnidade.getConversaoUnidadeCompositeKey().getUnidadeMedidaDestino();
             String unidadeMedidaOrigemId = unidadeMedidaOrigem.getId();
             String unidadeMedidaDestinoId = unidadeMedidaDestino.getId();
@@ -267,8 +267,8 @@ public class UnidadeMedidaProjectionFactory {
      * direto e inverso.
      */
     private void validaConversoesUnidadePorProduto(
-            List<ConversaoUnidadeProduto> conversoesUnidadePorProduto,
-            List<UnidadeMedida> unidadeMedidaList) {
+            List<MaterialUnitOfMeasureConversion> conversoesUnidadePorProduto,
+            List<UnitOfMeasure> unidadeMedidaList) {
 
         if (conversoesUnidadePorProduto == null) {
             throw new IllegalStateException("Material-level UOM conversion repository returned null collection.");
@@ -277,7 +277,7 @@ public class UnidadeMedidaProjectionFactory {
         Set<String> unidadeMedidaIdSet = getUnidadeMedidaIdSet(unidadeMedidaList);
         Set<String> chavesConversao = new HashSet<>();
         for (int indice = 0; indice < conversoesUnidadePorProduto.size(); indice++) {
-            ConversaoUnidadeProduto conversaoUnidadeProduto = conversoesUnidadePorProduto.get(indice);
+            MaterialUnitOfMeasureConversion conversaoUnidadeProduto = conversoesUnidadePorProduto.get(indice);
             if (conversaoUnidadeProduto == null) {
                 throw new IllegalStateException("Material-level UOM conversion repository returned null item at index " + indice + ".");
             }
@@ -285,7 +285,7 @@ public class UnidadeMedidaProjectionFactory {
                 throw new IllegalStateException("Material-level UOM conversion repository returned item without composite key at index "
                         + indice + ".");
             }
-            Produto produto = conversaoUnidadeProduto.getConversaoUnidadeProdutoCompositeKey().getProduto();
+            Material produto = conversaoUnidadeProduto.getConversaoUnidadeProdutoCompositeKey().getProduto();
             if (produto == null
                     || produto.getId() == null
                     || produto.getId().isBlank()) {
@@ -330,7 +330,7 @@ public class UnidadeMedidaProjectionFactory {
     /**
      * Valida parametros globais carregados para a projection.
      */
-    private void validaParametrosGlobais(ParametrosGlobais parametrosGlobais) {
+    private void validaParametrosGlobais(GlobalParameters parametrosGlobais) {
 
         if (parametrosGlobais == null) {
             throw new IllegalStateException("Global parameters service returned null for Unit of Measure projection.");
@@ -338,10 +338,10 @@ public class UnidadeMedidaProjectionFactory {
 
     }
 
-    private Set<String> getUnidadeMedidaIdSet(List<UnidadeMedida> unidadeMedidaList) {
+    private Set<String> getUnidadeMedidaIdSet(List<UnitOfMeasure> unidadeMedidaList) {
 
         Set<String> unidadeMedidaIdSet = new HashSet<>();
-        for (UnidadeMedida unidadeMedida : unidadeMedidaList) {
+        for (UnitOfMeasure unidadeMedida : unidadeMedidaList) {
             unidadeMedidaIdSet.add(unidadeMedida.getId());
         }
         return unidadeMedidaIdSet;

@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.cluster.domain;
 
 import com.opsfactor.community.capability.cluster.domain.location.ClusterLocations;
-import com.opsfactor.community.capability.cluster.domain.produto.ClusterProdutos;
+import com.opsfactor.community.capability.cluster.domain.produto.MaterialCluster;
 import org.hibernate.annotations.ColumnDefault;
 import org.junit.jupiter.api.Test;
 
@@ -20,7 +20,7 @@ class ClusterPostgreSqlDefaultTest {
     void clusterProductsShouldDeclareThePostgreSqlBooleanDefault()
             throws NoSuchFieldException {
 
-        assertBooleanDefaultIsPostgreSqlLiteral(ClusterProdutos.class);
+        assertBooleanDefaultIsPostgreSqlLiteral(MaterialCluster.class);
 
     }
 

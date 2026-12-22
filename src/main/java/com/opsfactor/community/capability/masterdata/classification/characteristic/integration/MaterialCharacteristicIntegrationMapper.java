@@ -4,7 +4,7 @@ import com.opsfactor.community.platform.integration.mapper.IntegrationMapperInte
 import com.opsfactor.community.platform.utility.MetodosUtilidade;
 import com.opsfactor.community.platform.utility.fileprocessing.ProcessedFileRow;
 import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.Caracteristica;
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaProduto;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.MaterialCharacteristic;
 import jakarta.annotation.Nullable;
 import org.springframework.stereotype.Component;
 
@@ -24,7 +24,7 @@ import java.util.Map;
 public class MaterialCharacteristicIntegrationMapper implements IntegrationMapperInterface<
         com.opsfactor.community.capability.masterdata.classification.characteristic.integration.MaterialCharacteristicIntegrationDataDto,
         com.opsfactor.community.capability.masterdata.classification.characteristic.integration.MaterialCharacteristicIntegrationDataDto.MaterialCharacteristicPrimaryKeyIntegrationDTO,
-        CaracteristicaProduto,
+        MaterialCharacteristic,
         MaterialCharacteristicIntegrationSupportData> {
 
     /**
@@ -51,7 +51,7 @@ public class MaterialCharacteristicIntegrationMapper implements IntegrationMappe
 
     @Override
     public com.opsfactor.community.capability.masterdata.classification.characteristic.integration.MaterialCharacteristicIntegrationDataDto getDtoWithoutPrimaryKeyFromEntity(
-            CaracteristicaProduto entity) {
+            MaterialCharacteristic entity) {
 
         return com.opsfactor.community.capability.masterdata.classification.characteristic.integration.MaterialCharacteristicIntegrationDataDto.builder()
                 .description(entity.getDescricao())
@@ -62,7 +62,7 @@ public class MaterialCharacteristicIntegrationMapper implements IntegrationMappe
 
     @Override
     public com.opsfactor.community.capability.masterdata.classification.characteristic.integration.MaterialCharacteristicIntegrationDataDto.MaterialCharacteristicPrimaryKeyIntegrationDTO getPrimaryKeyDtoFromEntity(
-            CaracteristicaProduto entity) {
+            MaterialCharacteristic entity) {
 
         return new com.opsfactor.community.capability.masterdata.classification.characteristic.integration.MaterialCharacteristicIntegrationDataDto.MaterialCharacteristicPrimaryKeyIntegrationDTO(
                 entity.getId());
@@ -70,13 +70,13 @@ public class MaterialCharacteristicIntegrationMapper implements IntegrationMappe
     }
 
     @Override
-    public CaracteristicaProduto createNewEntityWithPrimaryKeyFromPrimaryKeyDTO(
+    public MaterialCharacteristic createNewEntityWithPrimaryKeyFromPrimaryKeyDTO(
             com.opsfactor.community.capability.masterdata.classification.characteristic.integration.MaterialCharacteristicIntegrationDataDto.MaterialCharacteristicPrimaryKeyIntegrationDTO dto,
             MaterialCharacteristicIntegrationSupportData supportData) {
 
         validaMaterialCharacteristicId(dto, supportData);
 
-        CaracteristicaProduto caracteristicaProduto = new CaracteristicaProduto();
+        MaterialCharacteristic caracteristicaProduto = new MaterialCharacteristic();
         caracteristicaProduto.setId(dto.materialCharacteristicId);
         return caracteristicaProduto;
 
@@ -84,7 +84,7 @@ public class MaterialCharacteristicIntegrationMapper implements IntegrationMappe
 
     @Override
     public void updateEntityNonPrimaryFieldsFromDTO(
-            CaracteristicaProduto entity,
+            MaterialCharacteristic entity,
             com.opsfactor.community.capability.masterdata.classification.characteristic.integration.MaterialCharacteristicIntegrationDataDto dto,
             MaterialCharacteristicIntegrationSupportData supportData,
             @Nullable Map<String, MetodoAtualizacaoCampo> camposASobrecrever) {
@@ -99,7 +99,7 @@ public class MaterialCharacteristicIntegrationMapper implements IntegrationMappe
 
     @Override
     public ProcessedFileRow convertEntityToProcessedFileRow(
-            CaracteristicaProduto entity,
+            MaterialCharacteristic entity,
             MaterialCharacteristicIntegrationSupportData supportData) {
 
         ProcessedFileRow linhaArquivo = new ProcessedFileRow();

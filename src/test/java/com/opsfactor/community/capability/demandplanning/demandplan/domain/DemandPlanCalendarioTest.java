@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.demandplanning.demandplan.domain;
 
-import com.opsfactor.community.capability.demandplanning.configuration.domain.PerfilExecucaoDemandPlan;
+import com.opsfactor.community.capability.demandplanning.configuration.domain.DemandPlanningExecutionProfile;
 import com.opsfactor.community.platform.calendar.CalendarioSimples;
 import com.opsfactor.community.platform.utility.Constantes;
 import org.junit.jupiter.api.Test;
@@ -13,7 +13,7 @@ class DemandPlanCalendarioTest {
 
     @Test
     void deveIncluirPeriodoFinalDoPlanoQuandoUsaHistoricoFixoNoPlanningBook() {
-        PerfilExecucaoDemandPlan perfilExecucaoDemandPlan = new PerfilExecucaoDemandPlan("PERFIL_TESTE");
+        DemandPlanningExecutionProfile perfilExecucaoDemandPlan = new DemandPlanningExecutionProfile("PERFIL_TESTE");
         perfilExecucaoDemandPlan.setTamanhoBucket(Constantes.TamanhoBucket.MENSAL);
         perfilExecucaoDemandPlan.setNumeroPeriodosHorizontePlanejamento(4);
 

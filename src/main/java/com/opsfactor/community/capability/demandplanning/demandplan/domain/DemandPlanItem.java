@@ -1,9 +1,9 @@
 package com.opsfactor.community.capability.demandplanning.demandplan.domain;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.projection.UnidadeMedidaProjection;
 import com.opsfactor.community.capability.planningbook.keyfigure.domain.KeyFigureStandard;
 import com.opsfactor.community.platform.utility.Constantes;
@@ -59,7 +59,7 @@ public class DemandPlanItem {
         
         @ManyToOne(optional = false, fetch = FetchType.LAZY) // lazy para evitar N+1 onde produto busca precoCogsPadrao
         @NonNull // torna campo obrigatório e parâmetro do construtor gerado pelo @Data (lombok)
-        private Produto produto;
+        private Material produto;
         /**
          * A data de referência indica qual o período para o qual se está estimando a venda.
          * Pode representar uma data / semana / mês
@@ -71,7 +71,7 @@ public class DemandPlanItem {
     
     @Getter(AccessLevel.NONE)
     @ManyToOne
-    private UnidadeMedida unidadeMedida;
+    private UnitOfMeasure unidadeMedida;
     
     // Demand plan - quantidades
     private Double quantidadeBaseline;
@@ -95,11 +95,11 @@ public class DemandPlanItem {
         return getKey().getLocation();
     }
     
-    public Produto getProduto(){
+    public Material getProduto(){
         return key.getProduto();
     }
    
-    public UnidadeMedida getUnidadeMedida(ParametrosGlobais parametrosGlobais) {
+    public UnitOfMeasure getUnidadeMedida(GlobalParameters parametrosGlobais) {
         return (unidadeMedida == null) ? parametrosGlobais.getUnidadeMedidaPadraoSNP() : unidadeMedida;
     }
     
@@ -116,7 +116,7 @@ public class DemandPlanItem {
         key.setLocation(location);
     }
     
-    public void setProduto(Produto produto) {
+    public void setProduto(Material produto) {
         if (key == null) key = new DemandPlanItemKey();
         key.setProduto(produto);
     }
@@ -229,7 +229,7 @@ public class DemandPlanItem {
 
     private String getProdutoIdParaMensagem() {
 
-        Produto produto = key == null
+        Material produto = key == null
                 ? null
                 : key.getProduto();
         return produto == null ? "<sem-material>" : String.valueOf(produto.getId());
@@ -466,24 +466,24 @@ public class DemandPlanItem {
     @Deprecated
     public double getQuantidadeNaUnidadeMedidaTarget(
             TipoDemanda tipoDemanda, TipoPlano tipoPlano,
-            UnidadeMedida unidadeMedidaTarget, UnidadeMedidaProjection unidadeMedidaProjection) {
-        ParametrosGlobais parametrosGlobais = unidadeMedidaProjection.getParametrosGlobais();
+            UnitOfMeasure unidadeMedidaTarget, UnidadeMedidaProjection unidadeMedidaProjection) {
+        GlobalParameters parametrosGlobais = unidadeMedidaProjection.getParametrosGlobais();
         return getQuantidade(tipoDemanda, tipoPlano) * unidadeMedidaProjection.getConversaoParaUnidadeDestino(
                 getProduto(), getUnidadeMedida(parametrosGlobais), unidadeMedidaTarget);
     }
 
     public double getQuantidadeNaUnidadeMedidaTarget(
             TipoDemanda tipoDemanda,
-            UnidadeMedida unidadeMedidaTarget, UnidadeMedidaProjection unidadeMedidaProjection) {
-        ParametrosGlobais parametrosGlobais = unidadeMedidaProjection.getParametrosGlobais();
+            UnitOfMeasure unidadeMedidaTarget, UnidadeMedidaProjection unidadeMedidaProjection) {
+        GlobalParameters parametrosGlobais = unidadeMedidaProjection.getParametrosGlobais();
         return getQuantidade(tipoDemanda) * unidadeMedidaProjection.getConversaoParaUnidadeDestino(
                 getProduto(), getUnidadeMedida(parametrosGlobais), unidadeMedidaTarget);
     }
 
     public double getQuantidadeNaUnidadeMedidaTarget(
             KeyFigureStandard keyFigureStandardDemandPlanning,
-            UnidadeMedida unidadeMedidaTarget, UnidadeMedidaProjection unidadeMedidaProjection) {
-        ParametrosGlobais parametrosGlobais = unidadeMedidaProjection.getParametrosGlobais();
+            UnitOfMeasure unidadeMedidaTarget, UnidadeMedidaProjection unidadeMedidaProjection) {
+        GlobalParameters parametrosGlobais = unidadeMedidaProjection.getParametrosGlobais();
         return getQuantidade(keyFigureStandardDemandPlanning) * unidadeMedidaProjection.getConversaoParaUnidadeDestino(
                 getProduto(), getUnidadeMedida(parametrosGlobais), unidadeMedidaTarget);
     }
@@ -501,9 +501,9 @@ public class DemandPlanItem {
     }
     
     public double getQuantidadeTrendSeason(
-            int posicaoPeriodo, Location location, Produto material, 
+            int posicaoPeriodo, Location location, Material material,
             Constantes.TrendSeasonal trendSeasonal,
-            UnidadeMedida unidadeMedidaTarget,
+            UnitOfMeasure unidadeMedidaTarget,
             UnidadeMedidaProjection unidadeMedidaProjection) {
 
         double quantidadeRetorno = 0;
@@ -524,7 +524,7 @@ public class DemandPlanItem {
                 throw unsupportedTrendSeasonal(trendSeasonal);
         }
 
-        ParametrosGlobais parametrosGlobais = unidadeMedidaProjection.getParametrosGlobais();
+        GlobalParameters parametrosGlobais = unidadeMedidaProjection.getParametrosGlobais();
 
         // converte quantidade no demand plan linha para a unidade de referência do projection                
         return quantidadeRetorno * unidadeMedidaProjection.getConversaoParaUnidadeDestino(

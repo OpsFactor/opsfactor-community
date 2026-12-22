@@ -4,12 +4,12 @@ import com.opsfactor.community.capability.configuration.projection.parametros.Ca
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjectionFactory;
 
 import com.opsfactor.community.capability.cluster.domain.location.ClusterLocations;
-import com.opsfactor.community.capability.cluster.domain.location.RegraAlocacaoClusterLocationsPaisEstado;
-import com.opsfactor.community.capability.cluster.domain.location.RegraAlocacaoClusterLocationsTipoLocation;
-import com.opsfactor.community.capability.cluster.domain.produto.ClusterProdutos;
-import com.opsfactor.community.capability.cluster.domain.produto.ClusterMateriais;
-import com.opsfactor.community.capability.cluster.domain.produto.RegraAlocacaoClusterProdutosCaracteristica;
-import com.opsfactor.community.capability.cluster.domain.produto.RegraAlocacaoClusterProdutosStatus;
+import com.opsfactor.community.capability.cluster.domain.location.LocationClusterAssignmentRuleCountryState;
+import com.opsfactor.community.capability.cluster.domain.location.LocationClusterAssignmentRuleLocationType;
+import com.opsfactor.community.capability.cluster.domain.produto.MaterialCluster;
+import com.opsfactor.community.capability.cluster.domain.produto.MaterialClusterDefinition;
+import com.opsfactor.community.capability.cluster.domain.produto.MaterialClusterAssignmentRuleCharacteristic;
+import com.opsfactor.community.capability.cluster.domain.produto.MaterialClusterAssignmentRuleStatus;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
 import com.opsfactor.community.capability.cluster.repository.location.ClusterLocationsRepository;
 import com.opsfactor.community.capability.cluster.repository.material.ClusterMateriaisRepository;
@@ -71,13 +71,13 @@ public class ClusterizacaoProjectionFactory {
          * porque a entidade JPA transicional herda de ClusterProdutos, mas a
          * factory trabalha conceitualmente com materiais.
          */
-        List<ClusterMateriais> clusterMateriaisList =
+        List<MaterialClusterDefinition> clusterMateriaisList =
                 clusterMateriaisDemandPlanningRepository.findAllByPerfilClusterizacaoId(perfilClusterizacaoId)
                         .stream()
-                        .sorted(Comparator.comparing(ClusterProdutos::getPrioridade))
+                        .sorted(Comparator.comparing(MaterialCluster::getPrioridade))
                         .collect(Collectors.toList());
         validaClustersMateriaisDemandPlanning(clusterMateriaisList);
-        clusterizacaoProjection.clusterProdutosPadraoDP = exigePadraoUnico(clusterMateriaisList, ClusterProdutos::getPadrao, perfilClusterizacaoId, "materiais");
+        clusterizacaoProjection.clusterProdutosPadraoDP = exigePadraoUnico(clusterMateriaisList, MaterialCluster::getPadrao, perfilClusterizacaoId, "materiais");
         clusterizacaoProjection.clusterMateriaisList =
                 Collections.unmodifiableList(clusterMateriaisList);
         clusterizacaoProjection.clusterProdutosDemandPlanningMap = clusterizacaoProjection.clusterMateriaisList.stream()
@@ -87,14 +87,14 @@ public class ClusterizacaoProjectionFactory {
                 regraAlocacaoClusterProdutosCaracteristicaRepository.findAllForClusteringProfile(perfilClusterizacaoId)
                         .stream()
                         .collect(Collectors.groupingBy(
-                                RegraAlocacaoClusterProdutosCaracteristica::getRegraAlocacaoClusterProdutos,
+                                MaterialClusterAssignmentRuleCharacteristic::getRegraAlocacaoClusterProdutos,
                                 Collectors.toSet()));
         FuncoesMap.convertToNestedUnmodifiableMap(
                 clusterizacaoProjection.valoresCaracteristicaRegraAlocacaoClusterProdutos);
 
         clusterizacaoProjection.valoresStatusRegraAlocacaoClusterProdutos = regraAlocacaoClusterProdutosStatusRepository.findAllForClusteringProfile(perfilClusterizacaoId)
                 .stream()
-                .collect(Collectors.groupingBy(RegraAlocacaoClusterProdutosStatus::getRegraAlocacaoClusterProdutos, Collectors.toSet()));
+                .collect(Collectors.groupingBy(MaterialClusterAssignmentRuleStatus::getRegraAlocacaoClusterProdutos, Collectors.toSet()));
         FuncoesMap.convertToNestedUnmodifiableMap(clusterizacaoProjection.valoresStatusRegraAlocacaoClusterProdutos);
 
         // CARREGA LISTA DE CLUSTERS DE LOCATIONS
@@ -114,11 +114,11 @@ public class ClusterizacaoProjectionFactory {
 
         clusterizacaoProjection.paisEstadoRegraAlocacaoClusterLocations = regraAlocacaoClusterLocationsPaisEstadoRepository.findAllForClusteringProfile(perfilClusterizacaoId)
                 .stream()
-                .collect(Collectors.groupingBy(RegraAlocacaoClusterLocationsPaisEstado::getRegraAlocacaoClusterLocations, Collectors.toSet()));
+                .collect(Collectors.groupingBy(LocationClusterAssignmentRuleCountryState::getRegraAlocacaoClusterLocations, Collectors.toSet()));
         FuncoesMap.convertToNestedUnmodifiableMap(clusterizacaoProjection.paisEstadoRegraAlocacaoClusterLocations);
         clusterizacaoProjection.tipoLocationRegraAlocacaoClusterLocations = regraAlocacaoClusterLocationsTipoLocationRepository.findAllForClusteringProfile(perfilClusterizacaoId)
                 .stream()
-                .collect(Collectors.groupingBy(RegraAlocacaoClusterLocationsTipoLocation::getRegraAlocacaoClusterLocations, Collectors.toSet()));
+                .collect(Collectors.groupingBy(LocationClusterAssignmentRuleLocationType::getRegraAlocacaoClusterLocations, Collectors.toSet()));
         FuncoesMap.convertToNestedUnmodifiableMap(clusterizacaoProjection.tipoLocationRegraAlocacaoClusterLocations);
 
         // Pré-calcula a alocação material -> cluster DP para eliminar recálculo em loops críticos.
@@ -148,11 +148,11 @@ public class ClusterizacaoProjectionFactory {
     }
 
     private void validaClustersMateriaisDemandPlanning(
-            Collection<ClusterMateriais> clusterMateriaisCollection) {
+            Collection<MaterialClusterDefinition> clusterMateriaisCollection) {
 
         Set<Long> clusterProdutosDemandPlanningIds = new HashSet<>();
         int indice = 0;
-        for (ClusterMateriais clusterMateriais : clusterMateriaisCollection) {
+        for (MaterialClusterDefinition clusterMateriais : clusterMateriaisCollection) {
             if (clusterMateriais.getId() == null) {
                 throw new IllegalStateException(
                         "Demand Planning material cluster repository item at index "

@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.demandplanning.forecast.disaggregation.engine;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.demandplanning.demandplan.projection.DemandPlanForecastProjection;
 import com.opsfactor.community.capability.demandplanning.demandplan.projection.DemandPlanForecastProjectionAgregado;
@@ -115,7 +115,7 @@ public class HistoricalSalesForecastDisaggregation implements DemandForecastDisa
 
         for (DemandPlanForecastProjection demandPlanForecastProjectionLeaf : demandPlanForecastProjectionMaterialLocationList) {
             if (demandPlanForecastProjectionLeaf instanceof DemandPlanForecastProjectionMaterialLocation) {
-                Produto material = ((DemandPlanForecastProjectionMaterialLocation) demandPlanForecastProjectionLeaf).getMaterial();
+                Material material = ((DemandPlanForecastProjectionMaterialLocation) demandPlanForecastProjectionLeaf).getMaterial();
                 Location location = ((DemandPlanForecastProjectionMaterialLocation) demandPlanForecastProjectionLeaf).getLocation();
 
                 if (!cadastroEParametrosProjection.isDfuAtiva(material, location)) {

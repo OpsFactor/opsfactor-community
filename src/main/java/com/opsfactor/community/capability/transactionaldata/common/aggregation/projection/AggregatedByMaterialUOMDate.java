@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.transactionaldata.common.aggregation.projection;
 
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import java.time.LocalDate;
 
 /**
@@ -10,7 +10,7 @@ import java.time.LocalDate;
  */
 public interface AggregatedByMaterialUOMDate extends AggregatedDataInterface {
     
-    Produto getMaterial();
+    Material getMaterial();
     LocalDate getReferenceDate();
     
 }

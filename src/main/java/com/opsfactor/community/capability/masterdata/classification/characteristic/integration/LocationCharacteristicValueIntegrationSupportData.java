@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.masterdata.classification.characteristic.integration;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaLocation;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.LocationCharacteristic;
 
 import java.util.Map;
 
@@ -18,6 +18,6 @@ public class LocationCharacteristicValueIntegrationSupportData {
     /**
      * Caracteristicas Enterprise de location indexadas por id.
      */
-    public Map<String, CaracteristicaLocation> locationCharacteristicById;
+    public Map<String, LocationCharacteristic> locationCharacteristicById;
 
 }

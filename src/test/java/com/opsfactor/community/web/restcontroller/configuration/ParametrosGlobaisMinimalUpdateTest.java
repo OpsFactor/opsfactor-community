@@ -1,9 +1,9 @@
 package com.opsfactor.community.web.restcontroller.configuration;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
 import com.opsfactor.community.capability.configuration.facade.ParametrosGlobaisFacade;
 import com.opsfactor.community.capability.configuration.service.ParametrosGlobaisService;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.service.UnidadeMedidaService;
 import com.opsfactor.community.platform.exception.RequiresEnterpriseVersionException;
 import java.lang.reflect.Field;
@@ -24,12 +24,12 @@ class ParametrosGlobaisMinimalUpdateTest {
     @Test
     void minimalCommunityPayloadPersistsSupplyUnitWithoutEnablingEnterpriseAdjustments() throws Exception {
 
-        ParametrosGlobais parametrosGlobais = new ParametrosGlobais();
+        GlobalParameters parametrosGlobais = new GlobalParameters();
         ParametrosGlobaisService service = mock(ParametrosGlobaisService.class);
         when(service.getParametrosGlobais()).thenReturn(parametrosGlobais);
         when(service.saveParametrosGlobais(any())).thenAnswer(invocation -> invocation.getArgument(0));
         UnidadeMedidaService unidadeMedidaService = mock(UnidadeMedidaService.class);
-        when(unidadeMedidaService.getUnidadeMedida("TON")).thenReturn(new UnidadeMedida("TON"));
+        when(unidadeMedidaService.getUnidadeMedida("TON")).thenReturn(new UnitOfMeasure("TON"));
         ParametrosGlobaisController controller = controller(service, unidadeMedidaService);
 
         ParametrosGlobaisController.ParametrosGlobaisDTO dto =

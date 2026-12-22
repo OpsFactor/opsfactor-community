@@ -3,8 +3,8 @@ package com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.integration.dto.ConversaoUnidadeIntegrationDataDto;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.integration.mapper.ConversaoUnidadeIntegrationMapper;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.integration.mapper.ConversaoUnidadeIntegrationSupportData;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.ConversaoUnidade;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasureConversion;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.repository.ConversaoUnidadeRepository;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.repository.UnidadeMedidaRepository;
 import com.opsfactor.community.platform.integration.service.EmptyIntegrationDataFilter;
@@ -34,7 +34,7 @@ import static com.opsfactor.community.platform.integration.service.IntegrationSu
  */
 @Component
 @Slf4j
-public class ConversaoUnidadeIntegrationService implements IntegrationServiceInterface<ConversaoUnidadeIntegrationDataDto, ConversaoUnidadeIntegrationDataDto.ConversaoUnidadePrimaryKeyIntegrationDTO, ConversaoUnidade, ConversaoUnidadeIntegrationSupportData, ConversaoUnidadeIntegrationMapper,EmptyIntegrationDataFilter> {
+public class ConversaoUnidadeIntegrationService implements IntegrationServiceInterface<ConversaoUnidadeIntegrationDataDto, ConversaoUnidadeIntegrationDataDto.ConversaoUnidadePrimaryKeyIntegrationDTO, UnitOfMeasureConversion, ConversaoUnidadeIntegrationSupportData, ConversaoUnidadeIntegrationMapper,EmptyIntegrationDataFilter> {
 
     /**
      * Repository das conversoes padrao persistidas.
@@ -68,7 +68,7 @@ public class ConversaoUnidadeIntegrationService implements IntegrationServiceInt
      * Persiste conversoes em lote para evitar save individual por linha.
      */
     @Override
-    public List<ConversaoUnidade> saveEntityList(Collection<ConversaoUnidade> entityList) {
+    public List<UnitOfMeasureConversion> saveEntityList(Collection<UnitOfMeasureConversion> entityList) {
 
         if (!entityList.isEmpty()) {
             validaSavedEntityCollection(
@@ -84,7 +84,7 @@ public class ConversaoUnidadeIntegrationService implements IntegrationServiceInt
      * Remove conversoes em lote quando o payload marcar delete.
      */
     @Override
-    public void removeEntityList(Collection<ConversaoUnidade> entityList) {
+    public void removeEntityList(Collection<UnitOfMeasureConversion> entityList) {
 
         if (!entityList.isEmpty()) {
             conversaoUnidadeRepository.deleteAll(entityList);
@@ -107,7 +107,7 @@ public class ConversaoUnidadeIntegrationService implements IntegrationServiceInt
                  */
                 .uomPorId(getMapaPorIdObrigatorio(
                         unidadeMedidaRepository.findAll(),
-                        UnidadeMedida::getId,
+                        UnitOfMeasure::getId,
                         "Unit of Measure snapshot"))
                 .build();
 
@@ -127,7 +127,7 @@ public class ConversaoUnidadeIntegrationService implements IntegrationServiceInt
      * Retorna o snapshot persistido necessario para reconcile por chave.
      */
     @Override
-    public Collection<ConversaoUnidade> getPersistedEntityCollectionFromPrimaryKeyDtoCollection(Collection<ConversaoUnidadeIntegrationDataDto.ConversaoUnidadePrimaryKeyIntegrationDTO> dtoBatchList) {
+    public Collection<UnitOfMeasureConversion> getPersistedEntityCollectionFromPrimaryKeyDtoCollection(Collection<ConversaoUnidadeIntegrationDataDto.ConversaoUnidadePrimaryKeyIntegrationDTO> dtoBatchList) {
 
         validaConversaoUnidadePrimaryKeyCollection(dtoBatchList);
 
@@ -203,7 +203,7 @@ public class ConversaoUnidadeIntegrationService implements IntegrationServiceInt
      * Exporta todo o cadastro de conversoes padrao.
      */
     @Override
-    public Collection<ConversaoUnidade> getAllPersistedEntities() {
+    public Collection<UnitOfMeasureConversion> getAllPersistedEntities() {
 
         return conversaoUnidadeRepository.findAll();
 

@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.configuration.service;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.configuration.repository.ParametrosGlobaisRepository;
 import com.opsfactor.community.platform.utility.Constantes;
 import org.junit.jupiter.api.Assertions;
@@ -43,13 +43,13 @@ public class ParametrosGlobaisServiceCommunityContractTest {
     @Test
     public void getParametrosGlobaisShouldApplyCommunityCutToLegacyDatabaseValues() {
 
-        ParametrosGlobais parametrosGlobaisLegado = criaParametrosGlobaisComValoresEnterprise();
+        GlobalParameters parametrosGlobaisLegado = criaParametrosGlobaisComValoresEnterprise();
         parametrosGlobaisLegado.setId(0L);
         ParametrosGlobaisService parametrosGlobaisService = criaParametrosGlobaisService(
                 parametrosGlobaisLegado,
                 new AtomicReference<>());
 
-        ParametrosGlobais parametrosGlobais = parametrosGlobaisService.getParametrosGlobais();
+        GlobalParameters parametrosGlobais = parametrosGlobaisService.getParametrosGlobais();
 
         assertParametrosGlobaisCommunity(parametrosGlobais);
 
@@ -58,13 +58,13 @@ public class ParametrosGlobaisServiceCommunityContractTest {
     @Test
     public void saveParametrosGlobaisShouldApplyCommunityCutBeforeRepositorySave() {
 
-        AtomicReference<ParametrosGlobais> savedParametrosGlobaisReference = new AtomicReference<>();
+        AtomicReference<GlobalParameters> savedParametrosGlobaisReference = new AtomicReference<>();
         ParametrosGlobaisService parametrosGlobaisService = criaParametrosGlobaisService(
                 Optional.empty(),
                 savedParametrosGlobaisReference);
-        ParametrosGlobais parametrosGlobaisLegado = criaParametrosGlobaisComValoresEnterprise();
+        GlobalParameters parametrosGlobaisLegado = criaParametrosGlobaisComValoresEnterprise();
 
-        ParametrosGlobais parametrosGlobais = parametrosGlobaisService.saveParametrosGlobais(parametrosGlobaisLegado);
+        GlobalParameters parametrosGlobais = parametrosGlobaisService.saveParametrosGlobais(parametrosGlobaisLegado);
 
         Assertions.assertSame(parametrosGlobaisLegado, parametrosGlobais);
         Assertions.assertSame(parametrosGlobaisLegado, savedParametrosGlobaisReference.get());
@@ -91,16 +91,16 @@ public class ParametrosGlobaisServiceCommunityContractTest {
     }
 
     private static ParametrosGlobaisService criaParametrosGlobaisService(
-            ParametrosGlobais parametrosGlobais,
-            AtomicReference<ParametrosGlobais> savedParametrosGlobaisReference) {
+            GlobalParameters parametrosGlobais,
+            AtomicReference<GlobalParameters> savedParametrosGlobaisReference) {
 
         return criaParametrosGlobaisService(Optional.of(parametrosGlobais), savedParametrosGlobaisReference);
 
     }
 
     private static ParametrosGlobaisService criaParametrosGlobaisService(
-            Optional<ParametrosGlobais> parametrosGlobaisOptional,
-            AtomicReference<ParametrosGlobais> savedParametrosGlobaisReference) {
+            Optional<GlobalParameters> parametrosGlobaisOptional,
+            AtomicReference<GlobalParameters> savedParametrosGlobaisReference) {
 
         ParametrosGlobaisRepository parametrosGlobaisRepository =
                 (ParametrosGlobaisRepository) Proxy.newProxyInstance(
@@ -109,7 +109,7 @@ public class ParametrosGlobaisServiceCommunityContractTest {
                         (proxy, method, args) -> switch (method.getName()) {
                             case "customFindComDependencias" -> parametrosGlobaisOptional;
                             case "save" -> {
-                                ParametrosGlobais parametrosGlobais = (ParametrosGlobais) args[0];
+                                GlobalParameters parametrosGlobais = (GlobalParameters) args[0];
                                 savedParametrosGlobaisReference.set(parametrosGlobais);
                                 yield parametrosGlobais;
                             }
@@ -134,9 +134,9 @@ public class ParametrosGlobaisServiceCommunityContractTest {
 
     }
 
-    private static ParametrosGlobais criaParametrosGlobaisComValoresEnterprise() {
+    private static GlobalParameters criaParametrosGlobaisComValoresEnterprise() {
 
-        ParametrosGlobais parametrosGlobais = new ParametrosGlobais();
+        GlobalParameters parametrosGlobais = new GlobalParameters();
         parametrosGlobais.setId(999L);
         parametrosGlobais.setTipoDocumentoVenda(Constantes.TipoDocumentoVenda.SELLIN);
         parametrosGlobais.setModeloDemandaBase(Constantes.DPModeloDemandaBase.DOH_ESTOQUE_FIM_PERIODO);
@@ -155,19 +155,19 @@ public class ParametrosGlobaisServiceCommunityContractTest {
         parametrosGlobais.setDiasHistoricosCurva(90);
         parametrosGlobais.setCalculaCustoEstoque(true);
         parametrosGlobais.setDiasHistoricosDeployment(45);
-        parametrosGlobais.setUnidadeMedidaPadraoDeployment(new UnidadeMedida("PAL"));
-        parametrosGlobais.setUnidadeMedidaPadraoPricing(new UnidadeMedida("BRL"));
+        parametrosGlobais.setUnidadeMedidaPadraoDeployment(new UnitOfMeasure("PAL"));
+        parametrosGlobais.setUnidadeMedidaPadraoPricing(new UnitOfMeasure("BRL"));
         parametrosGlobais.setTamanhoBucketOTB(Constantes.TamanhoBucket.DIARIO);
         parametrosGlobais.setHorizonteOTBDias(60);
-        parametrosGlobais.setUnidadeMedidaPadraoCapacidadeLogisticaPeso(new UnidadeMedida("KG"));
-        parametrosGlobais.setUnidadeMedidaPadraoCapacidadeLogisticaVolume(new UnidadeMedida("M3"));
+        parametrosGlobais.setUnidadeMedidaPadraoCapacidadeLogisticaPeso(new UnitOfMeasure("KG"));
+        parametrosGlobais.setUnidadeMedidaPadraoCapacidadeLogisticaVolume(new UnitOfMeasure("M3"));
         parametrosGlobais.setLogDataUploadPedidos(true);
         parametrosGlobais.setLogDataUploadRemessas(true);
         return parametrosGlobais;
 
     }
 
-    private static void assertParametrosGlobaisCommunity(ParametrosGlobais parametrosGlobais) {
+    private static void assertParametrosGlobaisCommunity(GlobalParameters parametrosGlobais) {
 
         Assertions.assertEquals(0L, parametrosGlobais.getId());
         Assertions.assertEquals(Constantes.TipoDocumentoVenda.SELLOUT, parametrosGlobais.getTipoDocumentoVenda());

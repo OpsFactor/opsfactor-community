@@ -8,7 +8,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.opsfactor.community.platform.integration.dto.IntegrationDataDtoAbstract;
 import com.opsfactor.community.platform.integration.dto.IntegrationPrimaryKeyDTOAbstract;
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.ValorCaracteristicaLocation;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.LocationCharacteristicValue;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
@@ -27,7 +27,7 @@ import lombok.experimental.SuperBuilder;
 public class LocationCharacteristicValueIntegrationDataDto extends IntegrationDataDtoAbstract<
         LocationCharacteristicValueIntegrationDataDto,
         LocationCharacteristicValueIntegrationDataDto.LocationCharacteristicValuePrimaryKeyIntegrationDTO,
-        ValorCaracteristicaLocation> {
+        LocationCharacteristicValue> {
 
     @IntegrationFileColumn(2)
     public String characteristicValue;
@@ -35,7 +35,7 @@ public class LocationCharacteristicValueIntegrationDataDto extends IntegrationDa
     @EqualsAndHashCode(callSuper = false)
     public static class LocationCharacteristicValuePrimaryKeyIntegrationDTO extends IntegrationPrimaryKeyDTOAbstract<
             LocationCharacteristicValuePrimaryKeyIntegrationDTO,
-            ValorCaracteristicaLocation> {
+            LocationCharacteristicValue> {
 
         @IntegrationFileColumn(0)
         public String locationId;
@@ -55,7 +55,7 @@ public class LocationCharacteristicValueIntegrationDataDto extends IntegrationDa
         }
 
         @Override
-        public boolean hasSameKeyAsEntity(ValorCaracteristicaLocation entity) {
+        public boolean hasSameKeyAsEntity(LocationCharacteristicValue entity) {
 
             return entity.getLocation().getId().equals(locationId)
                     && entity.getCaracteristicaLocation().getId().equals(locationCharacteristicId);

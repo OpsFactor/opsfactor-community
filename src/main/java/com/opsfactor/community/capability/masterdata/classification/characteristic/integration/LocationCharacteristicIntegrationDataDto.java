@@ -9,7 +9,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.opsfactor.community.platform.integration.dto.IntegrationDataDtoAbstract;
 import com.opsfactor.community.platform.integration.dto.IntegrationPrimaryKeyDTOAbstract;
 import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.Caracteristica;
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaLocation;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.LocationCharacteristic;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
@@ -28,7 +28,7 @@ import lombok.experimental.SuperBuilder;
 public class LocationCharacteristicIntegrationDataDto extends IntegrationDataDtoAbstract<
         LocationCharacteristicIntegrationDataDto,
         LocationCharacteristicIntegrationDataDto.LocationCharacteristicPrimaryKeyIntegrationDTO,
-        CaracteristicaLocation> {
+        LocationCharacteristic> {
 
     @IntegrationFileColumn(1)
     public String description;
@@ -38,7 +38,7 @@ public class LocationCharacteristicIntegrationDataDto extends IntegrationDataDto
     @EqualsAndHashCode(callSuper = false)
     public static class LocationCharacteristicPrimaryKeyIntegrationDTO extends IntegrationPrimaryKeyDTOAbstract<
             LocationCharacteristicPrimaryKeyIntegrationDTO,
-            CaracteristicaLocation> {
+            LocationCharacteristic> {
 
         @IntegrationFileColumn(0)
         public String locationCharacteristicId;
@@ -53,7 +53,7 @@ public class LocationCharacteristicIntegrationDataDto extends IntegrationDataDto
         }
 
         @Override
-        public boolean hasSameKeyAsEntity(CaracteristicaLocation entity) {
+        public boolean hasSameKeyAsEntity(LocationCharacteristic entity) {
 
             return entity.getId().equals(locationCharacteristicId);
 

@@ -1,16 +1,16 @@
 package com.opsfactor.community.capability.supplyplanning.engine;
 
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.production.productionversion.domain.VersaoProducao;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.production.productionversion.domain.ProductionVersion;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.MaterialProjectionCompleto;
 import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.projection.PoliticaEstoquesProjection;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.projection.SupplyNetworkProjection;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.projection.UnidadeMedidaProjection;
-import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.DemandaDiretaConsideradaLinha;
+import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.ConsideredDirectDemandItem;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.projection.DemandaDiretaConsideradaProjection;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.projection.SupplyPlanningProjection;
 import com.opsfactor.community.platform.calendar.CalendarioSimples;
@@ -43,7 +43,7 @@ class SupplyPlanningCommunityContractTest {
     @Test
     void positiveProductionAdjustmentShouldRejectMissingSimpleProductionVersionBeforeWritingPlan() {
 
-        Produto material = new Produto("MAT-01");
+        Material material = new Material("MAT-01");
         Location location = new Location("LOC-01");
         SupplyPlanningProjection supplyPlanningProjection = new SupplyPlanningProjection(
                 null,
@@ -76,7 +76,7 @@ class SupplyPlanningCommunityContractTest {
     @Test
     void safetyStockUpdateShouldRejectMissingCalculationModelBeforeUpdatingProjectedSafetyStock() {
 
-        Produto material = new Produto("MAT-02");
+        Material material = new Material("MAT-02");
         Location location = new Location("LOC-02");
         CalendarioSimples calendario = CalendarioSimples.criaCalendarioDeDatas(
                 Constantes.TamanhoBucket.MENSAL,
@@ -85,7 +85,7 @@ class SupplyPlanningCommunityContractTest {
                 LocalDateTime.of(2026, 1, 1, 0, 0));
         SupplyPlanningProjection supplyPlanningProjection = new SupplyPlanningProjection(
                 null,
-                new PerfilExecucaoSupplyPlan(),
+                new SupplyPlanExecutionProfile(),
                 new FakeSupplyNetworkProjection(),
                 new FakePoliticaEstoquesProjection(),
                 calendario,
@@ -111,9 +111,9 @@ class SupplyPlanningCommunityContractTest {
     @Test
     void safetyStockCoverageShouldUseZeroForNegativeForecastAndPreserveOutboundTransfers() {
 
-        Produto material = new Produto("MAT-SS");
+        Material material = new Material("MAT-SS");
         Location location = new Location("LOC-SS");
-        UnidadeMedida unidade = new UnidadeMedida("UN");
+        UnitOfMeasure unidade = new UnitOfMeasure("UN");
         int periodo = 1;
         Constantes.TipoPlano plano = Constantes.TipoPlano.PLANO_IRRESTRITO;
         SupplyPlanningProjection supplyPlanningProjection = mock(SupplyPlanningProjection.class);
@@ -124,8 +124,8 @@ class SupplyPlanningCommunityContractTest {
                 location,
                 material,
                 periodo,
-                DemandaDiretaConsideradaLinha.TipoDemandaDireta.TOTAL,
-                DemandaDiretaConsideradaLinha.PropagacaoDemandaDireta.TOTAL,
+                ConsideredDirectDemandItem.TipoDemandaDireta.TOTAL,
+                ConsideredDirectDemandItem.PropagacaoDemandaDireta.TOTAL,
                 unidade)).thenReturn(-3.0d, Double.NEGATIVE_INFINITY);
         when(supplyPlanningProjection.getQuantidadeDistributionPlanOutboundParaClientes(
                 Constantes.ReferenciaPeriodo.CONSUMO_CAPACIDADE,
@@ -150,7 +150,7 @@ class SupplyPlanningCommunityContractTest {
     @Test
     void lotSegmentationShouldRejectProcessTimeGreaterThanShelfLifeAsInvalidMasterData() {
 
-        Produto material = new Produto("MAT-03");
+        Material material = new Material("MAT-03");
         Location location = new Location("LOC-03");
         CalendarioSimples calendario = CalendarioSimples.criaCalendarioDeDatas(
                 Constantes.TamanhoBucket.MENSAL,
@@ -235,10 +235,10 @@ class SupplyPlanningCommunityContractTest {
         }
 
         @Override
-        public Optional<VersaoProducao> getVersaoProducaoViavelPrioritaria(
+        public Optional<ProductionVersion> getVersaoProducaoViavelPrioritaria(
                 Location location,
-                Produto material,
-                Collection<Produto> possiveisMateriaisInput) {
+                Material material,
+                Collection<Material> possiveisMateriaisInput) {
 
             return Optional.empty();
 
@@ -249,8 +249,8 @@ class SupplyPlanningCommunityContractTest {
     private static class FakeCadastroEParametrosProjection extends CadastroEParametrosProjection {
 
         @Override
-        public UnidadeMedida getSNPUnidadeMedidaPadrao(
-                Produto material,
+        public UnitOfMeasure getSNPUnidadeMedidaPadrao(
+                Material material,
                 Location location) {
 
             return null;
@@ -264,7 +264,7 @@ class SupplyPlanningCommunityContractTest {
         @Override
         public Optional<Integer> getPrazoValidadeEmPeriodos(
                 Location location,
-                Produto material,
+                Material material,
                 Calendario calendario) {
 
             return Optional.of(2);
@@ -274,7 +274,7 @@ class SupplyPlanningCommunityContractTest {
         @Override
         public Optional<Integer> getTempoProcessoEmPeriodos(
                 Location location,
-                Produto material,
+                Material material,
                 Calendario calendario) {
 
             return Optional.of(3);
@@ -288,7 +288,7 @@ class SupplyPlanningCommunityContractTest {
         @Override
         public Constantes.SNPModeloReabastecimento getSNPModeloReabastecimento(
                 int posicaoPeriodo,
-                Produto material,
+                Material material,
                 Location location) {
 
             return Constantes.SNPModeloReabastecimento.DRP;
@@ -298,7 +298,7 @@ class SupplyPlanningCommunityContractTest {
         @Override
         public double getSNPEstoqueSegurancaDrpOuTargetKanban(
                 int posicaoPeriodo,
-                Produto material,
+                Material material,
                 Location location) {
 
             return 1.0d;
@@ -308,7 +308,7 @@ class SupplyPlanningCommunityContractTest {
         @Override
         public double getSNPEstoqueMaximoDrp(
                 int posicaoPeriodo,
-                Produto material,
+                Material material,
                 Location location) {
 
             return 1.0d;
@@ -318,7 +318,7 @@ class SupplyPlanningCommunityContractTest {
         @Override
         public Constantes.SNPCalculoSafetyStock getSNPModeloCalculoSafetyStock(
                 int posicaoPeriodo,
-                Produto material,
+                Material material,
                 Location location) {
 
             return null;

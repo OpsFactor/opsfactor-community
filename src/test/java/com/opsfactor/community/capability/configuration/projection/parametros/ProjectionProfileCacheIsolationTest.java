@@ -4,12 +4,12 @@ import com.opsfactor.community.capability.configuration.projection.cluster.Clust
 import com.opsfactor.community.capability.configuration.projection.cluster.ClusterizacaoProjection;
 
 import com.opsfactor.community.capability.cluster.domain.location.ClusterLocations;
-import com.opsfactor.community.capability.cluster.domain.produto.ClusterMateriais;
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.configuration.domain.ParametrosProdutoLocation;
-import com.opsfactor.community.capability.configuration.domain.cluster.PerfilClusterizacao;
+import com.opsfactor.community.capability.cluster.domain.produto.MaterialClusterDefinition;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.configuration.domain.MaterialLocationParameters;
+import com.opsfactor.community.capability.configuration.domain.cluster.ClusteringProfile;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.demandplanning.configuration.projection.ParametrosForecastProjection;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.projection.SupplyNetworkProjection;
 import com.opsfactor.community.capability.cluster.repository.location.ClusterLocationsRepository;
@@ -82,7 +82,7 @@ class ProjectionProfileCacheIsolationTest {
             context.getBean(Source.class).revision.incrementAndGet();
 
             // This invokes the production repository's actual @CacheEvict contract.
-            context.getBean(ParametrosProdutoLocationRepository.class).save(new ParametrosProdutoLocation());
+            context.getBean(ParametrosProdutoLocationRepository.class).save(new MaterialLocationParameters());
 
             var afterA = factory.getClusterizacaoProjectionDeCache("PROFILE_A");
             var afterB = factory.getClusterizacaoProjectionDeCache("PROFILE_B");
@@ -131,8 +131,8 @@ class ProjectionProfileCacheIsolationTest {
                 null, null, null, null, null, null);
         original.setSelectedExternalSeriesIds(new HashSet<>(Set.of("WEATHER")));
         original.setRegressoresFixosReceitaSharding(new HashSet<>(Set.of("EVENT")));
-        var a = new ParametrosForecastProjection(original, new ParametrosGlobais());
-        var b = new ParametrosForecastProjection(original, new ParametrosGlobais());
+        var a = new ParametrosForecastProjection(original, new GlobalParameters());
+        var b = new ParametrosForecastProjection(original, new GlobalParameters());
 
         a.getSelectedExternalSeriesIds().clear();
         a.getRegressoresFixosReceitaSharding().add("PRICE");
@@ -175,7 +175,7 @@ class ProjectionProfileCacheIsolationTest {
         public CadastroEParametrosProjection getParametrosProjectionCompletoDeCache() {
 
             source.masterLoads.incrementAndGet();
-            var material = new Produto("M1");
+            var material = new Material("M1");
             material.setAtivo(true);
             var location = new Location("L1");
             location.setAtivo(true);
@@ -184,7 +184,7 @@ class ProjectionProfileCacheIsolationTest {
             result.materialMap = Map.of("M1", material);
             result.locationSet = Set.of(location);
             result.locationMap = Map.of("L1", location);
-            result.parametrosGlobais = new ParametrosGlobais();
+            result.parametrosGlobais = new GlobalParameters();
             result.mapaParametrosProdutoLocation = new HashMap<>();
             result.locationForProductLocationParametersMap = Map.of(location, location);
             return result;
@@ -204,9 +204,9 @@ class ProjectionProfileCacheIsolationTest {
         @Bean ClusterMateriaisRepository materials(Source source) {
             var repository = mock(ClusterMateriaisRepository.class);
             when(repository.findAllByPerfilClusterizacaoId(anyString())).thenAnswer(call -> {
-                var cluster = new ClusterMateriais();
+                var cluster = new MaterialClusterDefinition();
                 cluster.setId(7L);
-                cluster.setPerfilClusterizacao(new PerfilClusterizacao(call.getArgument(0), null));
+                cluster.setPerfilClusterizacao(new ClusteringProfile(call.getArgument(0), null));
                 cluster.setDescricao("revision-" + source.revision.get());
                 cluster.setPadrao(true);
                 return List.of(cluster);
@@ -218,7 +218,7 @@ class ProjectionProfileCacheIsolationTest {
             when(repository.findAllByPerfilClusterizacaoId(anyString())).thenAnswer(call -> {
                 var cluster = new ClusterLocations();
                 cluster.setId(7L);
-                cluster.setPerfilClusterizacao(new PerfilClusterizacao(call.getArgument(0), null));
+                cluster.setPerfilClusterizacao(new ClusteringProfile(call.getArgument(0), null));
                 cluster.setPadrao(true);
                 return List.of(cluster);
             });

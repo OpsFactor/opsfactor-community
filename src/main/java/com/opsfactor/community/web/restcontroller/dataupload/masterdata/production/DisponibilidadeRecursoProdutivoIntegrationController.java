@@ -2,7 +2,7 @@ package com.opsfactor.community.web.restcontroller.dataupload.masterdata.product
 
 import com.opsfactor.community.platform.integration.dto.IntegrationOptionsDto;
 import com.opsfactor.community.capability.masterdata.production.productionresource.integration.dto.DisponibilidadeRecursoProdutivoIntegrationDataDto;
-import com.opsfactor.community.capability.masterdata.production.productionresource.domain.DisponibilidadeRecursoProdutivo;
+import com.opsfactor.community.capability.masterdata.production.productionresource.domain.ProductionResourceAvailability;
 import com.opsfactor.community.platform.integration.service.EmptyIntegrationDataFilter;
 import com.opsfactor.community.capability.masterdata.production.productionresource.integration.service.DisponibilidadeRecursoProdutivoIntegrationService;
 import com.opsfactor.community.web.restcontroller.dataupload.IntegrationControllerAbstract;
@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
         @Tag(name = "Production")
 })
 @RestController
-public class DisponibilidadeRecursoProdutivoIntegrationController extends IntegrationControllerAbstract<DisponibilidadeRecursoProdutivo, DisponibilidadeRecursoProdutivoIntegrationDataDto, DisponibilidadeRecursoProdutivoIntegrationDataDto.DisponibilidadeRecursoProdutivoPrimaryKeyIntegrationDTO, EmptyIntegrationDataFilter, DisponibilidadeRecursoProdutivoIntegrationService, IntegrationOptionsDto> {
+public class DisponibilidadeRecursoProdutivoIntegrationController extends IntegrationControllerAbstract<ProductionResourceAvailability, DisponibilidadeRecursoProdutivoIntegrationDataDto, DisponibilidadeRecursoProdutivoIntegrationDataDto.DisponibilidadeRecursoProdutivoPrimaryKeyIntegrationDTO, EmptyIntegrationDataFilter, DisponibilidadeRecursoProdutivoIntegrationService, IntegrationOptionsDto> {
 
     @Override
     protected String getSubPath() {

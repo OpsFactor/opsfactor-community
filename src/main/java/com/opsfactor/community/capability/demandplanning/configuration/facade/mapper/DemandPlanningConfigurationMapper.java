@@ -4,12 +4,12 @@ import com.opsfactor.community.capability.demandplanning.configuration.facade.dt
 import com.opsfactor.community.capability.demandplanning.configuration.facade.dto.DemandPlanningForecastParametersDTO;
 import com.opsfactor.community.capability.demandplanning.configuration.facade.dto.DemandPlanningGeneralParametersDTO;
 import com.opsfactor.community.capability.cluster.domain.location.ClusterLocations;
-import com.opsfactor.community.capability.cluster.domain.produto.ClusterMateriais;
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.demandplanning.configuration.domain.ParametrosDemandPlanNivelCluster;
+import com.opsfactor.community.capability.cluster.domain.produto.MaterialClusterDefinition;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.demandplanning.configuration.domain.DemandPlanClusterParameters;
 import com.opsfactor.community.capability.demandplanning.configuration.domain.ParametrosModeloEstatisticoAbstract;
-import com.opsfactor.community.capability.demandplanning.configuration.domain.PerfilExecucaoDemandPlan;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.demandplanning.configuration.domain.DemandPlanningExecutionProfile;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.configuration.projection.cluster.ClusterizacaoProjection;
 import com.opsfactor.community.capability.configuration.projection.cluster.ClusterizacaoProjectionFactory;
 import com.opsfactor.community.capability.demandplanning.configuration.projection.aggregation.ParametrosDemandPlanNivelClusterProjection;
@@ -75,7 +75,7 @@ public class DemandPlanningConfigurationMapper {
     private PerfilExecucaoDemandPlanRepository perfilExecucaoDemandPlanRepository;
 
     public DemandPlanningClusterLevelConfigurationDTO getDemandPlanningConfigurationDtoFromEntities(
-            ParametrosDemandPlanNivelCluster parametrosDemandPlanNivelCluster) {
+            DemandPlanClusterParameters parametrosDemandPlanNivelCluster) {
 
         validaParametrosDemandPlanNivelClusterParaLeitura(parametrosDemandPlanNivelCluster);
 
@@ -105,7 +105,7 @@ public class DemandPlanningConfigurationMapper {
      * de `NullPointerException` ao encadear getters dentro do mapper.</p>
      */
     private void validaParametrosDemandPlanNivelClusterParaLeitura(
-            ParametrosDemandPlanNivelCluster parametrosDemandPlanNivelCluster) {
+            DemandPlanClusterParameters parametrosDemandPlanNivelCluster) {
 
         if (parametrosDemandPlanNivelCluster == null) {
             throw new IllegalArgumentException(
@@ -144,11 +144,11 @@ public class DemandPlanningConfigurationMapper {
     }
 
     private DemandPlanningGeneralParametersDTO getDemandPlanningGeneralParametersDTOFromEntities(
-            ParametrosDemandPlanNivelCluster parametrosDemandPlanNivelCluster) {
+            DemandPlanClusterParameters parametrosDemandPlanNivelCluster) {
 
         ClusterizacaoProjection clusterizacaoProjection =
                 clusterizacaoProjectionFactory.getClusterizacaoProjectionDeCache(parametrosDemandPlanNivelCluster.getClusterLocations().getPerfilClusterizacao().getId());
-        ParametrosGlobais parametrosGlobais =
+        GlobalParameters parametrosGlobais =
                 clusterizacaoProjection.getCadastroEParametrosProjection().getParametrosGlobais();
 
         DemandPlanningGeneralParametersDTO demandPlanningGeneralParametersDTO = new DemandPlanningGeneralParametersDTO();
@@ -287,7 +287,7 @@ public class DemandPlanningConfigurationMapper {
         validaDemandPlanningClusterLevelConfigurationDTOCommunity(demandPlanningClusterLevelConfigurationDTO);
         validaIdentidadeDemandPlanningClusterLevelConfigurationDTOCommunity(demandPlanningClusterLevelConfigurationDTO);
 
-        ParametrosDemandPlanNivelCluster parametrosDemandPlanNivelCluster = getNovaEntidadeParametrosDeDto(demandPlanningClusterLevelConfigurationDTO);
+        DemandPlanClusterParameters parametrosDemandPlanNivelCluster = getNovaEntidadeParametrosDeDto(demandPlanningClusterLevelConfigurationDTO);
 
         // Auto-fit e arvore de regressao sao capacidades Enterprise. O mapper
         // Community monta apenas a projection simples em nivel de cluster.
@@ -531,7 +531,7 @@ public class DemandPlanningConfigurationMapper {
      *                                                   front Community
      * @return entidade transicional pronta para virar projection ou persistencia
      */
-    public ParametrosDemandPlanNivelCluster getNovaEntidadeParametrosDeDto(
+    public DemandPlanClusterParameters getNovaEntidadeParametrosDeDto(
             DemandPlanningClusterLevelConfigurationDTO demandPlanningClusterLevelConfigurationDTO) {
 
         /*
@@ -542,20 +542,20 @@ public class DemandPlanningConfigurationMapper {
         validaDemandPlanningClusterLevelConfigurationDTOCommunity(demandPlanningClusterLevelConfigurationDTO);
         validaIdentidadeDemandPlanningClusterLevelConfigurationDTOCommunity(demandPlanningClusterLevelConfigurationDTO);
 
-        PerfilExecucaoDemandPlan perfilExecucaoDemandPlan = perfilExecucaoDemandPlanRepository
+        DemandPlanningExecutionProfile perfilExecucaoDemandPlan = perfilExecucaoDemandPlanRepository
                 .findById(demandPlanningClusterLevelConfigurationDTO.demandPlanExecutionProfileId)
                 .get();
         ClusterizacaoProjection clusterizacaoProjection =
                 parametrosDemandPlanningProjectionFactory.getParametrosDemandPlanProjection(perfilExecucaoDemandPlan).getClusterizacaoProjection();
         ClusterLocations clusterLocations = clusterizacaoProjection.getClusterLocationsDeId(
                 demandPlanningClusterLevelConfigurationDTO.locationClusterId);
-        ClusterMateriais clusterMateriaisDemandPlanning = clusterizacaoProjection
+        MaterialClusterDefinition clusterMateriaisDemandPlanning = clusterizacaoProjection
                 .getClusterMateriaisDemandPlanningDeId(
                         demandPlanningClusterLevelConfigurationDTO.materialClusterId)
                 .get();
         
-        ParametrosDemandPlanNivelCluster parametrosDemandPlanNivelCluster = new ParametrosDemandPlanNivelCluster(
-                new ParametrosDemandPlanNivelCluster.ParametrosDemandPlanNivelClusterCompositeKey(
+        DemandPlanClusterParameters parametrosDemandPlanNivelCluster = new DemandPlanClusterParameters(
+                new DemandPlanClusterParameters.ParametrosDemandPlanNivelClusterCompositeKey(
                         perfilExecucaoDemandPlan,
                         clusterMateriaisDemandPlanning,
                         clusterLocations));
@@ -581,8 +581,8 @@ public class DemandPlanningConfigurationMapper {
      *                                                   Demand Planning
      * @return a propria entidade recebida, ja atualizada para persistencia
      */
-    public ParametrosDemandPlanNivelCluster atualizaEntidadeParametrosComDTO(
-            ParametrosDemandPlanNivelCluster parametrosDemandPlanNivelCluster,
+    public DemandPlanClusterParameters atualizaEntidadeParametrosComDTO(
+            DemandPlanClusterParameters parametrosDemandPlanNivelCluster,
             DemandPlanningClusterLevelConfigurationDTO demandPlanningClusterLevelConfigurationDTO) {
 
         validaDemandPlanningClusterLevelConfigurationDTOCommunity(demandPlanningClusterLevelConfigurationDTO);
@@ -635,7 +635,7 @@ public class DemandPlanningConfigurationMapper {
      * de cadastro ou payload.</p>
      */
     @Nullable
-    private UnidadeMedida getUnidadeMedidaPadraoDpOuNull(
+    private UnitOfMeasure getUnidadeMedidaPadraoDpOuNull(
             DemandPlanningGeneralParametersDTO demandPlanningGeneralParametersDTO) {
 
         if (demandPlanningGeneralParametersDTO.uomId == null) {

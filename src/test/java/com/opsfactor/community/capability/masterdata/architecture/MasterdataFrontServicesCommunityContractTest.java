@@ -6,18 +6,18 @@ import com.opsfactor.community.capability.masterdata.network.supplynetwork.integ
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.integration.mapper.LinhaTransporteIntegrationSupportData;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.integration.mapper.LinhaTransporteProdutoIntegrationMapper;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.integration.mapper.LinhaTransporteProdutoIntegrationSupportData;
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.LinhaTransporte;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.LinhaTransporteProduto;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.VersaoMalha;
-import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.ListaTecnica;
-import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.ListaTecnicaComponente;
-import com.opsfactor.community.capability.masterdata.production.operation.domain.OperacaoRoteiro;
-import com.opsfactor.community.capability.masterdata.production.productionresource.domain.RecursoProdutivo;
-import com.opsfactor.community.capability.masterdata.production.routing.domain.Roteiro;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.TransportationLane;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.TransportationLaneMaterial;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.SupplyNetworkVersion;
+import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.BillOfMaterials;
+import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.BillOfMaterialsComponent;
+import com.opsfactor.community.capability.masterdata.production.operation.domain.RoutingOperation;
+import com.opsfactor.community.capability.masterdata.production.productionresource.domain.ProductionResource;
+import com.opsfactor.community.capability.masterdata.production.routing.domain.Routing;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.masterdata.network.location.repository.LocationRepository;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.repository.LinhaTransporteProdutoRepository;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.repository.LinhaTransporteRepository;
@@ -192,7 +192,7 @@ class MasterdataFrontServicesCommunityContractTest {
 
         LinhaTransporteFacade linhaTransporteFrontServiceComVersaoSemId =
                 criaLinhaTransporteFrontServiceParaListagemVersaoMalha(
-                        List.of(new VersaoMalha()));
+                        List.of(new SupplyNetworkVersion()));
 
         IllegalStateException missingIdException = Assertions.assertThrows(
                 IllegalStateException.class,
@@ -294,7 +294,7 @@ class MasterdataFrontServicesCommunityContractTest {
         setPrivateField(
                 linhaTransporteFrontServiceComVersaoSemId,
                 "versaoMalhaRepository",
-                getVersaoMalhaRepositoryParaFindByIdRetornando(Optional.of(new VersaoMalha())));
+                getVersaoMalhaRepositoryParaFindByIdRetornando(Optional.of(new SupplyNetworkVersion())));
 
         /*
          * A versao de malha encontrada e o cabecalho funcional das lanes. Se
@@ -313,7 +313,7 @@ class MasterdataFrontServicesCommunityContractTest {
         setPrivateField(
                 linhaTransporteFrontServiceComVersaoDivergente,
                 "versaoMalhaRepository",
-                getVersaoMalhaRepositoryParaFindByIdRetornando(Optional.of(new VersaoMalha("OTHER_NETWORK"))));
+                getVersaoMalhaRepositoryParaFindByIdRetornando(Optional.of(new SupplyNetworkVersion("OTHER_NETWORK"))));
 
         IllegalStateException versaoDivergenteException = Assertions.assertThrows(
                 IllegalStateException.class,
@@ -355,7 +355,7 @@ class MasterdataFrontServicesCommunityContractTest {
 
         LinhaTransporteFacade linhaTransporteFrontServiceComChaveIncompleta =
                 criaLinhaTransporteFrontServiceParaListagemLinhaTransporte(
-                        List.of(new LinhaTransporte()));
+                        List.of(new TransportationLane()));
 
         IllegalStateException incompleteKeyException = Assertions.assertThrows(
                 IllegalStateException.class,
@@ -458,11 +458,11 @@ class MasterdataFrontServicesCommunityContractTest {
                 "Transportation Line - Material at index 0 is required in list snapshot for Supply Network Version Default.",
                 nullItemException.getMessage());
 
-        LinhaTransporteProduto linhaTransporteProdutoComProdutoSemId =
-                new LinhaTransporteProduto(
-                        new LinhaTransporteProduto.LinhaTransporteProdutoCompositeKey(
+        TransportationLaneMaterial linhaTransporteProdutoComProdutoSemId =
+                new TransportationLaneMaterial(
+                        new TransportationLaneMaterial.LinhaTransporteProdutoCompositeKey(
                                 criaLinhaTransporteValidaParaTeste(),
-                                new Produto()));
+                                new Material()));
         LinhaTransporteFacade linhaTransporteFrontServiceComChaveIncompleta =
                 criaLinhaTransporteFrontServiceParaListagemLinhaTransporteProduto(
                         List.of(linhaTransporteProdutoComProdutoSemId));
@@ -474,9 +474,9 @@ class MasterdataFrontServicesCommunityContractTest {
                 "Transportation Line - Material at index 0 has incomplete key in list snapshot.",
                 incompleteKeyException.getMessage());
 
-        LinhaTransporteProduto linhaTransporteProdutoComVersaoDivergente =
-                new LinhaTransporteProduto(
-                        new LinhaTransporteProduto.LinhaTransporteProdutoCompositeKey(
+        TransportationLaneMaterial linhaTransporteProdutoComVersaoDivergente =
+                new TransportationLaneMaterial(
+                        new TransportationLaneMaterial.LinhaTransporteProdutoCompositeKey(
                                 criaLinhaTransporteValidaParaTeste("OTHER_NETWORK"),
                                 criaMaterialParaTeste()));
         LinhaTransporteFacade linhaTransporteFrontServiceComVersaoDivergente =
@@ -566,7 +566,7 @@ class MasterdataFrontServicesCommunityContractTest {
                 "Saved Supply Network Version snapshot is required.",
                 nullSnapshotException.getMessage());
 
-        VersaoMalha versaoMalhaSalvaSemId = new VersaoMalha();
+        SupplyNetworkVersion versaoMalhaSalvaSemId = new SupplyNetworkVersion();
         versaoMalhaSalvaSemId.setId(" ");
         LinhaTransporteFacade linhaTransporteFrontServiceComSnapshotSemId =
                 criaLinhaTransporteFrontServiceParaSaveVersaoMalha(versaoMalhaSalvaSemId);
@@ -579,7 +579,7 @@ class MasterdataFrontServicesCommunityContractTest {
                 "Saved Supply Network Version id is required.",
                 missingIdException.getMessage());
 
-        VersaoMalha versaoMalhaSalvaDivergente = new VersaoMalha();
+        SupplyNetworkVersion versaoMalhaSalvaDivergente = new SupplyNetworkVersion();
         versaoMalhaSalvaDivergente.setId("Other");
         LinhaTransporteFacade linhaTransporteFrontServiceComSnapshotDivergente =
                 criaLinhaTransporteFrontServiceParaSaveVersaoMalha(versaoMalhaSalvaDivergente);
@@ -634,7 +634,7 @@ class MasterdataFrontServicesCommunityContractTest {
 
         LinhaTransporteIntegrationDataDto linhaTransporteIntegrationDataDto =
                 criaLinhaTransporteIntegrationDataDtoParaTeste();
-        LinhaTransporte linhaTransporteMapeada = criaLinhaTransporteValidaParaTeste();
+        TransportationLane linhaTransporteMapeada = criaLinhaTransporteValidaParaTeste();
         LinhaTransporteFacade linhaTransporteFrontServiceComSnapshotNulo =
                 criaLinhaTransporteFrontServiceParaSaveLinhaTransporte(
                         linhaTransporteMapeada,
@@ -652,7 +652,7 @@ class MasterdataFrontServicesCommunityContractTest {
         LinhaTransporteFacade linhaTransporteFrontServiceComSnapshotSemChave =
                 criaLinhaTransporteFrontServiceParaSaveLinhaTransporte(
                         linhaTransporteMapeada,
-                        new LinhaTransporte());
+                        new TransportationLane());
 
         IllegalStateException missingKeyException = Assertions.assertThrows(
                 IllegalStateException.class,
@@ -707,7 +707,7 @@ class MasterdataFrontServicesCommunityContractTest {
 
         LinhaTransporteProdutoIntegrationDataDto linhaTransporteProdutoIntegrationDataDto =
                 criaLinhaTransporteProdutoIntegrationDataDtoParaTeste();
-        LinhaTransporteProduto linhaTransporteProdutoMapeada =
+        TransportationLaneMaterial linhaTransporteProdutoMapeada =
                 criaLinhaTransporteProdutoValidaParaTeste();
         LinhaTransporteFacade linhaTransporteFrontServiceComSnapshotNulo =
                 criaLinhaTransporteFrontServiceParaSaveLinhaTransporteProduto(
@@ -726,7 +726,7 @@ class MasterdataFrontServicesCommunityContractTest {
         LinhaTransporteFacade linhaTransporteFrontServiceComSnapshotSemChave =
                 criaLinhaTransporteFrontServiceParaSaveLinhaTransporteProduto(
                         linhaTransporteProdutoMapeada,
-                        new LinhaTransporteProduto());
+                        new TransportationLaneMaterial());
 
         IllegalStateException missingKeyException = Assertions.assertThrows(
                 IllegalStateException.class,
@@ -758,7 +758,7 @@ class MasterdataFrontServicesCommunityContractTest {
                 InvocationTargetException.class,
                 () -> invokeValidaLinhaTransporteEntityListParaDeleteCommunity(
                         linhaTransporteFrontService,
-                        List.of(new LinhaTransporte())));
+                        List.of(new TransportationLane())));
 
         Assertions.assertEquals(
                 "Mapped Transportation Line entity list is required for delete.",
@@ -795,7 +795,7 @@ class MasterdataFrontServicesCommunityContractTest {
                 InvocationTargetException.class,
                 () -> invokeValidaLinhaTransporteProdutoEntityListParaDeleteCommunity(
                         linhaTransporteFrontService,
-                        List.of(new LinhaTransporteProduto())));
+                        List.of(new TransportationLaneMaterial())));
 
         Assertions.assertEquals(
                 "Mapped Transportation Line - Material entity list is required for delete.",
@@ -866,7 +866,7 @@ class MasterdataFrontServicesCommunityContractTest {
 
         RecursoProdutivoFacade recursoProdutivoFrontServiceComRecursoSemId =
                 criaRecursoProdutivoFrontServiceParaListagem(
-                        List.of(RecursoProdutivo.builder()
+                        List.of(ProductionResource.builder()
                                 .location(criaLocationParaTeste("LOC-01"))
                                 .build()));
 
@@ -879,7 +879,7 @@ class MasterdataFrontServicesCommunityContractTest {
 
         RecursoProdutivoFacade recursoProdutivoFrontServiceComRecursoSemLocation =
                 criaRecursoProdutivoFrontServiceParaListagem(
-                        List.of(RecursoProdutivo.builder()
+                        List.of(ProductionResource.builder()
                                 .id("RES-01")
                                 .build()));
 
@@ -971,7 +971,7 @@ class MasterdataFrontServicesCommunityContractTest {
 
         RoteiroFacade roteiroFrontServiceComRoteiroSemId =
                 criaRoteiroFrontServiceParaListagemRoteiro(
-                        List.of(Roteiro.builder()
+                        List.of(Routing.builder()
                                 .location(criaLocationParaTeste("LOC-01"))
                                 .materialOutput(criaMaterialParaTeste())
                                 .build()));
@@ -983,7 +983,7 @@ class MasterdataFrontServicesCommunityContractTest {
                 "Production Routing at index 0 has no id in list snapshot.",
                 missingIdException.getMessage());
 
-        Roteiro roteiroSemLocation = new Roteiro();
+        Routing roteiroSemLocation = new Routing();
         roteiroSemLocation.setId("ROUT-01");
         roteiroSemLocation.setMaterialOutput(criaMaterialParaTeste());
 
@@ -998,7 +998,7 @@ class MasterdataFrontServicesCommunityContractTest {
                 "Production Routing at index 0 has no location in list snapshot.",
                 missingLocationException.getMessage());
 
-        Roteiro roteiroSemMaterial = new Roteiro();
+        Routing roteiroSemMaterial = new Routing();
         roteiroSemMaterial.setId("ROUT-01");
         roteiroSemMaterial.setLocation(criaLocationParaTeste("LOC-01"));
 
@@ -1094,7 +1094,7 @@ class MasterdataFrontServicesCommunityContractTest {
 
         RoteiroFacade roteiroFrontServiceComOperacaoSemPosicao =
                 criaRoteiroFrontServiceParaListagemOperacao(
-                        List.of(new OperacaoRoteiro()));
+                        List.of(new RoutingOperation()));
 
         IllegalStateException missingPositionException = Assertions.assertThrows(
                 IllegalStateException.class,
@@ -1103,8 +1103,8 @@ class MasterdataFrontServicesCommunityContractTest {
                 "Production Routing Operation at index 0 has no position in list snapshot.",
                 missingPositionException.getMessage());
 
-        OperacaoRoteiro operacaoRoteiroSemRoteiro =
-                new OperacaoRoteiro(new OperacaoRoteiro.OperacaoRoteiroCompositeKey());
+        RoutingOperation operacaoRoteiroSemRoteiro =
+                new RoutingOperation(new RoutingOperation.OperacaoRoteiroCompositeKey());
         operacaoRoteiroSemRoteiro.getOperacaoRoteiroCompositeKey().setPosicao(10);
 
         RoteiroFacade roteiroFrontServiceComOperacaoSemRoteiro =
@@ -1118,8 +1118,8 @@ class MasterdataFrontServicesCommunityContractTest {
                 "Production Routing Operation at index 0 has no routing in list snapshot.",
                 missingRoutingException.getMessage());
 
-        OperacaoRoteiro operacaoRoteiroSemRecurso =
-                new OperacaoRoteiro(new OperacaoRoteiro.OperacaoRoteiroCompositeKey(
+        RoutingOperation operacaoRoteiroSemRecurso =
+                new RoutingOperation(new RoutingOperation.OperacaoRoteiroCompositeKey(
                         10,
                         criaRoteiroValidoParaTeste()));
 
@@ -1192,7 +1192,7 @@ class MasterdataFrontServicesCommunityContractTest {
     @Test
     void productionRoutingConsistencyDiagnosticShouldRejectBrokenEmbeddedOperationsBeforeSorting() throws Exception {
 
-        Roteiro roteiroComOperacoesNulas = criaRoteiroValidoParaTeste();
+        Routing roteiroComOperacoesNulas = criaRoteiroValidoParaTeste();
         roteiroComOperacoesNulas.setOperacaoRoteiroSet(null);
         RoteiroFacade roteiroFrontServiceComOperacoesNulas =
                 criaRoteiroFrontServiceParaListagemRoteiro(
@@ -1210,8 +1210,8 @@ class MasterdataFrontServicesCommunityContractTest {
                 "Production Routing ROUT-01 operation set is required for consistency diagnostic.",
                 nullOperationSetException.getMessage());
 
-        Roteiro roteiroComOperacaoNula = criaRoteiroValidoParaTeste();
-        java.util.HashSet<OperacaoRoteiro> operacaoRoteiroSetComNulo = new java.util.HashSet<>();
+        Routing roteiroComOperacaoNula = criaRoteiroValidoParaTeste();
+        java.util.HashSet<RoutingOperation> operacaoRoteiroSetComNulo = new java.util.HashSet<>();
         operacaoRoteiroSetComNulo.add(null);
         roteiroComOperacaoNula.setOperacaoRoteiroSet(operacaoRoteiroSetComNulo);
         RoteiroFacade roteiroFrontServiceComOperacaoNula =
@@ -1225,9 +1225,9 @@ class MasterdataFrontServicesCommunityContractTest {
                 "Production Routing ROUT-01 operation 0 is required for consistency diagnostic.",
                 nullOperationException.getMessage());
 
-        Roteiro roteiroComOperacaoSemPosicao = criaRoteiroValidoParaTeste();
+        Routing roteiroComOperacaoSemPosicao = criaRoteiroValidoParaTeste();
         roteiroComOperacaoSemPosicao.setOperacaoRoteiroSet(
-                java.util.Set.of(new OperacaoRoteiro()));
+                java.util.Set.of(new RoutingOperation()));
         RoteiroFacade roteiroFrontServiceComOperacaoSemPosicao =
                 criaRoteiroFrontServiceParaListagemRoteiro(
                         List.of(roteiroComOperacaoSemPosicao));
@@ -1282,7 +1282,7 @@ class MasterdataFrontServicesCommunityContractTest {
 
         ListaTecnicaFacade listaTecnicaFrontServiceComListaSemId =
                 criaListaTecnicaFrontServiceParaListagemListaTecnica(
-                        List.of(ListaTecnica.builder()
+                        List.of(BillOfMaterials.builder()
                                 .location(criaLocationParaTeste("LOC-01"))
                                 .materialOutput(criaMaterialParaTeste())
                                 .build()),
@@ -1295,7 +1295,7 @@ class MasterdataFrontServicesCommunityContractTest {
                 "Bill of Materials at index 0 has no id in list snapshot.",
                 missingIdException.getMessage());
 
-        ListaTecnica listaTecnicaSemLocation = new ListaTecnica();
+        BillOfMaterials listaTecnicaSemLocation = new BillOfMaterials();
         listaTecnicaSemLocation.setId("BOM-01");
         listaTecnicaSemLocation.setMaterialOutput(criaMaterialParaTeste());
 
@@ -1311,7 +1311,7 @@ class MasterdataFrontServicesCommunityContractTest {
                 "Bill of Materials at index 0 has no location in list snapshot.",
                 missingLocationException.getMessage());
 
-        ListaTecnica listaTecnicaSemMaterial = new ListaTecnica();
+        BillOfMaterials listaTecnicaSemMaterial = new BillOfMaterials();
         listaTecnicaSemMaterial.setId("BOM-01");
         listaTecnicaSemMaterial.setLocation(criaLocationParaTeste("LOC-01"));
 
@@ -1431,7 +1431,7 @@ class MasterdataFrontServicesCommunityContractTest {
 
         ListaTecnicaFacade listaTecnicaFrontServiceComComponenteSemBom =
                 criaListaTecnicaFrontServiceParaListagemComponente(
-                        List.of(new ListaTecnicaComponente()),
+                        List.of(new BillOfMaterialsComponent()),
                         criaParametrosGlobaisParaTeste("UN"));
 
         IllegalStateException missingBomException = Assertions.assertThrows(
@@ -1441,8 +1441,8 @@ class MasterdataFrontServicesCommunityContractTest {
                 "Bill of Materials Component at index 0 has no bill of materials in list snapshot.",
                 missingBomException.getMessage());
 
-        ListaTecnicaComponente listaTecnicaComponenteSemMaterial =
-                new ListaTecnicaComponente(new ListaTecnicaComponente.ListaTecnicaComponenteCompositeKey());
+        BillOfMaterialsComponent listaTecnicaComponenteSemMaterial =
+                new BillOfMaterialsComponent(new BillOfMaterialsComponent.ListaTecnicaComponenteCompositeKey());
         listaTecnicaComponenteSemMaterial.getListaTecnicaComponenteCompositeKey()
                 .setListaTecnica(criaListaTecnicaValidaParaTeste());
 
@@ -1588,7 +1588,7 @@ class MasterdataFrontServicesCommunityContractTest {
                 recursoProdutivoFrontServiceComRecursoSemId,
                 "recursoProdutivoRepository",
                 getRecursoProdutivoRepositoryParaFindByIdRetornando(
-                        Optional.of(RecursoProdutivo.builder().build())));
+                        Optional.of(ProductionResource.builder().build())));
 
         /*
          * Quando findById encontra uma entidade existente, a identidade precisa
@@ -1609,7 +1609,7 @@ class MasterdataFrontServicesCommunityContractTest {
                 recursoProdutivoFrontServiceComRecursoDivergente,
                 "recursoProdutivoRepository",
                 getRecursoProdutivoRepositoryParaFindByIdRetornando(
-                        Optional.of(RecursoProdutivo.builder()
+                        Optional.of(ProductionResource.builder()
                                 .id("RES-02")
                                 .build())));
 
@@ -1678,7 +1678,7 @@ class MasterdataFrontServicesCommunityContractTest {
 
         RecursoProdutivoFacade recursoProdutivoFrontServiceComSnapshotSemLocation =
                 criaRecursoProdutivoFrontServiceParaTeste(
-                        RecursoProdutivo.builder()
+                        ProductionResource.builder()
                         .id("RES-01")
                         .build());
 
@@ -1692,7 +1692,7 @@ class MasterdataFrontServicesCommunityContractTest {
 
         RecursoProdutivoFacade recursoProdutivoFrontServiceComSnapshotIdDivergente =
                 criaRecursoProdutivoFrontServiceParaTeste(
-                        RecursoProdutivo.builder()
+                        ProductionResource.builder()
                                 .id("RES-02")
                                 .location(criaLocationParaTeste("LOC-01"))
                                 .build());
@@ -1707,7 +1707,7 @@ class MasterdataFrontServicesCommunityContractTest {
 
         RecursoProdutivoFacade recursoProdutivoFrontServiceComSnapshotLocationDivergente =
                 criaRecursoProdutivoFrontServiceParaTeste(
-                        RecursoProdutivo.builder()
+                        ProductionResource.builder()
                                 .id("RES-01")
                                 .location(criaLocationParaTeste("LOC-02"))
                                 .build());
@@ -1723,7 +1723,7 @@ class MasterdataFrontServicesCommunityContractTest {
     }
 
     private static RecursoProdutivoFacade criaRecursoProdutivoFrontServiceParaListagem(
-            List<RecursoProdutivo> recursoProdutivoList) throws Exception {
+            List<ProductionResource> recursoProdutivoList) throws Exception {
 
         RecursoProdutivoFacade recursoProdutivoFrontService =
                 new RecursoProdutivoFacade();
@@ -1737,7 +1737,7 @@ class MasterdataFrontServicesCommunityContractTest {
     }
 
     private static LinhaTransporteFacade criaLinhaTransporteFrontServiceParaListagemVersaoMalha(
-            List<VersaoMalha> versaoMalhaList) throws Exception {
+            List<SupplyNetworkVersion> versaoMalhaList) throws Exception {
 
                 LinhaTransporteFacade linhaTransporteFrontService =
                 new LinhaTransporteFacade();
@@ -1750,7 +1750,7 @@ class MasterdataFrontServicesCommunityContractTest {
     }
 
     private static LinhaTransporteFacade criaLinhaTransporteFrontServiceParaListagemLinhaTransporte(
-            List<LinhaTransporte> linhaTransporteList) throws Exception {
+            List<TransportationLane> linhaTransporteList) throws Exception {
 
         LinhaTransporteFacade linhaTransporteFrontService =
                 new LinhaTransporteFacade();
@@ -1767,7 +1767,7 @@ class MasterdataFrontServicesCommunityContractTest {
     }
 
     private static LinhaTransporteFacade criaLinhaTransporteFrontServiceParaListagemLinhaTransporteProduto(
-            List<LinhaTransporteProduto> linhaTransporteProdutoList) throws Exception {
+            List<TransportationLaneMaterial> linhaTransporteProdutoList) throws Exception {
 
         LinhaTransporteFacade linhaTransporteFrontService =
                 new LinhaTransporteFacade();
@@ -1784,7 +1784,7 @@ class MasterdataFrontServicesCommunityContractTest {
     }
 
     private static RoteiroFacade criaRoteiroFrontServiceParaListagemRoteiro(
-            List<Roteiro> roteiroList) throws Exception {
+            List<Routing> roteiroList) throws Exception {
 
         RoteiroFacade roteiroFrontService = new RoteiroFacade();
         setPrivateField(
@@ -1796,7 +1796,7 @@ class MasterdataFrontServicesCommunityContractTest {
     }
 
     private static RoteiroFacade criaRoteiroFrontServiceParaListagemOperacao(
-            List<OperacaoRoteiro> operacaoRoteiroList) throws Exception {
+            List<RoutingOperation> operacaoRoteiroList) throws Exception {
 
         RoteiroFacade roteiroFrontService = new RoteiroFacade();
         setPrivateField(
@@ -1808,8 +1808,8 @@ class MasterdataFrontServicesCommunityContractTest {
     }
 
     private static ListaTecnicaFacade criaListaTecnicaFrontServiceParaListagemListaTecnica(
-            List<ListaTecnica> listaTecnicaList,
-            ParametrosGlobais parametrosGlobais) throws Exception {
+            List<BillOfMaterials> listaTecnicaList,
+            GlobalParameters parametrosGlobais) throws Exception {
 
         ListaTecnicaFacade listaTecnicaFrontService =
                 new ListaTecnicaFacade();
@@ -1826,8 +1826,8 @@ class MasterdataFrontServicesCommunityContractTest {
     }
 
     private static ListaTecnicaFacade criaListaTecnicaFrontServiceParaListagemComponente(
-            List<ListaTecnicaComponente> listaTecnicaComponenteList,
-            ParametrosGlobais parametrosGlobais) throws Exception {
+            List<BillOfMaterialsComponent> listaTecnicaComponenteList,
+            GlobalParameters parametrosGlobais) throws Exception {
 
         ListaTecnicaFacade listaTecnicaFrontService =
                 new ListaTecnicaFacade();
@@ -1844,7 +1844,7 @@ class MasterdataFrontServicesCommunityContractTest {
     }
 
     private static RecursoProdutivoFacade criaRecursoProdutivoFrontServiceParaTeste(
-            RecursoProdutivo recursoProdutivoSalvo) throws Exception {
+            ProductionResource recursoProdutivoSalvo) throws Exception {
 
         RecursoProdutivoFacade recursoProdutivoFrontService =
                 new RecursoProdutivoFacade();
@@ -1861,7 +1861,7 @@ class MasterdataFrontServicesCommunityContractTest {
     }
 
     private static LinhaTransporteFacade criaLinhaTransporteFrontServiceParaSaveVersaoMalha(
-            VersaoMalha versaoMalhaSalva) throws Exception {
+            SupplyNetworkVersion versaoMalhaSalva) throws Exception {
 
         LinhaTransporteFacade linhaTransporteFrontService =
                 new LinhaTransporteFacade();
@@ -1878,8 +1878,8 @@ class MasterdataFrontServicesCommunityContractTest {
     }
 
     private static LinhaTransporteFacade criaLinhaTransporteFrontServiceParaSaveLinhaTransporte(
-            LinhaTransporte linhaTransporteMapeada,
-            LinhaTransporte linhaTransporteSalva) throws Exception {
+            TransportationLane linhaTransporteMapeada,
+            TransportationLane linhaTransporteSalva) throws Exception {
 
         LinhaTransporteFacade linhaTransporteFrontService =
                 new LinhaTransporteFacade();
@@ -1900,8 +1900,8 @@ class MasterdataFrontServicesCommunityContractTest {
     }
 
     private static LinhaTransporteFacade criaLinhaTransporteFrontServiceParaSaveLinhaTransporteProduto(
-            LinhaTransporteProduto linhaTransporteProdutoMapeada,
-            LinhaTransporteProduto linhaTransporteProdutoSalva) throws Exception {
+            TransportationLaneMaterial linhaTransporteProdutoMapeada,
+            TransportationLaneMaterial linhaTransporteProdutoSalva) throws Exception {
 
         LinhaTransporteFacade linhaTransporteFrontService =
                 new LinhaTransporteFacade();
@@ -1923,7 +1923,7 @@ class MasterdataFrontServicesCommunityContractTest {
 
     private static void invokeValidaLinhaTransporteEntityListParaDeleteCommunity(
             LinhaTransporteFacade linhaTransporteFrontService,
-            List<LinhaTransporte> linhaTransporteListParaDelete) throws Exception {
+            List<TransportationLane> linhaTransporteListParaDelete) throws Exception {
 
         Method validaLinhaTransporteEntityListParaDeleteCommunityMethod =
                 LinhaTransporteFacade.class.getDeclaredMethod(
@@ -1938,7 +1938,7 @@ class MasterdataFrontServicesCommunityContractTest {
 
     private static void invokeValidaLinhaTransporteProdutoEntityListParaDeleteCommunity(
             LinhaTransporteFacade linhaTransporteFrontService,
-            List<LinhaTransporteProduto> linhaTransporteProdutoListParaDelete) throws Exception {
+            List<TransportationLaneMaterial> linhaTransporteProdutoListParaDelete) throws Exception {
 
         Method validaLinhaTransporteProdutoEntityListParaDeleteCommunityMethod =
                 LinhaTransporteFacade.class.getDeclaredMethod(
@@ -1951,26 +1951,26 @@ class MasterdataFrontServicesCommunityContractTest {
 
     }
 
-    private static LinhaTransporte criaLinhaTransporteValidaParaTeste() {
+    private static TransportationLane criaLinhaTransporteValidaParaTeste() {
 
         return criaLinhaTransporteValidaParaTeste("Default");
 
     }
 
-    private static LinhaTransporte criaLinhaTransporteValidaParaTeste(String versaoMalhaId) {
+    private static TransportationLane criaLinhaTransporteValidaParaTeste(String versaoMalhaId) {
 
-        return new LinhaTransporte(
-                new LinhaTransporte.LinhaTransporteCompositeKey(
+        return new TransportationLane(
+                new TransportationLane.LinhaTransporteCompositeKey(
                         criaVersaoMalhaParaTeste(versaoMalhaId),
                         criaLocationParaTeste("LOC-ORIGEM"),
                         criaLocationParaTeste("LOC-DESTINO")));
 
     }
 
-    private static LinhaTransporteProduto criaLinhaTransporteProdutoValidaParaTeste() {
+    private static TransportationLaneMaterial criaLinhaTransporteProdutoValidaParaTeste() {
 
-        return new LinhaTransporteProduto(
-                new LinhaTransporteProduto.LinhaTransporteProdutoCompositeKey(
+        return new TransportationLaneMaterial(
+                new TransportationLaneMaterial.LinhaTransporteProdutoCompositeKey(
                         criaLinhaTransporteValidaParaTeste(),
                         criaMaterialParaTeste()));
 
@@ -2003,15 +2003,15 @@ class MasterdataFrontServicesCommunityContractTest {
 
     }
 
-    private static VersaoMalha criaVersaoMalhaParaTeste() {
+    private static SupplyNetworkVersion criaVersaoMalhaParaTeste() {
 
         return criaVersaoMalhaParaTeste("Default");
 
     }
 
-    private static VersaoMalha criaVersaoMalhaParaTeste(String versaoMalhaId) {
+    private static SupplyNetworkVersion criaVersaoMalhaParaTeste(String versaoMalhaId) {
 
-        VersaoMalha versaoMalha = new VersaoMalha();
+        SupplyNetworkVersion versaoMalha = new SupplyNetworkVersion();
         versaoMalha.setId(versaoMalhaId);
         return versaoMalha;
 
@@ -2025,37 +2025,37 @@ class MasterdataFrontServicesCommunityContractTest {
 
     }
 
-    private static Produto criaMaterialParaTeste() {
+    private static Material criaMaterialParaTeste() {
 
-        Produto material = new Produto();
+        Material material = new Material();
         material.setId("MAT-01");
         return material;
 
     }
 
-    private static RecursoProdutivo criaRecursoProdutivoValidoParaTeste() {
+    private static ProductionResource criaRecursoProdutivoValidoParaTeste() {
 
-        return RecursoProdutivo.builder()
+        return ProductionResource.builder()
                 .id("RES-01")
                 .location(criaLocationParaTeste("LOC-01"))
                 .build();
 
     }
 
-    private static ParametrosGlobais criaParametrosGlobaisParaTeste(String unidadeMedidaPadraoSnpId) {
+    private static GlobalParameters criaParametrosGlobaisParaTeste(String unidadeMedidaPadraoSnpId) {
 
-        UnidadeMedida unidadeMedidaPadraoSnp = new UnidadeMedida();
+        UnitOfMeasure unidadeMedidaPadraoSnp = new UnitOfMeasure();
         unidadeMedidaPadraoSnp.setId(unidadeMedidaPadraoSnpId);
 
-        ParametrosGlobais parametrosGlobais = new ParametrosGlobais();
+        GlobalParameters parametrosGlobais = new GlobalParameters();
         parametrosGlobais.setUnidadeMedidaPadraoSNP(unidadeMedidaPadraoSnp);
         return parametrosGlobais;
 
     }
 
-    private static ListaTecnica criaListaTecnicaValidaParaTeste() {
+    private static BillOfMaterials criaListaTecnicaValidaParaTeste() {
 
-        return ListaTecnica.builder()
+        return BillOfMaterials.builder()
                 .id("BOM-01")
                 .location(criaLocationParaTeste("LOC-01"))
                 .materialOutput(criaMaterialParaTeste())
@@ -2075,13 +2075,13 @@ class MasterdataFrontServicesCommunityContractTest {
 
     }
 
-    private static ListaTecnicaComponente criaListaTecnicaComponenteValidaParaTeste() {
+    private static BillOfMaterialsComponent criaListaTecnicaComponenteValidaParaTeste() {
 
-        Produto materialComponente = new Produto();
+        Material materialComponente = new Material();
         materialComponente.setId("MAT-COMP-01");
 
-        return new ListaTecnicaComponente(
-                new ListaTecnicaComponente.ListaTecnicaComponenteCompositeKey(
+        return new BillOfMaterialsComponent(
+                new BillOfMaterialsComponent.ListaTecnicaComponenteCompositeKey(
                         criaListaTecnicaValidaParaTeste(),
                         materialComponente));
 
@@ -2100,9 +2100,9 @@ class MasterdataFrontServicesCommunityContractTest {
 
     }
 
-    private static Roteiro criaRoteiroValidoParaTeste() {
+    private static Routing criaRoteiroValidoParaTeste() {
 
-        return Roteiro.builder()
+        return Routing.builder()
                 .id("ROUT-01")
                 .location(criaLocationParaTeste("LOC-01"))
                 .materialOutput(criaMaterialParaTeste())
@@ -2121,13 +2121,13 @@ class MasterdataFrontServicesCommunityContractTest {
 
     }
 
-    private static OperacaoRoteiro criaOperacaoRoteiroValidaParaTeste() {
+    private static RoutingOperation criaOperacaoRoteiroValidaParaTeste() {
 
-        OperacaoRoteiro operacaoRoteiro = new OperacaoRoteiro(
-                new OperacaoRoteiro.OperacaoRoteiroCompositeKey(
+        RoutingOperation operacaoRoteiro = new RoutingOperation(
+                new RoutingOperation.OperacaoRoteiroCompositeKey(
                         10,
                         criaRoteiroValidoParaTeste()));
-        operacaoRoteiro.setRecursoProdutivo(RecursoProdutivo.builder()
+        operacaoRoteiro.setRecursoProdutivo(ProductionResource.builder()
                 .id("RES-01")
                 .location(criaLocationParaTeste("LOC-01"))
                 .build());
@@ -2148,7 +2148,7 @@ class MasterdataFrontServicesCommunityContractTest {
     }
 
     private static ParametrosGlobaisService getParametrosGlobaisServiceRetornando(
-            ParametrosGlobais parametrosGlobais) {
+            GlobalParameters parametrosGlobais) {
 
         return new ParametrosGlobaisServiceStub(parametrosGlobais);
 
@@ -2156,7 +2156,7 @@ class MasterdataFrontServicesCommunityContractTest {
 
     private static RecursoProdutivoRepository
             getRecursoProdutivoRepositoryParaCustomFindAllWithLocationRetornando(
-            List<RecursoProdutivo> recursoProdutivoList) {
+            List<ProductionResource> recursoProdutivoList) {
 
         return (RecursoProdutivoRepository) Proxy.newProxyInstance(
                 RecursoProdutivoRepository.class.getClassLoader(),
@@ -2174,7 +2174,7 @@ class MasterdataFrontServicesCommunityContractTest {
     }
 
     private static ListaTecnicaRepository getListaTecnicaRepositoryParaFindAllRetornando(
-            List<ListaTecnica> listaTecnicaList) {
+            List<BillOfMaterials> listaTecnicaList) {
 
         return (ListaTecnicaRepository) Proxy.newProxyInstance(
                 ListaTecnicaRepository.class.getClassLoader(),
@@ -2193,7 +2193,7 @@ class MasterdataFrontServicesCommunityContractTest {
     }
 
     private static ListaTecnicaComponenteRepository getListaTecnicaComponenteRepositoryParaFindAllRetornando(
-            List<ListaTecnicaComponente> listaTecnicaComponenteList) {
+            List<BillOfMaterialsComponent> listaTecnicaComponenteList) {
 
         return (ListaTecnicaComponenteRepository) Proxy.newProxyInstance(
                 ListaTecnicaComponenteRepository.class.getClassLoader(),
@@ -2302,7 +2302,7 @@ class MasterdataFrontServicesCommunityContractTest {
     }
 
     private static RoteiroRepository getRoteiroRepositoryParaListagemFrontRetornando(
-            List<Roteiro> roteiroList) {
+            List<Routing> roteiroList) {
 
         return (RoteiroRepository) Proxy.newProxyInstance(
                 RoteiroRepository.class.getClassLoader(),
@@ -2321,7 +2321,7 @@ class MasterdataFrontServicesCommunityContractTest {
     }
 
     private static OperacaoRoteiroRepository getOperacaoRoteiroRepositoryParaListagemFrontRetornando(
-            List<OperacaoRoteiro> operacaoRoteiroList) {
+            List<RoutingOperation> operacaoRoteiroList) {
 
         return (OperacaoRoteiroRepository) Proxy.newProxyInstance(
                 OperacaoRoteiroRepository.class.getClassLoader(),
@@ -2339,7 +2339,7 @@ class MasterdataFrontServicesCommunityContractTest {
     }
 
     private static RecursoProdutivoRepository getRecursoProdutivoRepositoryParaSaveRetornando(
-            RecursoProdutivo recursoProdutivoSalvo) {
+            ProductionResource recursoProdutivoSalvo) {
 
         return (RecursoProdutivoRepository) Proxy.newProxyInstance(
                 RecursoProdutivoRepository.class.getClassLoader(),
@@ -2360,7 +2360,7 @@ class MasterdataFrontServicesCommunityContractTest {
     }
 
     private static RecursoProdutivoRepository getRecursoProdutivoRepositoryParaFindByIdRetornando(
-            Optional<RecursoProdutivo> recursoProdutivoOptional) {
+            Optional<ProductionResource> recursoProdutivoOptional) {
 
         return (RecursoProdutivoRepository) Proxy.newProxyInstance(
                 RecursoProdutivoRepository.class.getClassLoader(),
@@ -2378,7 +2378,7 @@ class MasterdataFrontServicesCommunityContractTest {
     }
 
     private static VersaoMalhaRepository getVersaoMalhaRepositoryParaFindAllRetornando(
-            List<VersaoMalha> versaoMalhaList) {
+            List<SupplyNetworkVersion> versaoMalhaList) {
 
         return (VersaoMalhaRepository) Proxy.newProxyInstance(
                 VersaoMalhaRepository.class.getClassLoader(),
@@ -2397,7 +2397,7 @@ class MasterdataFrontServicesCommunityContractTest {
     }
 
     private static VersaoMalhaRepository getVersaoMalhaRepositoryParaSaveRetornando(
-            VersaoMalha versaoMalhaSalva) {
+            SupplyNetworkVersion versaoMalhaSalva) {
 
         return (VersaoMalhaRepository) Proxy.newProxyInstance(
                 VersaoMalhaRepository.class.getClassLoader(),
@@ -2418,7 +2418,7 @@ class MasterdataFrontServicesCommunityContractTest {
     }
 
     private static VersaoMalhaRepository getVersaoMalhaRepositoryParaFindByIdRetornando(
-            Optional<VersaoMalha> versaoMalhaOptional) {
+            Optional<SupplyNetworkVersion> versaoMalhaOptional) {
 
         return (VersaoMalhaRepository) Proxy.newProxyInstance(
                 VersaoMalhaRepository.class.getClassLoader(),
@@ -2436,7 +2436,7 @@ class MasterdataFrontServicesCommunityContractTest {
     }
 
     private static LinhaTransporteRepository getLinhaTransporteRepositoryParaSaveRetornando(
-            LinhaTransporte linhaTransporteSalva) {
+            TransportationLane linhaTransporteSalva) {
 
         return (LinhaTransporteRepository) Proxy.newProxyInstance(
                 LinhaTransporteRepository.class.getClassLoader(),
@@ -2454,7 +2454,7 @@ class MasterdataFrontServicesCommunityContractTest {
     }
 
     private static LinhaTransporteRepository getLinhaTransporteRepositoryParaFindForFrontByVersaoMalhaRetornando(
-            List<LinhaTransporte> linhaTransporteList) {
+            List<TransportationLane> linhaTransporteList) {
 
         return (LinhaTransporteRepository) Proxy.newProxyInstance(
                 LinhaTransporteRepository.class.getClassLoader(),
@@ -2472,7 +2472,7 @@ class MasterdataFrontServicesCommunityContractTest {
     }
 
     private static LinhaTransporteProdutoRepository getLinhaTransporteProdutoRepositoryParaSaveRetornando(
-            LinhaTransporteProduto linhaTransporteProdutoSalva) {
+            TransportationLaneMaterial linhaTransporteProdutoSalva) {
 
         return (LinhaTransporteProdutoRepository) Proxy.newProxyInstance(
                 LinhaTransporteProdutoRepository.class.getClassLoader(),
@@ -2490,7 +2490,7 @@ class MasterdataFrontServicesCommunityContractTest {
     }
 
     private static LinhaTransporteProdutoRepository getLinhaTransporteProdutoRepositoryParaFindForFrontByVersaoMalhaRetornando(
-            List<LinhaTransporteProduto> linhaTransporteProdutoList) {
+            List<TransportationLaneMaterial> linhaTransporteProdutoList) {
 
         return (LinhaTransporteProdutoRepository) Proxy.newProxyInstance(
                 LinhaTransporteProdutoRepository.class.getClassLoader(),
@@ -2517,7 +2517,7 @@ class MasterdataFrontServicesCommunityContractTest {
                             && args != null
                             && args.length == 1
                             && args[0] instanceof VersaoMalhaDTO versaoMalhaDTO) {
-                        VersaoMalha versaoMalha = new VersaoMalha();
+                        SupplyNetworkVersion versaoMalha = new SupplyNetworkVersion();
                         versaoMalha.setId(versaoMalhaDTO.getId());
                         return versaoMalha;
                     }
@@ -2549,17 +2549,17 @@ class MasterdataFrontServicesCommunityContractTest {
 
     private static class LinhaTransporteIntegrationMapperStub extends LinhaTransporteIntegrationMapper {
 
-        private final LinhaTransporte linhaTransporteMapeada;
+        private final TransportationLane linhaTransporteMapeada;
         private final List<LinhaTransporteIntegrationDataDto> linhaTransporteIntegrationDataDtoListMapeada;
 
-        private LinhaTransporteIntegrationMapperStub(LinhaTransporte linhaTransporteMapeada) {
+        private LinhaTransporteIntegrationMapperStub(TransportationLane linhaTransporteMapeada) {
 
             this(linhaTransporteMapeada, null);
 
         }
 
         private LinhaTransporteIntegrationMapperStub(
-                LinhaTransporte linhaTransporteMapeada,
+                TransportationLane linhaTransporteMapeada,
                 List<LinhaTransporteIntegrationDataDto> linhaTransporteIntegrationDataDtoListMapeada) {
 
             this.linhaTransporteMapeada = linhaTransporteMapeada;
@@ -2568,9 +2568,9 @@ class MasterdataFrontServicesCommunityContractTest {
         }
 
         @Override
-        public LinhaTransporte convertDTOToEntity(
+        public TransportationLane convertDTOToEntity(
                 LinhaTransporteIntegrationDataDto dto,
-                Map<LinhaTransporteIntegrationDataDto.LinhaTransportePrimaryKeyIntegrationDTO, LinhaTransporte> currentlyPersistedEntitiesByPrimaryKey,
+                Map<LinhaTransporteIntegrationDataDto.LinhaTransportePrimaryKeyIntegrationDTO, TransportationLane> currentlyPersistedEntitiesByPrimaryKey,
                 LinhaTransporteIntegrationSupportData supportData,
                 Map<String, MetodoAtualizacaoCampo> camposASobrecrever) {
 
@@ -2580,7 +2580,7 @@ class MasterdataFrontServicesCommunityContractTest {
 
         @Override
         public List<LinhaTransporteIntegrationDataDto> convertEntityCollectionToDTOList(
-                Collection<LinhaTransporte> entityList) {
+                Collection<TransportationLane> entityList) {
 
             return linhaTransporteIntegrationDataDtoListMapeada;
 
@@ -2590,18 +2590,18 @@ class MasterdataFrontServicesCommunityContractTest {
 
     private static class LinhaTransporteProdutoIntegrationMapperStub extends LinhaTransporteProdutoIntegrationMapper {
 
-        private final LinhaTransporteProduto linhaTransporteProdutoMapeada;
+        private final TransportationLaneMaterial linhaTransporteProdutoMapeada;
         private final List<LinhaTransporteProdutoIntegrationDataDto> linhaTransporteProdutoIntegrationDataDtoListMapeada;
 
         private LinhaTransporteProdutoIntegrationMapperStub(
-                LinhaTransporteProduto linhaTransporteProdutoMapeada) {
+                TransportationLaneMaterial linhaTransporteProdutoMapeada) {
 
             this(linhaTransporteProdutoMapeada, null);
 
         }
 
         private LinhaTransporteProdutoIntegrationMapperStub(
-                LinhaTransporteProduto linhaTransporteProdutoMapeada,
+                TransportationLaneMaterial linhaTransporteProdutoMapeada,
                 List<LinhaTransporteProdutoIntegrationDataDto> linhaTransporteProdutoIntegrationDataDtoListMapeada) {
 
             this.linhaTransporteProdutoMapeada = linhaTransporteProdutoMapeada;
@@ -2610,9 +2610,9 @@ class MasterdataFrontServicesCommunityContractTest {
         }
 
         @Override
-        public LinhaTransporteProduto convertDTOToEntity(
+        public TransportationLaneMaterial convertDTOToEntity(
                 LinhaTransporteProdutoIntegrationDataDto dto,
-                Map<LinhaTransporteProdutoIntegrationDataDto.LinhaTransporteProdutoPrimaryKeyIntegrationDTO, LinhaTransporteProduto> currentlyPersistedEntitiesByPrimaryKey,
+                Map<LinhaTransporteProdutoIntegrationDataDto.LinhaTransporteProdutoPrimaryKeyIntegrationDTO, TransportationLaneMaterial> currentlyPersistedEntitiesByPrimaryKey,
                 LinhaTransporteProdutoIntegrationSupportData supportData,
                 Map<String, MetodoAtualizacaoCampo> camposASobrecrever) {
 
@@ -2622,7 +2622,7 @@ class MasterdataFrontServicesCommunityContractTest {
 
         @Override
         public List<LinhaTransporteProdutoIntegrationDataDto> convertEntityCollectionToDTOList(
-                Collection<LinhaTransporteProduto> entityList) {
+                Collection<TransportationLaneMaterial> entityList) {
 
             return linhaTransporteProdutoIntegrationDataDtoListMapeada;
 
@@ -2633,7 +2633,7 @@ class MasterdataFrontServicesCommunityContractTest {
     private static class LinhaTransporteIntegrationServiceStub extends LinhaTransporteIntegrationService {
 
         @Override
-        public Map<LinhaTransporteIntegrationDataDto.LinhaTransportePrimaryKeyIntegrationDTO, LinhaTransporte>
+        public Map<LinhaTransporteIntegrationDataDto.LinhaTransportePrimaryKeyIntegrationDTO, TransportationLane>
         getPersistedEntityMapFromPrimaryKeyDtoCollection(
                 Collection<LinhaTransporteIntegrationDataDto.LinhaTransportePrimaryKeyIntegrationDTO> dtoBatchList) {
 
@@ -2653,7 +2653,7 @@ class MasterdataFrontServicesCommunityContractTest {
     private static class LinhaTransporteProdutoIntegrationServiceStub extends LinhaTransporteProdutoIntegrationService {
 
         @Override
-        public Map<LinhaTransporteProdutoIntegrationDataDto.LinhaTransporteProdutoPrimaryKeyIntegrationDTO, LinhaTransporteProduto>
+        public Map<LinhaTransporteProdutoIntegrationDataDto.LinhaTransporteProdutoPrimaryKeyIntegrationDTO, TransportationLaneMaterial>
         getPersistedEntityMapFromPrimaryKeyDtoCollection(
                 Collection<LinhaTransporteProdutoIntegrationDataDto.LinhaTransporteProdutoPrimaryKeyIntegrationDTO> dtoBatchList) {
 
@@ -2672,16 +2672,16 @@ class MasterdataFrontServicesCommunityContractTest {
 
     private static class ParametrosGlobaisServiceStub extends ParametrosGlobaisService {
 
-        private final ParametrosGlobais parametrosGlobais;
+        private final GlobalParameters parametrosGlobais;
 
-        private ParametrosGlobaisServiceStub(ParametrosGlobais parametrosGlobais) {
+        private ParametrosGlobaisServiceStub(GlobalParameters parametrosGlobais) {
 
             this.parametrosGlobais = parametrosGlobais;
 
         }
 
         @Override
-        public ParametrosGlobais getParametrosGlobais() {
+        public GlobalParameters getParametrosGlobais() {
 
             return parametrosGlobais;
 

@@ -37,7 +37,7 @@ public abstract class ClusterLocationsMapper {
         dto.setClusteringProfileId(clusterLocations.getPerfilClusterizacao().getId());
         dto.setDescription(clusterLocations.getDescricao());
         dto.setPriority(clusterLocations.getPrioridade());
-        for (RegraAlocacaoClusterLocations regrasAlocacaoClusterLocation :  clusterLocations.getRegrasAlocacaoClusterLocations()) {
+        for (LocationClusterAssignmentRule regrasAlocacaoClusterLocation :  clusterLocations.getRegrasAlocacaoClusterLocations()) {
             switch (regrasAlocacaoClusterLocation.getRegraAlocacaoTipo()) {
                 case CARACTERISTICA:
                     throw new RequiresEnterpriseVersionException("Location characteristic cluster allocation");
@@ -45,7 +45,7 @@ public abstract class ClusterLocationsMapper {
                     RegraAlocaoClusterLocationsPaisEstadoDTO regraDTOPaisEstado = new RegraAlocaoClusterLocationsPaisEstadoDTO();
                     regraDTOPaisEstado.setCriterio(Constantes.RegraAlocacaoClusterLocationsTipo.PAIS_ESTADO);
                     regraDTOPaisEstado.setId(regrasAlocacaoClusterLocation.getId());
-                    for (RegraAlocacaoClusterLocationsPaisEstado regraAlocacaoPaisEstado: regrasAlocacaoClusterLocation.getRegrasAlocacaoClusterLocationsPaisEstadoSet()) {
+                    for (LocationClusterAssignmentRuleCountryState regraAlocacaoPaisEstado: regrasAlocacaoClusterLocation.getRegrasAlocacaoClusterLocationsPaisEstadoSet()) {
                         regraDTOPaisEstado.setPais(regraAlocacaoPaisEstado.getPais());
                         regraDTOPaisEstado.setEstado(regraAlocacaoPaisEstado.getEstado());
                         dto.getRegraAlocacaoClusterDTOList().add(regraDTOPaisEstado);
@@ -55,7 +55,7 @@ public abstract class ClusterLocationsMapper {
                     RegraAlocaoClusterLocationsTipoLocationDTO regraDTOTipoLocation = new RegraAlocaoClusterLocationsTipoLocationDTO();
                     regraDTOTipoLocation.setCriterio(Constantes.RegraAlocacaoClusterLocationsTipo.TIPO_LOCATION);
                     regraDTOTipoLocation.setId(regrasAlocacaoClusterLocation.getId());
-                    for (RegraAlocacaoClusterLocationsTipoLocation regraAlocacaoTipoLocation: regrasAlocacaoClusterLocation.getRegrasAlocacaoClusterLocationsTipoLocationSet()) {
+                    for (LocationClusterAssignmentRuleLocationType regraAlocacaoTipoLocation: regrasAlocacaoClusterLocation.getRegrasAlocacaoClusterLocationsTipoLocationSet()) {
                         regraDTOTipoLocation.setLocationType(regraAlocacaoTipoLocation.getTipoLocation());
                         dto.getRegraAlocacaoClusterDTOList().add(regraDTOTipoLocation);
                     }

@@ -1,9 +1,9 @@
 package com.opsfactor.community.capability.supplyplanning.configuration.facade.mapper;
 
 import com.opsfactor.community.platform.utility.Constantes;
-import com.opsfactor.community.capability.masterdata.calendar.profile.domain.PerfilCalendarioSimples;
+import com.opsfactor.community.capability.masterdata.calendar.profile.domain.SimpleCalendarProfile;
 import com.opsfactor.community.capability.supplyplanning.configuration.facade.dto.PerfilExecucaoSupplyPlanDTO;
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mapstruct.factory.Mappers;
@@ -18,26 +18,26 @@ class PerfilExecucaoSupplyPlanAutoMapperTest {
     @Test
     void shouldMapProfitLossPreferencesInBothDirections() {
 
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
         perfilExecucaoSupplyPlan.setGenerateProfitLoss(true);
         perfilExecucaoSupplyPlan.setAllowSalesProfitLossBomRetroaction(false);
 
         PerfilExecucaoSupplyPlanDTO dto = perfilExecucaoSupplyPlanAutoMapper.converte(perfilExecucaoSupplyPlan);
 
         Assertions.assertTrue(dto.getGenerateProfitLoss());
-        Assertions.assertEquals(PerfilExecucaoSupplyPlan.ProfitLossPriceSource.CURRENT_PRICES,
+        Assertions.assertEquals(SupplyPlanExecutionProfile.ProfitLossPriceSource.CURRENT_PRICES,
                 dto.getProfitLossPriceSource());
         Assertions.assertFalse(dto.getAllowSalesProfitLossBomRetroaction());
 
         PerfilExecucaoSupplyPlanDTO reverseDto = new PerfilExecucaoSupplyPlanDTO();
         reverseDto.setGenerateProfitLoss(false);
-        reverseDto.setProfitLossPriceSource(PerfilExecucaoSupplyPlan.ProfitLossPriceSource.DEMAND_PLAN);
+        reverseDto.setProfitLossPriceSource(SupplyPlanExecutionProfile.ProfitLossPriceSource.DEMAND_PLAN);
         reverseDto.setAllowSalesProfitLossBomRetroaction(true);
 
-        PerfilExecucaoSupplyPlan reverseProfile = perfilExecucaoSupplyPlanAutoMapper.converte(reverseDto);
+        SupplyPlanExecutionProfile reverseProfile = perfilExecucaoSupplyPlanAutoMapper.converte(reverseDto);
 
         Assertions.assertFalse(reverseProfile.getGenerateProfitLoss());
-        Assertions.assertEquals(PerfilExecucaoSupplyPlan.ProfitLossPriceSource.DEMAND_PLAN,
+        Assertions.assertEquals(SupplyPlanExecutionProfile.ProfitLossPriceSource.DEMAND_PLAN,
                 reverseProfile.getProfitLossPriceSource());
         Assertions.assertTrue(reverseProfile.getAllowSalesProfitLossBomRetroaction());
 
@@ -46,7 +46,7 @@ class PerfilExecucaoSupplyPlanAutoMapperTest {
     @Test
     void shouldNeutralizeEnterpriseOptimizerScalarDefaultsInCommunityDto() {
 
-        PerfilExecucaoSupplyPlan defaultProfile = new PerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile defaultProfile = new SupplyPlanExecutionProfile();
         PerfilExecucaoSupplyPlanDTO defaultDto = perfilExecucaoSupplyPlanAutoMapper.converte(defaultProfile);
 
         /*
@@ -66,13 +66,13 @@ class PerfilExecucaoSupplyPlanAutoMapperTest {
     @Test
     void shouldFixCommunityHeuristicPipelineAndProTabs() {
 
-        PerfilExecucaoSupplyPlan defaultProfile = new PerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile defaultProfile = new SupplyPlanExecutionProfile();
         defaultProfile.setGeraPlanoIrrestrito(false);
         defaultProfile.setHeuristicUnconstrainedPlanCapacityLeveling(false);
         defaultProfile.setIgnoraRestricaoProducaoIrrestrito(true);
         defaultProfile.setLocationsClienteApenasPropagamDemanda(true);
         defaultProfile.setModoPropagacaoDemanda(
-                PerfilExecucaoSupplyPlan.ModoPropagacaoDemanda.PROPAGACAO_DEMANDA_LOCATIONS_INTERNAS);
+                SupplyPlanExecutionProfile.ModoPropagacaoDemanda.PROPAGACAO_DEMANDA_LOCATIONS_INTERNAS);
 
         PerfilExecucaoSupplyPlanDTO communityDto =
                 perfilExecucaoSupplyPlanAutoMapper.converte(defaultProfile);
@@ -91,9 +91,9 @@ class PerfilExecucaoSupplyPlanAutoMapperTest {
         proDto.setIgnoreProductionConstraintsForUnconstrainedPlan(true);
         proDto.setConsolidateClientDemand(true);
         proDto.setDemandConsolidationMode(
-                PerfilExecucaoSupplyPlan.ModoPropagacaoDemanda.PROPAGACAO_DEMANDA_REGIOES_COMERCIAIS);
+                SupplyPlanExecutionProfile.ModoPropagacaoDemanda.PROPAGACAO_DEMANDA_REGIOES_COMERCIAIS);
 
-        PerfilExecucaoSupplyPlan communityProfile =
+        SupplyPlanExecutionProfile communityProfile =
                 perfilExecucaoSupplyPlanAutoMapper.converte(proDto);
 
         Assertions.assertTrue(communityProfile.getEncadeiaExecucaoPlanoRestrito());
@@ -114,8 +114,8 @@ class PerfilExecucaoSupplyPlanAutoMapperTest {
     @Test
     void shouldNeutralizeEnterpriseCpSatCapabilitiesInBothCommunityMapperDirections() {
 
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
-        perfilExecucaoSupplyPlan.setModoExecucao(PerfilExecucaoSupplyPlan.ModoExecucao.OTIMIZADOR);
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
+        perfilExecucaoSupplyPlan.setModoExecucao(SupplyPlanExecutionProfile.ModoExecucao.OTIMIZADOR);
         perfilExecucaoSupplyPlan.setEnableLineSequencing(true);
         perfilExecucaoSupplyPlan.setEnableGreenfieldBrownfield(true);
 
@@ -125,11 +125,11 @@ class PerfilExecucaoSupplyPlanAutoMapperTest {
         Assertions.assertFalse(dto.getEnableGreenfieldBrownfield());
 
         PerfilExecucaoSupplyPlanDTO dtoEnterprise = new PerfilExecucaoSupplyPlanDTO();
-        dtoEnterprise.setExecutionModel(PerfilExecucaoSupplyPlan.ModoExecucao.OTIMIZADOR);
+        dtoEnterprise.setExecutionModel(SupplyPlanExecutionProfile.ModoExecucao.OTIMIZADOR);
         dtoEnterprise.setEnableLineSequencing(true);
         dtoEnterprise.setEnableGreenfieldBrownfield(true);
 
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlanCommunity =
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlanCommunity =
                 perfilExecucaoSupplyPlanAutoMapper.converte(dtoEnterprise);
 
         Assertions.assertFalse(perfilExecucaoSupplyPlanCommunity.getEnableLineSequencing());
@@ -141,15 +141,15 @@ class PerfilExecucaoSupplyPlanAutoMapperTest {
     @Test
     void shouldMapCalendarIdentityWithoutRecreatingTheRecipeFromLegacyFields() {
 
-        PerfilExecucaoSupplyPlan profile = new PerfilExecucaoSupplyPlan();
-        profile.setPerfilCalendario(new PerfilCalendarioSimples("CALENDAR_TEST", Constantes.TamanhoBucket.DIARIO, 30));
+        SupplyPlanExecutionProfile profile = new SupplyPlanExecutionProfile();
+        profile.setPerfilCalendario(new SimpleCalendarProfile("CALENDAR_TEST", Constantes.TamanhoBucket.DIARIO, 30));
         PerfilExecucaoSupplyPlanDTO dto = perfilExecucaoSupplyPlanAutoMapper.converte(profile);
         Assertions.assertEquals("CALENDAR_TEST", dto.getCalendarProfileId());
 
         PerfilExecucaoSupplyPlanDTO input = new PerfilExecucaoSupplyPlanDTO();
         input.setCalendarProfileId("CALENDAR_TEST");
         input.setPlanHorizonInDays(999);
-        PerfilExecucaoSupplyPlan mapped = perfilExecucaoSupplyPlanAutoMapper.converte(input);
+        SupplyPlanExecutionProfile mapped = perfilExecucaoSupplyPlanAutoMapper.converte(input);
         Assertions.assertNull(mapped.getPerfilCalendario(), "The mapper must not fabricate a partial calendar entity.");
 
     }

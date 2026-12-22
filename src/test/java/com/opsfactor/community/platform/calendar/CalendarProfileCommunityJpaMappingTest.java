@@ -37,9 +37,9 @@ class CalendarProfileCommunityJpaMappingTest {
             }
             MetadataImplementor metadata = (MetadataImplementor) sources.buildMetadata();
             metadata.validate();
-            assertNotNull(metadata.getEntityBinding("com.opsfactor.community.capability.masterdata.calendar.profile.domain.PerfilCalendarioSimples"));
-            assertNotNull(metadata.getEntityBinding("com.opsfactor.community.capability.supplyplanning.supplyplan.domain.calendar.PerfilCalendarioSimplesSupplyPlan"));
-            assertNull(metadata.getEntityBinding("com.opsfactor.enterprise.capability.masterdata.calendar.profile.domain.PerfilCalendarioComposto"));
+            assertNotNull(metadata.getEntityBinding("com.opsfactor.community.capability.masterdata.calendar.profile.domain.SimpleCalendarProfile"));
+            assertNotNull(metadata.getEntityBinding("com.opsfactor.community.capability.supplyplanning.supplyplan.domain.calendar.SupplyPlanSimpleCalendarProfile"));
+            assertNull(metadata.getEntityBinding("com.opsfactor.enterprise.capability.masterdata.calendar.profile.domain.CompositeCalendarProfile"));
         } finally {
             StandardServiceRegistryBuilder.destroy(registry);
         }

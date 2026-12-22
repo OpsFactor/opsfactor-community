@@ -2,7 +2,7 @@ package com.opsfactor.community.platform.bi;
 
 import com.google.common.collect.Sets;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.DFU;
 
@@ -24,13 +24,13 @@ public class AgregacaoDFU {
      * Extrai todas as DFUs ativas do produto cartesiano de locations e materiais.
      */
     public static Set<DFU> getDFUListDeProdutoCartesianoLocationMaterial(
-            Set<Location> locations, Set<Produto> materiais,
+            Set<Location> locations, Set<Material> materiais,
             CadastroEParametrosProjection cadastroEParametrosProjection) {
 
         Set<List<Object>> listaCombinacoes = Sets.cartesianProduct(materiais, locations);
 
         return listaCombinacoes.stream()
-                .map(x -> new DFU((Produto) x.get(0), (Location) x.get(1)))
+                .map(x -> new DFU((Material) x.get(0), (Location) x.get(1)))
                 .filter(x -> cadastroEParametrosProjection.isDfuAtiva(x.getProduto(), x.getLocation()))
                 .collect(Collectors.toSet());
 
@@ -42,7 +42,7 @@ public class AgregacaoDFU {
      */
     public static Set<DFU> getDFUListDeLocations(
             Set<Location> locations,
-            Set<Produto> materiais,
+            Set<Material> materiais,
             CadastroEParametrosProjection cadastroEParametrosProjection) {
 
         return locations.parallelStream()
@@ -59,7 +59,7 @@ public class AgregacaoDFU {
      */
     public static Set<DFU> getDFUListDeMateriais(
             Set<Location> locations,
-            Set<Produto> materiais,
+            Set<Material> materiais,
             CadastroEParametrosProjection cadastroEParametrosProjection) {
 
         return materiais.parallelStream()
@@ -75,7 +75,7 @@ public class AgregacaoDFU {
      */
     public static boolean verificaSeAlgumaCombinacaoViavel(
             Set<Location> locations,
-            Set<Produto> materiais,
+            Set<Material> materiais,
             CadastroEParametrosProjection cadastroEParametrosProjection) {
 
         return materiais.parallelStream()

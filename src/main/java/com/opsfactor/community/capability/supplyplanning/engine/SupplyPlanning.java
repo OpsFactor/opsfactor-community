@@ -1,20 +1,20 @@
 package com.opsfactor.community.capability.supplyplanning.engine;
 
 import com.google.common.collect.Sets;
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan.ModeloEstoqueTarget;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile.ModeloEstoqueTarget;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.LinhaTransporte;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.LinhaTransporteProduto;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.VersaoMalha;
-import com.opsfactor.community.capability.masterdata.production.productionversion.domain.VersaoProducao;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
-import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.DemandaDiretaConsideradaLinha;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.TransportationLane;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.TransportationLaneMaterial;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.SupplyNetworkVersion;
+import com.opsfactor.community.capability.masterdata.production.productionversion.domain.ProductionVersion;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
+import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.ConsideredDirectDemandItem;
 import com.opsfactor.community.capability.supplyplanning.distributionplan.domain.DistributionPlanItem;
-import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanLinha;
-import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanLinha;
+import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanItem;
+import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanItem;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.platform.exception.UnitOfMeasureConversionException;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
@@ -63,11 +63,11 @@ public class SupplyPlanning {
             double percentualQuantidadeOriginal,
             SupplyPlanningProjection supplyPlanningProjection,
             int posicaoPeriodo,
-            Produto material,
+            Material material,
             Constantes.TipoPlano tipoPlano,
             FirmePlanejado firmePlanejado) {
         
-        UnidadeMedida unidadeMedidaPadrao = supplyPlanningProjection.getCadastroEParametrosProjection().getSNPUnidadeMedidaPadrao(
+        UnitOfMeasure unidadeMedidaPadrao = supplyPlanningProjection.getCadastroEParametrosProjection().getSNPUnidadeMedidaPadrao(
                 material, supplyPlanningProjection.getLocation());
         
         double requisicoes = supplyPlanningProjection.getQuantidadeDistributionPlanInbound(ReferenciaPeriodo.DISPONIBILIZACAO_MATERIAL, posicaoPeriodo, material, FirmePlanejado.PLANEJADO, tipoPlano, unidadeMedidaPadrao);
@@ -107,8 +107,8 @@ public class SupplyPlanning {
             double modificacaoValorTotal,
             SupplyPlanningProjection supplyPlanningProjection,
             int posicaoPeriodo,
-            Set<Produto> materiais, Constantes.TipoPlano tipoPlano,
-            UnidadeMedida unidadeMedidaModificacao,
+            Set<Material> materiais, Constantes.TipoPlano tipoPlano,
+            UnitOfMeasure unidadeMedidaModificacao,
             boolean modificaProducaoPlanejada,
             boolean modificaRequisicoesInboundPlanejadas) {
     
@@ -139,21 +139,21 @@ public class SupplyPlanning {
      * @return 
      */
     public static int getPeriodoPadraoParaPrimeiraDisponibilizacaoMaterial(
-            Produto material, Location location, int posicaoPeriodoConsumoCapacidade, 
+            Material material, Location location, int posicaoPeriodoConsumoCapacidade,
             Calendario calendario,
-            VersaoMalha versaoMalha,
+            SupplyNetworkVersion versaoMalha,
             boolean consideraVersoesProducaoParalelas,
             LocationProjection locationProjection, // todas as locations consideradas no plano
             MaterialProjection materialProjection,
             @Nullable Set<Location> locationsOrigemPossiveis, // alternativas de inbound
-            @Nullable Set<Produto> materiaisInputPossiveis,
+            @Nullable Set<Material> materiaisInputPossiveis,
             SupplyNetworkProjection supplyNetworkProjection) {
         
         // se nulo, nenhum filtro será aplicado
         Set<Location> filtroLocationsOrigemConsiderado = locationsOrigemPossiveis != null ?
                 locationsOrigemPossiveis
                 : locationProjection.getLocationsAtivasOuNuloSeLocationProjectionCompleto();
-        Set<Produto> filtroMateriaisInputConsiderado = materiaisInputPossiveis != null ?
+        Set<Material> filtroMateriaisInputConsiderado = materiaisInputPossiveis != null ?
                 materiaisInputPossiveis
                 : materialProjection.getMateriaisAtivosOuNuloSeMaterialProjectionCompleto();
         
@@ -236,9 +236,9 @@ public class SupplyPlanning {
             SupplyPlanningProjection supplyPlanningProjection,
             ReferenciaPeriodo referenciaPeriodo,
             int posicaoPeriodo, 
-            Set<Produto> materiais,
+            Set<Material> materiais,
             Constantes.TipoPlano tipoPlano,
-            UnidadeMedida unidadeMedidaModificacao,
+            UnitOfMeasure unidadeMedidaModificacao,
             boolean modificaProductionPlan,
             boolean modificaDistributionPlanInbound,
             Set<Location> locationsOrigemConsideradasParaRequisicoes) {
@@ -246,7 +246,7 @@ public class SupplyPlanning {
         Location location = supplyPlanningProjection.getLocation();
         MaterialProjection materialProjection = supplyPlanningProjection.getMaterialProjection();
         LocationProjection locationProjectionLocationsOrigem = supplyPlanningProjection.getLocationProjectionLocationsOrigem();
-        VersaoMalha versaoMalha = supplyPlanningProjection.getSupplyPlan().getVersaoMalha();
+        SupplyNetworkVersion versaoMalha = supplyPlanningProjection.getSupplyPlan().getVersaoMalha();
         Calendario calendario = supplyPlanningProjection.getCalendario();
         SupplyNetworkProjection supplyNetworkProjection = supplyPlanningProjection.getSupplyNetworkProjection();
         
@@ -264,9 +264,9 @@ public class SupplyPlanning {
         // prepara mapa de offsets para a posição de estoque em caso da referência ser o consumo da capacidade
         // se tipo ressuprimento = requisicao, usa estoque em periodo + lead time em periodos (pois periodo = quando material sai da origem e
         // queremos avaliar gap estoque no momento em que material chegar no destino)
-        Map<Produto,Integer> offsetPeriodoEstoquePorMaterial = new HashMap<>();
+        Map<Material,Integer> offsetPeriodoEstoquePorMaterial = new HashMap<>();
         if (referenciaPeriodo.equals(ReferenciaPeriodo.CONSUMO_CAPACIDADE)) {
-            for (Produto material : materiais) {
+            for (Material material : materiais) {
                 offsetPeriodoEstoquePorMaterial.put(material, 
                         getPeriodoPadraoParaPrimeiraDisponibilizacaoMaterial(
                                 material, 
@@ -283,7 +283,7 @@ public class SupplyPlanning {
             }
         // se referencia periodo = disponibilizacao material, usa a própria posicaoPeriodo
         } else {
-            for (Produto material : materiais) {
+            for (Material material : materiais) {
                 offsetPeriodoEstoquePorMaterial
                                 .put(material, 0);
             }
@@ -293,7 +293,7 @@ public class SupplyPlanning {
         if (!modificaProductionPlan && !modificaDistributionPlanInbound) return 0;
                 
         // estoque de segurança em qtde por material. fora do loop pois não muda
-        Map<Produto,Double> estoqueSegurancaPorMaterial = materiais.stream()
+        Map<Material,Double> estoqueSegurancaPorMaterial = materiais.stream()
                 .collect(Collectors.toMap(Function.identity(), 
                         x -> supplyPlanningProjection.getQuantidadeEstoqueSeguranca(
                                 posicaoPeriodo + offsetPeriodoEstoquePorMaterial.get(x),
@@ -322,7 +322,7 @@ public class SupplyPlanning {
              * filtro tambem protege contra materiais sem alternativa de
              * abastecimento que jamais absorveriam o ajuste.
              */
-            Set<Produto> materiaisComReposicaoViavel = materiais.stream()
+            Set<Material> materiaisComReposicaoViavel = materiais.stream()
                     .filter(x -> 
                             (modificaProductionPlan && supplyNetworkProjection.getTipoRessuprimento(
                                     versaoMalha,
@@ -375,7 +375,7 @@ public class SupplyPlanning {
                  * UI ja aceitou.
                  */
                 if (posicaoPeriodoAtual > calendario.getNumeroPeriodosTotais() - 1) {
-                    for (Produto material : materiaisComReposicaoViavel) {
+                    for (Material material : materiaisComReposicaoViavel) {
                         modificaEstoqueTotalMaterial(
                                 quantidadeAjusteRestante / materiaisComReposicaoViavel.size(), 
                                 supplyPlanningProjection,
@@ -397,7 +397,7 @@ public class SupplyPlanning {
                 final int copiaLambdaPosicaoPeriodoAtual = posicaoPeriodoAtual;
             
                 // Extrai o estoque projetado atualizado para medir gap contra a politica.
-                Map<Produto,Double> estoquePorMaterial = materiaisComReposicaoViavel.stream()
+                Map<Material,Double> estoquePorMaterial = materiaisComReposicaoViavel.stream()
                         .collect(Collectors.toMap(Function.identity(), 
                                 x ->
                                         // a princípio
@@ -416,7 +416,7 @@ public class SupplyPlanning {
                                 ));
                                                 
                 // Calcula o gap de cada material contra a politica de estoque no periodo avaliado.
-                Map<Produto,Double> mapaGapSafetyStockPorMaterial = materiaisComReposicaoViavel.stream()
+                Map<Material,Double> mapaGapSafetyStockPorMaterial = materiaisComReposicaoViavel.stream()
                         // filtra somente materiais onde há gap de estoque segurança
                         .filter(x -> estoqueSegurancaPorMaterial.get(x) > estoquePorMaterial.get(x) + 0.00001)
                         .collect(Collectors.toMap(Function.identity(), 
@@ -441,7 +441,7 @@ public class SupplyPlanning {
                 double ajusteTotalADistribuirPeriodo = Math.min(quantidadeAjusteRestante, gapTotalPeriodo);
                 
                 // modifica entradas no período do ajuste e atualiza estoque de fechamento no período do ajuste
-                for (Produto materialComGapEstoqueSeguranca : mapaGapSafetyStockPorMaterial.keySet()) {
+                for (Material materialComGapEstoqueSeguranca : mapaGapSafetyStockPorMaterial.keySet()) {
                     double modificacao = modificaEstoqueTotalMaterial(
                             // ajuste = ajuste total * (gap material / gap total) 
                             ajusteTotalADistribuirPeriodo * (mapaGapSafetyStockPorMaterial.get(materialComGapEstoqueSeguranca) / gapTotalPeriodo), 
@@ -472,7 +472,7 @@ public class SupplyPlanning {
          */
         if (modificacaoValorTotal < 0) {
             
-            Map<Produto,Integer> mapaPeriodoReferencia = materiais.stream()
+            Map<Material,Integer> mapaPeriodoReferencia = materiais.stream()
                     .collect(Collectors.toMap(
                             Function.identity(), 
                             x -> posicaoPeriodo + offsetPeriodoEstoquePorMaterial.get(x)));
@@ -487,7 +487,7 @@ public class SupplyPlanning {
                 boolean abateSegurancaDoEstoqueProjetadoLambda = abateSegurancaDoEstoqueProjetado;
                 
                 // Soma producao planejada e inbound planejado que podem absorver reducao manual.
-                Map<Produto,Double> entradasPlanejadasPorMaterial = materiais.stream()
+                Map<Material,Double> entradasPlanejadasPorMaterial = materiais.stream()
                         .collect(Collectors.toMap(Function.identity(), 
                                 x ->
                                         ((modificaDistributionPlanInbound) ?
@@ -502,7 +502,7 @@ public class SupplyPlanning {
                                                         posicaoPeriodo, x, tipoPlano, Constantes.FirmePlanejado.PLANEJADO, unidadeMedidaModificacao)
                                                 : 0)));
 
-                Set<Produto> materiaisComEntradasPlanejadas = entradasPlanejadasPorMaterial.keySet().stream()
+                Set<Material> materiaisComEntradasPlanejadas = entradasPlanejadasPorMaterial.keySet().stream()
                         .filter(x -> entradasPlanejadasPorMaterial.get(x) > 0)
                         .collect(Collectors.toSet());
                 
@@ -513,7 +513,7 @@ public class SupplyPlanning {
                 // calcula o último período onde há cobertura acima da segurança
                 // considera entradas planejadas + firmes
                 // abate o estoque de segurança do cálculo da cobertura
-                Map<Produto,Double> coberturaEstoqueAcimaSegurancaEmPeriodosPorMaterial = materiaisComEntradasPlanejadas.stream()
+                Map<Material,Double> coberturaEstoqueAcimaSegurancaEmPeriodosPorMaterial = materiaisComEntradasPlanejadas.stream()
                         .collect(Collectors.toMap(Function.identity(),
                                 x ->
                                         getCoberturaEstoqueEmDias(
@@ -524,12 +524,12 @@ public class SupplyPlanning {
                                                 unidadeMedidaModificacao,
                                                 false, true, abateSegurancaDoEstoqueProjetadoLambda)));
                 
-                Map.Entry<Produto,Double> mapEntryMaiorCobertura = coberturaEstoqueAcimaSegurancaEmPeriodosPorMaterial.entrySet().stream()
-                        .sorted(Comparator.comparingDouble((x -> ((Map.Entry<Produto,Double>) x).getValue().doubleValue())).reversed())
+                Map.Entry<Material,Double> mapEntryMaiorCobertura = coberturaEstoqueAcimaSegurancaEmPeriodosPorMaterial.entrySet().stream()
+                        .sorted(Comparator.comparingDouble((x -> ((Map.Entry<Material,Double>) x).getValue().doubleValue())).reversed())
                         .findFirst()
                         .orElseThrow(() -> new NoSuchElementException(
                                 "Nao foi possivel selecionar o material com maior cobertura porque o mapa de coberturas esta vazio."));
-                Produto materialMaiorCobertura = mapEntryMaiorCobertura.getKey();
+                Material materialMaiorCobertura = mapEntryMaiorCobertura.getKey();
                 double maiorCobertura = mapEntryMaiorCobertura.getValue();
                 
                 // não há nenhum estoque disponível acima da segurança 
@@ -555,7 +555,7 @@ public class SupplyPlanning {
                             .sum();
                     
                     double reducaoTargetPercentualPeriodo = Math.min(totalEntradasPlanejadas, -quantidadeAjusteRestante) / totalEntradasPlanejadas;
-                    for (Produto material : materiaisComEntradasPlanejadas) {
+                    for (Material material : materiaisComEntradasPlanejadas) {
                         quantidadeAjusteRestante -= modificaEstoqueTotalMaterial(
                                 -reducaoTargetPercentualPeriodo * entradasPlanejadasPorMaterial.get(material),
                                 supplyPlanningProjection,
@@ -572,7 +572,7 @@ public class SupplyPlanning {
                 int periodoFinalMaiorCobertura = mapaPeriodoReferencia.get(materialMaiorCobertura) + (int) maiorCobertura;
                
                 // calcula estoque projetado por material no período indicado acima
-                Map<Produto,Double> estoqueProjetadoAcimaSegurancaNoPeriodoFinalPorMaterial = materiaisComEntradasPlanejadas.stream()
+                Map<Material,Double> estoqueProjetadoAcimaSegurancaNoPeriodoFinalPorMaterial = materiaisComEntradasPlanejadas.stream()
                         .collect(Collectors.toMap(Function.identity(),
                                 x ->
                                         // a princípio
@@ -606,7 +606,7 @@ public class SupplyPlanning {
                             .mapToDouble(x -> x)
                             .sum();
                     
-                    for (Produto material : materiaisComEntradasPlanejadas) {
+                    for (Material material : materiaisComEntradasPlanejadas) {
                         double entradasPlanejadasMaterial = entradasPlanejadasPorMaterial.get(material);
                         quantidadeAjusteRestante -= modificaEstoqueTotalMaterial(
                                 quantidadeAjusteRestante * (entradasPlanejadasMaterial / entradasPlanejadasTotais),
@@ -632,7 +632,7 @@ public class SupplyPlanning {
                             .getAsDouble();
 
                     // aplica a máxima redução percentual possível
-                    for (Produto material : materiaisComEntradasPlanejadas) {
+                    for (Material material : materiaisComEntradasPlanejadas) {
                         double estoquePeriodoFimCoberturas = estoqueProjetadoAcimaSegurancaNoPeriodoFinalPorMaterial.get(material);
                         if (estoquePeriodoFimCoberturas > 0) {
                             quantidadeAjusteRestante -= modificaEstoqueTotalMaterial(
@@ -651,7 +651,7 @@ public class SupplyPlanning {
                 // (estoque projetado fim de período negativo mas saldo de abertura atende parte da demanda)
                 } else {
                     // calcula estoque projetado por material no período indicado acima
-                    Map<Produto,Double> demandaAtendidaPeriodoFimCoberturasPorMaterial = materiaisComEntradasPlanejadas.stream()
+                    Map<Material,Double> demandaAtendidaPeriodoFimCoberturasPorMaterial = materiaisComEntradasPlanejadas.stream()
                             .collect(Collectors.toMap(Function.identity(),
                                     x ->
                                             // demanda parcialmente atendida c/ estoque acima segurança
@@ -682,7 +682,7 @@ public class SupplyPlanning {
                             .getAsDouble();
                     
                     // aplica a máxima redução percentual possível
-                    for (Produto material : materiaisComEntradasPlanejadas) {
+                    for (Material material : materiaisComEntradasPlanejadas) {
                         double demandaAtendidaPeriodoFimCoberturas = demandaAtendidaPeriodoFimCoberturasPorMaterial.get(material);
                         if (demandaAtendidaPeriodoFimCoberturas > 0) {
                             quantidadeAjusteRestante -= modificaEstoqueTotalMaterial(
@@ -724,7 +724,7 @@ public class SupplyPlanning {
      */
     public static Set<DFU> getDfusDependentes(
             Set<DFU> dfusPrincipais,
-            VersaoMalha versaoMalha,
+            SupplyNetworkVersion versaoMalha,
             LocalDateTime dataReferenciaStatusMateriais,
             SupplyNetworkProjection supplyNetworkProjection,
             boolean consideraComoDependenciaInsumosEmListasTecnicas,
@@ -734,7 +734,7 @@ public class SupplyPlanning {
         
         for (DFU dfu : dfusPrincipais) {
             Location location = dfu.getLocation();
-            Produto material = dfu.getProduto();
+            Material material = dfu.getProduto();
             
             if (consideraComoDependenciaInsumosEmListasTecnicas) {
                 dfusDependentes.addAll(supplyNetworkProjection.getListasTecnicasViaveis(location, material, null).stream()
@@ -772,10 +772,10 @@ public class SupplyPlanning {
     public static double modificaProducaoTotalMaterial(
             double modificacaoValorTotal,
             SupplyPlanningProjection supplyPlanningProjection, int posicaoPeriodo,
-            Produto material,
+            Material material,
             Constantes.TipoPlano tipoPlano,
             Constantes.FirmePlanejado firmePlanejado,
-            UnidadeMedida unidadeMedidaModificacao) {
+            UnitOfMeasure unidadeMedidaModificacao) {
         
         SupplyNetworkProjection supplyNetworkProjection = supplyPlanningProjection.getSupplyNetworkProjection();
         Location location = supplyPlanningProjection.getLocation();
@@ -786,12 +786,12 @@ public class SupplyPlanning {
         // MODIFICANDO SEMPRE A LINHA AJUSTE_SUPPLY
         if (modificacaoValorTotal > 0) {
             
-            Optional<VersaoProducao> optionalVersaoProducaoPrioritaria = supplyNetworkProjection.getVersaoProducaoViavelPrioritaria(
+            Optional<ProductionVersion> optionalVersaoProducaoPrioritaria = supplyNetworkProjection.getVersaoProducaoViavelPrioritaria(
                     location, 
                     material, 
                     materialProjection.getMateriaisAtivosOuNuloSeMaterialProjectionCompleto());
             
-            VersaoProducao versaoProducao = optionalVersaoProducaoPrioritaria
+            ProductionVersion versaoProducao = optionalVersaoProducaoPrioritaria
                     .orElseThrow(() -> getMissingProductionVersionForPositiveProductionAdjustmentException(
                             material,
                             location));
@@ -825,9 +825,9 @@ public class SupplyPlanning {
                 
                 // circula todos os production plan linhas e ajusta todos usando o mesmo
                 // percentual de redução
-                for (ProductionPlanLinha productionPlanLinha : supplyPlanningProjection.getProductionPlanLinhaOutput(posicaoPeriodo, material)) {
+                for (ProductionPlanItem productionPlanLinha : supplyPlanningProjection.getProductionPlanLinhaOutput(posicaoPeriodo, material)) {
                     
-                    VersaoProducao versaoProducaoTratada = productionPlanLinha.getVersaoProducaoAlocadaOuTemporariaSeInexistente(supplyNetworkProjection);
+                    ProductionVersion versaoProducaoTratada = productionPlanLinha.getVersaoProducaoAlocadaOuTemporariaSeInexistente(supplyNetworkProjection);
 
                     double valorAtual = supplyPlanningProjection.getQuantidadeProductionPlan(
                             posicaoPeriodo, material, versaoProducaoTratada,
@@ -848,7 +848,7 @@ public class SupplyPlanning {
     }
 
     private static IllegalStateException getMissingProductionVersionForPositiveProductionAdjustmentException(
-            Produto material,
+            Material material,
             Location location) {
 
         return new IllegalStateException(
@@ -862,7 +862,7 @@ public class SupplyPlanning {
     }
 
     private static NoSuchElementException getMissingProductionVersionForHeuristicReplenishmentException(
-            Produto material,
+            Material material,
             Location location) {
 
         return new NoSuchElementException(
@@ -876,7 +876,7 @@ public class SupplyPlanning {
     }
 
     private static NoSuchElementException getMissingInboundLineForHeuristicReplenishmentException(
-            Produto material,
+            Material material,
             Location locationDestino) {
 
         return new NoSuchElementException(
@@ -889,7 +889,7 @@ public class SupplyPlanning {
 
     }
 
-    private static String getMaterialId(Produto material) {
+    private static String getMaterialId(Material material) {
 
         if (material == null) {
             return "null";
@@ -919,10 +919,10 @@ public class SupplyPlanning {
             SupplyPlanningProjection supplyPlanningProjection,
             Constantes.ReferenciaPeriodo referenciaPeriodo,
             int posicaoPeriodo, 
-            Produto material,
+            Material material,
             Constantes.TipoPlano tipoPlano,
             FirmePlanejado firmePlanejado,
-            UnidadeMedida unidadeMedidaModificacao,
+            UnitOfMeasure unidadeMedidaModificacao,
             Set<Location> locationsOrigemConsideradasParaRequisicoes) {
                 
         SupplyNetworkProjection supplyNetworkProjection = supplyPlanningProjection.getSupplyNetworkProjection();
@@ -935,8 +935,8 @@ public class SupplyPlanning {
             
             Location location = supplyPlanningProjection.getLocation();
             Calendario calendario = supplyPlanningProjection.getCalendario();
-            VersaoMalha versaoMalha = supplyPlanningProjection.getSupplyPlan().getVersaoMalha();
-            ParametrosGlobais parametrosGlobais = supplyPlanningProjection.getCadastroEParametrosProjection().getParametrosGlobais();
+            SupplyNetworkVersion versaoMalha = supplyPlanningProjection.getSupplyPlan().getVersaoMalha();
+            GlobalParameters parametrosGlobais = supplyPlanningProjection.getCadastroEParametrosProjection().getParametrosGlobais();
             LocalDate dataReferencia = calendario.getPrimeiraDataPeriodo(calendario.getPosicaoPeriodoPresente());
             
             Set<Location> locationsOrigemFiltradas = (locationsOrigemConsideradasParaRequisicoes != null) ?
@@ -1019,9 +1019,9 @@ public class SupplyPlanning {
             SupplyPlanningProjection supplyPlanningProjection,
             ReferenciaPeriodo referenciaPeriodo,
             int posicaoPeriodo,
-            Produto material,
+            Material material,
             Constantes.TipoPlano tipoPlano,
-            UnidadeMedida unidadeMedidaModificacao,
+            UnitOfMeasure unidadeMedidaModificacao,
             boolean modificaProducaoPlanejada,
             boolean modificaRequisicoesInboundPlanejadas,
             Set<Location> locationsOrigemConsideradasParaRequisicoes) {
@@ -1032,7 +1032,7 @@ public class SupplyPlanning {
         
         Location location = supplyPlanningProjection.getLocation();
         Calendario calendario = supplyPlanningProjection.getCalendario();
-        VersaoMalha versaoMalha = supplyPlanningProjection.getSupplyPlan().getVersaoMalha();
+        SupplyNetworkVersion versaoMalha = supplyPlanningProjection.getSupplyPlan().getVersaoMalha();
         SupplyNetworkProjection supplyNetworkProjection = supplyPlanningProjection.getSupplyNetworkProjection();
         
         MaterialProjection materialProjection = supplyPlanningProjection.getMaterialProjection();
@@ -1095,7 +1095,7 @@ public class SupplyPlanning {
             TipoPlano tipoPlano) {
         
         Calendario calendario = supplyPlanningProjection.getCalendario();
-        VersaoMalha versaoMalha = supplyPlanningProjection.getSupplyPlan().getVersaoMalha();
+        SupplyNetworkVersion versaoMalha = supplyPlanningProjection.getSupplyPlan().getVersaoMalha();
         
         CadastroEParametrosProjection clusterEparametrosProjection = supplyPlanningProjection.getCadastroEParametrosProjection();
         PoliticaEstoquesProjection politicaEstoquesProjection = supplyPlanningProjection.getPoliticaEstoquesProjection();
@@ -1104,7 +1104,7 @@ public class SupplyPlanning {
         
         MaterialProjection materialProjectionLowLevelCode = supplyPlanningProjection.getMaterialProjection();
 
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = supplyPlanningProjection.getPerfilExecucaoSupplyPlanConsiderado();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = supplyPlanningProjection.getPerfilExecucaoSupplyPlanConsiderado();
         // Community executa apenas o motor heuristico simples; portanto a
         // geracao de sugestoes usa sempre a versao de producao prioritaria.
         boolean consideraVersoesProducaoParalelas = false;
@@ -1120,9 +1120,9 @@ public class SupplyPlanning {
         
         materialProjectionLowLevelCode.getMateriaisAtivosEmLocation(location).parallelStream().forEach(material -> {
             
-            UnidadeMedida unidadeMedidaPadrao = clusterEparametrosProjection.getSNPUnidadeMedidaPadrao(material, location);
+            UnitOfMeasure unidadeMedidaPadrao = clusterEparametrosProjection.getSNPUnidadeMedidaPadrao(material, location);
             
-            Optional<LinhaTransporte> optionalLinhaTransporteInboundPrioritaria = supplyNetworkProjection.getLinhaTransporteViavelPrioritariaInbound(
+            Optional<TransportationLane> optionalLinhaTransporteInboundPrioritaria = supplyNetworkProjection.getLinhaTransporteViavelPrioritariaInbound(
                     versaoMalha, 
                     location, 
                     material, 
@@ -1203,7 +1203,7 @@ public class SupplyPlanning {
                                             materialProjectionPerfilExecucaoSupplyPlan.getMateriaisAtivosOuNuloSeMaterialProjectionCompleto())
                                     .equals(Constantes.SNPOrigemReabastecimento.PRODUCAO)) {
                             
-                            VersaoProducao versaoProducao = supplyNetworkProjection.getVersaoProducaoViavelPrioritaria(
+                            ProductionVersion versaoProducao = supplyNetworkProjection.getVersaoProducaoViavelPrioritaria(
                                     location, 
                                     material, 
                                     consideraVersoesProducaoParalelas,
@@ -1309,7 +1309,7 @@ public class SupplyPlanning {
                      * atender a data. O irrestrito conserva a origem primária,
                      * mesmo quando uma secundária tem lead time menor.
                      */
-                    Optional<LinhaTransporte> optionalLinhaTransporteInboundConsiderada =
+                    Optional<TransportationLane> optionalLinhaTransporteInboundConsiderada =
                             tipoPlano.equals(TipoPlano.PLANO_RESTRITO)
                                     ? getLinhaTransporteInboundViavelParaDataNecessidade(
                                             supplyPlanningProjection,
@@ -1366,7 +1366,7 @@ public class SupplyPlanning {
                                     Math.ceil(estoqueFaltanteTotal / multiploProducao.getAsDouble()) * multiploProducao.getAsDouble();
                         }
                         
-                        VersaoProducao versaoProducao = supplyNetworkProjection
+                        ProductionVersion versaoProducao = supplyNetworkProjection
                                 .getVersaoProducaoViavelPrioritaria(
                                         location, 
                                         material, 
@@ -1462,9 +1462,9 @@ public class SupplyPlanning {
      * Seleciona por prioridade entre as lanes cujo lead time ainda permite
      * expedir no período presente ou depois dele.
      */
-    static Optional<LinhaTransporte> getLinhaTransporteInboundViavelParaDataNecessidade(
+    static Optional<TransportationLane> getLinhaTransporteInboundViavelParaDataNecessidade(
             SupplyPlanningProjection supplyPlanningProjection,
-            Produto material,
+            Material material,
             int posicaoPeriodoNecessidade,
             LocationProjection locationProjectionPerfilExecucaoSupplyPlan) {
 
@@ -1520,9 +1520,9 @@ public class SupplyPlanning {
 
         Location location = supplyPlanningProjection.getLocation();
 
-        for (Produto material : materialProjection.getMateriaisAtivosEmLocation(location)) {
+        for (Material material : materialProjection.getMateriaisAtivosEmLocation(location)) {
 
-            UnidadeMedida unidadeMedidaPadrao = clusterEparametrosProjection.getSNPUnidadeMedidaPadrao(material, location);
+            UnitOfMeasure unidadeMedidaPadrao = clusterEparametrosProjection.getSNPUnidadeMedidaPadrao(material, location);
 
             // fluxos planejados com destino em clientes finais
             double ordensTransferenciaPlanejadasEFirmesParaClientes =
@@ -1532,7 +1532,7 @@ public class SupplyPlanning {
             double demandaDiretaSemClienteEspecificado = supplyPlanningProjection.getDemandaDiretaConsideradaProjection().getQuantidadeConsideradaSupplyPlan(
                     location,
                     material,
-                    DemandaDiretaConsideradaLinha.UsoDemandaDireta.PROJECAO_ESTOQUE,
+                    ConsideredDirectDemandItem.UsoDemandaDireta.PROJECAO_ESTOQUE,
                     tipoPlano,
                     unidadeMedidaPadrao);
 
@@ -1603,15 +1603,15 @@ public class SupplyPlanning {
         }
     }
 
-    public static void limitaEstoqueNegativoAZero(TipoPlano tipoPlano, SupplyPlanningProjection supplyPlanningProjection, Produto material, int posicaoPeriodo) {
+    public static void limitaEstoqueNegativoAZero(TipoPlano tipoPlano, SupplyPlanningProjection supplyPlanningProjection, Material material, int posicaoPeriodo) {
         
-        Optional<InventoryPlanLinha> inventoryPlanLinhaOptional = supplyPlanningProjection.getInventoryPlanLinha(posicaoPeriodo, material);
+        Optional<InventoryPlanItem> inventoryPlanLinhaOptional = supplyPlanningProjection.getInventoryPlanLinha(posicaoPeriodo, material);
 
         inventoryPlanLinhaOptional.ifPresent(inventoryPlanLinha -> limitaEstoqueNegativoAZero(tipoPlano, inventoryPlanLinha));
         
     }
     
-    public static void limitaEstoqueNegativoAZero(TipoPlano tipoPlano, InventoryPlanLinha inventoryPlanLinha) {
+    public static void limitaEstoqueNegativoAZero(TipoPlano tipoPlano, InventoryPlanItem inventoryPlanLinha) {
 
         double quantidadeEstoqueProjetado = inventoryPlanLinha.getQuantidadeEstoqueProjetado(tipoPlano);
         if (quantidadeEstoqueProjetado < 0) inventoryPlanLinha.setQuantidadeEstoqueProjetado(0, tipoPlano);
@@ -1620,7 +1620,7 @@ public class SupplyPlanning {
 
     public static void limitaEstoquesNegativosAZero(TipoPlano tipoPlano, SupplyPlanningProjection supplyPlanningProjection) {
 
-        for(InventoryPlanLinha inventoryPlanLinha : supplyPlanningProjection.getTodosInventoryPlanLinhas()) {
+        for(InventoryPlanItem inventoryPlanLinha : supplyPlanningProjection.getTodosInventoryPlanLinhas()) {
             limitaEstoqueNegativoAZero(tipoPlano, inventoryPlanLinha);
         }
 
@@ -1638,10 +1638,10 @@ public class SupplyPlanning {
     public static void atualizaEstoqueProjetadoSemLimitarAZero(
             SupplyPlanningProjection supplyPlanningProjection,
             int posicaoPeriodo,
-            Produto material,
+            Material material,
             Constantes.TipoPlano tipoPlano) {
 
-        UnidadeMedida unidadeMedidaPadrao = supplyPlanningProjection.getCadastroEParametrosProjection().getSNPUnidadeMedidaPadrao(
+        UnitOfMeasure unidadeMedidaPadrao = supplyPlanningProjection.getCadastroEParametrosProjection().getSNPUnidadeMedidaPadrao(
                 material, supplyPlanningProjection.getLocation());
         
         double estoqueProjetado = getEstoqueProjetado(
@@ -1664,7 +1664,7 @@ public class SupplyPlanning {
     
     public static void atualizaEstoqueProjetadoSemLimitarAZero(
             SupplyPlanningProjection supplyPlanningProjection,
-            Set<Produto> materiais,
+            Set<Material> materiais,
             Constantes.TipoPlano tipoPlano) {
         
         Calendario calendario = supplyPlanningProjection.getCalendario();
@@ -1705,16 +1705,16 @@ public class SupplyPlanning {
     
     public static void atualizaEstoqueSeguranca(
             SupplyPlanningProjection supplyPlanningProjection,
-            Produto material,
+            Material material,
             Constantes.TipoPlano tipoPlano) {
        
         Location location = supplyPlanningProjection.getLocation();
         Calendario calendario = supplyPlanningProjection.getCalendario();
         CadastroEParametrosProjection parametrosProjection = supplyPlanningProjection.getCadastroEParametrosProjection();
         PoliticaEstoquesProjection politicaEstoquesProjection = supplyPlanningProjection.getPoliticaEstoquesProjection();
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = supplyPlanningProjection.getPerfilExecucaoSupplyPlanConsiderado();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = supplyPlanningProjection.getPerfilExecucaoSupplyPlanConsiderado();
 
-        UnidadeMedida unidadeMedidaPadrao = parametrosProjection.getSNPUnidadeMedidaPadrao(
+        UnitOfMeasure unidadeMedidaPadrao = parametrosProjection.getSNPUnidadeMedidaPadrao(
                 material, location);
 
         for (int i = calendario.getPosicaoPeriodoPresente() - 1; i< calendario.getPosicaoPeriodoFinalFuturo(); i++) {
@@ -1815,7 +1815,7 @@ public class SupplyPlanning {
 
     private static IllegalStateException getUnsupportedSafetyStockCalculationForHeuristicException(
             int posicaoPeriodo,
-            Produto material,
+            Material material,
             Location location,
             Constantes.SNPCalculoSafetyStock snpCalculoSafetyStock) {
 
@@ -1835,9 +1835,9 @@ public class SupplyPlanning {
     
     public static double getQuantidadeRelativaACoberturaEstoqueEmDias(
             int posicaoPeriodo, double coberturaEstoqueEmDias,
-            Location location, Produto material,
+            Location location, Material material,
             Constantes.TipoPlano tipoPlano,
-            UnidadeMedida unidadeMedida,
+            UnitOfMeasure unidadeMedida,
             SupplyPlanningProjection supplyPlanningProjection) {
         
         // para simplificar leitura
@@ -1845,7 +1845,7 @@ public class SupplyPlanning {
         
         Calendario calendario = supplyPlanningProjection.getCalendario();
         CadastroEParametrosProjection cadastroEParametrosProjection = supplyPlanningProjection.getCadastroEParametrosProjection();
-        ParametrosGlobais parametrosGlobais = cadastroEParametrosProjection.getParametrosGlobais();
+        GlobalParameters parametrosGlobais = cadastroEParametrosProjection.getParametrosGlobais();
 
         double coberturaSegurancaPeriodos = calendario.converteDiasParaPeriodosCalendario(coberturaEstoqueEmDias, i + 1);
 
@@ -1887,12 +1887,12 @@ public class SupplyPlanning {
     
     public static boolean contemDemandaDiretaParaCalculoEstoqueProjetado(
             SupplyPlanningProjection supplyPlanningProjection,
-            Produto material,
+            Material material,
             Constantes.TipoPlano tipoPlano) {
         
         Location location = supplyPlanningProjection.getLocation();
         Calendario calendario = supplyPlanningProjection.getCalendario();
-        UnidadeMedida unidadeMedidaPadrao = supplyPlanningProjection.getCadastroEParametrosProjection().getSNPUnidadeMedidaPadrao(
+        UnitOfMeasure unidadeMedidaPadrao = supplyPlanningProjection.getCadastroEParametrosProjection().getSNPUnidadeMedidaPadrao(
                 material, location);
         
         double demandaAcumulada = 0;
@@ -1920,9 +1920,9 @@ public class SupplyPlanning {
      */
     public static double getDemandaDiretaConsideradaParaEstoqueProjetado(
             SupplyPlanningProjection supplyPlanningProjection,
-            int posicaoPeriodo, Produto material,
+            int posicaoPeriodo, Material material,
             Constantes.TipoPlano tipoPlano,
-            UnidadeMedida unidadeMedida) {
+            UnitOfMeasure unidadeMedida) {
 
         return getDemandaDiretaPlanoDemandaConsideradaParaEstoqueProjetado(
                 supplyPlanningProjection,
@@ -1945,9 +1945,9 @@ public class SupplyPlanning {
     public static double getDemandaDiretaPlanoDemandaConsideradaParaEstoqueProjetado(
             SupplyPlanningProjection supplyPlanningProjection,
             int posicaoPeriodo,
-            Produto material,
+            Material material,
             Constantes.TipoPlano tipoPlano,
-            UnidadeMedida unidadeMedida) {
+            UnitOfMeasure unidadeMedida) {
 
         Location location = supplyPlanningProjection.getLocation();
 
@@ -1955,8 +1955,8 @@ public class SupplyPlanning {
                 .getDemandaDiretaConsideradaLinha(location, material, posicaoPeriodo)
                 .stream()
                 .mapToDouble(demandaDiretaConsideradaLinha -> demandaDiretaConsideradaLinha.getQuantidadeConsideradaSupplyPlan(
-                        DemandaDiretaConsideradaLinha.UsoDemandaDireta.PROJECAO_ESTOQUE,
-                        DemandaDiretaConsideradaLinha.TipoDemandaDireta.PLANO_DEMANDA,
+                        ConsideredDirectDemandItem.UsoDemandaDireta.PROJECAO_ESTOQUE,
+                        ConsideredDirectDemandItem.TipoDemandaDireta.PLANO_DEMANDA,
                         tipoPlano,
                         unidadeMedida,
                         supplyPlanningProjection.getDemandaDiretaConsideradaProjection().getUnidadeMedidaProjection()))
@@ -1984,17 +1984,17 @@ public class SupplyPlanning {
      */
     public static double getDemandaDiretaConsideradaParaEstoqueSeguranca(
             SupplyPlanningProjection supplyPlanningProjection,
-            int posicaoPeriodo, Produto material,
+            int posicaoPeriodo, Material material,
             Constantes.TipoPlano tipoPlano,
-            UnidadeMedida unidadeMedida) {
+            UnitOfMeasure unidadeMedida) {
 
         Location location = supplyPlanningProjection.getLocation();
         double demandaDiretaSafetyStock = supplyPlanningProjection.getDemandaDiretaConsideradaProjection().getQuantidadeOriginal(
                 location,
                 material,
                 posicaoPeriodo,
-                DemandaDiretaConsideradaLinha.TipoDemandaDireta.TOTAL,
-                DemandaDiretaConsideradaLinha.PropagacaoDemandaDireta.TOTAL,
+                ConsideredDirectDemandItem.TipoDemandaDireta.TOTAL,
+                ConsideredDirectDemandItem.PropagacaoDemandaDireta.TOTAL,
                 unidadeMedida);
         if (!Double.isFinite(demandaDiretaSafetyStock)) {
             throw new IllegalStateException(
@@ -2021,9 +2021,9 @@ public class SupplyPlanning {
             SupplyPlanningProjection supplyPlanningProjection,
             int posicaoPeriodoInicial,
             int posicaoPeriodoAProjetar,
-            Produto material,
+            Material material,
             Constantes.TipoPlano tipoPlano,
-            UnidadeMedida unidadeMedida,
+            UnitOfMeasure unidadeMedida,
             boolean consideraEntradasPlanejadas,
             boolean consideraEntradasFirmes,
             boolean abateEstoqueSeguranca,
@@ -2064,9 +2064,9 @@ public class SupplyPlanning {
             SplitTemporalProjectionPorDfu splitTemporalProjectionPorDfuCalendarioOrigemParaCalendarioTarget,
             int posicaoPeriodoInicialCalendarioTarget,
             int posicaoPeriodoAProjetarCalendarioTarget,
-            Produto material,
+            Material material,
             Constantes.TipoDemanda tipoDemanda, Constantes.TipoPlano tipoPlano,
-            UnidadeMedida unidadeMedida,
+            UnitOfMeasure unidadeMedida,
             boolean consideraEntradasPlanejadas,
             boolean consideraEntradasFirmes,
             boolean abateEstoqueSeguranca,
@@ -2098,9 +2098,9 @@ public class SupplyPlanning {
     
     public static double getDemandaDiretaConsideradaEIndiretaParaProjecaoEstoque(
             SupplyPlanningProjection supplyPlanningProjection,
-            int posicaoPeriodo, Produto material,
+            int posicaoPeriodo, Material material,
             Constantes.TipoPlano tipoPlano,
-            UnidadeMedida unidadeMedida) {
+            UnitOfMeasure unidadeMedida) {
 
         double demandaBase = getDemandaDiretaConsideradaParaEstoqueProjetado(
                 supplyPlanningProjection,
@@ -2129,9 +2129,9 @@ public class SupplyPlanning {
      */
     public static double getDemandaIndireta(
             SupplyPlanningProjection supplyPlanningProjection,
-            int posicaoPeriodo, Produto material,
+            int posicaoPeriodo, Material material,
             Constantes.TipoPlano tipoPlano,
-            UnidadeMedida unidadeMedida) {
+            UnitOfMeasure unidadeMedida) {
 
         return supplyPlanningProjection.getQuantidadeDistributionPlanOutboundParaLocationsInternas(ReferenciaPeriodo.CONSUMO_CAPACIDADE, posicaoPeriodo, material, FirmePlanejado.PLANEJADO, tipoPlano, unidadeMedida)
                 + supplyPlanningProjection.getQuantidadeMaterialInputConsumidoNoProductionPlan(posicaoPeriodo, material, FirmePlanejado.PLANEJADO, tipoPlano, unidadeMedida);
@@ -2152,10 +2152,10 @@ public class SupplyPlanning {
      * @param parametrosGlobais
      * @return Optional<Boolean> : caso optional esteja vazio não há linha de transporte inbound para este material
      */
-    public static Optional<Boolean> verificaSeDentroDoLeadTime(Produto material, Location locationDestino,
-                                                               Calendario calendario, int posicaoPeriodo, ParametrosGlobais parametrosGlobais) {
+    public static Optional<Boolean> verificaSeDentroDoLeadTime(Material material, Location locationDestino,
+                                                               Calendario calendario, int posicaoPeriodo, GlobalParameters parametrosGlobais) {
         
-        Optional<LinhaTransporteProduto> optionalLinhaTransporteProduto = locationDestino.getLinhaTransporteProdutoPrioritariaOndeDestino(
+        Optional<TransportationLaneMaterial> optionalLinhaTransporteProduto = locationDestino.getLinhaTransporteProdutoPrioritariaOndeDestino(
                 material, calendario.getPrimeiraDataHorarioPeriodo(posicaoPeriodo), parametrosGlobais);
         
         return optionalLinhaTransporteProduto
@@ -2175,7 +2175,7 @@ public class SupplyPlanning {
      * @return 
      */
     public static Calendario getCalendarioDeDataReferencia(LocalDateTime dataReferencia, Constantes.TamanhoBucket tamanhoBucket,
-                                                                  PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan, ParametrosGlobais parametrosGlobais) {
+                                                                  SupplyPlanExecutionProfile perfilExecucaoSupplyPlan, GlobalParameters parametrosGlobais) {
         
         LocalDateTime dataInicial = CalendarioSimples.getPrimeiraDataHorarioPeriodo(dataReferencia, tamanhoBucket);
         // data final não-efetiva : deveria ser a última data do último período
@@ -2203,9 +2203,9 @@ public class SupplyPlanning {
     public static double getCoberturaEstoqueEmDias(
             SupplyPlanningProjection supplyPlanningProjection,
             Constantes.TipoPlano tipoPlano,
-            Produto material,
+            Material material,
             int posicaoPeriodo,
-            UnidadeMedida unidadeMedida,
+            UnitOfMeasure unidadeMedida,
             boolean consideraEntradasPlanejadas,
             boolean consideraEntradasFirmes,
             boolean abateEstoqueSegurança) {
@@ -2240,10 +2240,10 @@ public class SupplyPlanning {
     public static double getCoberturaEstoqueEmDias(
             SupplyPlanningProjection supplyPlanningProjection,
             Constantes.TipoPlano tipoPlano,
-            Produto material,
+            Material material,
             int posicaoPeriodo,
             double quantidadeEstoque,
-            UnidadeMedida unidadeMedida,
+            UnitOfMeasure unidadeMedida,
             boolean consideraEntradasPlanejadas,
             boolean consideraEntradasFirmes) {
         
@@ -2284,9 +2284,9 @@ public class SupplyPlanning {
      */
     public static double getSaldoEntradasSaidas(
             SupplyPlanningProjection supplyPlanningProjection,
-            int posicaoPeriodo, Produto material,
+            int posicaoPeriodo, Material material,
             Constantes.TipoPlano tipoPlano,
-            UnidadeMedida unidadeMedida,
+            UnitOfMeasure unidadeMedida,
             boolean consideraEntradasPlanejadas,
             boolean consideraEntradasFirmes) {
         
@@ -2313,9 +2313,9 @@ public class SupplyPlanning {
     public static double getSaldoEntradasSaidasConvertendoDeCalendarioOrigemParaCalendarioTarget(
             SupplyPlanningProjection supplyPlanningProjectionCalendarioOrigem,
             SplitTemporalProjectionPorDfu splitTemporalProjectionPorDfuCalendarioOrigemParaCalendarioTarget,
-            int posicaoPeriodoNoCalendarioTarget, Produto material,
+            int posicaoPeriodoNoCalendarioTarget, Material material,
             Constantes.TipoPlano tipoPlano,
-            UnidadeMedida unidadeMedida,
+            UnitOfMeasure unidadeMedida,
             boolean consideraEntradasPlanejadas,
             boolean consideraEntradasFirmes) {
 
@@ -2365,9 +2365,9 @@ public class SupplyPlanning {
     }
     
     public static double getQuantidadeTransferenciaArredondadaParaLoteMinimoEMultiplo(
-            VersaoMalha versaoMalha,
-            Location locationOrigem, Location locationDestino, Produto material, 
-            double quantidade, UnidadeMedida unidadeMedidaTarget,
+            SupplyNetworkVersion versaoMalha,
+            Location locationOrigem, Location locationDestino, Material material,
+            double quantidade, UnitOfMeasure unidadeMedidaTarget,
             Constantes.ModoArredondamento modoArredondamento, 
             SupplyNetworkProjection supplyNetworkProjection,
             LocalDateTime dataHorarioStatusMateriais) {
@@ -2388,8 +2388,8 @@ public class SupplyPlanning {
     }
     
     public static double getQuantidadeProducaoArredondadaParaLoteMinimoEMultiplo(
-            Location location, Produto material, 
-            double quantidade, UnidadeMedida unidadeMedidaTarget,
+            Location location, Material material,
+            double quantidade, UnitOfMeasure unidadeMedidaTarget,
             Constantes.ModoArredondamento modoArredondamento, 
             CadastroEParametrosProjection cadastroEParametrosProjection,
             UnidadeMedidaProjection unidadeMedidaProjection,
@@ -2449,10 +2449,10 @@ public class SupplyPlanning {
             Collection<DistributionPlanItem> distributionPlanItemSet,
             SupplyNetworkProjection supplyNetworkProjection) {
         
-        ParametrosGlobais parametrosGlobais = supplyNetworkProjection.getCadastroEParametrosProjection().getParametrosGlobais();
+        GlobalParameters parametrosGlobais = supplyNetworkProjection.getCadastroEParametrosProjection().getParametrosGlobais();
         
         for (DistributionPlanItem distributionPlanItem : distributionPlanItemSet) {
-            VersaoMalha versaoMalha = distributionPlanItem.getSupplyPlan().getVersaoMalha();
+            SupplyNetworkVersion versaoMalha = distributionPlanItem.getSupplyPlan().getVersaoMalha();
             LocalDateTime dataHorarioStatusMateriais = distributionPlanItem.getSupplyPlan().getDataInicioPlano();
             double quantidadeInicial = distributionPlanItem.getQuantidadeOrdemPlanejada(tipoPlano);
             if (quantidadeInicial > 0) {
@@ -2485,7 +2485,7 @@ public class SupplyPlanning {
      */
     public static Optional<Integer> getNumeroSegmentosLotes(
             Location location,
-            Produto material,
+            Material material,
             Calendario calendario,
             CadastroEParametrosProjection cadastroEParametrosProjection) {
 

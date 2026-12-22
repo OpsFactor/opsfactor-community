@@ -1,9 +1,9 @@
 package com.opsfactor.community.capability.transactionaldata.sales.sellout.domain;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -40,11 +40,11 @@ public class Sellout {
     
     @ManyToOne(optional = false)
     @NonNull
-    private Produto produto;
+    private Material produto;
 
     @ManyToOne(optional=true)
     @Getter(AccessLevel.NONE)
-    private UnidadeMedida unidadeMedida;
+    private UnitOfMeasure unidadeMedida;
 
     /**
      * Quantidade já entregue na unidade de medida do produto : peças, litros,
@@ -63,11 +63,11 @@ public class Sellout {
     // COGS
     private Double valorCusto;
     
-    public UnidadeMedida getUnidadeMedida(ParametrosGlobais parametrosGlobais) {
+    public UnitOfMeasure getUnidadeMedida(GlobalParameters parametrosGlobais) {
         return (unidadeMedida == null) ? parametrosGlobais.getUnidadeMedidaPadraoSNP() : unidadeMedida;
     }
     
-    public UnidadeMedida getUnidadeMedidaCadastrada() {
+    public UnitOfMeasure getUnidadeMedidaCadastrada() {
         return unidadeMedida;
     }
     

@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.supplyplanning.configuration.domain;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
 import com.opsfactor.community.capability.masterdata.network.location.domain.LocationAbstract;
 import com.opsfactor.community.platform.calendar.CalendarioSimples;
 import com.opsfactor.community.platform.utility.Constantes;
@@ -25,7 +25,7 @@ class PerfilExecucaoSupplyPlanCommunityContractTest {
     @Test
     void clientDemandConsolidationShouldDefaultToFalseWhenUnset() {
 
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
 
         Assertions.assertFalse(perfilExecucaoSupplyPlan.getLocationsClienteApenasPropagamDemanda());
 
@@ -34,10 +34,10 @@ class PerfilExecucaoSupplyPlanCommunityContractTest {
     @Test
     void getModoExecucaoShouldDefaultToHeuristicWhenUnset() {
 
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
 
         Assertions.assertEquals(
-                PerfilExecucaoSupplyPlan.ModoExecucao.HEURISTICO,
+                SupplyPlanExecutionProfile.ModoExecucao.HEURISTICO,
                 perfilExecucaoSupplyPlan.getModoExecucao());
 
     }
@@ -45,11 +45,11 @@ class PerfilExecucaoSupplyPlanCommunityContractTest {
     @Test
     void getModoExecucaoShouldPreserveOptimizerSelectionForEnterpriseBoundary() {
 
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
-        perfilExecucaoSupplyPlan.setModoExecucao(PerfilExecucaoSupplyPlan.ModoExecucao.OTIMIZADOR);
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
+        perfilExecucaoSupplyPlan.setModoExecucao(SupplyPlanExecutionProfile.ModoExecucao.OTIMIZADOR);
 
         Assertions.assertEquals(
-                PerfilExecucaoSupplyPlan.ModoExecucao.OTIMIZADOR,
+                SupplyPlanExecutionProfile.ModoExecucao.OTIMIZADOR,
                 perfilExecucaoSupplyPlan.getModoExecucao());
 
     }
@@ -57,11 +57,11 @@ class PerfilExecucaoSupplyPlanCommunityContractTest {
     @Test
     void getModoExecucaoShouldPreserveProcessChainSelectionForEnterpriseBoundary() {
 
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
-        perfilExecucaoSupplyPlan.setModoExecucao(PerfilExecucaoSupplyPlan.ModoExecucao.PROCESS_CHAIN);
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
+        perfilExecucaoSupplyPlan.setModoExecucao(SupplyPlanExecutionProfile.ModoExecucao.PROCESS_CHAIN);
 
         Assertions.assertEquals(
-                PerfilExecucaoSupplyPlan.ModoExecucao.PROCESS_CHAIN,
+                SupplyPlanExecutionProfile.ModoExecucao.PROCESS_CHAIN,
                 perfilExecucaoSupplyPlan.getModoExecucao());
 
     }
@@ -69,7 +69,7 @@ class PerfilExecucaoSupplyPlanCommunityContractTest {
     @Test
     void constrainedExecutionShouldRemainMandatoryForLegacyProfilesThatDisableIt() {
 
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
         perfilExecucaoSupplyPlan.setEncadeiaExecucaoPlanoRestrito(false);
 
         /*
@@ -87,7 +87,7 @@ class PerfilExecucaoSupplyPlanCommunityContractTest {
     @Test
     void explicitUnconstrainedWorkingPlanShouldRemainSelectableAfterMandatoryConstrainedRound() {
 
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
         perfilExecucaoSupplyPlan.setTipoPlanoTrabalho(Constantes.TipoPlano.PLANO_IRRESTRITO);
 
         Assertions.assertEquals(
@@ -99,7 +99,7 @@ class PerfilExecucaoSupplyPlanCommunityContractTest {
     @Test
     void profitLossPreferencesShouldKeepSafeDefaultsWhenUnset() {
 
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
 
         Assertions.assertFalse(perfilExecucaoSupplyPlan.getGenerateProfitLoss());
         Assertions.assertTrue(perfilExecucaoSupplyPlan.getAllowSalesProfitLossBomRetroaction());
@@ -109,7 +109,7 @@ class PerfilExecucaoSupplyPlanCommunityContractTest {
     @Test
     void profitLossPreferencesShouldPreserveExplicitConfigurationForEnterpriseLifecycle() {
 
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
         perfilExecucaoSupplyPlan.setGenerateProfitLoss(true);
         perfilExecucaoSupplyPlan.setAllowSalesProfitLossBomRetroaction(false);
 
@@ -121,7 +121,7 @@ class PerfilExecucaoSupplyPlanCommunityContractTest {
     @Test
     void requisitionRoundingPeriodsShouldDefaultToOneWhenUnset() {
 
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
 
         Assertions.assertEquals(
                 1,
@@ -132,7 +132,7 @@ class PerfilExecucaoSupplyPlanCommunityContractTest {
     @Test
     void requisitionRoundingPeriodsShouldRejectNonPositiveConfiguredValue() {
 
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
         perfilExecucaoSupplyPlan.setNumeroPeriodosExpedicaoArredondaRequisicoesLoteMinimoEMultiplo(0);
 
         IllegalStateException illegalStateException = Assertions.assertThrows(
@@ -149,7 +149,7 @@ class PerfilExecucaoSupplyPlanCommunityContractTest {
     @Test
     void productionRoundingPeriodsShouldDefaultToOneWhenUnset() {
 
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
 
         Assertions.assertEquals(
                 1,
@@ -160,7 +160,7 @@ class PerfilExecucaoSupplyPlanCommunityContractTest {
     @Test
     void productionRoundingPeriodsShouldRejectNonPositiveConfiguredValue() {
 
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
         perfilExecucaoSupplyPlan.setNumeroPeriodosArredondaProducaoLoteMinimoEMultiplo(-1);
 
         IllegalStateException illegalStateException = Assertions.assertThrows(
@@ -177,8 +177,8 @@ class PerfilExecucaoSupplyPlanCommunityContractTest {
     @Test
     void planHorizonShouldUseGlobalDefaultWhenUnset() {
 
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
-        ParametrosGlobais parametrosGlobais = new ParametrosGlobais();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
+        GlobalParameters parametrosGlobais = new GlobalParameters();
         parametrosGlobais.setHorizonteForecastDias(84);
 
         Assertions.assertEquals(
@@ -190,7 +190,7 @@ class PerfilExecucaoSupplyPlanCommunityContractTest {
     @Test
     void planHorizonShouldUsePositiveConfiguredValue() {
 
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
         perfilExecucaoSupplyPlan.setHorizontePlanoDias(21);
 
         /*
@@ -207,7 +207,7 @@ class PerfilExecucaoSupplyPlanCommunityContractTest {
     @Test
     void planHorizonShouldRejectNonPositiveConfiguredValue() {
 
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
         perfilExecucaoSupplyPlan.setHorizontePlanoDias(0);
 
         IllegalStateException illegalStateException = Assertions.assertThrows(
@@ -225,25 +225,25 @@ class PerfilExecucaoSupplyPlanCommunityContractTest {
 
         Assertions.assertEquals(
                 LocationAbstract.TipoLocation.INTERNA,
-                PerfilExecucaoSupplyPlan.ModoPropagacaoDemanda
+                SupplyPlanExecutionProfile.ModoPropagacaoDemanda
                         .PROPAGACAO_DEMANDA_LOCATIONS_INTERNAS
                         .getTipoLocationDestinoPropagacao());
         Assertions.assertEquals(
                 List.of(
                         LocationAbstract.TipoLocation.CLIENTE_FINAL,
                         LocationAbstract.TipoLocation.REGIAO_COMERCIAL),
-                PerfilExecucaoSupplyPlan.ModoPropagacaoDemanda
+                SupplyPlanExecutionProfile.ModoPropagacaoDemanda
                         .PROPAGACAO_DEMANDA_LOCATIONS_INTERNAS
                         .getTiposLocationOrigemPropagacao());
 
         Assertions.assertEquals(
                 LocationAbstract.TipoLocation.REGIAO_COMERCIAL,
-                PerfilExecucaoSupplyPlan.ModoPropagacaoDemanda
+                SupplyPlanExecutionProfile.ModoPropagacaoDemanda
                         .PROPAGACAO_DEMANDA_REGIOES_COMERCIAIS
                         .getTipoLocationDestinoPropagacao());
         Assertions.assertEquals(
                 List.of(LocationAbstract.TipoLocation.CLIENTE_FINAL),
-                PerfilExecucaoSupplyPlan.ModoPropagacaoDemanda
+                SupplyPlanExecutionProfile.ModoPropagacaoDemanda
                         .PROPAGACAO_DEMANDA_REGIOES_COMERCIAIS
                         .getTiposLocationOrigemPropagacao());
 
@@ -252,7 +252,7 @@ class PerfilExecucaoSupplyPlanCommunityContractTest {
     @Test
     void optimizerTemporalObjectiveMultiplierShouldPreserveLegacyLinearDefaultsForEnterpriseOverlay() {
 
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
         perfilExecucaoSupplyPlan.setIncrementaImpactoFuncaoObjetivoPrimeirosPeriodos(true);
         perfilExecucaoSupplyPlan.setIncrementoPercentualImpactoFuncaoObjetivoPrimeiroPeriodo(4.0);
         CalendarioSimples calendario = criaCalendarioComDozePeriodosFuturos();
@@ -279,11 +279,11 @@ class PerfilExecucaoSupplyPlanCommunityContractTest {
     @Test
     void optimizerTemporalObjectiveMultiplierShouldApplyExponentialDecayForEnterpriseOverlay() {
 
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
         perfilExecucaoSupplyPlan.setIncrementaImpactoFuncaoObjetivoPrimeirosPeriodos(true);
         perfilExecucaoSupplyPlan.setIncrementoPercentualImpactoFuncaoObjetivoPrimeiroPeriodo(4.0);
         perfilExecucaoSupplyPlan.setModeloDecaimentoImpactoTemporalFuncaoObjetivo(
-                PerfilExecucaoSupplyPlan.ModeloDecaimentoImpactoTemporal.EXPONENCIAL);
+                SupplyPlanExecutionProfile.ModeloDecaimentoImpactoTemporal.EXPONENCIAL);
         perfilExecucaoSupplyPlan.setFatorDecaimentoExponencialImpactoTemporalFuncaoObjetivo(0.35);
         perfilExecucaoSupplyPlan.setPisoMultiplicadorImpactoTemporalFuncaoObjetivo(0.20);
         CalendarioSimples calendario = criaCalendarioComDozePeriodosFuturos();
@@ -319,7 +319,7 @@ class PerfilExecucaoSupplyPlanCommunityContractTest {
     @Test
     void optimizerTemporalObjectiveMultiplierShouldRejectInvalidExponentialFactorForEnterpriseOverlay() {
 
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
         perfilExecucaoSupplyPlan.setFatorDecaimentoExponencialImpactoTemporalFuncaoObjetivo(1.01d);
 
         IllegalStateException illegalStateException = Assertions.assertThrows(
@@ -335,7 +335,7 @@ class PerfilExecucaoSupplyPlanCommunityContractTest {
     @Test
     void optimizerEconomicObjectiveScalarsShouldDefaultToZeroForEnterpriseOverlay() {
 
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
 
         /*
          * Estes campos sao bloqueados nos services Community, mas ficam na
@@ -353,7 +353,7 @@ class PerfilExecucaoSupplyPlanCommunityContractTest {
     @Test
     void optimizerPercentageAndMultiplierScalarsShouldDefaultForEnterpriseOverlay() {
 
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
 
         Assertions.assertEquals(0.0d, perfilExecucaoSupplyPlan.getIncrementoPercentualAtendimentoDemandaFuncaoObjetivo());
         Assertions.assertEquals(0.0d, perfilExecucaoSupplyPlan.getValorMinimoAtendimentoDemandaFuncaoObjetivo());
@@ -371,7 +371,7 @@ class PerfilExecucaoSupplyPlanCommunityContractTest {
     @Test
     void openOrderFlagsShouldDefaultToFalseAndPreserveEnterpriseOverlayValues() {
 
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
 
         /*
          * Community nao expõe pedidos transacionais em Supply Planning, mas a
@@ -399,7 +399,7 @@ class PerfilExecucaoSupplyPlanCommunityContractTest {
     @Test
     void materialFilterShouldPersistOnlyItsIdWithoutCommunityEntityDependency() {
 
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
         perfilExecucaoSupplyPlan.setMaterialFilterId("MATERIAL-FILTER");
 
         Assertions.assertEquals(

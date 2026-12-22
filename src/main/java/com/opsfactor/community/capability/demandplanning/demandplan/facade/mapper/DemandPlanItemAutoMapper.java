@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.demandplanning.demandplan.facade.mapper;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlanItem;
 import com.opsfactor.community.capability.demandplanning.demandplan.facade.dto.DemandPlanItemDTO;
 import java.util.List;
@@ -32,11 +32,11 @@ public interface DemandPlanItemAutoMapper {
     @Mapping(expression = "java(demandPlanItem.getQuantidadeBaselineAtendida() + demandPlanItem.getQuantidadeAjusteDemandaAtendida())", target = "totalQtyConstrained")
     public DemandPlanItemDTO converte(
             DemandPlanItem demandPlanItem,
-            @Context ParametrosGlobais parametrosGlobais);
+            @Context GlobalParameters parametrosGlobais);
 
     default public List<DemandPlanItemDTO> converte(
             List<DemandPlanItem> listaDemandPlanItems,
-            @Context ParametrosGlobais parametrosGlobais) {
+            @Context GlobalParameters parametrosGlobais) {
         return listaDemandPlanItems.stream().map(x -> converte(x, parametrosGlobais)).collect(Collectors.toList());
     }
     

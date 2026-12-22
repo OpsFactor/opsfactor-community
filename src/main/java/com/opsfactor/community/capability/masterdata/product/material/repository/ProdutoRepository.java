@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.masterdata.product.material.repository;
 
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import java.util.Collection;
 import java.util.List;
 import org.springframework.data.jpa.repository.Query;
@@ -16,11 +16,11 @@ import org.springframework.data.jpa.repository.JpaRepository;
  * dependem do cadastro de material.</p>
  */
 @Repository
-public interface ProdutoRepository extends JpaRepository<Produto,String> {
+public interface ProdutoRepository extends JpaRepository<Material,String> {
 
-    @Query("SELECT DISTINCT p FROM Produto p "
+    @Query("SELECT DISTINCT p FROM Material p "
             + "WHERE p.ativo is null or p.ativo = true")
-    List<Produto> customFindProdutosAtivos();
+    List<Material> customFindProdutosAtivos();
 
     /**
      * Carrega o snapshot completo de material para exportacao/JSON sem fazer
@@ -31,22 +31,22 @@ public interface ProdutoRepository extends JpaRepository<Produto,String> {
      * O mapper Community usa as tres UOMs operacionais e o overlay Enterprise
      * usa tambem a UOM de COGS.</p>
      */
-    @Query("SELECT DISTINCT p FROM Produto p "
+    @Query("SELECT DISTINCT p FROM Material p "
             + "LEFT JOIN FETCH p.mapaProdutoAtributo "
             + "LEFT JOIN FETCH p.unidadeMedidaPadrao "
             + "LEFT JOIN FETCH p.unidadeMedidaVendas "
             + "LEFT JOIN FETCH p.unidadeMedidaTransferencia "
             + "LEFT JOIN FETCH p.unitCogsUnitOfMeasure")
-    List<Produto> findAllWithUnitOfMeasures();
+    List<Material> findAllWithUnitOfMeasures();
 
     /**
      * Carrega materiais e valores de caracteristicas para o merge de um lote,
      * evitando inicializacao lazy material a material durante o upload.
      */
-    @Query("SELECT DISTINCT p FROM Produto p "
+    @Query("SELECT DISTINCT p FROM Material p "
             + "LEFT JOIN FETCH p.mapaProdutoAtributo "
             + "WHERE p.id IN :materialIds")
-    List<Produto> findAllByIdWithCharacteristics(Collection<String> materialIds);
+    List<Material> findAllByIdWithCharacteristics(Collection<String> materialIds);
 
     // OVERRIDES SAVE E DELETE PARA @CACHEEVICT -------------------------------------------------------------------------------------------
     // limpa caches dependentes em chamadas de saveAll e deleteAll (cacheEvict nao funciona em metodos @Override dos serviços de integração)
@@ -55,28 +55,28 @@ public interface ProdutoRepository extends JpaRepository<Produto,String> {
      */
     @Override
     @CacheEvict(value = {"cadastroEParametrosProjection", "clusterizacaoProjection", "supplyNetworkProjection"}, allEntries = true)
-    public <S extends Produto> S save(S entity);
+    public <S extends Material> S save(S entity);
 
     /**
      * Salva materiais mestres em lote e invalida snapshots de parametros/cluster e malha.
      */
     @Override
     @CacheEvict(value = {"cadastroEParametrosProjection", "clusterizacaoProjection", "supplyNetworkProjection"}, allEntries = true)
-    <S extends Produto> List<S> saveAll(Iterable<S> entities);
+    <S extends Material> List<S> saveAll(Iterable<S> entities);
 
     /**
      * Remove material mestre e invalida snapshots de parametros/cluster e malha.
      */
     @Override
     @CacheEvict(value = {"cadastroEParametrosProjection", "clusterizacaoProjection", "supplyNetworkProjection"}, allEntries = true)
-    public void delete(Produto entity);
+    public void delete(Material entity);
 
     /**
      * Remove materiais mestres em lote e invalida snapshots de parametros/cluster e malha.
      */
     @Override
     @CacheEvict(value = {"cadastroEParametrosProjection", "clusterizacaoProjection", "supplyNetworkProjection"}, allEntries = true)
-    void deleteAll(Iterable<? extends Produto> entities);
+    void deleteAll(Iterable<? extends Material> entities);
 
 
 }

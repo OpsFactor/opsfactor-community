@@ -2,11 +2,11 @@ package com.opsfactor.community.capability.masterdata.calendar.profile;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.demandplanning.configuration.domain.PerfilExecucaoDemandPlan;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.demandplanning.configuration.domain.DemandPlanningExecutionProfile;
 import com.opsfactor.community.capability.demandplanning.configuration.facade.dto.PerfilExecucaoDemandPlanDTO;
-import com.opsfactor.community.capability.masterdata.calendar.profile.domain.PerfilCalendarioSimples;
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
+import com.opsfactor.community.capability.masterdata.calendar.profile.domain.SimpleCalendarProfile;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.facade.dto.VersaoSupplyPlanDTO;
 import com.opsfactor.community.platform.utility.Constantes.TamanhoBucket;
@@ -22,10 +22,10 @@ class CalendarExecutionProfileContractTest {
     @Test
     void demandDerivaBucketEHorizonteDaReceitaSemUsarColunasAntigas() {
 
-        var perfil = new PerfilExecucaoDemandPlan("DEMAND");
+        var perfil = new DemandPlanningExecutionProfile("DEMAND");
         perfil.setTamanhoBucket(TamanhoBucket.DIARIO);
         perfil.setNumeroPeriodosHorizontePlanejamento(90);
-        perfil.setPerfilCalendario(new PerfilCalendarioSimples("MENSAL_4", TamanhoBucket.MENSAL, 4));
+        perfil.setPerfilCalendario(new SimpleCalendarProfile("MENSAL_4", TamanhoBucket.MENSAL, 4));
 
         assertEquals(TamanhoBucket.MENSAL, perfil.getTamanhoBucket());
         assertEquals(4, perfil.getNumeroPeriodosHorizontePlanejamento());
@@ -36,16 +36,16 @@ class CalendarExecutionProfileContractTest {
     @Test
     void demandNaoAceitaRaizAbstrataNoRelacionamento() throws Exception {
 
-        assertEquals(PerfilCalendarioSimples.class,
-                PerfilExecucaoDemandPlan.class.getDeclaredField("perfilCalendario").getType());
+        assertEquals(SimpleCalendarProfile.class,
+                DemandPlanningExecutionProfile.class.getDeclaredField("perfilCalendario").getType());
 
     }
 
     @Test
     void supplyReconstruiCopiaMesmoDepoisDeAlterarPerfilECadastro() {
 
-        var receita = new PerfilCalendarioSimples("DIARIO_17", TamanhoBucket.DIARIO, 17);
-        var perfil = new PerfilExecucaoSupplyPlan();
+        var receita = new SimpleCalendarProfile("DIARIO_17", TamanhoBucket.DIARIO, 17);
+        var perfil = new SupplyPlanExecutionProfile();
         perfil.setPerfilCalendario(receita);
         var plano = new SupplyPlan();
         plano.setId(1L);
@@ -54,9 +54,9 @@ class CalendarExecutionProfileContractTest {
         plano.setPerfilCalendarioSupplyPlan(receita.copiarParaSupplyPlan(plano));
         receita.setNumeroPeriodosBucketBase(100);
         receita.setTamanhoBucketBase(TamanhoBucket.MENSAL);
-        perfil.setPerfilCalendario(new PerfilCalendarioSimples("OUTRO", TamanhoBucket.ANUAL, 3));
+        perfil.setPerfilCalendario(new SimpleCalendarProfile("OUTRO", TamanhoBucket.ANUAL, 3));
 
-        var calendario = plano.getCalendarioDoSupplyPlan(new ParametrosGlobais());
+        var calendario = plano.getCalendarioDoSupplyPlan(new GlobalParameters());
         assertEquals(17, calendario.getNumeroPeriodosFuturos());
         assertEquals(LocalDateTime.of(2026, 3, 31, 23, 59, 59), calendario.getDataHorarioFinal());
         assertEquals("DIARIO_17", plano.getPerfilCalendarioSupplyPlan().getPerfilCalendarioOrigemId());
@@ -70,7 +70,7 @@ class CalendarExecutionProfileContractTest {
         plano.setTamanhoBucket(TamanhoBucket.MENSAL);
         plano.setDataInicioPlano(LocalDateTime.of(2026, 1, 1, 0, 0));
         plano.setDataFimPlano(LocalDateTime.of(2026, 4, 30, 23, 59, 59));
-        var calendario = plano.getCalendarioDoSupplyPlan(new ParametrosGlobais());
+        var calendario = plano.getCalendarioDoSupplyPlan(new GlobalParameters());
         assertEquals(4, calendario.getNumeroPeriodosFuturos());
         assertEquals(TamanhoBucket.MENSAL, calendario.getTamanhoBucket(0));
 

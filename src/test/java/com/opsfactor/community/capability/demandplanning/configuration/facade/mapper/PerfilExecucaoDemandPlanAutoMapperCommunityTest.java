@@ -1,10 +1,10 @@
 package com.opsfactor.community.capability.demandplanning.configuration.facade.mapper;
 
-import com.opsfactor.community.capability.masterdata.calendar.profile.domain.PerfilCalendarioSimples;
+import com.opsfactor.community.capability.masterdata.calendar.profile.domain.SimpleCalendarProfile;
 import com.opsfactor.community.capability.demandplanning.configuration.facade.dto.PerfilExecucaoDemandPlanDTO;
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.demandplanning.configuration.domain.PerfilExecucaoDemandPlan;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.demandplanning.configuration.domain.DemandPlanningExecutionProfile;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.platform.utility.Constantes;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -28,18 +28,18 @@ public class PerfilExecucaoDemandPlanAutoMapperCommunityTest {
     @Test
     public void converteShouldSanitizeHistoricalDocumentAndEnterpriseFieldsForCommunityResponse() {
 
-        PerfilExecucaoDemandPlan perfilExecucaoDemandPlan = new PerfilExecucaoDemandPlan("PERFIL_PADRAO");
+        DemandPlanningExecutionProfile perfilExecucaoDemandPlan = new DemandPlanningExecutionProfile("PERFIL_PADRAO");
         perfilExecucaoDemandPlan.setDescricao("Perfil Padrao");
         perfilExecucaoDemandPlan.setTipoDocumentoVenda(Constantes.TipoDocumentoVenda.SELLIN);
         perfilExecucaoDemandPlan.setTamanhoBucket(Constantes.TamanhoBucket.MENSAL);
         perfilExecucaoDemandPlan.setNumeroPeriodosHorizontePlanejamento(99);
-        perfilExecucaoDemandPlan.setPerfilCalendario(new PerfilCalendarioSimples("CALENDAR_TEST", Constantes.TamanhoBucket.MENSAL, 12));
+        perfilExecucaoDemandPlan.setPerfilCalendario(new SimpleCalendarProfile("CALENDAR_TEST", Constantes.TamanhoBucket.MENSAL, 12));
         perfilExecucaoDemandPlan.setRestringePeriodosEdicaoPlano(true);
         perfilExecucaoDemandPlan.setPeriodoInicialEdicaoPlano(1);
         perfilExecucaoDemandPlan.setPeriodoFinalEdicaoPlano(3);
-        perfilExecucaoDemandPlan.setUnidadeMedidaPadraoDP(new UnidadeMedida("UN"));
+        perfilExecucaoDemandPlan.setUnidadeMedidaPadraoDP(new UnitOfMeasure("UN"));
 
-        ParametrosGlobais parametrosGlobais = new ParametrosGlobais();
+        GlobalParameters parametrosGlobais = new GlobalParameters();
         parametrosGlobais.setTipoDocumentoVenda(Constantes.TipoDocumentoVenda.PEDIDO);
 
         PerfilExecucaoDemandPlanDTO perfilExecucaoDemandPlanDTO =
@@ -64,13 +64,13 @@ public class PerfilExecucaoDemandPlanAutoMapperCommunityTest {
     @Test
     public void converteListaEntidadesParaDtoListShouldApplyTheSameCommunitySanitization() {
 
-        PerfilExecucaoDemandPlan perfilExecucaoDemandPlan = new PerfilExecucaoDemandPlan("PERFIL_PADRAO");
+        DemandPlanningExecutionProfile perfilExecucaoDemandPlan = new DemandPlanningExecutionProfile("PERFIL_PADRAO");
         perfilExecucaoDemandPlan.setTipoDocumentoVenda(Constantes.TipoDocumentoVenda.PEDIDO);
 
         List<PerfilExecucaoDemandPlanDTO> perfilExecucaoDemandPlanDTOList =
                 perfilExecucaoDemandPlanAutoMapper.converteListaEntidadesParaDtoList(
                         List.of(perfilExecucaoDemandPlan),
-                        new ParametrosGlobais());
+                        new GlobalParameters());
 
         Assertions.assertEquals(1, perfilExecucaoDemandPlanDTOList.size());
         Assertions.assertEquals(Constantes.TipoDocumentoVenda.SELLOUT,

@@ -1,8 +1,8 @@
 package com.opsfactor.community.capability.demandplanning.forecast.service;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.demandplanning.configuration.projection.ParametrosForecastProjection;
 import com.opsfactor.community.capability.demandplanning.configuration.projection.forecast.ParametrosAgregacaoForecast;
@@ -177,7 +177,7 @@ class DemandForecastWorkflowServiceTest {
         DemandPlanForecastProjection demandPlanForecastProjection =
                 new DemandPlanForecastProjectionComFolhaInvalida(
                         getCalendarioForecastTeste(),
-                        new UnidadeMedida("UN"));
+                        new UnitOfMeasure("UN"));
 
         IllegalStateException illegalStateException = Assertions.assertThrows(
                 IllegalStateException.class,
@@ -241,7 +241,7 @@ class DemandForecastWorkflowServiceTest {
         DemandPlanForecastProjectionAgregado demandPlanForecastProjectionAgregado =
                 new DemandPlanForecastProjectionAgregado(
                         calendario,
-                        new UnidadeMedida("UN"),
+                        new UnitOfMeasure("UN"),
                         false);
         demandPlanForecastProjectionAgregado.demanda[1] = 40.0d;
         demandPlanForecastProjectionAgregado.demanda[2] = 60.0d;
@@ -266,7 +266,7 @@ class DemandForecastWorkflowServiceTest {
 
         DemandForecastWorkflowService demandForecastWorkflowService = criaDemandForecastWorkflowService();
         CalendarioSimples calendario = getCalendarioForecastTeste();
-        UnidadeMedida unidadeMedida = new UnidadeMedida("UN");
+        UnitOfMeasure unidadeMedida = new UnitOfMeasure("UN");
         DemandPlanForecastProjectionAgregado demandPlanForecastProjectionAgregado =
                 new DemandPlanForecastProjectionAgregado(
                         calendario,
@@ -277,14 +277,14 @@ class DemandForecastWorkflowServiceTest {
                         calendario,
                         unidadeMedida,
                         new Location("LOCATION_A"),
-                        new Produto("MATERIAL_A"),
+                        new Material("MATERIAL_A"),
                         false);
         DemandPlanForecastProjectionMaterialLocation demandPlanForecastProjectionMaterialLocationB =
                 new DemandPlanForecastProjectionMaterialLocation(
                         calendario,
                         unidadeMedida,
                         new Location("LOCATION_B"),
-                        new Produto("MATERIAL_B"),
+                        new Material("MATERIAL_B"),
                         false);
         ParametrosForecastProjection parametrosForecastProjection =
                 getParametrosForecastProjectionMediaMovel();
@@ -350,9 +350,9 @@ class DemandForecastWorkflowServiceTest {
         DemandPlanForecastProjectionMaterialLocation demandPlanForecastProjectionMaterialLocation =
                 new DemandPlanForecastProjectionMaterialLocation(
                         calendario,
-                        new UnidadeMedida("UN"),
+                        new UnitOfMeasure("UN"),
                         new Location("LOCATION"),
-                        new Produto("MATERIAL"),
+                        new Material("MATERIAL"),
                         false);
         demandPlanForecastProjectionMaterialLocation.demanda[1] = 40.0d;
         demandPlanForecastProjectionMaterialLocation.demanda[2] = 60.0d;
@@ -384,9 +384,9 @@ class DemandForecastWorkflowServiceTest {
         DemandPlanForecastProjectionMaterialLocation demandPlanForecastProjectionMaterialLocation =
                 new DemandPlanForecastProjectionMaterialLocation(
                         calendario,
-                        new UnidadeMedida("UN"),
+                        new UnitOfMeasure("UN"),
                         new Location("LOCATION"),
-                        new Produto("MATERIAL"),
+                        new Material("MATERIAL"),
                         false);
         demandPlanForecastProjectionMaterialLocation.demanda[1] = 40.0d;
         demandPlanForecastProjectionMaterialLocation.demanda[2] = 60.0d;
@@ -413,7 +413,7 @@ class DemandForecastWorkflowServiceTest {
         DemandPlanForecastProjectionAgregado demandPlanForecastProjectionAgregado =
                 new DemandPlanForecastProjectionAgregado(
                         calendario,
-                        new UnidadeMedida("UN"),
+                        new UnitOfMeasure("UN"),
                         false);
         demandPlanForecastProjectionAgregado.demanda[1] = 40.0d;
         demandPlanForecastProjectionAgregado.demanda[2] = 60.0d;
@@ -467,9 +467,9 @@ class DemandForecastWorkflowServiceTest {
         CalendarioSimples calendario = getCalendarioForecastTeste();
         return new DemandPlanForecastProjectionMaterialLocation(
                 calendario,
-                new UnidadeMedida("UN"),
+                new UnitOfMeasure("UN"),
                 new Location("LOCATION"),
-                new Produto("MATERIAL"),
+                new Material("MATERIAL"),
                 false);
 
     }
@@ -509,7 +509,7 @@ class DemandForecastWorkflowServiceTest {
     private static class CadastroEParametrosProjectionComDfusAtivas extends CadastroEParametrosProjection {
 
         @Override
-        public boolean isDfuAtiva(Produto material, Location location) {
+        public boolean isDfuAtiva(Material material, Location location) {
 
             return true;
 
@@ -532,7 +532,7 @@ class DemandForecastWorkflowServiceTest {
 
         private DemandPlanForecastProjectionComFolhaInvalida(
                 CalendarioSimples calendario,
-                UnidadeMedida unidadeMedida) {
+                UnitOfMeasure unidadeMedida) {
 
             super(calendario, unidadeMedida, false);
 

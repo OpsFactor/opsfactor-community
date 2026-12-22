@@ -3,10 +3,10 @@ package com.opsfactor.community.capability.masterdata.network.supplynetwork.inte
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.integration.dto.LinhaTransporteIntegrationDataDto;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.integration.dto.LinhaTransporteProdutoIntegrationDataDto;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.LinhaTransporte;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.LinhaTransporteProduto;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.VersaoMalha;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.TransportationLane;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.TransportationLaneMaterial;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.SupplyNetworkVersion;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.masterdata.network.location.repository.LocationRepository;
 import com.opsfactor.community.capability.masterdata.product.material.repository.ProdutoRepository;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.repository.VersaoMalhaRepository;
@@ -214,7 +214,7 @@ class TransportationLaneIntegrationServicesCommunityContractTest {
                 criaRepositoryProxy(
                         VersaoMalhaRepository.class,
                         "findAll",
-                        List.of(new VersaoMalha()));
+                        List.of(new SupplyNetworkVersion()));
         LocationRepository locationRepository =
                 criaRepositoryProxy(
                         LocationRepository.class,
@@ -299,22 +299,22 @@ class TransportationLaneIntegrationServicesCommunityContractTest {
 
     }
 
-    private static LinhaTransporteProduto criaLinhaTransporteProdutoParaDesativacao(
+    private static TransportationLaneMaterial criaLinhaTransporteProdutoParaDesativacao(
             String supplyNetworkVersionId,
             String originLocationId,
             String destinationLocationId,
             String materialId) {
 
-        LinhaTransporte linhaTransporte =
-                new LinhaTransporte(
-                        new LinhaTransporte.LinhaTransporteCompositeKey(
-                                new VersaoMalha(supplyNetworkVersionId),
+        TransportationLane linhaTransporte =
+                new TransportationLane(
+                        new TransportationLane.LinhaTransporteCompositeKey(
+                                new SupplyNetworkVersion(supplyNetworkVersionId),
                                 new Location(originLocationId),
                                 new Location(destinationLocationId)));
-        return new LinhaTransporteProduto(
-                new LinhaTransporteProduto.LinhaTransporteProdutoCompositeKey(
+        return new TransportationLaneMaterial(
+                new TransportationLaneMaterial.LinhaTransporteProdutoCompositeKey(
                         linhaTransporte,
-                        new Produto(materialId)));
+                        new Material(materialId)));
 
     }
 

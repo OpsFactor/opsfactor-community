@@ -4,10 +4,10 @@ import com.opsfactor.community.capability.configuration.projection.parametros.Ca
 
 import com.opsfactor.community.capability.cluster.domain.location.*;
 import com.opsfactor.community.capability.cluster.domain.produto.*;
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaProduto;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.MaterialCharacteristic;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.DFU;
 import com.opsfactor.community.platform.exception.RequiresEnterpriseVersionException;
 import com.opsfactor.community.platform.utility.Constantes;
@@ -46,24 +46,24 @@ public class ClusterizacaoProjection {
     // Alocacoes de materiais em clusters de Demand Planning.
     // Os nomes internos preservam ClusterProdutos* por heranca JPA transicional.
     @Getter
-    protected ClusterMateriais clusterProdutosPadraoDP;
+    protected MaterialClusterDefinition clusterProdutosPadraoDP;
     @Getter
-    protected List<ClusterMateriais> clusterMateriaisList; // ordenados por prioridade
+    protected List<MaterialClusterDefinition> clusterMateriaisList; // ordenados por prioridade
     @Getter
-    protected Map<Long, ClusterMateriais> clusterProdutosDemandPlanningMap;
+    protected Map<Long, MaterialClusterDefinition> clusterProdutosDemandPlanningMap;
     // mapa pre-calculado de alocação produto -> ClusterProdutosDemandPlanning (instanciado na criação do projection)
-    protected Map<Produto, ClusterMateriais> clusterProdutosDemandPlanningPorMaterial;
+    protected Map<Material, MaterialClusterDefinition> clusterProdutosDemandPlanningPorMaterial;
 
-    protected Map<RegraAlocacaoClusterProdutos, Set<RegraAlocacaoClusterProdutosStatus>> valoresStatusRegraAlocacaoClusterProdutos;
+    protected Map<MaterialClusterAssignmentRule, Set<MaterialClusterAssignmentRuleStatus>> valoresStatusRegraAlocacaoClusterProdutos;
 
     /** Preloaded characteristic values selected by each material allocation rule. */
-    protected Map<RegraAlocacaoClusterProdutos, Set<RegraAlocacaoClusterProdutosCaracteristica>> valoresCaracteristicaRegraAlocacaoClusterProdutos;
+    protected Map<MaterialClusterAssignmentRule, Set<MaterialClusterAssignmentRuleCharacteristic>> valoresCaracteristicaRegraAlocacaoClusterProdutos;
 
     /**
      * Alias funcional para o cluster padrao de materiais usado por Demand
      * Planning.
      */
-    public ClusterMateriais getClusterMateriaisPadraoDP() {
+    public MaterialClusterDefinition getClusterMateriaisPadraoDP() {
         return clusterProdutosPadraoDP;
     }
 
@@ -71,14 +71,14 @@ public class ClusterizacaoProjection {
      * Alias funcional para a lista ordenada de clusters de materiais Demand
      * Planning.
      */
-    public List<ClusterMateriais> getClusterMateriaisDemandPlanningList() {
+    public List<MaterialClusterDefinition> getClusterMateriaisDemandPlanningList() {
         return clusterMateriaisList;
     }
 
     /**
      * Alias funcional para o mapa id -> cluster de materiais Demand Planning.
      */
-    public Map<Long, ClusterMateriais> getClusterMateriaisDemandPlanningMap() {
+    public Map<Long, MaterialClusterDefinition> getClusterMateriaisDemandPlanningMap() {
         return clusterProdutosDemandPlanningMap;
     }
     
@@ -90,8 +90,8 @@ public class ClusterizacaoProjection {
     protected List<ClusterLocations> clusterLocationsList; // ordenados por prioridade
     protected Map<Long,ClusterLocations> clusterLocationsMap;
     protected Map<Location,ClusterLocations> clusterLocationsPorLocation;
-    protected Map<RegraAlocacaoClusterLocations, Set<RegraAlocacaoClusterLocationsPaisEstado>> paisEstadoRegraAlocacaoClusterLocations;
-    protected Map<RegraAlocacaoClusterLocations, Set<RegraAlocacaoClusterLocationsTipoLocation>> tipoLocationRegraAlocacaoClusterLocations;
+    protected Map<LocationClusterAssignmentRule, Set<LocationClusterAssignmentRuleCountryState>> paisEstadoRegraAlocacaoClusterLocations;
+    protected Map<LocationClusterAssignmentRule, Set<LocationClusterAssignmentRuleLocationType>> tipoLocationRegraAlocacaoClusterLocations;
 
 
     public Set<Location> getLocationsDeClusterLocations(ClusterLocations clusterLocations, boolean somenteLocationsAtivas) {
@@ -113,7 +113,7 @@ public class ClusterizacaoProjection {
         return getLocationsDeClusterLocations(clusterLocations, true);
     }
 
-    public ClusterMateriais getClusterProdutosDemandPlanning(Produto material, Location locationReferencia) {
+    public MaterialClusterDefinition getClusterProdutosDemandPlanning(Material material, Location locationReferencia) {
         return getClusterProdutosDemandPlanning(material);
     }
 
@@ -121,16 +121,16 @@ public class ClusterizacaoProjection {
      * Alias funcional para Demand Planning Community.
      *
      * <p>O metodo legado `getClusterProdutosDemandPlanning` permanece porque o
-     * tipo JPA ainda herda de `ClusterProdutos`. Codigo novo que esteja
+     * tipo JPA ainda herda de `MaterialCluster`. Codigo novo que esteja
      * expressando regra funcional de Demand Planning deve usar este alias para
      * deixar claro que o conceito exibido/publicado e cluster de materiais.</p>
      */
-    public ClusterMateriais getClusterMateriaisDemandPlanning(Produto material, Location locationReferencia) {
+    public MaterialClusterDefinition getClusterMateriaisDemandPlanning(Material material, Location locationReferencia) {
         return getClusterProdutosDemandPlanning(material, locationReferencia);
     }
 
-    public ClusterMateriais getClusterProdutosDemandPlanning(Produto material) {
-        ClusterMateriais clusterMateriais = clusterProdutosDemandPlanningPorMaterial.get(material);
+    public MaterialClusterDefinition getClusterProdutosDemandPlanning(Material material) {
+        MaterialClusterDefinition clusterMateriais = clusterProdutosDemandPlanningPorMaterial.get(material);
         if (clusterMateriais == null) throw new NoResultException("Material " + material.getId() + " not mapped to ClusterProdutosDemandPlanning in Projection");
         return clusterMateriais;
     }
@@ -139,7 +139,7 @@ public class ClusterizacaoProjection {
      * Alias funcional para a consulta do cluster de materiais de uma entidade
      * material.
      */
-    public ClusterMateriais getClusterMateriaisDemandPlanning(Produto material) {
+    public MaterialClusterDefinition getClusterMateriaisDemandPlanning(Material material) {
         return getClusterProdutosDemandPlanning(material);
     }
 
@@ -147,19 +147,19 @@ public class ClusterizacaoProjection {
      * Cálculo explícito de alocação de cluster sem uso de mapa pré-populado.
      * Usado apenas no bootstrap do projection para materializar o mapa final.
      */
-    protected ClusterMateriais getClusterProdutosDemandPlanningSemCache(Produto material) {
+    protected MaterialClusterDefinition getClusterProdutosDemandPlanningSemCache(Material material) {
         return getClusterProdutosDeMaterialSemCache(
                 material,
                 clusterMateriaisList,
                 clusterProdutosPadraoDP);
     }
 
-    public ClusterProdutos getClusterProdutosDeId(Long clusterProdutosId) {
-        Optional<ClusterMateriais> optionalClusterProdutosDemandPlanning = Optional.ofNullable(clusterProdutosDemandPlanningMap.get(clusterProdutosId));
+    public MaterialCluster getClusterProdutosDeId(Long clusterProdutosId) {
+        Optional<MaterialClusterDefinition> optionalClusterProdutosDemandPlanning = Optional.ofNullable(clusterProdutosDemandPlanningMap.get(clusterProdutosId));
         return optionalClusterProdutosDemandPlanning.orElse(null);
     }
 
-    public Optional<ClusterMateriais> getClusterProdutosDemandPlanningDeId(Long clusterProdutosId) {
+    public Optional<MaterialClusterDefinition> getClusterProdutosDemandPlanningDeId(Long clusterProdutosId) {
         return Optional.ofNullable(clusterProdutosDemandPlanningMap.get(clusterProdutosId));
     }
 
@@ -167,24 +167,24 @@ public class ClusterizacaoProjection {
      * Alias funcional para localizar um cluster de materiais de Demand Planning
      * por id, preservando a entidade transicional `ClusterProdutosDemandPlanning`.
      */
-    public Optional<ClusterMateriais> getClusterMateriaisDemandPlanningDeId(Long clusterMateriaisId) {
+    public Optional<MaterialClusterDefinition> getClusterMateriaisDemandPlanningDeId(Long clusterMateriaisId) {
         return getClusterProdutosDemandPlanningDeId(clusterMateriaisId);
     }
 
     
-    public Set<Produto> getMateriaisDeClusterProdutos(ClusterProdutos clusterProdutos, boolean somenteMateriaisAtivos) {
+    public Set<Material> getMateriaisDeClusterProdutos(MaterialCluster clusterProdutos, boolean somenteMateriaisAtivos) {
 
         exigirPerfil(clusterProdutos.getPerfilClusterizacao().getId());
 
                 
-        if (clusterProdutos instanceof ClusterMateriais) {
-            return getMateriaisDeClusterProdutosDemandPlanning((ClusterMateriais) clusterProdutos, somenteMateriaisAtivos);
+        if (clusterProdutos instanceof MaterialClusterDefinition) {
+            return getMateriaisDeClusterProdutosDemandPlanning((MaterialClusterDefinition) clusterProdutos, somenteMateriaisAtivos);
         }
         
         return new HashSet<>();
     }
 
-    public Set<Produto> getMateriaisDeClusterProdutosAtivosNaLocation(ClusterProdutos clusterProdutos, Location location) {
+    public Set<Material> getMateriaisDeClusterProdutosAtivosNaLocation(MaterialCluster clusterProdutos, Location location) {
 
         return getMateriaisDeClusterProdutos(clusterProdutos, true)
                 .stream()
@@ -193,7 +193,7 @@ public class ClusterizacaoProjection {
 
     }
 
-    public Set<DFU> getDfusAtivasDeClusterLocationsEClusterProdutos(ClusterLocations clusterLocations, ClusterProdutos clusterProdutos) {
+    public Set<DFU> getDfusAtivasDeClusterLocationsEClusterProdutos(ClusterLocations clusterLocations, MaterialCluster clusterProdutos) {
         return getLocationsAtivasDeClusterLocations(clusterLocations)
                 .parallelStream()
                 .flatMap(location -> getMateriaisDeClusterProdutosAtivosNaLocation(clusterProdutos, location)
@@ -202,15 +202,15 @@ public class ClusterizacaoProjection {
                 .collect(Collectors.toSet());
     }
     
-    public Set<Produto> getMateriaisDeClusterProdutosId(Long clusterProdutosId, boolean somenteMateriaisAtivos) {
+    public Set<Material> getMateriaisDeClusterProdutosId(Long clusterProdutosId, boolean somenteMateriaisAtivos) {
         
-        ClusterProdutos clusterProdutos = getClusterProdutosDeId(clusterProdutosId);
+        MaterialCluster clusterProdutos = getClusterProdutosDeId(clusterProdutosId);
         
         return getMateriaisDeClusterProdutos(clusterProdutos, somenteMateriaisAtivos);
         
     }
     
-    public Set<Produto> getMateriaisDeClusterProdutosDemandPlanning(ClusterMateriais clusterMateriais, boolean somenteMateriaisAtivos) {
+    public Set<Material> getMateriaisDeClusterProdutosDemandPlanning(MaterialClusterDefinition clusterMateriais, boolean somenteMateriaisAtivos) {
 
         exigirPerfil(clusterMateriais.getPerfilClusterizacao().getId());
         return cadastroEParametrosProjection.getMaterialSet().stream()
@@ -223,16 +223,16 @@ public class ClusterizacaoProjection {
      * Alias funcional da listagem de materiais pertencentes a um cluster de
      * Demand Planning.
      */
-    public Set<Produto> getMateriaisDeClusterMateriaisDemandPlanning(
-            ClusterMateriais clusterMateriaisDemandPlanning,
+    public Set<Material> getMateriaisDeClusterMateriaisDemandPlanning(
+            MaterialClusterDefinition clusterMateriaisDemandPlanning,
             boolean somenteMateriaisAtivos) {
         return getMateriaisDeClusterProdutosDemandPlanning(
                 clusterMateriaisDemandPlanning,
                 somenteMateriaisAtivos);
     }
 
-    public Set<Produto> getMateriaisAtivosDeClusterProdutosDemandPlanning(
-            ClusterMateriais clusterMateriais) {
+    public Set<Material> getMateriaisAtivosDeClusterProdutosDemandPlanning(
+            MaterialClusterDefinition clusterMateriais) {
         return getMateriaisDeClusterProdutosDemandPlanning(clusterMateriais, true);
     }
 
@@ -240,13 +240,13 @@ public class ClusterizacaoProjection {
      * Alias funcional para materiais ativos de um cluster de materiais Demand
      * Planning.
      */
-    public Set<Produto> getMateriaisAtivosDeClusterMateriaisDemandPlanning(
-            ClusterMateriais clusterMateriaisDemandPlanning) {
+    public Set<Material> getMateriaisAtivosDeClusterMateriaisDemandPlanning(
+            MaterialClusterDefinition clusterMateriaisDemandPlanning) {
         return getMateriaisDeClusterMateriaisDemandPlanning(clusterMateriaisDemandPlanning, true);
     }
 
-    public Set<Produto> getMateriaisDeClusterProdutosDemandPlanningAtivosNaLocation(
-            ClusterMateriais clusterMateriais,
+    public Set<Material> getMateriaisDeClusterProdutosDemandPlanningAtivosNaLocation(
+            MaterialClusterDefinition clusterMateriais,
             Location location) {
 
         exigirPerfil(clusterMateriais.getPerfilClusterizacao().getId());
@@ -259,8 +259,8 @@ public class ClusterizacaoProjection {
      * Alias funcional para materiais ativos em uma location dentro de um
      * cluster de materiais Demand Planning.
      */
-    public Set<Produto> getMateriaisDeClusterMateriaisDemandPlanningAtivosNaLocation(
-            ClusterMateriais clusterMateriaisDemandPlanning,
+    public Set<Material> getMateriaisDeClusterMateriaisDemandPlanningAtivosNaLocation(
+            MaterialClusterDefinition clusterMateriaisDemandPlanning,
             Location location) {
         return getMateriaisDeClusterProdutosDemandPlanningAtivosNaLocation(
                 clusterMateriaisDemandPlanning,
@@ -277,8 +277,8 @@ public class ClusterizacaoProjection {
 
     }
 
-    private <T extends ClusterProdutos> T getClusterProdutosDeMaterialSemCache(
-            Produto material,
+    private <T extends MaterialCluster> T getClusterProdutosDeMaterialSemCache(
+            Material material,
             List<T> clusterProdutosListOrdenada,
             T clusterPadrao) { // Map<Produto,Curva> mapaProdutoCurva,
         
@@ -288,7 +288,7 @@ public class ClusterizacaoProjection {
             T clusterProdutosPrePopulado = (T) getClusterProdutosDeId(clusterProdutos.getId());
             
             boolean materialNoCluster = true;
-            for (RegraAlocacaoClusterProdutos regraAlocacaoClusterProdutos : clusterProdutosPrePopulado.getRegrasAlocacaoClusterProdutos()) {
+            for (MaterialClusterAssignmentRule regraAlocacaoClusterProdutos : clusterProdutosPrePopulado.getRegrasAlocacaoClusterProdutos()) {
                 
                 if (!materialNoCluster) break;
                 
@@ -299,7 +299,7 @@ public class ClusterizacaoProjection {
                     case STATUS_PRODUTO:
                         if (!valoresStatusRegraAlocacaoClusterProdutos
                                 .getOrDefault(regraAlocacaoClusterProdutos, new HashSet<>()).stream()
-                                .map(RegraAlocacaoClusterProdutosStatus::getStatusProduto)
+                                .map(MaterialClusterAssignmentRuleStatus::getStatusProduto)
                                 /*
                                  * NEW pertence ao Enterprise. Se uma base
                                  * legada trouxer uma regra persistida desse
@@ -314,17 +314,17 @@ public class ClusterizacaoProjection {
                             materialNoCluster = false;
                         break;
                     case CARACTERISTICA:
-                        Map<CaracteristicaProduto, List<String>> atributosConsideradosPorCaracteristica =
+                        Map<MaterialCharacteristic, List<String>> atributosConsideradosPorCaracteristica =
                                 valoresCaracteristicaRegraAlocacaoClusterProdutos
                                         .getOrDefault(regraAlocacaoClusterProdutos, new HashSet<>())
                                         .stream()
                                         .collect(Collectors.groupingBy(
-                                                RegraAlocacaoClusterProdutosCaracteristica::getCaracteristica,
+                                                MaterialClusterAssignmentRuleCharacteristic::getCaracteristica,
                                                 Collectors.mapping(
-                                                        RegraAlocacaoClusterProdutosCaracteristica::getAtributo,
+                                                        MaterialClusterAssignmentRuleCharacteristic::getAtributo,
                                                         Collectors.toList())));
 
-                        for (Map.Entry<CaracteristicaProduto, List<String>> atributoEntry
+                        for (Map.Entry<MaterialCharacteristic, List<String>> atributoEntry
                                 : atributosConsideradosPorCaracteristica.entrySet()) {
                             /*
                              * A characteristic may be intentionally absent for
@@ -397,7 +397,7 @@ public class ClusterizacaoProjection {
             T clusterLocationsPrePopulado = (T) getClusterLocationsDeId(clusterLocations.getId());
 
             boolean locationNoCluster = true;
-            for (RegraAlocacaoClusterLocations regraAlocacaoClusterLocations : clusterLocationsPrePopulado.getRegrasAlocacaoClusterLocations()) {
+            for (LocationClusterAssignmentRule regraAlocacaoClusterLocations : clusterLocationsPrePopulado.getRegrasAlocacaoClusterLocations()) {
 
                 if (!locationNoCluster) break;
 
@@ -408,7 +408,7 @@ public class ClusterizacaoProjection {
                     case CARACTERISTICA:
                         throw new RequiresEnterpriseVersionException("Location characteristic cluster allocation");
                     case PAIS_ESTADO:
-                        Set<RegraAlocacaoClusterLocationsPaisEstado> paisesEstadosConsiderados = paisEstadoRegraAlocacaoClusterLocations
+                        Set<LocationClusterAssignmentRuleCountryState> paisesEstadosConsiderados = paisEstadoRegraAlocacaoClusterLocations
                                 .getOrDefault(regraAlocacaoClusterLocations, new HashSet<>());
 
                         String paisLocation = (location.getPais() == null) ? "" : location.getPais();
@@ -421,7 +421,7 @@ public class ClusterizacaoProjection {
 
                         break;
                     case TIPO_LOCATION:
-                        Set<RegraAlocacaoClusterLocationsTipoLocation> tiposLocationConsiderados = tipoLocationRegraAlocacaoClusterLocations
+                        Set<LocationClusterAssignmentRuleLocationType> tiposLocationConsiderados = tipoLocationRegraAlocacaoClusterLocations
                                 .getOrDefault(regraAlocacaoClusterLocations, new HashSet<>());
 
                         locationNoCluster = tiposLocationConsiderados.stream()

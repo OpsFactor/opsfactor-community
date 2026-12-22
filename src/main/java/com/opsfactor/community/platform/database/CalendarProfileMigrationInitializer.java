@@ -1,12 +1,12 @@
 package com.opsfactor.community.platform.database;
 
-import com.opsfactor.community.capability.demandplanning.configuration.domain.PerfilExecucaoDemandPlan;
-import com.opsfactor.community.capability.masterdata.calendar.profile.domain.PerfilCalendario;
-import com.opsfactor.community.capability.masterdata.calendar.profile.domain.PerfilCalendarioSimples;
+import com.opsfactor.community.capability.demandplanning.configuration.domain.DemandPlanningExecutionProfile;
+import com.opsfactor.community.capability.masterdata.calendar.profile.domain.CalendarProfile;
+import com.opsfactor.community.capability.masterdata.calendar.profile.domain.SimpleCalendarProfile;
 import com.opsfactor.community.capability.masterdata.calendar.profile.repository.PerfilCalendarioRepository;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
-import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.calendar.PerfilCalendarioSimplesSupplyPlan;
-import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.calendar.PerfilCalendarioSupplyPlan;
+import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.calendar.SupplyPlanSimpleCalendarProfile;
+import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.calendar.SupplyPlanCalendarProfile;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.repository.calendar.PerfilCalendarioSupplyPlanRepository;
 import com.opsfactor.community.platform.utility.Constantes.TamanhoBucket;
 import jakarta.persistence.EntityManager;
@@ -69,7 +69,7 @@ public class CalendarProfileMigrationInitializer implements ApplicationRunner {
         // Mesmo um único plano anterior não prova qual receita o usuário deseja
         // agora: o número de meses coberto por N dias varia com a data inicial.
         List<String> perfisSupplyPendentes = entityManager.createQuery(
-                "select p.id from PerfilExecucaoSupplyPlan p where p.perfilCalendario is null", String.class)
+                "select p.id from SupplyPlanExecutionProfile p where p.perfilCalendario is null", String.class)
                 .getResultList();
         if (!perfisSupplyPendentes.isEmpty()) {
             LOGGER.warn("Calendar profile migration: configure calendarProfileId before new Supply executions; "
@@ -84,15 +84,15 @@ public class CalendarProfileMigrationInitializer implements ApplicationRunner {
         // defaults divergentes. Nenhum relacionamento é percorrido por perfil.
         List<Object[]> pendentes = entityManager.createQuery(
                 "select p, p.tamanhoBucket, p.numeroPeriodosHorizontePlanejamento "
-                        + "from PerfilExecucaoDemandPlan p where p.perfilCalendario is null", Object[].class)
+                        + "from DemandPlanningExecutionProfile p where p.perfilCalendario is null", Object[].class)
                 .getResultList();
-        Map<String, PerfilCalendario> catalogo = new HashMap<>();
+        Map<String, CalendarProfile> catalogo = new HashMap<>();
         perfilCalendarioRepository.findAll().forEach(perfil -> catalogo.put(perfil.getId(),
-                (PerfilCalendario) Hibernate.unproxy(perfil)));
-        List<PerfilCalendario> novasReceitas = new ArrayList<>();
-        Map<PerfilExecucaoDemandPlan, String> vinculos = new HashMap<>();
+                (CalendarProfile) Hibernate.unproxy(perfil)));
+        List<CalendarProfile> novasReceitas = new ArrayList<>();
+        Map<DemandPlanningExecutionProfile, String> vinculos = new HashMap<>();
         for (Object[] registro : pendentes) {
-            PerfilExecucaoDemandPlan perfilExecucao = (PerfilExecucaoDemandPlan) registro[0];
+            DemandPlanningExecutionProfile perfilExecucao = (DemandPlanningExecutionProfile) registro[0];
             var resultado = CalendarProfileMigrationPlan.planejarDemand(
                     (TamanhoBucket) registro[1], (Integer) registro[2]);
             if (!resultado.podeMigrar()) {
@@ -101,14 +101,14 @@ public class CalendarProfileMigrationInitializer implements ApplicationRunner {
                 continue;
             }
             String id = "MIG_SIMPLES_" + resultado.bucketSize().name() + "_" + resultado.numberOfBasePeriods();
-            PerfilCalendario perfil = catalogo.get(id);
+            CalendarProfile perfil = catalogo.get(id);
             if (perfil == null) {
-                perfil = new PerfilCalendarioSimples(id, resultado.bucketSize(), resultado.numberOfBasePeriods());
+                perfil = new SimpleCalendarProfile(id, resultado.bucketSize(), resultado.numberOfBasePeriods());
                 perfil.setDescricao("Receita uniforme migrada de parâmetros explícitos");
                 catalogo.put(id, perfil);
                 novasReceitas.add(perfil);
             }
-            if (!(perfil instanceof PerfilCalendarioSimples simples)
+            if (!(perfil instanceof SimpleCalendarProfile simples)
                     || simples.getTamanhoBucketBase() != resultado.bucketSize()
                     || simples.getNumeroPeriodosBucketBase() != resultado.numberOfBasePeriods()) {
                 throw new IllegalStateException("Calendar migration identifier collision: " + id);
@@ -120,7 +120,7 @@ public class CalendarProfileMigrationInitializer implements ApplicationRunner {
         perfilCalendarioRepository.saveAll(novasReceitas)
                 .forEach(perfil -> catalogo.put(perfil.getId(), perfil));
         vinculos.forEach((perfilExecucao, id) ->
-                perfilExecucao.setPerfilCalendario((PerfilCalendarioSimples) catalogo.get(id)));
+                perfilExecucao.setPerfilCalendario((SimpleCalendarProfile) catalogo.get(id)));
         entityManager.flush();
         LOGGER.info("Calendar profile migration: {} Demand profiles linked; {} recipes created.",
                 vinculos.size(), novasReceitas.size());
@@ -139,9 +139,9 @@ public class CalendarProfileMigrationInitializer implements ApplicationRunner {
         List<Object[]> pendentes = entityManager.createQuery(
                 "select p, p.tamanhoBucket, p.dataInicioPlano, p.dataFimPlano from SupplyPlan p "
                         + "left join fetch p.perfilCalendarioSupplyPlan "
-                        + "where not exists (select 1 from PerfilCalendarioSupplyPlan copia "
+                        + "where not exists (select 1 from SupplyPlanCalendarProfile copia "
                         + "where copia.supplyPlanId = p.id)", Object[].class).getResultList();
-        List<PerfilCalendarioSupplyPlan> copias = new ArrayList<>();
+        List<SupplyPlanCalendarProfile> copias = new ArrayList<>();
         for (Object[] registro : pendentes) {
             SupplyPlan supplyPlan = (SupplyPlan) registro[0];
             var resultado = CalendarProfileMigrationPlan.planejarSupplyPlan(
@@ -151,7 +151,7 @@ public class CalendarProfileMigrationInitializer implements ApplicationRunner {
                         supplyPlan.getId(), resultado.pendencia());
                 continue;
             }
-            PerfilCalendarioSimplesSupplyPlan copia = new PerfilCalendarioSimplesSupplyPlan(
+            SupplyPlanSimpleCalendarProfile copia = new SupplyPlanSimpleCalendarProfile(
                     supplyPlan, resultado.bucketSize(), resultado.numberOfBasePeriods());
             // A origem é desconhecida: não inventar FK/ID de um cadastro que não
             // existia. A receita independente basta para visualização e rerun.

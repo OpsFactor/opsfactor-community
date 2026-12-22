@@ -2,9 +2,9 @@ package com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.
 
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.integration.dto.ConversaoUnidadeProdutoIntegrationDataDto;
 import com.opsfactor.community.platform.integration.mapper.IntegrationMapperInterface;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.ConversaoUnidadeProduto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.MaterialUnitOfMeasureConversion;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.platform.utility.fileprocessing.ProcessedFileRow;
 import org.springframework.stereotype.Component;
 
@@ -21,7 +21,7 @@ import java.util.Map;
  * logistica ou qualquer dado de distribution/visibility Enterprise.</p>
  */
 @Component
-public class ConversaoUnidadeProdutoIntegrationMapper implements IntegrationMapperInterface<ConversaoUnidadeProdutoIntegrationDataDto, ConversaoUnidadeProdutoIntegrationDataDto.ConversaoUnidadeProdutoPrimaryKeyIntegrationDTO, ConversaoUnidadeProduto, ConversaoUnidadeProdutoIntegrationSupportData> {
+public class ConversaoUnidadeProdutoIntegrationMapper implements IntegrationMapperInterface<ConversaoUnidadeProdutoIntegrationDataDto, ConversaoUnidadeProdutoIntegrationDataDto.ConversaoUnidadeProdutoPrimaryKeyIntegrationDTO, MaterialUnitOfMeasureConversion, ConversaoUnidadeProdutoIntegrationSupportData> {
 
     /**
      * Headers publicados para conversoes de UOM por material no Community.
@@ -54,7 +54,7 @@ public class ConversaoUnidadeProdutoIntegrationMapper implements IntegrationMapp
     
     @Override
     public ConversaoUnidadeProdutoIntegrationDataDto getDtoWithoutPrimaryKeyFromEntity(
-            ConversaoUnidadeProduto entity) {
+            MaterialUnitOfMeasureConversion entity) {
 
         return ConversaoUnidadeProdutoIntegrationDataDto.builder()
                 .originQuantity(entity.getQuantidadeUnidadeOrigemCadastrado())
@@ -64,7 +64,7 @@ public class ConversaoUnidadeProdutoIntegrationMapper implements IntegrationMapp
     }
 
     @Override
-    public ConversaoUnidadeProdutoIntegrationDataDto.ConversaoUnidadeProdutoPrimaryKeyIntegrationDTO getPrimaryKeyDtoFromEntity(ConversaoUnidadeProduto entity) {
+    public ConversaoUnidadeProdutoIntegrationDataDto.ConversaoUnidadeProdutoPrimaryKeyIntegrationDTO getPrimaryKeyDtoFromEntity(MaterialUnitOfMeasureConversion entity) {
         return new ConversaoUnidadeProdutoIntegrationDataDto.ConversaoUnidadeProdutoPrimaryKeyIntegrationDTO(
                 entity.getProduto().getId(),
                 entity.getUnidadeMedidaOrigem().getId(),
@@ -72,16 +72,16 @@ public class ConversaoUnidadeProdutoIntegrationMapper implements IntegrationMapp
     }
 
     @Override
-    public ConversaoUnidadeProduto createNewEntityWithPrimaryKeyFromPrimaryKeyDTO(
+    public MaterialUnitOfMeasureConversion createNewEntityWithPrimaryKeyFromPrimaryKeyDTO(
             ConversaoUnidadeProdutoIntegrationDataDto.ConversaoUnidadeProdutoPrimaryKeyIntegrationDTO dto,
             ConversaoUnidadeProdutoIntegrationSupportData supportData) {
 
-        Produto material = resolveReference(supportData.materialPorId, dto, "materialId", true);
-        UnidadeMedida unidadeMedidaOrigem = resolveReference(supportData.uomPorId, dto, "originUomId", true);
-        UnidadeMedida unidadeMedidaDestino = resolveReference(supportData.uomPorId, dto, "targetUomId", true);
+        Material material = resolveReference(supportData.materialPorId, dto, "materialId", true);
+        UnitOfMeasure unidadeMedidaOrigem = resolveReference(supportData.uomPorId, dto, "originUomId", true);
+        UnitOfMeasure unidadeMedidaDestino = resolveReference(supportData.uomPorId, dto, "targetUomId", true);
 
-        return new ConversaoUnidadeProduto(
-                new ConversaoUnidadeProduto.ConversaoUnidadeProdutoCompositeKey(
+        return new MaterialUnitOfMeasureConversion(
+                new MaterialUnitOfMeasureConversion.ConversaoUnidadeProdutoCompositeKey(
                         material,
                         unidadeMedidaOrigem,
                         unidadeMedidaDestino));
@@ -90,7 +90,7 @@ public class ConversaoUnidadeProdutoIntegrationMapper implements IntegrationMapp
     
     @Override
     public void updateEntityNonPrimaryFieldsFromDTO(
-            ConversaoUnidadeProduto entity,
+            MaterialUnitOfMeasureConversion entity,
             ConversaoUnidadeProdutoIntegrationDataDto dto,
             ConversaoUnidadeProdutoIntegrationSupportData supportData,
             @Nullable Map<String,MetodoAtualizacaoCampo> camposASobrecrever) {
@@ -106,7 +106,7 @@ public class ConversaoUnidadeProdutoIntegrationMapper implements IntegrationMapp
     }
 
     @Override
-    public ProcessedFileRow convertEntityToProcessedFileRow(ConversaoUnidadeProduto entity, ConversaoUnidadeProdutoIntegrationSupportData supportData) {
+    public ProcessedFileRow convertEntityToProcessedFileRow(MaterialUnitOfMeasureConversion entity, ConversaoUnidadeProdutoIntegrationSupportData supportData) {
         
         ProcessedFileRow linhaArquivo = new ProcessedFileRow();
         linhaArquivo.addContent(entity.getProduto().getId());

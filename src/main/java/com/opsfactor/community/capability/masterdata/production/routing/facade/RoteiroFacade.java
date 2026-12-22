@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.masterdata.production.routing.facade;
 
-import com.opsfactor.community.capability.masterdata.production.operation.domain.OperacaoRoteiro;
-import com.opsfactor.community.capability.masterdata.production.routing.domain.Roteiro;
+import com.opsfactor.community.capability.masterdata.production.operation.domain.RoutingOperation;
+import com.opsfactor.community.capability.masterdata.production.routing.domain.Routing;
 import com.opsfactor.community.capability.masterdata.production.operation.repository.OperacaoRoteiroRepository;
 import com.opsfactor.community.capability.masterdata.production.routing.repository.RoteiroRepository;
 import com.opsfactor.community.capability.masterdata.production.routing.facade.dto.RoteiroDTO;
@@ -59,7 +59,7 @@ public class RoteiroFacade {
      */
     public List<RoteiroDTO> getRoteiroDTOList() {
 
-        List<Roteiro> roteiroList = roteiroRepository.customFindAllForFront();
+        List<Routing> roteiroList = roteiroRepository.customFindAllForFront();
         validaRoteiroListCarregadaCommunity(roteiroList);
         
         List<RoteiroDTO> roteiroDTOList =
@@ -79,7 +79,7 @@ public class RoteiroFacade {
      */
     public List<OperacaoRoteiroDTO> getOperacaoRoteiroDTOList() {
 
-        List<OperacaoRoteiro> operacaoRoteiroList = operacaoRoteiroRepository.customFindAllForFront();
+        List<RoutingOperation> operacaoRoteiroList = operacaoRoteiroRepository.customFindAllForFront();
         validaOperacaoRoteiroListCarregadaCommunity(operacaoRoteiroList);
         
         List<OperacaoRoteiroDTO> operacaoRoteiroDTOList =
@@ -104,10 +104,10 @@ public class RoteiroFacade {
     public List<InconsistenciaReceitaProducaoDTO> getInconsistenciaReceitaProducaoDTOList() {
         
         List<InconsistenciaReceitaProducaoDTO> listaInconsistencias = new ArrayList<>();
-        List<Roteiro> roteiroList = roteiroRepository.customFindAllForConsistencyDiagnostic();
+        List<Routing> roteiroList = roteiroRepository.customFindAllForConsistencyDiagnostic();
         validaRoteiroListParaInconsistenciaCommunity(roteiroList);
         
-        for (Roteiro roteiro : roteiroList) {
+        for (Routing roteiro : roteiroList) {
             validaOperacoesRoteiroParaInconsistenciaCommunity(roteiro);
 
             if(roteiro.getOperacaoRoteiroSet().size() == 0) {
@@ -118,7 +118,7 @@ public class RoteiroFacade {
                         .build();
                 listaInconsistencias.add(inconsistencia);
             } else {
-                OperacaoRoteiro ultimaOperacao = roteiro.getOperacaoRoteiroListOrdenadaPorPosicaoAsc().get(
+                RoutingOperation ultimaOperacao = roteiro.getOperacaoRoteiroListOrdenadaPorPosicaoAsc().get(
                         roteiro.getOperacaoRoteiroListOrdenadaPorPosicaoAsc().size() - 1);
                 
                 if (roteiro.getMaterialOutput() == null) {
@@ -142,14 +142,14 @@ public class RoteiroFacade {
      * de iniciar a checagem, mas esta separação evita inicializar relações
      * lazy que não participam do diagnóstico.</p>
      */
-    private void validaRoteiroListParaInconsistenciaCommunity(List<Roteiro> roteiroList) {
+    private void validaRoteiroListParaInconsistenciaCommunity(List<Routing> roteiroList) {
 
         if (roteiroList == null) {
             throw new IllegalStateException("Production Routing list snapshot is required.");
         }
 
         for (int index = 0; index < roteiroList.size(); index++) {
-            Roteiro roteiro = roteiroList.get(index);
+            Routing roteiro = roteiroList.get(index);
 
             if (roteiro == null) {
                 throw new IllegalStateException(
@@ -173,14 +173,14 @@ public class RoteiroFacade {
      * Valida o conjunto interno de operacoes usado pelo diagnostico legado.
      *
      * <p>A listagem normal de operacoes valida snapshots vindos diretamente do
-     * repository de `OperacaoRoteiro`. Este diagnostico, entretanto, usa o set
+     * repository de `RoutingOperation`. Este diagnostico, entretanto, usa o set
      * carregado dentro do proprio roteiro. Antes de ordenar e pegar a ultima
      * operacao, precisamos garantir que esse set nao esta nulo e que suas
      * operacoes possuem posicao funcional.</p>
      */
-    private void validaOperacoesRoteiroParaInconsistenciaCommunity(Roteiro roteiro) {
+    private void validaOperacoesRoteiroParaInconsistenciaCommunity(Routing roteiro) {
 
-        Set<OperacaoRoteiro> operacaoRoteiroSet = roteiro.getOperacaoRoteiroSet();
+        Set<RoutingOperation> operacaoRoteiroSet = roteiro.getOperacaoRoteiroSet();
         if (operacaoRoteiroSet == null) {
             throw new IllegalStateException(
                     "Production Routing "
@@ -189,7 +189,7 @@ public class RoteiroFacade {
         }
 
         int index = 0;
-        for (OperacaoRoteiro operacaoRoteiro : operacaoRoteiroSet) {
+        for (RoutingOperation operacaoRoteiro : operacaoRoteiroSet) {
             if (operacaoRoteiro == null) {
                 throw new IllegalStateException(
                         "Production Routing "
@@ -219,14 +219,14 @@ public class RoteiroFacade {
      * trazer id, location e material output, que sao as dimensoes funcionais
      * usadas tanto pelo DTO quanto pelas projections do Supply Planning.</p>
      */
-    private void validaRoteiroListCarregadaCommunity(List<Roteiro> roteiroList) {
+    private void validaRoteiroListCarregadaCommunity(List<Routing> roteiroList) {
 
         if (roteiroList == null) {
             throw new IllegalStateException("Production Routing list snapshot is required.");
         }
 
         for (int index = 0; index < roteiroList.size(); index++) {
-            Roteiro roteiro = roteiroList.get(index);
+            Routing roteiro = roteiroList.get(index);
 
             if (roteiro == null) {
                 throw new IllegalStateException(
@@ -261,14 +261,14 @@ public class RoteiroFacade {
      * as projections produtivas Community.</p>
      */
     private void validaOperacaoRoteiroListCarregadaCommunity(
-            List<OperacaoRoteiro> operacaoRoteiroList) {
+            List<RoutingOperation> operacaoRoteiroList) {
 
         if (operacaoRoteiroList == null) {
             throw new IllegalStateException("Production Routing Operation list snapshot is required.");
         }
 
         for (int index = 0; index < operacaoRoteiroList.size(); index++) {
-            OperacaoRoteiro operacaoRoteiro = operacaoRoteiroList.get(index);
+            RoutingOperation operacaoRoteiro = operacaoRoteiroList.get(index);
 
             if (operacaoRoteiro == null) {
                 throw new IllegalStateException(

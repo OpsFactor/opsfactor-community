@@ -1,13 +1,13 @@
 package com.opsfactor.community.capability.demandplanning.service;
 
 import com.opsfactor.community.capability.cluster.domain.location.ClusterLocations;
-import com.opsfactor.community.capability.cluster.domain.produto.ClusterMateriais;
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.demandplanning.configuration.domain.PerfilExecucaoDemandPlan;
+import com.opsfactor.community.capability.cluster.domain.produto.MaterialClusterDefinition;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.demandplanning.configuration.domain.DemandPlanningExecutionProfile;
 import com.opsfactor.community.capability.demandplanning.forecast.preprocessing.engine.DemandForecastStockoutContext;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlan;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlanItem;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
@@ -237,16 +237,16 @@ public class DemandPlanningServiceCommunityContractTest {
         clusterLocationsValido.setId(1L);
         clusterLocationListComItemNulo.add(clusterLocationsValido);
         clusterLocationListComItemNulo.add(null);
-        List<ClusterMateriais> clusterMateriaisDemandPlanningListComItemNulo = new ArrayList<>();
-        ClusterMateriais clusterMateriaisDemandPlanningValido =
-                new ClusterMateriais("MATERIAL_CLUSTER", false, 1);
+        List<MaterialClusterDefinition> clusterMateriaisDemandPlanningListComItemNulo = new ArrayList<>();
+        MaterialClusterDefinition clusterMateriaisDemandPlanningValido =
+                new MaterialClusterDefinition("MATERIAL_CLUSTER", false, 1);
         clusterMateriaisDemandPlanningValido.setId(1L);
         clusterMateriaisDemandPlanningListComItemNulo.add(clusterMateriaisDemandPlanningValido);
         clusterMateriaisDemandPlanningListComItemNulo.add(null);
         List<ClusterLocations> clusterLocationListComItemSemId = List.of(
                 new ClusterLocations("LOCATION_CLUSTER_WITHOUT_ID", false, 1));
-        List<ClusterMateriais> clusterMateriaisDemandPlanningListComItemSemId = List.of(
-                new ClusterMateriais("MATERIAL_CLUSTER_WITHOUT_ID", false, 1));
+        List<MaterialClusterDefinition> clusterMateriaisDemandPlanningListComItemSemId = List.of(
+                new MaterialClusterDefinition("MATERIAL_CLUSTER_WITHOUT_ID", false, 1));
 
         InvocationTargetException clusterLocationCollectionAusenteException = Assertions.assertThrows(
                 InvocationTargetException.class,
@@ -349,13 +349,13 @@ public class DemandPlanningServiceCommunityContractTest {
                 3,
                 2,
                 0);
-        UnidadeMedida unidadeMedida = new UnidadeMedida("UN");
+        UnitOfMeasure unidadeMedida = new UnitOfMeasure("UN");
         DemandPlanForecastProjectionMaterialLocation demandPlanForecastProjectionMaterialLocation =
                 new DemandPlanForecastProjectionMaterialLocation(
                         calendario,
                         unidadeMedida,
                         new Location("LOCATION"),
-                        new Produto("MATERIAL"),
+                        new Material("MATERIAL"),
                         false);
 
         /*
@@ -400,7 +400,7 @@ public class DemandPlanningServiceCommunityContractTest {
     public void geraDemandPlanForecastAgregadoPorClusterShouldRejectEnterpriseForecastBeforeSalesProjection() throws Exception {
 
         DemandPlanningService demandPlanningService = new DemandPlanningService();
-        ParametrosGlobais parametrosGlobais = new ParametrosGlobais();
+        GlobalParameters parametrosGlobais = new GlobalParameters();
         parametrosGlobais.setTipoDocumentoVenda(Constantes.TipoDocumentoVenda.SELLOUT);
         CadastroEParametrosProjectionStub cadastroEParametrosProjectionStub =
                 new CadastroEParametrosProjectionStub(parametrosGlobais);
@@ -423,9 +423,9 @@ public class DemandPlanningServiceCommunityContractTest {
                 .thenReturn(new ClusterizacaoProjection("TEST", cadastroEParametrosProjectionStub));
         setField(demandPlanningService, "clusterizacaoProjectionFactory", clusterFactory);
         var clusterLocations = new ClusterLocations("LOCATION_CLUSTER", true, 1);
-        clusterLocations.setPerfilClusterizacao(new com.opsfactor.community.capability.configuration.domain.cluster.PerfilClusterizacao("TEST", "Test"));
+        clusterLocations.setPerfilClusterizacao(new com.opsfactor.community.capability.configuration.domain.cluster.ClusteringProfile("TEST", "Test"));
 
-        PerfilExecucaoDemandPlan perfilExecucaoDemandPlan = new PerfilExecucaoDemandPlan("PROFILE");
+        DemandPlanningExecutionProfile perfilExecucaoDemandPlan = new DemandPlanningExecutionProfile("PROFILE");
         perfilExecucaoDemandPlan.setTipoDocumentoVenda(Constantes.TipoDocumentoVenda.SELLOUT);
         ParametrosForecastProjection parametrosForecastProjection = getCommunityParametrosForecastProjection();
         parametrosForecastProjection.setDpModeloEstatistico(Constantes.DPModeloEstatistico.STL);
@@ -434,7 +434,7 @@ public class DemandPlanningServiceCommunityContractTest {
                 new ParametrosDemandPlanNivelClusterProjectionSimples(
                         perfilExecucaoDemandPlan,
                         clusterLocations,
-                        new ClusterMateriais("MATERIAL_CLUSTER", true, 1),
+                        new MaterialClusterDefinition("MATERIAL_CLUSTER", true, 1),
                         new ParametrosGeraisDemandPlanningProjection(
                                 true,
                                 new ParametrosAgregacaoForecast(
@@ -444,7 +444,7 @@ public class DemandPlanningServiceCommunityContractTest {
                                 false,
                                 false,
                                 0,
-                                new UnidadeMedida("UN"),
+                                new UnitOfMeasure("UN"),
                                 false,
                                 parametrosGlobais),
                         parametrosForecastProjection);
@@ -501,7 +501,7 @@ public class DemandPlanningServiceCommunityContractTest {
     public void validaPerfilExecucaoDemandPlanDisponivelShouldRejectEnterpriseHistoricalDocuments() {
 
         DemandPlanningService demandPlanningService = new DemandPlanningService();
-        ParametrosGlobais parametrosGlobais = new ParametrosGlobais();
+        GlobalParameters parametrosGlobais = new GlobalParameters();
         parametrosGlobais.setTipoDocumentoVenda(Constantes.TipoDocumentoVenda.SELLOUT);
 
         /*
@@ -513,8 +513,8 @@ public class DemandPlanningServiceCommunityContractTest {
         for (Constantes.TipoDocumentoVenda tipoDocumentoVenda : List.of(
                 Constantes.TipoDocumentoVenda.SELLIN,
                 Constantes.TipoDocumentoVenda.PEDIDO)) {
-            PerfilExecucaoDemandPlan perfilExecucaoDemandPlan =
-                    new PerfilExecucaoDemandPlan("PROFILE");
+            DemandPlanningExecutionProfile perfilExecucaoDemandPlan =
+                    new DemandPlanningExecutionProfile("PROFILE");
             perfilExecucaoDemandPlan.setTipoDocumentoVenda(tipoDocumentoVenda);
 
             RequiresEnterpriseVersionException requiresEnterpriseVersionException =
@@ -535,10 +535,10 @@ public class DemandPlanningServiceCommunityContractTest {
     public void validaPerfilExecucaoDemandPlanDisponivelShouldRejectMissingProfileAndGlobalParameters() {
 
         DemandPlanningService demandPlanningService = new DemandPlanningService();
-        ParametrosGlobais parametrosGlobais = new ParametrosGlobais();
+        GlobalParameters parametrosGlobais = new GlobalParameters();
         parametrosGlobais.setTipoDocumentoVenda(Constantes.TipoDocumentoVenda.SELLOUT);
-        PerfilExecucaoDemandPlan perfilExecucaoDemandPlan =
-                new PerfilExecucaoDemandPlan("PROFILE");
+        DemandPlanningExecutionProfile perfilExecucaoDemandPlan =
+                new DemandPlanningExecutionProfile("PROFILE");
 
         IllegalArgumentException perfilAusenteException = Assertions.assertThrows(
                 IllegalArgumentException.class,
@@ -604,7 +604,7 @@ public class DemandPlanningServiceCommunityContractTest {
         ParametrosGeraisDemandPlanningProjection parametrosGeraisDemandPlanningProjection =
                 getParametrosGeraisDemandPlanningProjectionBottomUp();
         CadastroEParametrosProjection cadastroEParametrosProjection =
-                new CadastroEParametrosProjectionStub(new ParametrosGlobais());
+                new CadastroEParametrosProjectionStub(new GlobalParameters());
         MaterialProjection materialProjection = new MaterialProjection();
         LocationProjection locationProjection = new LocationProjection();
         SalesProjectionLocationMaterialData salesProjection =
@@ -683,7 +683,7 @@ public class DemandPlanningServiceCommunityContractTest {
         DemandPlanningService demandPlanningService = new DemandPlanningService();
         CalendarioSimples calendario = getCalendarioForecastTeste();
         CadastroEParametrosProjection cadastroEParametrosProjection =
-                new CadastroEParametrosProjectionStub(new ParametrosGlobais());
+                new CadastroEParametrosProjectionStub(new GlobalParameters());
         MaterialProjection materialProjection = new MaterialProjection();
         LocationProjection locationProjection = new LocationProjection();
         SalesProjectionLocationMaterialData salesProjection =
@@ -1076,7 +1076,7 @@ public class DemandPlanningServiceCommunityContractTest {
         DemandPlan demandPlan = new DemandPlan();
         demandPlan.setDataInicioPlano(LocalDateTime.of(2026, 1, 1, 0, 0));
 
-        PerfilExecucaoDemandPlan perfilExecucaoDemandPlan = new PerfilExecucaoDemandPlan("PROFILE");
+        DemandPlanningExecutionProfile perfilExecucaoDemandPlan = new DemandPlanningExecutionProfile("PROFILE");
         perfilExecucaoDemandPlan.setTamanhoBucket(Constantes.TamanhoBucket.DIARIO);
         perfilExecucaoDemandPlan.setRestringePeriodosEdicaoPlano(true);
         perfilExecucaoDemandPlan.setPeriodoInicialEdicaoPlano(2);
@@ -1137,7 +1137,7 @@ public class DemandPlanningServiceCommunityContractTest {
                 0,
                 1,
                 0);
-        UnidadeMedida unidadeMedida = new UnidadeMedida("UN");
+        UnitOfMeasure unidadeMedida = new UnitOfMeasure("UN");
         DemandPlan demandPlan = new DemandPlan();
         demandPlan.setTamanhoBucket(Constantes.TamanhoBucket.DIARIO);
         demandPlan.setDataInicioPlano(calendario.getPrimeiraDataHorarioPeriodo(0));
@@ -1157,7 +1157,7 @@ public class DemandPlanningServiceCommunityContractTest {
                 new DemandPlanItem.DemandPlanItemKey(
                         demandPlan,
                         new Location("LOCATION"),
-                        new Produto("MATERIAL"),
+                        new Material("MATERIAL"),
                         calendario.getUltimoSegundoPeriodo(0)));
         demandPlanItem.setUnidadeMedida(unidadeMedida);
         demandPlanItem.setQuantidadeBaseline(10.0);
@@ -1407,13 +1407,13 @@ public class DemandPlanningServiceCommunityContractTest {
                 3,
                 2,
                 0);
-        UnidadeMedida unidadeMedida = new UnidadeMedida("UN");
+        UnitOfMeasure unidadeMedida = new UnitOfMeasure("UN");
         DemandPlanForecastProjectionMaterialLocation demandPlanForecastProjectionMaterialLocation =
                 new DemandPlanForecastProjectionMaterialLocation(
                         calendario,
                         unidadeMedida,
                         new Location("LOCATION"),
-                        new Produto("MATERIAL"),
+                        new Material("MATERIAL"),
                         false);
 
         for (int periodo = calendario.getPosicaoPeriodoInicialPassado();
@@ -1454,7 +1454,7 @@ public class DemandPlanningServiceCommunityContractTest {
                         null,
                         parametrosGeraisDemandPlanningProjection,
                         parametrosForecastProjection,
-                        new ClusterizacaoProjection("TEST", new CadastroEParametrosProjectionStub(new ParametrosGlobais())),
+                        new ClusterizacaoProjection("TEST", new CadastroEParametrosProjectionStub(new GlobalParameters())),
                         false);
 
         Assertions.assertEquals(1, demandPlanForecastProjectionList.size());
@@ -1485,9 +1485,9 @@ public class DemandPlanningServiceCommunityContractTest {
         demandPlanForecastProjectionMaterialLocationListComItemNulo.add(
                 new DemandPlanForecastProjectionMaterialLocation(
                         calendario,
-                        new UnidadeMedida("UN"),
+                        new UnitOfMeasure("UN"),
                         new Location("LOCATION"),
-                        new Produto("MATERIAL"),
+                        new Material("MATERIAL"),
                         false));
         demandPlanForecastProjectionMaterialLocationListComItemNulo.add(null);
 
@@ -1715,7 +1715,7 @@ public class DemandPlanningServiceCommunityContractTest {
 
     }
 
-    private static PerfilExecucaoDemandPlan invokeGetPerfilExecucaoDemandPlanObrigatorio(
+    private static DemandPlanningExecutionProfile invokeGetPerfilExecucaoDemandPlanObrigatorio(
             DemandPlanningService demandPlanningService,
             String perfilExecucaoDemandPlanId) throws Exception {
 
@@ -1723,7 +1723,7 @@ public class DemandPlanningServiceCommunityContractTest {
                 "getPerfilExecucaoDemandPlanObrigatorio",
                 String.class);
         method.setAccessible(true);
-        return (PerfilExecucaoDemandPlan) method.invoke(
+        return (DemandPlanningExecutionProfile) method.invoke(
                 demandPlanningService,
                 perfilExecucaoDemandPlanId);
 
@@ -1911,12 +1911,12 @@ public class DemandPlanningServiceCommunityContractTest {
     private static void invokeAplicaJanelaEdicaoPlanningBookCommunity(
             DemandPlanningService demandPlanningService,
             DemandPlan demandPlan,
-            PerfilExecucaoDemandPlan perfilExecucaoDemandPlan) throws Exception {
+            DemandPlanningExecutionProfile perfilExecucaoDemandPlan) throws Exception {
 
         Method aplicaJanelaEdicaoPlanningBookCommunityMethod = DemandPlanningService.class.getDeclaredMethod(
                 "aplicaJanelaEdicaoPlanningBookCommunity",
                 DemandPlan.class,
-                PerfilExecucaoDemandPlan.class);
+                DemandPlanningExecutionProfile.class);
         aplicaJanelaEdicaoPlanningBookCommunityMethod.setAccessible(true);
         aplicaJanelaEdicaoPlanningBookCommunityMethod.invoke(
                 demandPlanningService,
@@ -1946,7 +1946,7 @@ public class DemandPlanningServiceCommunityContractTest {
         DemandPlan demandPlan = new DemandPlan();
         demandPlan.setId(42L);
         demandPlan.setDescricao("Demand Plan Community");
-        demandPlan.setPerfilExecucaoDemandPlan(new PerfilExecucaoDemandPlan("PROFILE"));
+        demandPlan.setPerfilExecucaoDemandPlan(new DemandPlanningExecutionProfile("PROFILE"));
         demandPlan.setHorarioGeracao(LocalDateTime.of(2026, 1, 1, 8, 30));
         demandPlan.setDataInicioPlano(LocalDateTime.of(2026, 1, 1, 0, 0));
         demandPlan.setDataFimPlano(LocalDateTime.of(2026, 3, 31, 23, 59));
@@ -1961,7 +1961,7 @@ public class DemandPlanningServiceCommunityContractTest {
                 new DemandPlanItem.DemandPlanItemKey(
                         criaDemandPlanSalvoInicialParaTeste(),
                         new Location("LOCATION"),
-                        new Produto("MATERIAL"),
+                        new Material("MATERIAL"),
                         LocalDateTime.of(2026, 1, 31, 23, 59)));
 
     }
@@ -2002,7 +2002,7 @@ public class DemandPlanningServiceCommunityContractTest {
                 false,
                 false,
                 0,
-                new UnidadeMedida("UN"),
+                new UnitOfMeasure("UN"),
                 false,
                 null);
 
@@ -2099,16 +2099,16 @@ public class DemandPlanningServiceCommunityContractTest {
     }
 
     @SuppressWarnings("unchecked")
-    private static List<ClusterMateriais> invokeGetClusterMateriaisDemandPlanningParaExecucaoCommunity(
+    private static List<MaterialClusterDefinition> invokeGetClusterMateriaisDemandPlanningParaExecucaoCommunity(
             DemandPlanningService demandPlanningService,
-            List<ClusterMateriais> clusterMateriaisDemandPlanningList) throws Exception {
+            List<MaterialClusterDefinition> clusterMateriaisDemandPlanningList) throws Exception {
 
         Method getClusterMateriaisDemandPlanningParaExecucaoCommunityMethod =
                 DemandPlanningService.class.getDeclaredMethod(
                         "getClusterMateriaisDemandPlanningParaExecucaoCommunity",
                         List.class);
         getClusterMateriaisDemandPlanningParaExecucaoCommunityMethod.setAccessible(true);
-        return (List<ClusterMateriais>) getClusterMateriaisDemandPlanningParaExecucaoCommunityMethod.invoke(
+        return (List<MaterialClusterDefinition>) getClusterMateriaisDemandPlanningParaExecucaoCommunityMethod.invoke(
                 demandPlanningService,
                 clusterMateriaisDemandPlanningList);
 
@@ -2117,13 +2117,13 @@ public class DemandPlanningServiceCommunityContractTest {
     private static ParametrosDemandPlanProjection invokeGetParametrosDemandPlanProjectionObrigatoria(
             DemandPlanningService demandPlanningService,
             ParametrosDemandPlanProjection parametrosDemandPlanProjection,
-            PerfilExecucaoDemandPlan perfilExecucaoDemandPlan) throws Exception {
+            DemandPlanningExecutionProfile perfilExecucaoDemandPlan) throws Exception {
 
         Method getParametrosDemandPlanProjectionObrigatoriaMethod =
                 DemandPlanningService.class.getDeclaredMethod(
                         "getParametrosDemandPlanProjectionObrigatoria",
                         ParametrosDemandPlanProjection.class,
-                        PerfilExecucaoDemandPlan.class);
+                        DemandPlanningExecutionProfile.class);
         getParametrosDemandPlanProjectionObrigatoriaMethod.setAccessible(true);
         return (ParametrosDemandPlanProjection) getParametrosDemandPlanProjectionObrigatoriaMethod.invoke(
                 demandPlanningService,
@@ -2136,14 +2136,14 @@ public class DemandPlanningServiceCommunityContractTest {
             DemandPlanningService demandPlanningService,
             ParametrosDemandPlanNivelClusterProjection parametrosDemandPlanNivelClusterProjection,
             ClusterLocations clusterLocations,
-            ClusterMateriais clusterMateriaisDemandPlanning) throws Exception {
+            MaterialClusterDefinition clusterMateriaisDemandPlanning) throws Exception {
 
         Method getParametrosDemandPlanNivelClusterProjectionObrigatoriaMethod =
                 DemandPlanningService.class.getDeclaredMethod(
                         "getParametrosDemandPlanNivelClusterProjectionObrigatoria",
                         ParametrosDemandPlanNivelClusterProjection.class,
                         ClusterLocations.class,
-                        ClusterMateriais.class);
+                        MaterialClusterDefinition.class);
         getParametrosDemandPlanNivelClusterProjectionObrigatoriaMethod.setAccessible(true);
         return (ParametrosDemandPlanNivelClusterProjection) getParametrosDemandPlanNivelClusterProjectionObrigatoriaMethod.invoke(
                 demandPlanningService,
@@ -2155,8 +2155,8 @@ public class DemandPlanningServiceCommunityContractTest {
 
     private static void invokeValidaPerfilExecucaoDemandPlanDisponivel(
             DemandPlanningService demandPlanningService,
-            PerfilExecucaoDemandPlan perfilExecucaoDemandPlan,
-            ParametrosGlobais parametrosGlobais) {
+            DemandPlanningExecutionProfile perfilExecucaoDemandPlan,
+            GlobalParameters parametrosGlobais) {
 
         demandPlanningService.validaPerfilExecucaoDemandPlanDisponivel(
                 perfilExecucaoDemandPlan,
@@ -2284,7 +2284,7 @@ public class DemandPlanningServiceCommunityContractTest {
 
     private static class CadastroEParametrosProjectionStub extends CadastroEParametrosProjection {
 
-        CadastroEParametrosProjectionStub(ParametrosGlobais parametrosGlobais) {
+        CadastroEParametrosProjectionStub(GlobalParameters parametrosGlobais) {
 
             this.parametrosGlobais = parametrosGlobais;
 
@@ -2334,10 +2334,10 @@ public class DemandPlanningServiceCommunityContractTest {
                 Constantes.TipoDocumentoVenda tipoDocumentoVenda,
                 Calendario calendario,
                 Set<Location> locations,
-                Set<Produto> produtos,
+                Set<Material> produtos,
                 UnidadeMedidaProjection unidadeMedidaProjection,
                 CadastroEParametrosProjection cadastroEParametrosProjection,
-                UnidadeMedida unidadePadrao) {
+                UnitOfMeasure unidadePadrao) {
 
             salesProjectionRequested = true;
             throw new AssertionError("Sales projection nao deveria ser carregada antes da validacao de forecast Community.");

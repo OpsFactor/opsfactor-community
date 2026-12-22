@@ -3,7 +3,7 @@ package com.opsfactor.community.capability.masterdata.production.routing.integra
 import com.opsfactor.community.capability.masterdata.production.routing.integration.dto.RoteiroIntegrationDataDto;
 import com.opsfactor.community.capability.masterdata.production.routing.integration.mapper.RoteiroIntegrationMapper;
 import com.opsfactor.community.capability.masterdata.production.routing.integration.mapper.RoteiroIntegrationSupportData;
-import com.opsfactor.community.capability.masterdata.production.routing.domain.Roteiro;
+import com.opsfactor.community.capability.masterdata.production.routing.domain.Routing;
 import com.opsfactor.community.capability.masterdata.production.routing.repository.RoteiroRepository;
 import com.opsfactor.community.capability.masterdata.network.location.service.LocationService;
 import com.opsfactor.community.capability.masterdata.product.material.service.MaterialService;
@@ -31,7 +31,7 @@ import static com.opsfactor.community.platform.integration.service.IntegrationSu
  * scheduling pertencem ao Enterprise.</p>
  */
 @Component
-public class RoteiroIntegrationService implements IntegrationServiceInterface<RoteiroIntegrationDataDto, RoteiroIntegrationDataDto.RoteiroPrimaryKeyIntegrationDTO, Roteiro, RoteiroIntegrationSupportData,RoteiroIntegrationMapper,EmptyIntegrationDataFilter> {
+public class RoteiroIntegrationService implements IntegrationServiceInterface<RoteiroIntegrationDataDto, RoteiroIntegrationDataDto.RoteiroPrimaryKeyIntegrationDTO, Routing, RoteiroIntegrationSupportData,RoteiroIntegrationMapper,EmptyIntegrationDataFilter> {
 
     /**
      * Service de locations usado para resolver a location de producao do
@@ -77,7 +77,7 @@ public class RoteiroIntegrationService implements IntegrationServiceInterface<Ro
      * simples importadas depois enxerguem os novos roteiros.
      */
     @Override
-    public List<Roteiro> saveEntityList(Collection<Roteiro> entityList) {
+    public List<Routing> saveEntityList(Collection<Routing> entityList) {
 
         if (!entityList.isEmpty()) {
             validaSavedEntityCollection(
@@ -94,7 +94,7 @@ public class RoteiroIntegrationService implements IntegrationServiceInterface<Ro
      * Remove roteiros em lote quando marcados para exclusao.
      */
     @Override
-    public void removeEntityList(Collection<Roteiro> entityList) {
+    public void removeEntityList(Collection<Routing> entityList) {
 
         if (!entityList.isEmpty()) {
             roteiroRepository.deleteAll(entityList);
@@ -157,7 +157,7 @@ public class RoteiroIntegrationService implements IntegrationServiceInterface<Ro
      * Busca apenas roteiros cujos ids aparecem no lote.
      */
     @Override
-    public Collection<Roteiro> getPersistedEntityCollectionFromPrimaryKeyDtoCollection(Collection<RoteiroIntegrationDataDto.RoteiroPrimaryKeyIntegrationDTO> dtoBatchList) {
+    public Collection<Routing> getPersistedEntityCollectionFromPrimaryKeyDtoCollection(Collection<RoteiroIntegrationDataDto.RoteiroPrimaryKeyIntegrationDTO> dtoBatchList) {
 
         validaRoteiroPrimaryKeyCollection(dtoBatchList);
 
@@ -211,7 +211,7 @@ public class RoteiroIntegrationService implements IntegrationServiceInterface<Ro
      * Exporta todos os roteiros persistidos.
      */
     @Override
-    public Collection<Roteiro> getAllPersistedEntities() {
+    public Collection<Routing> getAllPersistedEntities() {
 
         return roteiroRepository.findAll();
 

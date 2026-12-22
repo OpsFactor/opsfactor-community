@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.supplyplanning.supplyplan.projection;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.DemandaDiretaConsideradaLinha;
+import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.ConsideredDirectDemandItem;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.projection.UnidadeMedidaProjection;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.projection.UnidadeMedidaProjectionFactory;
@@ -63,7 +63,7 @@ public class DemandaDiretaConsideradaProjectionFactory {
                 demandaDiretaConsideradaLinhaRepository.customFindAllBySupplyPlan(supplyPlan),
                 "Direct demand considered complete snapshot")
                 .stream()
-                .sorted(Comparator.comparing(DemandaDiretaConsideradaLinha::getDataReferencia).reversed())
+                .sorted(Comparator.comparing(ConsideredDirectDemandItem::getDataReferencia).reversed())
                 .forEach(demandaDiretaConsideradaProjection::addDemandPlanRestritoEIrrestritoLinha);
 
         return demandaDiretaConsideradaProjection;
@@ -96,7 +96,7 @@ public class DemandaDiretaConsideradaProjectionFactory {
                 demandaDiretaConsideradaLinhaRepository.customFindAllBySupplyPlanAndLocation(supplyPlan, location),
                 "Direct demand considered location snapshot")
                 .stream()
-                .sorted(Comparator.comparing(DemandaDiretaConsideradaLinha::getDataReferencia).reversed())
+                .sorted(Comparator.comparing(ConsideredDirectDemandItem::getDataReferencia).reversed())
                 .forEach(demandaDiretaConsideradaProjection::addDemandPlanRestritoEIrrestritoLinha);
 
         return demandaDiretaConsideradaProjection;
@@ -138,7 +138,7 @@ public class DemandaDiretaConsideradaProjectionFactory {
                 demandaDiretaConsideradaProjectionCompleta.getDemandaDiretaConsideradaLinha(location),
                 "Direct demand considered in-memory location snapshot")
                 .stream()
-                .sorted(Comparator.comparing(DemandaDiretaConsideradaLinha::getDataReferencia).reversed())
+                .sorted(Comparator.comparing(ConsideredDirectDemandItem::getDataReferencia).reversed())
                 .forEach(demandaDiretaConsideradaProjection::addDemandPlanRestritoEIrrestritoLinha);
 
         return demandaDiretaConsideradaProjection;
@@ -169,8 +169,8 @@ public class DemandaDiretaConsideradaProjectionFactory {
 
     }
 
-    private Collection<DemandaDiretaConsideradaLinha> getDemandaDiretaConsideradaLinhaRepositoryResult(
-            Collection<DemandaDiretaConsideradaLinha> demandaDiretaConsideradaLinhaCollection,
+    private Collection<ConsideredDirectDemandItem> getDemandaDiretaConsideradaLinhaRepositoryResult(
+            Collection<ConsideredDirectDemandItem> demandaDiretaConsideradaLinhaCollection,
             String projectionDescription) {
 
         return validaDemandaDiretaConsideradaLinhaCollection(
@@ -180,8 +180,8 @@ public class DemandaDiretaConsideradaProjectionFactory {
 
     }
 
-    private Collection<DemandaDiretaConsideradaLinha> getDemandaDiretaConsideradaLinhaProjectionResult(
-            Collection<DemandaDiretaConsideradaLinha> demandaDiretaConsideradaLinhaCollection,
+    private Collection<ConsideredDirectDemandItem> getDemandaDiretaConsideradaLinhaProjectionResult(
+            Collection<ConsideredDirectDemandItem> demandaDiretaConsideradaLinhaCollection,
             String projectionDescription) {
 
         return validaDemandaDiretaConsideradaLinhaCollection(
@@ -200,8 +200,8 @@ public class DemandaDiretaConsideradaProjectionFactory {
      * snapshot quebrado: a projection depende de supply plan, location,
      * material e data de referencia para deduplicar por periodo.</p>
      */
-    private Collection<DemandaDiretaConsideradaLinha> validaDemandaDiretaConsideradaLinhaCollection(
-            Collection<DemandaDiretaConsideradaLinha> demandaDiretaConsideradaLinhaCollection,
+    private Collection<ConsideredDirectDemandItem> validaDemandaDiretaConsideradaLinhaCollection(
+            Collection<ConsideredDirectDemandItem> demandaDiretaConsideradaLinhaCollection,
             String projectionDescription,
             String sourceDescription) {
 

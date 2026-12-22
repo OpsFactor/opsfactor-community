@@ -3,7 +3,7 @@ package com.opsfactor.community.capability.masterdata.network.supplynetwork.inte
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.integration.dto.VersaoMalhaIntegrationDataDto;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.integration.mapper.VersaoMalhaIntegrationMapper;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.integration.mapper.VersaoMalhaIntegrationSupportData;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.VersaoMalha;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.SupplyNetworkVersion;
 import com.opsfactor.community.capability.masterdata.network.location.repository.LocationRepository;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.repository.VersaoMalhaRepository;
 import com.opsfactor.community.platform.integration.service.EmptyIntegrationDataFilter;
@@ -33,7 +33,7 @@ import static com.opsfactor.community.platform.integration.service.IntegrationSu
 public class VersaoMalhaIntegrationService implements IntegrationServiceInterface<
         VersaoMalhaIntegrationDataDto,
         VersaoMalhaIntegrationDataDto.VersaoMalhaPrimaryKeyIntegrationDTO,
-        VersaoMalha,
+        SupplyNetworkVersion,
         VersaoMalhaIntegrationSupportData,
         VersaoMalhaIntegrationMapper,
         EmptyIntegrationDataFilter> {
@@ -67,7 +67,7 @@ public class VersaoMalhaIntegrationService implements IntegrationServiceInterfac
      * Persiste as versoes de malha em lote.
      */
     @Override
-    public List<VersaoMalha> saveEntityList(Collection<VersaoMalha> entityList) {
+    public List<SupplyNetworkVersion> saveEntityList(Collection<SupplyNetworkVersion> entityList) {
 
         if (!entityList.isEmpty()) {
             return validaSavedEntityCollection(
@@ -83,7 +83,7 @@ public class VersaoMalhaIntegrationService implements IntegrationServiceInterfac
      * Remove versoes de malha em lote quando o arquivo/API marcar `D`.
      */
     @Override
-    public void removeEntityList(Collection<VersaoMalha> entityList) {
+    public void removeEntityList(Collection<SupplyNetworkVersion> entityList) {
 
         if (!entityList.isEmpty()) {
             versaoMalhaRepository.deleteInBatch(entityList);
@@ -125,7 +125,7 @@ public class VersaoMalhaIntegrationService implements IntegrationServiceInterfac
      * Busca somente as versoes de malha referenciadas pelo lote atual.
      */
     @Override
-    public Collection<VersaoMalha> getPersistedEntityCollectionFromPrimaryKeyDtoCollection(
+    public Collection<SupplyNetworkVersion> getPersistedEntityCollectionFromPrimaryKeyDtoCollection(
             Collection<VersaoMalhaIntegrationDataDto.VersaoMalhaPrimaryKeyIntegrationDTO> dtoBatchList) {
 
         validaVersaoMalhaPrimaryKeyCollection(dtoBatchList);
@@ -145,7 +145,7 @@ public class VersaoMalhaIntegrationService implements IntegrationServiceInterfac
      * Retorna a base completa com origins carregadas para export.
      */
     @Override
-    public Collection<VersaoMalha> getAllPersistedEntities() {
+    public Collection<SupplyNetworkVersion> getAllPersistedEntities() {
 
         return versaoMalhaRepository.customFindAll();
 

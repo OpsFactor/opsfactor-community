@@ -1,7 +1,7 @@
 package com.opsfactor.community.web.restcontroller.configuration;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.service.UnidadeMedidaService;
 import com.opsfactor.community.capability.configuration.facade.ParametrosGlobaisFacade;
 import com.opsfactor.community.capability.configuration.facade.InterfaceLocaleService;
@@ -92,12 +92,12 @@ public class ParametrosGlobaisController {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, exception.getMessage(), exception);
             }
         }
-        ParametrosGlobais parametrosGlobais = parametrosGlobaisFrontService.getParametrosGlobais();
+        GlobalParameters parametrosGlobais = parametrosGlobaisFrontService.getParametrosGlobais();
 
         parametrosGlobais.setTimeZone(dto.getTimeZone());
         if (dto.isDefaultLocaleProvided()) parametrosGlobais.setDefaultLocale(dto.getDefaultLocale());
         parametrosGlobais.setModeloCadastroProdutoLocation(parseEnum(
-                ParametrosGlobais.ModeloCadastroProdutoLocation.class,
+                GlobalParameters.ModeloCadastroProdutoLocation.class,
                 dto.getModeloCadastroProdutoLocation(),
                 parametrosGlobais.getModeloCadastroProdutoLocation()));
         parametrosGlobais.setPeriodosHistoricosTelaDP(
@@ -186,7 +186,7 @@ public class ParametrosGlobaisController {
      * nao devem acionar lookup de master data.
      */
     @Nullable
-    private UnidadeMedida resolveUnidadeMedida(@Nullable String unidadeMedidaId) {
+    private UnitOfMeasure resolveUnidadeMedida(@Nullable String unidadeMedidaId) {
 
         if (unidadeMedidaId == null || unidadeMedidaId.trim().isEmpty()) {
             return null;
@@ -284,7 +284,7 @@ public class ParametrosGlobaisController {
         private Integer numeroDiasMaterialNovo;
         private Boolean quantidadesEmPedidosRepresentamSaldoRestante;
 
-        public static ParametrosGlobaisDTO fromCommunity(ParametrosGlobais parametrosGlobais) {
+        public static ParametrosGlobaisDTO fromCommunity(GlobalParameters parametrosGlobais) {
 
             ParametrosGlobaisDTO dto = new ParametrosGlobaisDTO();
             dto.setId(parametrosGlobais.getId());
@@ -330,7 +330,7 @@ public class ParametrosGlobaisController {
          * Null aqui representa parametro Community ainda nao configurado.
          */
         @Nullable
-        private static String resolveUnidadeMedidaId(@Nullable UnidadeMedida unidadeMedida) {
+        private static String resolveUnidadeMedidaId(@Nullable UnitOfMeasure unidadeMedida) {
 
             return unidadeMedida == null ? null : unidadeMedida.getId();
 

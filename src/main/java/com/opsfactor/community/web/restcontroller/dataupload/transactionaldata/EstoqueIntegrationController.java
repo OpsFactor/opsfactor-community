@@ -5,7 +5,7 @@ import com.opsfactor.community.platform.integration.dto.IntegrationDto;
 import com.opsfactor.community.platform.integration.dto.IntegrationOptionsDto;
 import com.opsfactor.community.capability.transactionaldata.inventory.stock.integration.dto.EstoqueIntegrationDataDto;
 import com.opsfactor.community.capability.transactionaldata.inventory.stock.integration.dto.EstoqueIntegrationFiltroDto;
-import com.opsfactor.community.capability.transactionaldata.inventory.stock.domain.Estoque;
+import com.opsfactor.community.capability.transactionaldata.inventory.stock.domain.Stock;
 import com.opsfactor.community.capability.transactionaldata.inventory.stock.integration.service.EstoqueIntegrationService;
 import com.opsfactor.community.web.restcontroller.dataupload.IntegrationControllerAbstract;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -32,7 +32,7 @@ import java.util.List;
         @Tag(name = "Stock")
 })
 @RestController
-public class EstoqueIntegrationController extends IntegrationControllerAbstract<Estoque, EstoqueIntegrationDataDto, EstoqueIntegrationDataDto.EstoquePrimaryKeyIntegrationDTO, EstoqueIntegrationFiltroDto, EstoqueIntegrationService, IntegrationOptionsDto> {
+public class EstoqueIntegrationController extends IntegrationControllerAbstract<Stock, EstoqueIntegrationDataDto, EstoqueIntegrationDataDto.EstoquePrimaryKeyIntegrationDTO, EstoqueIntegrationFiltroDto, EstoqueIntegrationService, IntegrationOptionsDto> {
 
     @Override
     protected String getSubPath() {

@@ -8,7 +8,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.opsfactor.community.platform.integration.dto.IntegrationDataDtoAbstract;
 import com.opsfactor.community.platform.integration.dto.IntegrationPrimaryKeyDTOAbstract;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.platform.utility.Constantes;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -24,7 +24,7 @@ import java.util.Map;
 /**
  * DTO de data upload Community para materiais.
  *
- * <p>O nome fisico ainda acompanha a entidade `Produto`, mas o contrato publico
+ * <p>O nome fisico ainda acompanha a entidade `Material`, mas o contrato publico
  * novo deve ser lido como material. Os valores das caracteristicas dinamicas
  * participam do mesmo contrato mestre; as definicoes continuam em seu
  * cadastro proprio.</p>
@@ -35,7 +35,7 @@ import java.util.Map;
 @ToString 
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class ProdutoIntegrationDataDto extends IntegrationDataDtoAbstract<ProdutoIntegrationDataDto, ProdutoIntegrationDataDto.ProdutoPrimaryKeyIntegrationDTO, Produto> {
+public class ProdutoIntegrationDataDto extends IntegrationDataDtoAbstract<ProdutoIntegrationDataDto, ProdutoIntegrationDataDto.ProdutoPrimaryKeyIntegrationDTO, Material> {
 
     @IntegrationFileColumn(1)
     public String description;
@@ -79,7 +79,7 @@ public class ProdutoIntegrationDataDto extends IntegrationDataDtoAbstract<Produt
     public Map<String,String> valueByCharacteristic = new HashMap<>();
 
     @EqualsAndHashCode
-    public static class ProdutoPrimaryKeyIntegrationDTO extends IntegrationPrimaryKeyDTOAbstract<ProdutoPrimaryKeyIntegrationDTO, Produto> {
+    public static class ProdutoPrimaryKeyIntegrationDTO extends IntegrationPrimaryKeyDTOAbstract<ProdutoPrimaryKeyIntegrationDTO, Material> {
 
         @IntegrationFileColumn(0)
         public String id;
@@ -90,7 +90,7 @@ public class ProdutoIntegrationDataDto extends IntegrationDataDtoAbstract<Produt
         }
 
         @Override
-        public boolean hasSameKeyAsEntity(Produto entity) {
+        public boolean hasSameKeyAsEntity(Material entity) {
             return entity.getId().equals(this.id);
         }
 

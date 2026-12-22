@@ -1,11 +1,11 @@
 package com.opsfactor.community.capability.masterdata.product.material.integration.mapper;
 
 import com.opsfactor.community.capability.masterdata.product.material.integration.dto.ProdutoIntegrationDataDto;
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaProduto;
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.ValorCaracteristicaProduto;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.MaterialCharacteristic;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.MaterialCharacteristicValue;
 import com.opsfactor.community.platform.integration.mapper.IntegrationMapperInterface;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.platform.exception.DataUploadException;
 import com.opsfactor.community.platform.exception.MissingDependencyDataUploadException;
 import com.opsfactor.community.platform.exception.RequiresEnterpriseVersionException;
@@ -26,13 +26,13 @@ import java.util.stream.Collectors;
 /**
  * Mapper Community do cadastro operacional de materiais.
  *
- * <p>A classe mantem o nome fisico `Produto` porque a entidade legada ainda usa
+ * <p>A classe mantem o nome fisico `Material` porque a entidade legada ainda usa
  * esse conceito, mas o contrato publico novo deve ser lido como material.
  * Caracteristicas dinamicas pertencem ao cadastro mestre Community; filtros e
  * agregadores avancados continuam sujeitos ao recorte de edicao.</p>
  */
 @Component
-public class ProdutoIntegrationMapper implements IntegrationMapperInterface<ProdutoIntegrationDataDto, ProdutoIntegrationDataDto.ProdutoPrimaryKeyIntegrationDTO,Produto, ProdutoIntegrationSupportData> {
+public class ProdutoIntegrationMapper implements IntegrationMapperInterface<ProdutoIntegrationDataDto, ProdutoIntegrationDataDto.ProdutoPrimaryKeyIntegrationDTO,Material, ProdutoIntegrationSupportData> {
 
     /**
      * Headers publicados para upload/download de materiais Community.
@@ -73,7 +73,7 @@ public class ProdutoIntegrationMapper implements IntegrationMapperInterface<Prod
     }
 
     @Override
-    public ProdutoIntegrationDataDto getDtoWithoutPrimaryKeyFromEntity(Produto produto) {
+    public ProdutoIntegrationDataDto getDtoWithoutPrimaryKeyFromEntity(Material produto) {
         
         return ProdutoIntegrationDataDto.builder()
                 .description(produto.getDescricao())
@@ -94,23 +94,23 @@ public class ProdutoIntegrationMapper implements IntegrationMapperInterface<Prod
     }
 
     @Override
-    public ProdutoIntegrationDataDto.ProdutoPrimaryKeyIntegrationDTO getPrimaryKeyDtoFromEntity(Produto produto) {
+    public ProdutoIntegrationDataDto.ProdutoPrimaryKeyIntegrationDTO getPrimaryKeyDtoFromEntity(Material produto) {
         return new ProdutoIntegrationDataDto.ProdutoPrimaryKeyIntegrationDTO(
                 produto.getId());
     }
 
     @Override
-    public Produto createNewEntityWithPrimaryKeyFromPrimaryKeyDTO(
+    public Material createNewEntityWithPrimaryKeyFromPrimaryKeyDTO(
             ProdutoIntegrationDataDto.ProdutoPrimaryKeyIntegrationDTO dto,
             ProdutoIntegrationSupportData supportData) {
         
-        return new Produto(dto.id);
+        return new Material(dto.id);
         
     }
     
     @Override
     public void updateEntityNonPrimaryFieldsFromDTO(
-            Produto produto,
+            Material produto,
             ProdutoIntegrationDataDto dto,
             ProdutoIntegrationSupportData supportData,
             @Nullable Map<String,MetodoAtualizacaoCampo> camposASobrecrever) {
@@ -139,7 +139,7 @@ public class ProdutoIntegrationMapper implements IntegrationMapperInterface<Prod
             if (dto.defaultUomId == null) {
                 produto.setUnidadeMedidaPadrao(null);
             } else {
-                UnidadeMedida unidadeMedidaDefault = Optional.ofNullable(
+                UnitOfMeasure unidadeMedidaDefault = Optional.ofNullable(
                         supportData.unidadeMedidaMap
                                 .get(dto.defaultUomId))
                         .orElseThrow(() -> new MissingDependencyDataUploadException("Default Unit of Measure " + dto.defaultUomId + " not found", dto));
@@ -151,7 +151,7 @@ public class ProdutoIntegrationMapper implements IntegrationMapperInterface<Prod
             if (dto.salesUomId == null) {
                 produto.setUnidadeMedidaVendas(null);
             } else {
-                UnidadeMedida unidadeMedidaVendas = Optional.ofNullable(
+                UnitOfMeasure unidadeMedidaVendas = Optional.ofNullable(
                         supportData.unidadeMedidaMap
                                 .get(dto.salesUomId))
                         .orElseThrow(() -> new MissingDependencyDataUploadException("Sales Unit of Measure " + dto.salesUomId + " not found", dto));
@@ -163,7 +163,7 @@ public class ProdutoIntegrationMapper implements IntegrationMapperInterface<Prod
             if (dto.transferUomId == null) {
                 produto.setUnidadeMedidaTransferencia(null);
             } else {
-                UnidadeMedida unidadeMedidaTransferencia = Optional.ofNullable(
+                UnitOfMeasure unidadeMedidaTransferencia = Optional.ofNullable(
                         supportData.unidadeMedidaMap
                                 .get(dto.transferUomId))
                         .orElseThrow(() -> new MissingDependencyDataUploadException("Transfer Unit of Measure " + dto.transferUomId + " not found", dto));
@@ -188,7 +188,7 @@ public class ProdutoIntegrationMapper implements IntegrationMapperInterface<Prod
         Map<String, String> valorPorCaracteristica = dto.valueByCharacteristic == null
                 ? Map.of()
                 : dto.valueByCharacteristic;
-        for (CaracteristicaProduto caracteristicaProduto : supportData.getCaracteristicaProdutoList()) {
+        for (MaterialCharacteristic caracteristicaProduto : supportData.getCaracteristicaProdutoList()) {
             if (isUpdateableField(caracteristicaProduto.getId(), camposASobrecrever)
                     && valorPorCaracteristica.containsKey(caracteristicaProduto.getId())) {
                 String valorCaracteristica = valorPorCaracteristica.get(caracteristicaProduto.getId());
@@ -201,7 +201,7 @@ public class ProdutoIntegrationMapper implements IntegrationMapperInterface<Prod
     }
 
     @Override
-    public ProcessedFileRow convertEntityToProcessedFileRow(Produto entity, ProdutoIntegrationSupportData supportData) {
+    public ProcessedFileRow convertEntityToProcessedFileRow(Material entity, ProdutoIntegrationSupportData supportData) {
         
         ProcessedFileRow linhaArquivo = new ProcessedFileRow();
         linhaArquivo.addContent(entity.getId());
@@ -215,8 +215,8 @@ public class ProdutoIntegrationMapper implements IntegrationMapperInterface<Prod
         linhaArquivo.addContent((entity.getUnidadeMedidaTransferenciaCadastrado() == null) ? null : entity.getUnidadeMedidaTransferenciaCadastrado().getId());
         linhaArquivo.addContent(entity.getModeloOperacionalCadastrado());
 
-        for (CaracteristicaProduto caracteristicaProduto : supportData.getCaracteristicaProdutoList()) {
-            ValorCaracteristicaProduto valorCaracteristicaProduto =
+        for (MaterialCharacteristic caracteristicaProduto : supportData.getCaracteristicaProdutoList()) {
+            MaterialCharacteristicValue valorCaracteristicaProduto =
                     entity.getMapaProdutoAtributo().get(caracteristicaProduto);
             linhaArquivo.addContent(
                     valorCaracteristicaProduto == null
@@ -245,7 +245,7 @@ public class ProdutoIntegrationMapper implements IntegrationMapperInterface<Prod
             processedFileRow.addContent(nomeHeader);
         }
 
-        for (CaracteristicaProduto caracteristicaProduto : supportData.getCaracteristicaProdutoList()) {
+        for (MaterialCharacteristic caracteristicaProduto : supportData.getCaracteristicaProdutoList()) {
             processedFileRow.addContent(caracteristicaProduto.getDescricao());
         }
         
@@ -260,7 +260,7 @@ public class ProdutoIntegrationMapper implements IntegrationMapperInterface<Prod
 
         ProcessedFileRow header = new ProcessedFileRow();
         getProcessedFileHeaders(locale).forEach(header::addContent);
-        for (CaracteristicaProduto characteristic : supportData.getCaracteristicaProdutoList()) {
+        for (MaterialCharacteristic characteristic : supportData.getCaracteristicaProdutoList()) {
             header.addContent(characteristic.getDescricao());
         }
         return List.of(header);
@@ -304,7 +304,7 @@ public class ProdutoIntegrationMapper implements IntegrationMapperInterface<Prod
             for (int indiceCaracteristica = 0;
                  indiceCaracteristica < supportData.getCaracteristicaProdutoList().size();
                  indiceCaracteristica++) {
-                CaracteristicaProduto caracteristicaProduto =
+                MaterialCharacteristic caracteristicaProduto =
                         supportData.getCaracteristicaProdutoList().get(indiceCaracteristica);
                 dto.valueByCharacteristic.put(
                         caracteristicaProduto.getId(),

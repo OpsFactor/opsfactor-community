@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.configuration.repository.cluster.produto;
 
-import com.opsfactor.community.capability.cluster.domain.produto.RegraAlocacaoClusterProdutos;
+import com.opsfactor.community.capability.cluster.domain.produto.MaterialClusterAssignmentRule;
 import java.util.List;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -10,7 +10,7 @@ import org.springframework.stereotype.Repository;
  * Repository JPA de RegraAlocacaoClusterProdutosRepository.
  */
 @Repository
-public interface RegraAlocacaoClusterProdutosRepository extends JpaRepository<RegraAlocacaoClusterProdutos, Long> {
+public interface RegraAlocacaoClusterProdutosRepository extends JpaRepository<MaterialClusterAssignmentRule, Long> {
 
     /**
      * Remove regras de alocacao ligadas ao cluster de produtos informado.
@@ -25,27 +25,27 @@ public interface RegraAlocacaoClusterProdutosRepository extends JpaRepository<Re
      */
     @Override
     @CacheEvict(value = {"cadastroEParametrosProjection", "clusterizacaoProjection", "supplyNetworkProjection"}, allEntries = true)
-    public <S extends RegraAlocacaoClusterProdutos> S save(S entity);
+    public <S extends MaterialClusterAssignmentRule> S save(S entity);
 
     /**
      * Salva regras de alocacao de cluster de produtos em lote e invalida snapshots de parametros/cluster e malha.
      */
     @Override
     @CacheEvict(value = {"cadastroEParametrosProjection", "clusterizacaoProjection", "supplyNetworkProjection"}, allEntries = true)
-    <S extends RegraAlocacaoClusterProdutos> List<S> saveAll(Iterable<S> entities);
+    <S extends MaterialClusterAssignmentRule> List<S> saveAll(Iterable<S> entities);
 
     /**
      * Remove regra de alocacao de cluster de produtos e invalida snapshots de parametros/cluster e malha.
      */
     @Override
     @CacheEvict(value = {"cadastroEParametrosProjection", "clusterizacaoProjection", "supplyNetworkProjection"}, allEntries = true)
-    public void delete(RegraAlocacaoClusterProdutos entity);
+    public void delete(MaterialClusterAssignmentRule entity);
 
     /**
      * Remove regras de alocacao de cluster de produtos em lote e invalida snapshots de parametros/cluster e malha.
      */
     @Override
     @CacheEvict(value = {"cadastroEParametrosProjection", "clusterizacaoProjection", "supplyNetworkProjection"}, allEntries = true)
-    void deleteAll(Iterable<? extends RegraAlocacaoClusterProdutos> entities);
+    void deleteAll(Iterable<? extends MaterialClusterAssignmentRule> entities);
 
 }

@@ -19,7 +19,7 @@ public class PerfilExecucaoDemandPlanCommunityContractTest {
     @Test
     void circularSuccessionPolicyDefaultsTrueForNewAndLegacyNullProfiles() {
 
-        PerfilExecucaoDemandPlan profile = new PerfilExecucaoDemandPlan("POLICY");
+        DemandPlanningExecutionProfile profile = new DemandPlanningExecutionProfile("POLICY");
         Assertions.assertTrue(profile.getIgnorarSucessoesProdutoCirculares());
         profile.setIgnorarSucessoesProdutoCirculares(false);
         Assertions.assertFalse(profile.getIgnorarSucessoesProdutoCirculares());
@@ -33,8 +33,8 @@ public class PerfilExecucaoDemandPlanCommunityContractTest {
     @Test
     public void planningHorizonShouldDefaultToOnePeriodWhenUnset() {
 
-        PerfilExecucaoDemandPlan perfilExecucaoDemandPlan =
-                new PerfilExecucaoDemandPlan("PERFIL_PADRAO");
+        DemandPlanningExecutionProfile perfilExecucaoDemandPlan =
+                new DemandPlanningExecutionProfile("PERFIL_PADRAO");
 
         Assertions.assertEquals(
                 1,
@@ -45,8 +45,8 @@ public class PerfilExecucaoDemandPlanCommunityContractTest {
     @Test
     public void planningHorizonShouldUsePositiveConfiguredValue() {
 
-        PerfilExecucaoDemandPlan perfilExecucaoDemandPlan =
-                new PerfilExecucaoDemandPlan("PERFIL_PADRAO");
+        DemandPlanningExecutionProfile perfilExecucaoDemandPlan =
+                new DemandPlanningExecutionProfile("PERFIL_PADRAO");
         perfilExecucaoDemandPlan.setNumeroPeriodosHorizontePlanejamento(6);
 
         Assertions.assertEquals(
@@ -58,8 +58,8 @@ public class PerfilExecucaoDemandPlanCommunityContractTest {
     @Test
     public void planningHorizonShouldRejectNonPositiveConfiguredValue() {
 
-        PerfilExecucaoDemandPlan perfilExecucaoDemandPlan =
-                new PerfilExecucaoDemandPlan("PERFIL_PADRAO");
+        DemandPlanningExecutionProfile perfilExecucaoDemandPlan =
+                new DemandPlanningExecutionProfile("PERFIL_PADRAO");
         perfilExecucaoDemandPlan.setNumeroPeriodosHorizontePlanejamento(0);
 
         IllegalArgumentException illegalArgumentException = Assertions.assertThrows(
@@ -75,8 +75,8 @@ public class PerfilExecucaoDemandPlanCommunityContractTest {
     @Test
     public void planningHorizonInDaysShouldRejectNonPositiveConfiguredValue() {
 
-        PerfilExecucaoDemandPlan perfilExecucaoDemandPlan =
-                new PerfilExecucaoDemandPlan("PERFIL_PADRAO");
+        DemandPlanningExecutionProfile perfilExecucaoDemandPlan =
+                new DemandPlanningExecutionProfile("PERFIL_PADRAO");
         perfilExecucaoDemandPlan.setTamanhoBucket(Constantes.TamanhoBucket.MENSAL);
         perfilExecucaoDemandPlan.setNumeroPeriodosHorizontePlanejamento(-1);
 

@@ -1,8 +1,8 @@
 package com.opsfactor.community.capability.demandplanning.demandplan.projection;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.platform.calendar.CalendarioSimples;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -28,13 +28,13 @@ public class DemandPlanForecastProjectionMaterialLocation extends DemandPlanFore
      * nao arrays de calculo como demanda ou forecastBaseline.
      */
     private Location location;
-    private Produto material;
+    private Material material;
 
     public DemandPlanForecastProjectionMaterialLocation(
             CalendarioSimples calendario,
-            UnidadeMedida unidadeMedida,
+            UnitOfMeasure unidadeMedida,
             Location location,
-            Produto material,
+            Material material,
             boolean preencheHorizonteForecastComDemandaHistorica) {
         super(calendario, unidadeMedida, preencheHorizonteForecastComDemandaHistorica);
         validaIdentidadeMaterialLocation(
@@ -72,7 +72,7 @@ public class DemandPlanForecastProjectionMaterialLocation extends DemandPlanFore
 
     private static void validaIdentidadeMaterialLocation(
             Location location,
-            Produto material) {
+            Material material) {
 
         if (location == null) {
             throw new IllegalArgumentException(

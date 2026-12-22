@@ -1,23 +1,23 @@
 package com.opsfactor.community.capability.masterdata.production;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
 import com.opsfactor.community.capability.masterdata.production.billofmaterials.facade.mapper.ListaTecnicaAutoMapper;
 import com.opsfactor.community.capability.masterdata.production.billofmaterials.facade.mapper.ListaTecnicaComponenteAutoMapper;
 import java.util.Arrays;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.ListaTecnica;
-import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.ListaTecnicaComponente;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.BillOfMaterials;
+import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.BillOfMaterialsComponent;
 import com.opsfactor.community.capability.masterdata.production.billofmaterials.integration.dto.ListaTecnicaIntegrationDataDto;
 import com.opsfactor.community.capability.masterdata.production.billofmaterials.integration.dto.ListaTecnicaComponenteIntegrationDataDto;
 import com.opsfactor.community.capability.masterdata.production.billofmaterials.integration.mapper.*;
-import com.opsfactor.community.capability.masterdata.production.operation.domain.OperacaoRoteiro;
+import com.opsfactor.community.capability.masterdata.production.operation.domain.RoutingOperation;
 import com.opsfactor.community.capability.masterdata.production.operation.facade.mapper.OperacaoRoteiroAutoMapper;
 import com.opsfactor.community.capability.masterdata.production.operation.integration.service.OperacaoRoteiroIntegrationService;
 import com.opsfactor.community.capability.masterdata.production.operation.repository.OperacaoRoteiroRepository;
-import com.opsfactor.community.capability.masterdata.production.productionresource.domain.RecursoProdutivo;
+import com.opsfactor.community.capability.masterdata.production.productionresource.domain.ProductionResource;
 import com.opsfactor.community.capability.masterdata.production.productionresource.repository.RecursoProdutivoRepository;
-import com.opsfactor.community.capability.masterdata.production.routing.domain.Roteiro;
+import com.opsfactor.community.capability.masterdata.production.routing.domain.Routing;
 import com.opsfactor.community.capability.masterdata.production.routing.integration.dto.RoteiroIntegrationDataDto;
 import com.opsfactor.community.capability.masterdata.production.routing.integration.mapper.RoteiroIntegrationMapper;
 import com.opsfactor.community.capability.masterdata.production.routing.integration.mapper.RoteiroIntegrationSupportData;
@@ -44,13 +44,13 @@ import static org.mockito.Mockito.*;
 class ProductionQuantityIntegrationValidationTest {
 
     private final Location location = new Location("LOCATION");
-    private final Produto material = createMaterial();
+    private final Material material = createMaterial();
 
     @ParameterizedTest
     @ValueSource(doubles = {0d, -1d, Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY})
     void rejectsInvalidBomOutputBeforeUpdatingEntity(double invalidQuantity) {
 
-        ListaTecnica entity = bom(10d);
+        BillOfMaterials entity = bom(10d);
         ListaTecnicaIntegrationMapper mapper = new ListaTecnicaIntegrationMapper();
         ListaTecnicaIntegrationDataDto dto = bomDto(invalidQuantity);
         dto.setIntegrationInputContext(new IntegrationInputContext(true, 18, mapper.getProcessedFileHeaders(java.util.Locale.ENGLISH)));
@@ -67,7 +67,7 @@ class ProductionQuantityIntegrationValidationTest {
     @ValueSource(doubles = {0d, -1d, Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY})
     void rejectsInvalidRoutingBaseBeforeUpdatingEntity(double invalidQuantity) {
 
-        Roteiro entity = routing(10d);
+        Routing entity = routing(10d);
         RoteiroIntegrationMapper mapper = new RoteiroIntegrationMapper();
         DataUploadException exception = assertThrows(DataUploadException.class,
                 () -> mapper.updateEntityNonPrimaryFieldsFromDTO(entity, routingDto(invalidQuantity), routingSupport(), null));
@@ -81,7 +81,7 @@ class ProductionQuantityIntegrationValidationTest {
     @ValueSource(doubles = {0d, -1d, Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY})
     void rejectsInvalidComponentBeforeUpdatingEntity(double invalidQuantity) {
 
-        ListaTecnicaComponente entity = component(10d);
+        BillOfMaterialsComponent entity = component(10d);
         ListaTecnicaComponenteIntegrationMapper mapper = new ListaTecnicaComponenteIntegrationMapper();
         DataUploadException exception = assertThrows(DataUploadException.class,
                 () -> mapper.updateEntityNonPrimaryFieldsFromDTO(entity, componentDto(invalidQuantity), componentSupport(), null));
@@ -97,9 +97,9 @@ class ProductionQuantityIntegrationValidationTest {
         ListaTecnicaIntegrationMapper bomMapper = new ListaTecnicaIntegrationMapper();
         RoteiroIntegrationMapper routingMapper = new RoteiroIntegrationMapper();
         ListaTecnicaComponenteIntegrationMapper componentMapper = new ListaTecnicaComponenteIntegrationMapper();
-        ListaTecnica bom = bom(10d);
-        Roteiro routing = routing(10d);
-        ListaTecnicaComponente component = component(10d);
+        BillOfMaterials bom = bom(10d);
+        Routing routing = routing(10d);
+        BillOfMaterialsComponent component = component(10d);
         for (Double quantity : new Double[]{0.001d, null}) {
             bomMapper.updateEntityNonPrimaryFieldsFromDTO(bom, bomDto(quantity), bomSupport(), null);
             routingMapper.updateEntityNonPrimaryFieldsFromDTO(routing, routingDto(quantity), routingSupport(), null);
@@ -117,9 +117,9 @@ class ProductionQuantityIntegrationValidationTest {
     @Test
     void ignoresQuantityFieldsWithoutRejectingOrReplacingExistingValues() {
 
-        ListaTecnica bom = bom(10d);
-        Roteiro routing = routing(10d);
-        ListaTecnicaComponente component = component(10d);
+        BillOfMaterials bom = bom(10d);
+        Routing routing = routing(10d);
+        BillOfMaterialsComponent component = component(10d);
         new ListaTecnicaIntegrationMapper().updateEntityNonPrimaryFieldsFromDTO(bom, bomDto(-1d), bomSupport(),
                 Map.of("outputQuantity", MetodoAtualizacaoCampo.IGNORE));
         new RoteiroIntegrationMapper().updateEntityNonPrimaryFieldsFromDTO(routing, routingDto(-1d), routingSupport(),
@@ -136,9 +136,9 @@ class ProductionQuantityIntegrationValidationTest {
     @ValueSource(doubles = {0d, -1d, Double.NaN, Double.POSITIVE_INFINITY})
     void exportsHistoricalInvalidValuesWithoutRelaxingCalculations(double invalidQuantity) {
 
-        ListaTecnica bom = bom(invalidQuantity);
-        Roteiro routing = routing(invalidQuantity);
-        ListaTecnicaComponente component = component(invalidQuantity);
+        BillOfMaterials bom = bom(invalidQuantity);
+        Routing routing = routing(invalidQuantity);
+        BillOfMaterialsComponent component = component(invalidQuantity);
         ListaTecnicaIntegrationMapper bomMapper = new ListaTecnicaIntegrationMapper();
         RoteiroIntegrationMapper routingMapper = new RoteiroIntegrationMapper();
         ListaTecnicaComponenteIntegrationMapper componentMapper = new ListaTecnicaComponenteIntegrationMapper();
@@ -149,9 +149,9 @@ class ProductionQuantityIntegrationValidationTest {
         assertEquals(invalidQuantity, componentMapper.getDtoWithoutPrimaryKeyFromEntity(component).componentMaterialQuantity);
         assertEquals(invalidQuantity, componentMapper.convertEntityToProcessedFileRow(component, null).getColumnValueAsDouble(3));
         assertEquals(invalidQuantity, Mappers.getMapper(ListaTecnicaAutoMapper.class)
-                .converte(bom, new ParametrosGlobais()).getOutputQuantity());
+                .converte(bom, new GlobalParameters()).getOutputQuantity());
         assertEquals(invalidQuantity, Mappers.getMapper(ListaTecnicaComponenteAutoMapper.class)
-                .converte(component, new ParametrosGlobais()).getQuantity());
+                .converte(component, new GlobalParameters()).getQuantity());
         assertThrows(IllegalStateException.class, bom::getQuantidade);
         assertThrows(IllegalStateException.class, routing::getQuantidadeBase);
         assertThrows(IllegalStateException.class, component::getQuantidade);
@@ -167,9 +167,9 @@ class ProductionQuantityIntegrationValidationTest {
         routingDto.delete = "D";
         ListaTecnicaComponenteIntegrationDataDto componentDto = ListaTecnicaComponenteIntegrationDataDto.builder().componentMaterialQuantity(-1d).build();
         componentDto.delete = "D";
-        ListaTecnica bom = bom(-2d);
-        Roteiro routing = routing(-2d);
-        ListaTecnicaComponente component = component(-2d);
+        BillOfMaterials bom = bom(-2d);
+        Routing routing = routing(-2d);
+        BillOfMaterialsComponent component = component(-2d);
         new ListaTecnicaIntegrationMapper().updateEntityNonPrimaryFieldsFromDTO(bom, bomDto, null, null);
         new RoteiroIntegrationMapper().updateEntityNonPrimaryFieldsFromDTO(routing, routingDto, null, null);
         new ListaTecnicaComponenteIntegrationMapper().updateEntityNonPrimaryFieldsFromDTO(component, componentDto, null, null);
@@ -220,11 +220,11 @@ class ProductionQuantityIntegrationValidationTest {
         OperacaoRoteiroRepository repository = mock(OperacaoRoteiroRepository.class);
         RoteiroRepository routingRepository = mock(RoteiroRepository.class);
         RecursoProdutivoRepository resourceRepository = mock(RecursoProdutivoRepository.class);
-        Roteiro routing = routing(10d);
-        RecursoProdutivo resource = new RecursoProdutivo();
+        Routing routing = routing(10d);
+        ProductionResource resource = new ProductionResource();
         resource.setId("RESOURCE");
         resource.setLocation(location);
-        OperacaoRoteiro operation = new OperacaoRoteiro(new OperacaoRoteiro.OperacaoRoteiroCompositeKey(10, routing));
+        RoutingOperation operation = new RoutingOperation(new RoutingOperation.OperacaoRoteiroCompositeKey(10, routing));
         operation.setRecursoProdutivo(resource);
         operation.setTempoPorQuantidadeBase(duration);
         when(repository.customFindAll()).thenReturn(List.of(operation));
@@ -250,9 +250,9 @@ class ProductionQuantityIntegrationValidationTest {
 
     }
 
-    private ListaTecnica bom(Double quantity) {
+    private BillOfMaterials bom(Double quantity) {
 
-        ListaTecnica entity = new ListaTecnica();
+        BillOfMaterials entity = new BillOfMaterials();
         entity.setId("BOM");
         entity.setLocation(location);
         entity.setMaterialOutput(material);
@@ -261,9 +261,9 @@ class ProductionQuantityIntegrationValidationTest {
 
     }
 
-    private Roteiro routing(Double quantity) {
+    private Routing routing(Double quantity) {
 
-        Roteiro entity = new Roteiro();
+        Routing entity = new Routing();
         entity.setId("ROUTING");
         entity.setLocation(location);
         entity.setMaterialOutput(material);
@@ -272,9 +272,9 @@ class ProductionQuantityIntegrationValidationTest {
 
     }
 
-    private ListaTecnicaComponente component(Double quantity) {
+    private BillOfMaterialsComponent component(Double quantity) {
 
-        ListaTecnicaComponente entity = new ListaTecnicaComponente(new ListaTecnicaComponente.ListaTecnicaComponenteCompositeKey(bom(10d), material));
+        BillOfMaterialsComponent entity = new BillOfMaterialsComponent(new BillOfMaterialsComponent.ListaTecnicaComponenteCompositeKey(bom(10d), material));
         entity.setQuantidade(quantity);
         return entity;
 
@@ -326,13 +326,13 @@ class ProductionQuantityIntegrationValidationTest {
 
     }
 
-    private static Produto createMaterial() {
+    private static Material createMaterial() {
 
-        Produto material = new Produto();
+        Material material = new Material();
         material.setId("MATERIAL");
         return material;
 
     }
 
-    private record OperationFixture(OperacaoRoteiroIntegrationService service, OperacaoRoteiroRepository repository, OperacaoRoteiro operation) { }
+    private record OperationFixture(OperacaoRoteiroIntegrationService service, OperacaoRoteiroRepository repository, RoutingOperation operation) { }
 }

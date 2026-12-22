@@ -2,7 +2,7 @@ package com.opsfactor.community.web.restcontroller.dataupload.masterdata.malha;
 
 import com.opsfactor.community.platform.integration.dto.IntegrationOptionsDto;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.integration.dto.LinhaTransporteIntegrationDataDto;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.LinhaTransporte;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.TransportationLane;
 import com.opsfactor.community.platform.integration.service.EmptyIntegrationDataFilter;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.integration.service.LinhaTransporteIntegrationService;
 import com.opsfactor.community.web.restcontroller.dataupload.IntegrationControllerAbstract;
@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 public class LinhaTransporteIntegrationController extends IntegrationControllerAbstract<
-        LinhaTransporte,
+        TransportationLane,
         LinhaTransporteIntegrationDataDto,
         LinhaTransporteIntegrationDataDto.LinhaTransportePrimaryKeyIntegrationDTO,
         EmptyIntegrationDataFilter,

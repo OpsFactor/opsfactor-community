@@ -1,8 +1,8 @@
 package com.opsfactor.community.capability.masterdata.production.operation.repository;
 
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.production.operation.domain.OperacaoRoteiro;
+import com.opsfactor.community.capability.masterdata.production.operation.domain.RoutingOperation;
 import java.util.Collection;
 import java.util.List;
 import org.springframework.cache.annotation.CacheEvict;
@@ -15,11 +15,11 @@ import org.springframework.data.jpa.repository.Query;
  * Repository JPA de OperacaoRoteiroRepository.
  */
 @Repository
-public interface OperacaoRoteiroRepository extends JpaRepository<OperacaoRoteiro,OperacaoRoteiro.OperacaoRoteiroCompositeKey> {
+public interface OperacaoRoteiroRepository extends JpaRepository<RoutingOperation,RoutingOperation.OperacaoRoteiroCompositeKey> {
 
-    @Query("SELECT opr FROM OperacaoRoteiro opr "
+    @Query("SELECT opr FROM RoutingOperation opr "
             + "LEFT JOIN FETCH opr.operacaoRoteiroCompositeKey.roteiro r")
-    List<OperacaoRoteiro> customFindAll();
+    List<RoutingOperation> customFindAll();
 
     /**
      * Carrega a fotografia completa das operacoes usada exclusivamente pela
@@ -33,13 +33,13 @@ public interface OperacaoRoteiroRepository extends JpaRepository<OperacaoRoteiro
      * @return operacoes com os atributos {@code many-to-one} do contrato de
      * front ja inicializados.
      */
-    @Query("SELECT opr FROM OperacaoRoteiro opr "
+    @Query("SELECT opr FROM RoutingOperation opr "
             + "JOIN FETCH opr.operacaoRoteiroCompositeKey.roteiro r "
             + "JOIN FETCH opr.recursoProdutivo rp")
-    List<OperacaoRoteiro> customFindAllForFront();
+    List<RoutingOperation> customFindAllForFront();
 
-    List<OperacaoRoteiro> findAllByOperacaoRoteiroCompositeKeyRoteiroLocationInAndOperacaoRoteiroCompositeKeyRoteiroMaterialOutputIn(
-            Collection<Location> locations, Collection<Produto> produtos);
+    List<RoutingOperation> findAllByOperacaoRoteiroCompositeKeyRoteiroLocationInAndOperacaoRoteiroCompositeKeyRoteiroMaterialOutputIn(
+            Collection<Location> locations, Collection<Material> produtos);
 
     // OVERRIDES SAVE E DELETE PARA @CACHEEVICT -------------------------------------------------------------------------------------------
     // limpa caches dependentes em chamadas de saveAll e deleteAll (cacheEvict nao funciona em metodos @Override dos serviços de integração)
@@ -48,27 +48,27 @@ public interface OperacaoRoteiroRepository extends JpaRepository<OperacaoRoteiro
      */
     @Override
     @CacheEvict(value = "supplyNetworkProjection", allEntries = true)
-    public <S extends OperacaoRoteiro> S save(S entity);
+    public <S extends RoutingOperation> S save(S entity);
 
     /**
      * Salva operacoes de roteiro em lote e invalida snapshot da malha de suprimentos.
      */
     @Override
     @CacheEvict(value = "supplyNetworkProjection", allEntries = true)
-    <S extends OperacaoRoteiro> List<S> saveAll(Iterable<S> entities);
+    <S extends RoutingOperation> List<S> saveAll(Iterable<S> entities);
 
     /**
      * Remove operacao de roteiro e invalida snapshot da malha de suprimentos.
      */
     @Override
     @CacheEvict(value = "supplyNetworkProjection", allEntries = true)
-    public void delete(OperacaoRoteiro entity);
+    public void delete(RoutingOperation entity);
 
     /**
      * Remove operacoes de roteiro em lote e invalida snapshot da malha de suprimentos.
      */
     @Override
     @CacheEvict(value = "supplyNetworkProjection", allEntries = true)
-    void deleteAll(Iterable<? extends OperacaoRoteiro> entities);
+    void deleteAll(Iterable<? extends RoutingOperation> entities);
 
 }

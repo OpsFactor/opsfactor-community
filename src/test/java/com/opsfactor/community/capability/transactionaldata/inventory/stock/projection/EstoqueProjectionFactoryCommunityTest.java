@@ -1,8 +1,8 @@
 package com.opsfactor.community.capability.transactionaldata.inventory.stock.projection;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.transactionaldata.common.aggregation.projection.AggregatedDataInterface;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.projection.UnidadeMedidaProjection;
@@ -57,7 +57,7 @@ class EstoqueProjectionFactoryCommunityTest {
         estoqueProjectionFactory.getEstoqueProjectionLocationProdutoUltimosDiasPeriodosPassadosCalendario(
                 calendario,
                 Set.of(new Location("LOC")),
-                Set.of(new Produto("MAT")),
+                Set.of(new Material("MAT")),
                 Mockito.mock(UnidadeMedidaProjection.class),
                 Mockito.mock(CadastroEParametrosProjection.class),
                 null);
@@ -99,7 +99,7 @@ class EstoqueProjectionFactoryCommunityTest {
                         Set.class,
                         UnidadeMedidaProjection.class,
                         CadastroEParametrosProjection.class,
-                        UnidadeMedida.class),
+                        UnitOfMeasure.class),
                 5,
                 "getEstoqueProjection deve declarar fallback de UOM @Nullable.");
         assertParameterNullable(
@@ -110,7 +110,7 @@ class EstoqueProjectionFactoryCommunityTest {
                         Set.class,
                         UnidadeMedidaProjection.class,
                         CadastroEParametrosProjection.class,
-                        UnidadeMedida.class),
+                        UnitOfMeasure.class),
                 5,
                 "getEstoqueProjectionLocationProduto filtrado deve declarar fallback de UOM @Nullable.");
         assertParameterNullable(
@@ -121,7 +121,7 @@ class EstoqueProjectionFactoryCommunityTest {
                         Set.class,
                         UnidadeMedidaProjection.class,
                         CadastroEParametrosProjection.class,
-                        UnidadeMedida.class),
+                        UnitOfMeasure.class),
                 5,
                 "getEstoqueProjectionLocationProdutoPeriodosPassadosCalendario deve declarar fallback de UOM @Nullable.");
         assertParameterNullable(
@@ -132,7 +132,7 @@ class EstoqueProjectionFactoryCommunityTest {
                         Set.class,
                         UnidadeMedidaProjection.class,
                         CadastroEParametrosProjection.class,
-                        UnidadeMedida.class),
+                        UnitOfMeasure.class),
                 5,
                 "getEstoqueProjectionLocationProdutoUltimosDiasPeriodosPassadosCalendario deve declarar fallback de UOM @Nullable.");
         assertParameterNullable(
@@ -141,7 +141,7 @@ class EstoqueProjectionFactoryCommunityTest {
                         LocalDateTime.class,
                         UnidadeMedidaProjection.class,
                         CadastroEParametrosProjection.class,
-                        UnidadeMedida.class),
+                        UnitOfMeasure.class),
                 3,
                 "getEstoqueProjectionLocationProduto completo deve declarar fallback de UOM @Nullable.");
         assertParameterNullable(
@@ -152,7 +152,7 @@ class EstoqueProjectionFactoryCommunityTest {
                         Set.class,
                         UnidadeMedidaProjection.class,
                         CadastroEParametrosProjection.class,
-                        UnidadeMedida.class),
+                        UnitOfMeasure.class),
                 5,
                 "getEstoqueProjectionProduto deve declarar fallback de UOM @Nullable.");
 

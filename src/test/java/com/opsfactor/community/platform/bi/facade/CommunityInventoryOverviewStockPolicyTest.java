@@ -2,14 +2,14 @@ package com.opsfactor.community.platform.bi.facade;
 
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.projection.PoliticaEstoquesProjection;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.projection.UnidadeMedidaProjection;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
 import com.opsfactor.community.capability.masterdata.network.location.domain.LocationAbstract.TipoLocation;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import com.opsfactor.community.capability.supplyplanning.engine.SupplyPlanning;
-import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanLinha;
+import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanItem;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.projection.SupplyPlanningProjection;
 import com.opsfactor.community.platform.calendar.Calendario;
 import com.opsfactor.community.platform.utility.Constantes;
@@ -28,14 +28,14 @@ class CommunityInventoryOverviewStockPolicyTest {
 
         var planType = Constantes.TipoPlano.PLANO_RESTRITO;
         var location = mock(Location.class);
-        var material = mock(Produto.class);
-        var planningUnit = mock(UnidadeMedida.class);
-        var targetUnit = mock(UnidadeMedida.class);
-        var inventoryLine = mock(InventoryPlanLinha.class);
+        var material = mock(Material.class);
+        var planningUnit = mock(UnitOfMeasure.class);
+        var targetUnit = mock(UnitOfMeasure.class);
+        var inventoryLine = mock(InventoryPlanItem.class);
         var policy = mock(PoliticaEstoquesProjection.class);
         var projection = mock(SupplyPlanningProjection.class);
         var calendar = mock(Calendario.class);
-        var profile = mock(PerfilExecucaoSupplyPlan.class);
+        var profile = mock(SupplyPlanExecutionProfile.class);
         var parameters = mock(CadastroEParametrosProjection.class);
         var conversion = mock(UnidadeMedidaProjection.class);
 
@@ -47,7 +47,7 @@ class CommunityInventoryOverviewStockPolicyTest {
         when(projection.getConversaoUnidadeMedidaProjection()).thenReturn(conversion);
         when(projection.getCalendario()).thenReturn(calendar);
         when(calendar.getPosicaoPeriodoFinalFuturo()).thenReturn(2);
-        when(profile.getModeloEstoqueTarget()).thenReturn(PerfilExecucaoSupplyPlan.ModeloEstoqueTarget.MIN_MAX);
+        when(profile.getModeloEstoqueTarget()).thenReturn(SupplyPlanExecutionProfile.ModeloEstoqueTarget.MIN_MAX);
         when(profile.getTrataPoliticaEstoqueComoDrp(location)).thenReturn(true);
         when(parameters.getSNPUnidadeMedidaPadrao(material, location)).thenReturn(planningUnit);
         when(conversion.getConversaoParaUnidadeDestino(material, planningUnit, targetUnit)).thenReturn(2.0);

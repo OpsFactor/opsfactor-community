@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.service;
 
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.repository.UnidadeMedidaRepository;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -25,7 +25,7 @@ public class UnidadeMedidaServiceCommunityContractTest {
     public void criaUnidadeMedidaUNShouldNotSaveWhenDefaultUomExists() throws Exception {
 
         RepositoryState repositoryState =
-                new RepositoryState(Optional.of(new UnidadeMedida("UN")), null);
+                new RepositoryState(Optional.of(new UnitOfMeasure("UN")), null);
         UnidadeMedidaService unidadeMedidaService = getUnidadeMedidaService(repositoryState);
 
         executaCriaUnidadeMedidaUN(unidadeMedidaService);
@@ -37,7 +37,7 @@ public class UnidadeMedidaServiceCommunityContractTest {
     @Test
     public void criaUnidadeMedidaUNShouldCreateAndValidateMissingDefaultUom() throws Exception {
 
-        UnidadeMedida unidadeMedidaSalva = new UnidadeMedida("UN");
+        UnitOfMeasure unidadeMedidaSalva = new UnitOfMeasure("UN");
         RepositoryState repositoryState = new RepositoryState(Optional.empty(), unidadeMedidaSalva);
         UnidadeMedidaService unidadeMedidaService = getUnidadeMedidaService(repositoryState);
 
@@ -52,7 +52,7 @@ public class UnidadeMedidaServiceCommunityContractTest {
     @Test
     public void criaUnidadeMedidaUNShouldRejectNullLookupOptionalBeforeSave() throws Exception {
 
-        RepositoryState repositoryState = new RepositoryState(null, new UnidadeMedida("UN"));
+        RepositoryState repositoryState = new RepositoryState(null, new UnitOfMeasure("UN"));
         UnidadeMedidaService unidadeMedidaService = getUnidadeMedidaService(repositoryState);
 
         IllegalArgumentException illegalArgumentException = Assertions.assertThrows(
@@ -70,7 +70,7 @@ public class UnidadeMedidaServiceCommunityContractTest {
     public void criaUnidadeMedidaUNShouldRejectExistingDefaultUomWithWrongId() throws Exception {
 
         RepositoryState repositoryState =
-                new RepositoryState(Optional.of(new UnidadeMedida("KG")), null);
+                new RepositoryState(Optional.of(new UnitOfMeasure("KG")), null);
         UnidadeMedidaService unidadeMedidaService = getUnidadeMedidaService(repositoryState);
 
         IllegalArgumentException illegalArgumentException = Assertions.assertThrows(
@@ -102,7 +102,7 @@ public class UnidadeMedidaServiceCommunityContractTest {
     @Test
     public void criaUnidadeMedidaUNShouldRejectSavedDefaultUomWithWrongId() throws Exception {
 
-        RepositoryState repositoryState = new RepositoryState(Optional.empty(), new UnidadeMedida("KG"));
+        RepositoryState repositoryState = new RepositoryState(Optional.empty(), new UnitOfMeasure("KG"));
         UnidadeMedidaService unidadeMedidaService = getUnidadeMedidaService(repositoryState);
 
         IllegalArgumentException illegalArgumentException = Assertions.assertThrows(
@@ -139,7 +139,7 @@ public class UnidadeMedidaServiceCommunityContractTest {
                     }
                     if ("save".equals(method.getName())) {
                         repositoryState.saveCalled = true;
-                        repositoryState.savedEntity = (UnidadeMedida) args[0];
+                        repositoryState.savedEntity = (UnitOfMeasure) args[0];
                         return repositoryState.saveResult;
                     }
                     if ("toString".equals(method.getName())) {
@@ -191,17 +191,17 @@ public class UnidadeMedidaServiceCommunityContractTest {
 
     private static class RepositoryState {
 
-        private final Optional<UnidadeMedida> findByIdResult;
+        private final Optional<UnitOfMeasure> findByIdResult;
 
-        private final UnidadeMedida saveResult;
+        private final UnitOfMeasure saveResult;
 
         private boolean saveCalled;
 
-        private UnidadeMedida savedEntity;
+        private UnitOfMeasure savedEntity;
 
         private RepositoryState(
-                Optional<UnidadeMedida> findByIdResult,
-                UnidadeMedida saveResult) {
+                Optional<UnitOfMeasure> findByIdResult,
+                UnitOfMeasure saveResult) {
 
             this.findByIdResult = findByIdResult;
             this.saveResult = saveResult;

@@ -2,7 +2,7 @@ package com.opsfactor.community.capability.masterdata.network.location.integrati
 
 import com.opsfactor.community.capability.masterdata.network.location.integration.dto.LocationIntegrationDataDto;
 import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.Caracteristica;
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaLocation;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.LocationCharacteristic;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
 import com.opsfactor.community.platform.exception.MissingDependencyDataUploadException;
 import com.opsfactor.community.platform.exception.RequiresEnterpriseVersionException;
@@ -120,7 +120,7 @@ public class LocationIntegrationMapperCommunityTest {
     public void locationShouldSaveCharacteristicsCommunity() {
 
         LocationIntegrationMapper locationIntegrationMapper = new LocationIntegrationMapper();
-        CaracteristicaLocation caracteristicaLocation = getLocationCharacteristic("Region", "Region");
+        LocationCharacteristic caracteristicaLocation = getLocationCharacteristic("Region", "Region");
         LocationIntegrationDataDto locationIntegrationDataDto =
                 LocationIntegrationDataDto.builder()
                         .valueByCharacteristic(Map.of("Region", "South"))
@@ -317,7 +317,7 @@ public class LocationIntegrationMapperCommunityTest {
     }
 
     private LocationIntegrationSupportData getLocationIntegrationSupportData(
-            CaracteristicaLocation caracteristicaLocation) {
+            LocationCharacteristic caracteristicaLocation) {
 
         return LocationIntegrationSupportData.builder()
                 .caracteristicaLocationList(List.of(caracteristicaLocation))
@@ -327,9 +327,9 @@ public class LocationIntegrationMapperCommunityTest {
 
     }
 
-    private CaracteristicaLocation getLocationCharacteristic(String id, String description) {
+    private LocationCharacteristic getLocationCharacteristic(String id, String description) {
 
-        CaracteristicaLocation caracteristicaLocation = new CaracteristicaLocation();
+        LocationCharacteristic caracteristicaLocation = new LocationCharacteristic();
         caracteristicaLocation.setId(id);
         caracteristicaLocation.setDescricao(description);
         caracteristicaLocation.setTipoCaracteristica(Caracteristica.TipoCaracteristica.CATEGORICO);

@@ -1,8 +1,8 @@
 package com.opsfactor.community.capability.masterdata.network.location.integration.mapper;
 
 import com.opsfactor.community.capability.masterdata.network.location.integration.dto.LocationIntegrationDataDto;
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaLocation;
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.ValorCaracteristicaLocation;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.LocationCharacteristic;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.LocationCharacteristicValue;
 import com.opsfactor.community.platform.integration.mapper.IntegrationMapperInterface;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
 import com.opsfactor.community.capability.masterdata.network.location.domain.LocationAbstract.TipoLocation;
@@ -239,7 +239,7 @@ public class LocationIntegrationMapper implements IntegrationMapperInterface<Loc
         Map<String, String> valorPorCaracteristica = dto.valueByCharacteristic == null
                 ? Map.of()
                 : dto.valueByCharacteristic;
-        for (CaracteristicaLocation caracteristicaLocation : supportData.getCaracteristicaLocationList()) {
+        for (LocationCharacteristic caracteristicaLocation : supportData.getCaracteristicaLocationList()) {
             if (isUpdateableField(caracteristicaLocation.getId(), camposASobrecrever)
                     && valorPorCaracteristica.containsKey(caracteristicaLocation.getId())) {
                 String valorCaracteristica = valorPorCaracteristica.get(caracteristicaLocation.getId());
@@ -272,8 +272,8 @@ public class LocationIntegrationMapper implements IntegrationMapperInterface<Loc
         linhaArquivo.addContent((entity.getUnidadeMedidaSnpCadastrado() == null) ? null : entity.getUnidadeMedidaSnpCadastrado().getId());
         linhaArquivo.addContent(entity.getIncluiDemandaIndiretaNoSafetyStockCadastrado());
 
-        for (CaracteristicaLocation caracteristicaLocation : supportData.getCaracteristicaLocationList()) {
-            ValorCaracteristicaLocation valorCaracteristicaLocation =
+        for (LocationCharacteristic caracteristicaLocation : supportData.getCaracteristicaLocationList()) {
+            LocationCharacteristicValue valorCaracteristicaLocation =
                     entity.getMapaLocationAtributo().get(caracteristicaLocation);
             linhaArquivo.addContent(
                     valorCaracteristicaLocation == null
@@ -302,7 +302,7 @@ public class LocationIntegrationMapper implements IntegrationMapperInterface<Loc
             processedFileRow.addContent(nomeHeader);
         }
 
-        for (CaracteristicaLocation caracteristicaLocation : supportData.getCaracteristicaLocationList()) {
+        for (LocationCharacteristic caracteristicaLocation : supportData.getCaracteristicaLocationList()) {
             processedFileRow.addContent(caracteristicaLocation.getDescricao());
         }
         
@@ -317,7 +317,7 @@ public class LocationIntegrationMapper implements IntegrationMapperInterface<Loc
 
         ProcessedFileRow header = new ProcessedFileRow();
         getProcessedFileHeaders(locale).forEach(header::addContent);
-        for (CaracteristicaLocation characteristic : supportData.getCaracteristicaLocationList()) {
+        for (LocationCharacteristic characteristic : supportData.getCaracteristicaLocationList()) {
             header.addContent(characteristic.getDescricao());
         }
         return List.of(header);
@@ -348,7 +348,7 @@ public class LocationIntegrationMapper implements IntegrationMapperInterface<Loc
             for (int indiceCaracteristica = 0;
                  indiceCaracteristica < supportData.getCaracteristicaLocationList().size();
                  indiceCaracteristica++) {
-                CaracteristicaLocation caracteristicaLocation =
+                LocationCharacteristic caracteristicaLocation =
                         supportData.getCaracteristicaLocationList().get(indiceCaracteristica);
                 dto.valueByCharacteristic.put(
                         caracteristicaLocation.getId(),

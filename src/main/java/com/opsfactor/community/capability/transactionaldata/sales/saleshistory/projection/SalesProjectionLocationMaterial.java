@@ -1,8 +1,8 @@
 package com.opsfactor.community.capability.transactionaldata.sales.saleshistory.projection;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.transactionaldata.common.aggregation.projection.AggregatedByLocationMaterialUOM;
 import com.pivovarit.function.ThrowingFunction;
 import lombok.AccessLevel;
@@ -34,7 +34,7 @@ public class SalesProjectionLocationMaterial extends SalesProjectionAbstract {
      */
     @Builder.Default
     @Getter(AccessLevel.NONE)
-    private Map<Produto,Map<Location,Set<AggregatedByLocationMaterialUOM>>> mapaVendasAgregadasPorMaterialLocation = new HashMap<>();
+    private Map<Material,Map<Location,Set<AggregatedByLocationMaterialUOM>>> mapaVendasAgregadasPorMaterialLocation = new HashMap<>();
     
     public void addSalesAgregado(AggregatedByLocationMaterialUOM aggregatedByLocationMaterialUOM) {
 
@@ -64,7 +64,7 @@ public class SalesProjectionLocationMaterial extends SalesProjectionAbstract {
         
     }
     
-    public Set<AggregatedByLocationMaterialUOM> getSetSalesConsolidado(Produto produto, Location location) {
+    public Set<AggregatedByLocationMaterialUOM> getSetSalesConsolidado(Material produto, Location location) {
         
         return mapaVendasAgregadasPorMaterialLocation
                 .getOrDefault(produto, new HashMap<>())
@@ -72,7 +72,7 @@ public class SalesProjectionLocationMaterial extends SalesProjectionAbstract {
         
     }
     
-    public Set<AggregatedByLocationMaterialUOM> getSetSalesConsolidado(Produto produto) {
+    public Set<AggregatedByLocationMaterialUOM> getSetSalesConsolidado(Material produto) {
         
         return mapaVendasAgregadasPorMaterialLocation
                 .getOrDefault(produto, new HashMap<>()).values().stream() // set de sets de DTOs
@@ -92,7 +92,7 @@ public class SalesProjectionLocationMaterial extends SalesProjectionAbstract {
     }
 
     // EXTRAÇÃO QUANTIDADE SALES PARA MATERIAL
-    public double getQuantidadeSales(Produto produto, UnidadeMedida unidadeMedida) {
+    public double getQuantidadeSales(Material produto, UnitOfMeasure unidadeMedida) {
         
         return getSetSalesConsolidado(produto).stream()
                 .map(ThrowingFunction.unchecked(x -> x.getTotalQuantity() * conversaoUnidadeMedidaProjection.getConversaoParaUnidadeDestino(produto, x.getUom(), unidadeMedida)))
@@ -103,7 +103,7 @@ public class SalesProjectionLocationMaterial extends SalesProjectionAbstract {
     }
 
     // EXTRAÇÃO QUANTIDADE SALES PARA LOCATION
-    public double getQuantidadeSales(Location location, UnidadeMedida unidadeMedida) {
+    public double getQuantidadeSales(Location location, UnitOfMeasure unidadeMedida) {
 
         return getSetSalesConsolidado(location).stream()
                 .map(ThrowingFunction.unchecked(x -> x.getTotalQuantity() * conversaoUnidadeMedidaProjection.getConversaoParaUnidadeDestino(x.getMaterial(), x.getUom(), unidadeMedida)))
@@ -113,14 +113,14 @@ public class SalesProjectionLocationMaterial extends SalesProjectionAbstract {
     }
 
     // EXTRAÇÃO QUANTIDADE SALES MATERIAL/LOCATION
-    public double getQuantidadeSales(Produto produto, Location location, UnidadeMedida unidadeMedida) {
+    public double getQuantidadeSales(Material produto, Location location, UnitOfMeasure unidadeMedida) {
         return  SalesProjectionLocationMaterial.this.getSetSalesConsolidado(produto, location).stream()
                 .map(ThrowingFunction.unchecked(x -> x.getTotalQuantity() * conversaoUnidadeMedidaProjection.getConversaoParaUnidadeDestino(produto, x.getUom(), unidadeMedida)))
                 .mapToDouble(x -> x)
                 .sum();
     }
 
-    public Set<Produto> getMateriaisComSalesEmLocation(Location location) {
+    public Set<Material> getMateriaisComSalesEmLocation(Location location) {
         return mapaVendasAgregadasPorMaterialLocation.entrySet()
                 .stream()
                 .filter(entry -> entry.getValue().keySet().contains(location))

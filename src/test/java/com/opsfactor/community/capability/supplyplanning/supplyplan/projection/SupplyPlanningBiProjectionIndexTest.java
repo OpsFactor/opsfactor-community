@@ -1,9 +1,9 @@
 package com.opsfactor.community.capability.supplyplanning.supplyplan.projection;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.supplyplanning.distributionplan.domain.DistributionPlanItem;
-import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanLinha;
+import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanItem;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.projection.SupplyNetworkProjection;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.projection.UnidadeMedidaProjection;
@@ -33,7 +33,7 @@ class SupplyPlanningBiProjectionIndexTest {
         SupplyPlan supplyPlan = new SupplyPlan();
         Location origem = new Location("ORIGEM");
         Location destino = new Location("DESTINO");
-        Produto material = new Produto("MATERIAL");
+        Material material = new Material("MATERIAL");
         DistributionPlanItem distributionPlanItem = new DistributionPlanItem(
                 new DistributionPlanItem.DistributionPlanItemKey(
                         supplyPlan, destino, origem, material,
@@ -55,11 +55,11 @@ class SupplyPlanningBiProjectionIndexTest {
 
         SupplyNetworkProjection supplyNetworkProjection = mock(SupplyNetworkProjection.class);
         ProductionPlanLinhaBiProjection projection = new ProductionPlanLinhaBiProjection(supplyNetworkProjection);
-        ProductionPlanLinha productionPlanLinha = mock(ProductionPlanLinha.class);
+        ProductionPlanItem productionPlanLinha = mock(ProductionPlanItem.class);
         Location location = new Location("PLANTA");
-        Produto output = new Produto("OUTPUT");
-        Produto inputA = new Produto("INPUT-A");
-        Produto inputB = new Produto("INPUT-B");
+        Material output = new Material("OUTPUT");
+        Material inputA = new Material("INPUT-A");
+        Material inputB = new Material("INPUT-B");
         when(productionPlanLinha.getLocation()).thenReturn(location);
         when(productionPlanLinha.getMaterialOutput()).thenReturn(output);
         when(productionPlanLinha.getDataReferencia()).thenReturn(LocalDateTime.of(2026, 7, 1, 0, 0));
@@ -85,7 +85,7 @@ class SupplyPlanningBiProjectionIndexTest {
         SupplyPlan segundoPlano = new SupplyPlan();
         Location origem = new Location("ORIGEM");
         Location destino = new Location("DESTINO");
-        Produto material = new Produto("MATERIAL");
+        Material material = new Material("MATERIAL");
         LocalDateTime expedicao = LocalDateTime.of(2026, 7, 1, 0, 0);
         LocalDateTime recebimento = LocalDateTime.of(2026, 7, 2, 0, 0);
         projection.addDadoAoBI(new DistributionPlanItem(new DistributionPlanItem.DistributionPlanItemKey(

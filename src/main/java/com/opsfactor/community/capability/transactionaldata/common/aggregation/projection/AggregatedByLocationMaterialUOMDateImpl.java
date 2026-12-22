@@ -1,8 +1,8 @@
 package com.opsfactor.community.capability.transactionaldata.common.aggregation.projection;
 
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 
 import java.time.LocalDate;
 import lombok.Builder;
@@ -20,8 +20,8 @@ import lombok.Setter;
 public class AggregatedByLocationMaterialUOMDateImpl implements AggregatedByLocationMaterialUOMDate {
     
     private Location location;
-    private Produto material;
-    private UnidadeMedida uom; 
+    private Material material;
+    private UnitOfMeasure uom;
     
     private LocalDate referenceDate;
     

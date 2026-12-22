@@ -3,15 +3,15 @@ package com.opsfactor.community.capability.masterdata.network.supplynetwork.faca
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
 import com.opsfactor.community.capability.masterdata.network.location.domain.LocationAbstract;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.facade.dto.*;
-import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.ListaTecnica;
-import com.opsfactor.community.capability.masterdata.production.productionresource.domain.RecursoProdutivo;
-import com.opsfactor.community.capability.masterdata.production.productionversion.domain.VersaoProducao;
-import com.opsfactor.community.capability.masterdata.production.routing.domain.Roteiro;
-import com.opsfactor.community.capability.masterdata.production.routing.domain.RoteiroMultiplo;
-import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.ListaTecnicaMultiplo;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.LinhaTransporte;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.VersaoMalha;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.BillOfMaterials;
+import com.opsfactor.community.capability.masterdata.production.productionresource.domain.ProductionResource;
+import com.opsfactor.community.capability.masterdata.production.productionversion.domain.ProductionVersion;
+import com.opsfactor.community.capability.masterdata.production.routing.domain.Routing;
+import com.opsfactor.community.capability.masterdata.production.routing.domain.MultiMaterialRouting;
+import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.MultiOutputBillOfMaterials;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.TransportationLane;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.SupplyNetworkVersion;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.projection.SupplyNetworkProjection;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.projection.SupplyNetworkProjectionFactory;
@@ -69,24 +69,24 @@ public class SupplyNetworkDependencyExplorerService {
 
         SupplyNetworkProjection supplyNetworkProjection =
                 supplyNetworkProjectionFactory.getSupplyNetworkProjectionCompletoDeCache();
-        VersaoMalha supplyNetwork = supplyNetworkProjection.getVersaoMalhaDeId(supplyNetworkId)
+        SupplyNetworkVersion supplyNetwork = supplyNetworkProjection.getVersaoMalhaDeId(supplyNetworkId)
                 .orElseThrow(() -> new NoResultException("Supply Network with id " + supplyNetworkId + " not found"));
         CadastroEParametrosProjection parametersProjection = supplyNetworkProjection.getCadastroEParametrosProjection();
         Location location = parametersProjection.getLocationPersistida(locationId);
-        Produto material = materialId == null ? null : parametersProjection.getMaterialPersistido(materialId);
+        Material material = materialId == null ? null : parametersProjection.getMaterialPersistido(materialId);
 
         return getDependencies(supplyNetwork, location, material, supplyNetworkProjection, maximumTreeDepth);
 
     }
 
     private static List<SupplyNetworkDependencyDTO> getDependencies(
-            VersaoMalha supplyNetwork,
+            SupplyNetworkVersion supplyNetwork,
             Location location,
-            @Nullable Produto selectedMaterial,
+            @Nullable Material selectedMaterial,
             SupplyNetworkProjection supplyNetworkProjection,
             int maximumTreeDepth) {
 
-        Set<Produto> materials = selectedMaterial == null
+        Set<Material> materials = selectedMaterial == null
                 ? supplyNetworkProjection.getCadastroEParametrosProjection().getMateriaisAtivosEmLocation(location) : Set.of(selectedMaterial);
         return new ExplorerSession(supplyNetwork, supplyNetworkProjection, maximumTreeDepth).explore(location, materials);
 
@@ -99,9 +99,9 @@ public class SupplyNetworkDependencyExplorerService {
      */
     private static void expandMaterialLocation(
             MaterialLocationDependencyDTO dependency,
-            VersaoMalha supplyNetwork,
+            SupplyNetworkVersion supplyNetwork,
             Location location,
-            Produto material,
+            Material material,
             SupplyNetworkProjection supplyNetworkProjection, Runnable checkBudget) {
 
         checkBudget.run();
@@ -111,7 +111,7 @@ public class SupplyNetworkDependencyExplorerService {
         dependency.viableInbound = false;
 
 
-        Set<VersaoProducao> productionVersions =
+        Set<ProductionVersion> productionVersions =
                 supplyNetworkProjection.getTodasVersoesProducao(location, material, true, null);
         if (location.getTipoLocation().equals(LocationAbstract.TipoLocation.FORNECEDOR)
                 && productionVersions.isEmpty()) {
@@ -125,7 +125,7 @@ public class SupplyNetworkDependencyExplorerService {
                         material,
                         supplyNetworkProjection, checkBudget);
             }
-            for (VersaoProducao productionVersion : productionVersions) {
+            for (ProductionVersion productionVersion : productionVersions) {
                 checkBudget.run();
                 ProductionVersionDependencyDTO productionVersionDependency = new ProductionVersionDependencyDTO();
                 productionVersionDependency.elementType = SupplyNetworkDependencyDTO.ElementType.PRODUCTION_VERSION;
@@ -148,7 +148,7 @@ public class SupplyNetworkDependencyExplorerService {
         }
 
         LocalDateTime materialStatusReference = LocalDateTime.now();
-        for (LinhaTransporte transportationLine : supplyNetworkProjection.getLinhasTransporte(
+        for (TransportationLane transportationLine : supplyNetworkProjection.getLinhasTransporte(
                 supplyNetwork, null, Set.of(location))) {
             checkBudget.run();
             if (!mustDisplayTransportationLineForMaterial(
@@ -190,15 +190,15 @@ public class SupplyNetworkDependencyExplorerService {
      */
     private static void addTemporaryProductionVersionForIncompleteRegistration(
             MaterialLocationDependencyDTO materialLocationDependency,
-            VersaoMalha supplyNetwork,
+            SupplyNetworkVersion supplyNetwork,
             Location location,
-            Produto material,
+            Material material,
             SupplyNetworkProjection supplyNetworkProjection, Runnable checkBudget) {
 
         checkBudget.run();
 
-        Set<Roteiro> routings = supplyNetworkProjection.getTodosRoteiros(location, material);
-        Set<ListaTecnica> billsOfMaterials = supplyNetworkProjection.getTodasListasTecnicas(location, material, null);
+        Set<Routing> routings = supplyNetworkProjection.getTodosRoteiros(location, material);
+        Set<BillOfMaterials> billsOfMaterials = supplyNetworkProjection.getTodasListasTecnicas(location, material, null);
         if (routings.isEmpty() && billsOfMaterials.isEmpty()) {
             return;
         }
@@ -212,21 +212,21 @@ public class SupplyNetworkDependencyExplorerService {
         temporaryVersion.omittedParallelRoutingCount = 0;
 
         if (routings.isEmpty()) {
-            for (ListaTecnica bom : billsOfMaterials) {
+            for (BillOfMaterials bom : billsOfMaterials) {
                 checkBudget.run();
                 temporaryVersion.routingAndBomCombinationDependencies.add(createRoutingBomCombination(
                         null, bom, supplyNetwork, materialLocationDependency.depth, supplyNetworkProjection, false, checkBudget));
             }
         } else if (billsOfMaterials.isEmpty()) {
-            for (Roteiro routing : routings) {
+            for (Routing routing : routings) {
                 checkBudget.run();
                 temporaryVersion.routingAndBomCombinationDependencies.add(createRoutingBomCombination(
                         routing, null, supplyNetwork, materialLocationDependency.depth, supplyNetworkProjection, false, checkBudget));
             }
         } else {
-            for (Roteiro routing : routings) {
+            for (Routing routing : routings) {
                 checkBudget.run();
-                for (ListaTecnica bom : billsOfMaterials) {
+                for (BillOfMaterials bom : billsOfMaterials) {
                     checkBudget.run();
                     temporaryVersion.routingAndBomCombinationDependencies.add(createRoutingBomCombination(
                             routing, bom, supplyNetwork, materialLocationDependency.depth, supplyNetworkProjection, false, checkBudget));
@@ -240,7 +240,7 @@ public class SupplyNetworkDependencyExplorerService {
 
     }
 
-    private static ProductionVersionDependencyDTO createSupplierProductionVersion(Location location, Produto material) {
+    private static ProductionVersionDependencyDTO createSupplierProductionVersion(Location location, Material material) {
 
         ProductionVersionDependencyDTO dependency = new ProductionVersionDependencyDTO();
         dependency.elementType = SupplyNetworkDependencyDTO.ElementType.PRODUCTION_VERSION;
@@ -254,9 +254,9 @@ public class SupplyNetworkDependencyExplorerService {
     }
 
     private static boolean mustDisplayTransportationLineForMaterial(
-            VersaoMalha supplyNetwork,
-            LinhaTransporte transportationLine,
-            Produto material,
+            SupplyNetworkVersion supplyNetwork,
+            TransportationLane transportationLine,
+            Material material,
             SupplyNetworkProjection supplyNetworkProjection) {
 
         return transportationLine.getHabilitadoProdutosNaoCadastradosLinhaTransporte()
@@ -267,17 +267,17 @@ public class SupplyNetworkDependencyExplorerService {
     /** Retains every joint production branch; all requirements belong to one AND alternative. */
     private static void expandProductionVersion(
             ProductionVersionDependencyDTO dependency,
-            VersaoMalha supplyNetwork,
-            VersaoProducao productionVersion,
-            Produto focusedMaterial,
+            SupplyNetworkVersion supplyNetwork,
+            ProductionVersion productionVersion,
+            Material focusedMaterial,
             int currentDepth,
             SupplyNetworkProjection supplyNetworkProjection, Runnable checkBudget) {
 
         checkBudget.run();
 
-        List<Pair<Roteiro, ListaTecnica>> combinations = getFocusedRoutingBomCombinations(
+        List<Pair<Routing, BillOfMaterials>> combinations = getFocusedRoutingBomCombinations(
                 dependency, productionVersion, focusedMaterial);
-        for (Pair<Roteiro, ListaTecnica> combination : combinations) {
+        for (Pair<Routing, BillOfMaterials> combination : combinations) {
             checkBudget.run();
             RoutingBomCombinationDependencyDTO combinationDependency = createRoutingBomCombination(
                     combination.getValue0(),
@@ -297,9 +297,9 @@ public class SupplyNetworkDependencyExplorerService {
     }
 
     private static RoutingBomCombinationDependencyDTO createRoutingBomCombination(
-            @Nullable Roteiro routing,
-            @Nullable ListaTecnica bom,
-            VersaoMalha supplyNetwork,
+            @Nullable Routing routing,
+            @Nullable BillOfMaterials bom,
+            SupplyNetworkVersion supplyNetwork,
             int currentDepth,
             SupplyNetworkProjection supplyNetworkProjection,
             boolean omitRoutingResources, Runnable checkBudget) {
@@ -328,7 +328,7 @@ public class SupplyNetworkDependencyExplorerService {
     }
 
     private static RoutingDependencyDTO createRoutingDependency(
-            @Nullable Roteiro routing,
+            @Nullable Routing routing,
             SupplyNetworkProjection supplyNetworkProjection,
             boolean omitResources, Runnable checkBudget) {
 
@@ -358,8 +358,8 @@ public class SupplyNetworkDependencyExplorerService {
      * os demais gates de versão, roteiro, recursos e material/location.
      */
     private static BillOfMaterialsDependencyDTO createBomDependency(
-            @Nullable ListaTecnica bom,
-            VersaoMalha supplyNetwork,
+            @Nullable BillOfMaterials bom,
+            SupplyNetworkVersion supplyNetwork,
             int currentDepth,
             SupplyNetworkProjection supplyNetworkProjection, Runnable checkBudget) {
 
@@ -383,13 +383,13 @@ public class SupplyNetworkDependencyExplorerService {
 
     private static void expandRouting(
             RoutingDependencyDTO dependency,
-            Roteiro routing,
+            Routing routing,
             SupplyNetworkProjection supplyNetworkProjection, Runnable checkBudget) {
 
         checkBudget.run();
 
-        Roteiro routingWithResources = supplyNetworkProjection.getRoteiroFromId(routing.getId()).orElseThrow();
-        for (RecursoProdutivo resource : supplyNetworkProjection.getRecursosProdutivos(routingWithResources)) {
+        Routing routingWithResources = supplyNetworkProjection.getRoteiroFromId(routing.getId()).orElseThrow();
+        for (ProductionResource resource : supplyNetworkProjection.getRecursosProdutivos(routingWithResources)) {
             checkBudget.run();
             ProductionResourceDependencyDTO resourceDependency = new ProductionResourceDependencyDTO();
             resourceDependency.elementType = SupplyNetworkDependencyDTO.ElementType.PRODUCTION_RESOURCE;
@@ -410,17 +410,17 @@ public class SupplyNetworkDependencyExplorerService {
 
     private static void expandBom(
             BillOfMaterialsDependencyDTO dependency,
-            VersaoMalha supplyNetwork,
-            ListaTecnica bom,
+            SupplyNetworkVersion supplyNetwork,
+            BillOfMaterials bom,
             int currentDepth,
             SupplyNetworkProjection supplyNetworkProjection, Runnable checkBudget) {
 
         checkBudget.run();
 
-        ListaTecnica snapshotBom = supplyNetworkProjection.getListaTecnicaFromId(bom.getId()).orElseThrow();
+        BillOfMaterials snapshotBom = supplyNetworkProjection.getListaTecnicaFromId(bom.getId()).orElseThrow();
         CadastroEParametrosProjection parameters = supplyNetworkProjection.getCadastroEParametrosProjection();
         // Indexed inputs avoid lazy entity navigation and correctly include multi-output BOMs.
-        for (Produto material : supplyNetworkProjection.getMateriaisInput(snapshotBom)) {
+        for (Material material : supplyNetworkProjection.getMateriaisInput(snapshotBom)) {
             checkBudget.run();
             Location location = snapshotBom.getLocation();
             MaterialLocationDependencyDTO child = createMaterialLocationDependency(location, material,
@@ -433,9 +433,9 @@ public class SupplyNetworkDependencyExplorerService {
 
     private static void expandTransportationLine(
             TransportationLineDependencyDTO dependency,
-            VersaoMalha supplyNetwork,
+            SupplyNetworkVersion supplyNetwork,
             Location origin,
-            Produto material,
+            Material material,
             int currentDepth,
             SupplyNetworkProjection supplyNetworkProjection, Runnable checkBudget) {
 
@@ -456,7 +456,7 @@ public class SupplyNetworkDependencyExplorerService {
 
     private static MaterialLocationDependencyDTO createMaterialLocationDependency(
             Location location,
-            Produto material,
+            Material material,
             boolean active,
             int depth) {
 
@@ -472,10 +472,10 @@ public class SupplyNetworkDependencyExplorerService {
 
     }
 
-    private static List<Pair<Roteiro, ListaTecnica>> getFocusedRoutingBomCombinations(
+    private static List<Pair<Routing, BillOfMaterials>> getFocusedRoutingBomCombinations(
             ProductionVersionDependencyDTO dependency,
-            VersaoProducao productionVersion,
-            Produto focusedMaterial) {
+            ProductionVersion productionVersion,
+            Material focusedMaterial) {
 
         dependency.parallelRoutingsOmitted = false;
         dependency.omittedParallelRoutingCount = 0;
@@ -486,14 +486,14 @@ public class SupplyNetworkDependencyExplorerService {
 
 
     /** Joint outputs must be active at the execution DFU, independent of component location. */
-    private static void applyVersionOutputGates(ProductionVersionDependencyDTO dependency, VersaoProducao version,
+    private static void applyVersionOutputGates(ProductionVersionDependencyDTO dependency, ProductionVersion version,
             Location executionLocation, SupplyNetworkProjection projection, Runnable checkBudget) {
 
         for (var combination : version.getCombinacoesRoteiroListaTecnica()) {
             checkBudget.run();
-            Set<Produto> outputs = new HashSet<>(combination.getValue0().getMateriaisOutput());
+            Set<Material> outputs = new HashSet<>(combination.getValue0().getMateriaisOutput());
             outputs.addAll(combination.getValue1().getMateriaisOutput());
-            for (Produto output : outputs) {
+            for (Material output : outputs) {
                 checkBudget.run();
                 if (!projection.getCadastroEParametrosProjection().isDfuAtiva(output, executionLocation)) {
                     dependency.viableStep = false;
@@ -506,16 +506,16 @@ public class SupplyNetworkDependencyExplorerService {
 
     /** Co-products gate the same execution; they are not upstream supply dependencies. */
     private static void applyJointOutputGates(RoutingDependencyDTO routingDependency, BillOfMaterialsDependencyDTO bomDependency,
-            Roteiro routing, ListaTecnica bom, SupplyNetworkProjection projection, Runnable checkBudget) {
+            Routing routing, BillOfMaterials bom, SupplyNetworkProjection projection, Runnable checkBudget) {
 
         checkBudget.run();
 
-        if (routing instanceof RoteiroMultiplo
+        if (routing instanceof MultiMaterialRouting
                 && (routing.getMateriaisOutput().size() <= 1 || projection.getOperacoesRoteiro(routing).isEmpty())) {
             routingDependency.viableStep = false;
             routingDependency.localBlockingReasons.add("Multiple-output routing requires outputs and operations");
         }
-        if (bom instanceof ListaTecnicaMultiplo && bom.getMateriaisOutput().size() <= 1) {
+        if (bom instanceof MultiOutputBillOfMaterials && bom.getMateriaisOutput().size() <= 1) {
             bomDependency.viableStep = false;
             bomDependency.localBlockingReasons.add("Multiple-output BOM requires multiple outputs");
         }
@@ -527,7 +527,7 @@ public class SupplyNetworkDependencyExplorerService {
             SupplyNetworkViabilityGraph.Limits limits) {
 
         SupplyNetworkProjection projection = supplyNetworkProjectionFactory.getSupplyNetworkProjectionCompletoDeCache();
-        VersaoMalha network = projection.getVersaoMalhaDeId(networkId).orElseThrow();
+        SupplyNetworkVersion network = projection.getVersaoMalhaDeId(networkId).orElseThrow();
         CadastroEParametrosProjection parameters = projection.getCadastroEParametrosProjection();
         Location location = parameters.getLocationPersistida(locationId);
         return new ExplorerSession(network, projection, depth, limits).explore(location,
@@ -581,7 +581,7 @@ public class SupplyNetworkDependencyExplorerService {
         private final Runnable checkBudget = this::checkDescriptorBudget;
         private final long descriptorStarted = System.nanoTime();
         private int remainingInspections = 100_000;
-        private final VersaoMalha network;
+        private final SupplyNetworkVersion network;
         private final SupplyNetworkProjection projection;
         private final CadastroEParametrosProjection parameters;
         private final int requestedDepth;
@@ -589,19 +589,19 @@ public class SupplyNetworkDependencyExplorerService {
         private final LocalDateTime referenceDate = LocalDateTime.now();
         private final Map<MaterialLocationKey, MaterialLocationDependencyDTO> templates = new LinkedHashMap<>();
         private final Map<MaterialLocationKey, Location> locations = new HashMap<>();
-        private final Map<MaterialLocationKey, Produto> materials = new HashMap<>();
+        private final Map<MaterialLocationKey, Material> materials = new HashMap<>();
         private SupplyNetworkViabilityGraph.Analysis<MaterialLocationKey> analysis;
         private boolean displayTruncated;
         private int requestedRoots;
         private int returnedRoots;
 
-        ExplorerSession(VersaoMalha network, SupplyNetworkProjection projection, int requestedDepth) {
+        ExplorerSession(SupplyNetworkVersion network, SupplyNetworkProjection projection, int requestedDepth) {
 
             this(network, projection, requestedDepth, new SupplyNetworkViabilityGraph.Limits(10_000, 100_000, 10_000));
 
         }
 
-        ExplorerSession(VersaoMalha network, SupplyNetworkProjection projection, int requestedDepth,
+        ExplorerSession(SupplyNetworkVersion network, SupplyNetworkProjection projection, int requestedDepth,
                         SupplyNetworkViabilityGraph.Limits limits) {
 
             if (requestedDepth < 0) throw new IllegalArgumentException("Explorer depth must be non-negative");
@@ -614,9 +614,9 @@ public class SupplyNetworkDependencyExplorerService {
 
         }
 
-        List<SupplyNetworkDependencyDTO> explore(Location location, Collection<Produto> selected) {
+        List<SupplyNetworkDependencyDTO> explore(Location location, Collection<Material> selected) {
 
-            List<MaterialLocationKey> roots = selected.stream().sorted(Comparator.comparing(Produto::getId))
+            List<MaterialLocationKey> roots = selected.stream().sorted(Comparator.comparing(Material::getId))
                     .map(material -> {
                         MaterialLocationKey key = new MaterialLocationKey(material.getId(), location.getId());
                         locations.put(key, location);
@@ -718,7 +718,7 @@ public class SupplyNetworkDependencyExplorerService {
 
             checkBudget.run();
             Location location = locations.computeIfAbsent(key, ignored -> parameters.getLocationPersistida(key.locationId()));
-            Produto material = materials.computeIfAbsent(key, ignored -> parameters.getMaterialPersistido(key.materialId()));
+            Material material = materials.computeIfAbsent(key, ignored -> parameters.getMaterialPersistido(key.materialId()));
             Objects.requireNonNull(location, "Explorer dependency location not in the snapshot");
             Objects.requireNonNull(material, "Explorer dependency material not in the snapshot");
             MaterialLocationDependencyDTO template = new MaterialLocationDependencyDTO();

@@ -1,8 +1,8 @@
 package com.opsfactor.community.capability.transactionaldata.common.aggregation.projection;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import java.time.LocalDate;
 
 /**
@@ -19,10 +19,10 @@ public interface AggregatedByLocationMaterialUOMDatePlanType {
     Double getTotalQuantityUnconstrained();
     Double getTotalQuantityConstrained();
     Double getTotalQuantityWorking();
-    UnidadeMedida getUom();
+    UnitOfMeasure getUom();
 
     Location getLocation();
-    Produto getMaterial();
+    Material getMaterial();
     LocalDate getReferenceDate();
         
 }

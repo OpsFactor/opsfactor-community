@@ -1,9 +1,9 @@
 package com.opsfactor.community.capability.supplyplanning.productionplan.repository;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanLinha;
-import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanLinha.ProductionPlanLinhaCompositeKey;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanItem;
+import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanItem.ProductionPlanLinhaCompositeKey;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -22,7 +22,7 @@ import java.util.List;
  * Repository JPA de ProductionPlanLinhaRepository.
  */
 @Repository
-public interface ProductionPlanLinhaRepository extends JpaRepository<ProductionPlanLinha,ProductionPlanLinhaCompositeKey> {
+public interface ProductionPlanLinhaRepository extends JpaRepository<ProductionPlanItem,ProductionPlanLinhaCompositeKey> {
 
     /**
      * Extrai todos os production plan linhas associados à location
@@ -30,7 +30,7 @@ public interface ProductionPlanLinhaRepository extends JpaRepository<ProductionP
      * @param location
      * @return
      */
-    List<ProductionPlanLinha> findByProductionPlanLinhaCompositeKeySupplyPlanIdAndProductionPlanLinhaCompositeKeyLocation(
+    List<ProductionPlanItem> findByProductionPlanLinhaCompositeKeySupplyPlanIdAndProductionPlanLinhaCompositeKeyLocation(
             Long supplyPlanId, Location location);
 
     /**
@@ -48,7 +48,7 @@ public interface ProductionPlanLinhaRepository extends JpaRepository<ProductionP
             + "ppl.quantidadeSugestaoProducaoBaselineAtendida AS plannedProductionBaselineConstrained, "
             + "ppl.quantidadeOrdemProducaoBaseline AS firmProductionBaselineUnconstrained, "
             + "ppl.quantidadeOrdemProducaoBaselineAtendida AS firmProductionBaselineConstrained "
-            + "FROM ProductionPlanLinha ppl "
+            + "FROM ProductionPlanItem ppl "
             + "WHERE ppl.productionPlanLinhaCompositeKey.supplyPlan.id IN :supplyPlanIds "
             + "AND (COALESCE(ppl.quantidadeSugestaoProducaoBaseline, 0) <> 0 "
             + "OR COALESCE(ppl.quantidadeSugestaoProducaoBaselineAtendida, 0) <> 0 "
@@ -62,7 +62,7 @@ public interface ProductionPlanLinhaRepository extends JpaRepository<ProductionP
      * Conta todas as pendencias baseline efetivas do envelope sem carregar
      * entidades de producao para a fotografia administrativa.
      */
-    @Query("SELECT COUNT(ppl) FROM ProductionPlanLinha ppl "
+    @Query("SELECT COUNT(ppl) FROM ProductionPlanItem ppl "
             + "WHERE ppl.productionPlanLinhaCompositeKey.supplyPlan.id IN :supplyPlanIds "
             + "AND (COALESCE(ppl.quantidadeSugestaoProducaoBaseline, 0) <> 0 "
             + "OR COALESCE(ppl.quantidadeSugestaoProducaoBaselineAtendida, 0) <> 0 "
@@ -76,9 +76,9 @@ public interface ProductionPlanLinhaRepository extends JpaRepository<ProductionP
      * o executor offline de regularizacao de baseline persistido.
      */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("SELECT DISTINCT ppl FROM ProductionPlanLinha ppl "
+    @Query("SELECT DISTINCT ppl FROM ProductionPlanItem ppl "
             + "WHERE ppl.productionPlanLinhaCompositeKey.supplyPlan.id IN :supplyPlanIds")
-    List<ProductionPlanLinha> findBySupplyPlanIdInForPersistedBaselineCutover(
+    List<ProductionPlanItem> findBySupplyPlanIdInForPersistedBaselineCutover(
             @Param("supplyPlanIds") Collection<Long> supplyPlanIds);
 
     /**
@@ -87,11 +87,11 @@ public interface ProductionPlanLinhaRepository extends JpaRepository<ProductionP
      * routings, BOMs and production values are loaded by the established
      * SupplyPlanningProjection factory afterwards.
      */
-    @Query("SELECT DISTINCT ppl FROM ProductionPlanLinha ppl "
+    @Query("SELECT DISTINCT ppl FROM ProductionPlanItem ppl "
             + "JOIN FETCH ppl.materialOutput materialOutput "
             + "WHERE ppl.productionPlanLinhaCompositeKey.supplyPlan = :supplyPlan "
             + "AND ppl.productionPlanLinhaCompositeKey.location = :location")
-    List<ProductionPlanLinha> findProductionPlanMaterialsForPlanningBook(
+    List<ProductionPlanItem> findProductionPlanMaterialsForPlanningBook(
             SupplyPlan supplyPlan,
             Location location);
 
@@ -102,7 +102,7 @@ public interface ProductionPlanLinhaRepository extends JpaRepository<ProductionP
      * @param location
      * @return
      */
-    @Query("SELECT DISTINCT ppl FROM ProductionPlanLinha ppl "
+    @Query("SELECT DISTINCT ppl FROM ProductionPlanItem ppl "
             + "LEFT JOIN FETCH ppl.productionPlanLinhaCompositeKey.location location "
             + "LEFT JOIN FETCH ppl.productionPlanLinhaCompositeKey.versaoProducao versao "
             + "LEFT JOIN FETCH ppl.productionPlanLinhaCompositeKey.roteiro roteiro "
@@ -111,14 +111,14 @@ public interface ProductionPlanLinhaRepository extends JpaRepository<ProductionP
             + "LEFT JOIN FETCH ppl.unidadeMedida unidadeMedida "
             + "WHERE ppl.productionPlanLinhaCompositeKey.supplyPlan = :supplyPlan "
             + "AND ppl.productionPlanLinhaCompositeKey.location = :location")
-    List<ProductionPlanLinha> customFindByProductionPlanLinhaCompositeKeySupplyPlanAndProductionPlanLinhaCompositeKeyLocationIncluindoListaTecnicaEMateriaisInput(
+    List<ProductionPlanItem> customFindByProductionPlanLinhaCompositeKeySupplyPlanAndProductionPlanLinhaCompositeKeyLocationIncluindoListaTecnicaEMateriaisInput(
             SupplyPlan supplyPlan, Location location);
 
     /**
      * Carrega em lote as linhas de produção de todas as locations do snapshot,
      * incluindo BOM e componentes usados pelo índice de inputs do heurístico.
      */
-    @Query("SELECT DISTINCT ppl FROM ProductionPlanLinha ppl "
+    @Query("SELECT DISTINCT ppl FROM ProductionPlanItem ppl "
             + "LEFT JOIN FETCH ppl.productionPlanLinhaCompositeKey.location location "
             + "LEFT JOIN FETCH ppl.productionPlanLinhaCompositeKey.versaoProducao versao "
             + "LEFT JOIN FETCH ppl.productionPlanLinhaCompositeKey.roteiro roteiro "
@@ -127,11 +127,11 @@ public interface ProductionPlanLinhaRepository extends JpaRepository<ProductionP
             + "LEFT JOIN FETCH ppl.unidadeMedida unidadeMedida "
             + "WHERE ppl.productionPlanLinhaCompositeKey.supplyPlan = :supplyPlan "
             + "AND ppl.productionPlanLinhaCompositeKey.location IN :locations")
-    List<ProductionPlanLinha> customFindByProductionPlanLinhaCompositeKeySupplyPlanAndProductionPlanLinhaCompositeKeyLocationInIncluindoListaTecnicaEMateriaisInput(
+    List<ProductionPlanItem> customFindByProductionPlanLinhaCompositeKeySupplyPlanAndProductionPlanLinhaCompositeKeyLocationInIncluindoListaTecnicaEMateriaisInput(
             SupplyPlan supplyPlan,
             Collection<Location> locations);
 
-    @Query("SELECT DISTINCT ppl FROM ProductionPlanLinha ppl "
+    @Query("SELECT DISTINCT ppl FROM ProductionPlanItem ppl "
             + "LEFT JOIN FETCH ppl.productionPlanLinhaCompositeKey.location location "
             + "LEFT JOIN FETCH ppl.productionPlanLinhaCompositeKey.versaoProducao versao "
             + "LEFT JOIN FETCH ppl.productionPlanLinhaCompositeKey.roteiro roteiro "
@@ -139,7 +139,7 @@ public interface ProductionPlanLinhaRepository extends JpaRepository<ProductionP
             + "LEFT JOIN FETCH ppl.materialOutput materialOutput "
             + "LEFT JOIN FETCH ppl.unidadeMedida unidadeMedida "
             + "WHERE ppl.productionPlanLinhaCompositeKey.supplyPlan = :supplyPlan")
-    List<ProductionPlanLinha> customFindByProductionPlanLinhaCompositeKeySupplyPlan(
+    List<ProductionPlanItem> customFindByProductionPlanLinhaCompositeKeySupplyPlan(
             SupplyPlan supplyPlan);
 
     /**
@@ -147,7 +147,7 @@ public interface ProductionPlanLinhaRepository extends JpaRepository<ProductionP
      * as dimensoes de cabecalho usadas no Data Upload sem disparar lazy load
      * linha a linha.
      */
-    @Query("SELECT DISTINCT ppl FROM ProductionPlanLinha ppl " +
+    @Query("SELECT DISTINCT ppl FROM ProductionPlanItem ppl " +
             "LEFT JOIN FETCH ppl.productionPlanLinhaCompositeKey.supplyPlan sp " +
             "LEFT JOIN FETCH ppl.productionPlanLinhaCompositeKey.location loc " +
             "LEFT JOIN FETCH ppl.productionPlanLinhaCompositeKey.versaoProducao vp " +
@@ -160,7 +160,7 @@ public interface ProductionPlanLinhaRepository extends JpaRepository<ProductionP
             "LEFT JOIN FETCH ppl.materialOutput mat " +
             "LEFT JOIN FETCH ppl.unidadeMedida uom " +
             "WHERE sp.id = :supplyPlanId")
-    List<ProductionPlanLinha> customFindBySupplyPlanIdForProductionPlanVolumeExport(
+    List<ProductionPlanItem> customFindBySupplyPlanIdForProductionPlanVolumeExport(
             Long supplyPlanId);
 
     /**
@@ -168,7 +168,7 @@ public interface ProductionPlanLinhaRepository extends JpaRepository<ProductionP
      * de reconciliacao em batch, mantendo o mesmo conjunto de fetch joins da
      * exportacao filtrada.
      */
-    @Query("SELECT DISTINCT ppl FROM ProductionPlanLinha ppl " +
+    @Query("SELECT DISTINCT ppl FROM ProductionPlanItem ppl " +
             "LEFT JOIN FETCH ppl.productionPlanLinhaCompositeKey.supplyPlan sp " +
             "LEFT JOIN FETCH ppl.productionPlanLinhaCompositeKey.location loc " +
             "LEFT JOIN FETCH ppl.productionPlanLinhaCompositeKey.versaoProducao vp " +
@@ -181,7 +181,7 @@ public interface ProductionPlanLinhaRepository extends JpaRepository<ProductionP
             "LEFT JOIN FETCH ppl.materialOutput mat " +
             "LEFT JOIN FETCH ppl.unidadeMedida uom " +
             "WHERE sp.id IN :supplyPlanIds")
-    List<ProductionPlanLinha> customFindBySupplyPlanIdInForProductionPlanVolumeExport(
+    List<ProductionPlanItem> customFindBySupplyPlanIdInForProductionPlanVolumeExport(
             Collection<Long> supplyPlanIds);
 
     /**
@@ -193,7 +193,7 @@ public interface ProductionPlanLinhaRepository extends JpaRepository<ProductionP
      * resposta de observabilidade deve preservar o recorte efetivamente salvo
      * na rodada.</p>
      */
-    @Query("SELECT DISTINCT ppl FROM ProductionPlanLinha ppl "
+    @Query("SELECT DISTINCT ppl FROM ProductionPlanItem ppl "
             + "LEFT JOIN FETCH ppl.productionPlanLinhaCompositeKey.supplyPlan sp "
             + "LEFT JOIN FETCH ppl.productionPlanLinhaCompositeKey.location loc "
             + "LEFT JOIN FETCH ppl.productionPlanLinhaCompositeKey.versaoProducao vp "
@@ -205,7 +205,7 @@ public interface ProductionPlanLinhaRepository extends JpaRepository<ProductionP
             + "LEFT JOIN FETCH ppl.materialOutput outputMat "
             + "LEFT JOIN FETCH ppl.unidadeMedida outputUom "
             + "WHERE sp.id = :supplyPlanId")
-    List<ProductionPlanLinha> customFindBySupplyPlanIdForFirmProductionOrdersEffectiveRead(
+    List<ProductionPlanItem> customFindBySupplyPlanIdForFirmProductionOrdersEffectiveRead(
             Long supplyPlanId);
 
     /**
@@ -213,7 +213,7 @@ public interface ProductionPlanLinhaRepository extends JpaRepository<ProductionP
      * carregando o mesmo cabecalho do volume e as operacoes do roteiro usadas
      * para derivar consumo por recurso produtivo.
      */
-    @Query("SELECT DISTINCT ppl FROM ProductionPlanLinha ppl " +
+    @Query("SELECT DISTINCT ppl FROM ProductionPlanItem ppl " +
             "LEFT JOIN FETCH ppl.productionPlanLinhaCompositeKey.supplyPlan sp " +
             "LEFT JOIN FETCH ppl.productionPlanLinhaCompositeKey.location loc " +
             "LEFT JOIN FETCH ppl.productionPlanLinhaCompositeKey.versaoProducao vp " +
@@ -230,14 +230,14 @@ public interface ProductionPlanLinhaRepository extends JpaRepository<ProductionP
             "LEFT JOIN FETCH ppl.materialOutput mat " +
             "LEFT JOIN FETCH ppl.unidadeMedida uom " +
             "WHERE sp.id = :supplyPlanId")
-    List<ProductionPlanLinha> customFindBySupplyPlanIdForProductionPlanOccupationExport(
+    List<ProductionPlanItem> customFindBySupplyPlanIdForProductionPlanOccupationExport(
             Long supplyPlanId);
 
     /**
      * Variante por envelope de supply plans usada pela infraestrutura generica
      * de reconciliacao em batch do recorte read-only de ocupacao.
      */
-    @Query("SELECT DISTINCT ppl FROM ProductionPlanLinha ppl " +
+    @Query("SELECT DISTINCT ppl FROM ProductionPlanItem ppl " +
             "LEFT JOIN FETCH ppl.productionPlanLinhaCompositeKey.supplyPlan sp " +
             "LEFT JOIN FETCH ppl.productionPlanLinhaCompositeKey.location loc " +
             "LEFT JOIN FETCH ppl.productionPlanLinhaCompositeKey.versaoProducao vp " +
@@ -254,7 +254,7 @@ public interface ProductionPlanLinhaRepository extends JpaRepository<ProductionP
             "LEFT JOIN FETCH ppl.materialOutput mat " +
             "LEFT JOIN FETCH ppl.unidadeMedida uom " +
             "WHERE sp.id IN :supplyPlanIds")
-    List<ProductionPlanLinha> customFindBySupplyPlanIdInForProductionPlanOccupationExport(
+    List<ProductionPlanItem> customFindBySupplyPlanIdInForProductionPlanOccupationExport(
             Collection<Long> supplyPlanIds);
 
     /**
@@ -264,7 +264,7 @@ public interface ProductionPlanLinhaRepository extends JpaRepository<ProductionP
      * @param produtos
      * @return
      */
-    @Query("SELECT DISTINCT ppl FROM ProductionPlanLinha ppl "
+    @Query("SELECT DISTINCT ppl FROM ProductionPlanItem ppl "
             + "LEFT JOIN FETCH ppl.productionPlanLinhaCompositeKey.location location "
             + "LEFT JOIN FETCH ppl.productionPlanLinhaCompositeKey.versaoProducao versao "
             + "LEFT JOIN FETCH ppl.productionPlanLinhaCompositeKey.roteiro roteiro "
@@ -274,10 +274,10 @@ public interface ProductionPlanLinhaRepository extends JpaRepository<ProductionP
             + "WHERE ppl.productionPlanLinhaCompositeKey.supplyPlan.id = :supplyPlanId "
             + "AND ppl.productionPlanLinhaCompositeKey.location = :location "
             + "AND ppl.materialOutput IN :produtos")
-    List<ProductionPlanLinha> findByProductionPlanLinhaCompositeKeySupplyPlanIdAndProductionPlanLinhaCompositeKeyLocationAndMaterialOutputIn(
-            Long supplyPlanId , Location location, Collection<Produto> produtos);
+    List<ProductionPlanItem> findByProductionPlanLinhaCompositeKeySupplyPlanIdAndProductionPlanLinhaCompositeKeyLocationAndMaterialOutputIn(
+            Long supplyPlanId , Location location, Collection<Material> produtos);
 
-    @Query("SELECT DISTINCT ppl FROM ProductionPlanLinha ppl "
+    @Query("SELECT DISTINCT ppl FROM ProductionPlanItem ppl "
             + "LEFT JOIN FETCH ppl.productionPlanLinhaCompositeKey.location location "
             + "LEFT JOIN FETCH ppl.productionPlanLinhaCompositeKey.versaoProducao versao "
             + "LEFT JOIN FETCH ppl.productionPlanLinhaCompositeKey.roteiro roteiro "
@@ -287,8 +287,8 @@ public interface ProductionPlanLinhaRepository extends JpaRepository<ProductionP
             + "WHERE ppl.productionPlanLinhaCompositeKey.supplyPlan = :supplyPlan "
             + "AND ppl.productionPlanLinhaCompositeKey.location IN :locations "
             + "AND ppl.materialOutput IN :produtos")
-    List<ProductionPlanLinha> findByProductionPlanLinhaCompositeKeySupplyPlanAndProductionPlanLinhaCompositeKeyLocationInAndMaterialOutputIn(
-            SupplyPlan supplyPlan, Collection<Location> locations, Collection<Produto> produtos);
+    List<ProductionPlanItem> findByProductionPlanLinhaCompositeKeySupplyPlanAndProductionPlanLinhaCompositeKeyLocationInAndMaterialOutputIn(
+            SupplyPlan supplyPlan, Collection<Location> locations, Collection<Material> produtos);
 
 
     boolean existsByProductionPlanLinhaCompositeKeySupplyPlanIdAndProductionPlanLinhaCompositeKeyLocation(
@@ -317,7 +317,7 @@ public interface ProductionPlanLinhaRepository extends JpaRepository<ProductionP
      */
     @Transactional
     @Modifying(clearAutomatically = true, flushAutomatically = true) // https://www.baeldung.com/spring-data-jpa-modifying-annotation
-    @Query("UPDATE ProductionPlanLinha ppl "
+    @Query("UPDATE ProductionPlanItem ppl "
             + "SET ppl.quantidadeOrdemPlanejadaProducaoRestrita = ppl.quantidadeOrdemPlanejadaProducaoIrrestrita, "
             + "ppl.quantidadeOrdemFirmeProducaoRestrita = ppl.quantidadeOrdemFirmeProducaoIrrestrita "
             + "WHERE ppl.productionPlanLinhaCompositeKey.supplyPlan.id = :supplyPlanId")
@@ -328,7 +328,7 @@ public interface ProductionPlanLinhaRepository extends JpaRepository<ProductionP
      */
     @Transactional
     @Modifying(clearAutomatically = true, flushAutomatically = true) // https://www.baeldung.com/spring-data-jpa-modifying-annotation
-    @Query("UPDATE ProductionPlanLinha ppl "
+    @Query("UPDATE ProductionPlanItem ppl "
             + "SET ppl.quantidadeOrdemPlanejadaProducaoTrabalho = COALESCE(ppl.quantidadeOrdemPlanejadaProducaoRestrita, 0) "
             + "WHERE ppl.productionPlanLinhaCompositeKey.supplyPlan.id = :supplyPlanId")
     public void atualizaOrdensPlanejadasPlanoTrabalhoComPlanoRestrito(Long supplyPlanId);
@@ -342,7 +342,7 @@ public interface ProductionPlanLinhaRepository extends JpaRepository<ProductionP
      */
     @Transactional
     @Modifying(clearAutomatically = true, flushAutomatically = true) // https://www.baeldung.com/spring-data-jpa-modifying-annotation
-    @Query("UPDATE ProductionPlanLinha ppl "
+    @Query("UPDATE ProductionPlanItem ppl "
             + "SET ppl.quantidadeOrdemFirmeProducaoTrabalho = 0 "
             + "WHERE ppl.productionPlanLinhaCompositeKey.supplyPlan.id = :supplyPlanId")
     public void atualizaOrdensFirmesPlanoTrabalhoComPlanoRestrito(Long supplyPlanId);
@@ -352,7 +352,7 @@ public interface ProductionPlanLinhaRepository extends JpaRepository<ProductionP
      */
     @Transactional
     @Modifying(clearAutomatically = true, flushAutomatically = true) // https://www.baeldung.com/spring-data-jpa-modifying-annotation
-    @Query("UPDATE ProductionPlanLinha ppl "
+    @Query("UPDATE ProductionPlanItem ppl "
             + "SET ppl.quantidadeOrdemPlanejadaProducaoTrabalho = COALESCE(ppl.quantidadeOrdemPlanejadaProducaoIrrestrita, 0) "
             + "WHERE ppl.productionPlanLinhaCompositeKey.supplyPlan.id = :supplyPlanId")
     public void atualizaOrdensPlanejadasPlanoTrabalhoComPlanoIrrestrito(Long supplyPlanId);
@@ -366,7 +366,7 @@ public interface ProductionPlanLinhaRepository extends JpaRepository<ProductionP
      */
     @Transactional
     @Modifying(clearAutomatically = true, flushAutomatically = true) // https://www.baeldung.com/spring-data-jpa-modifying-annotation
-    @Query("UPDATE ProductionPlanLinha ppl "
+    @Query("UPDATE ProductionPlanItem ppl "
             + "SET ppl.quantidadeOrdemFirmeProducaoTrabalho = 0 "
             + "WHERE ppl.productionPlanLinhaCompositeKey.supplyPlan.id = :supplyPlanId")
     public void atualizaOrdensFirmesPlanoTrabalhoComPlanoIrrestrito(Long supplyPlanId);

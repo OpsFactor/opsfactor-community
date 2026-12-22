@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.transactionaldata.common.aggregation.projection;
 
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 
 /**
  * Agregado transacional por material/UOM. No Community atende vendas sell-out
@@ -9,6 +9,6 @@ import com.opsfactor.community.capability.masterdata.product.material.domain.Pro
  */
 public interface AggregatedByMaterialUOM extends AggregatedDataInterface {
     
-    Produto getMaterial();
+    Material getMaterial();
     
 }

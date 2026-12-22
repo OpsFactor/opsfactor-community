@@ -4,7 +4,7 @@ import com.opsfactor.community.capability.transactionaldata.inventory.stock.inte
 import com.opsfactor.community.capability.transactionaldata.inventory.stock.integration.dto.EstoqueIntegrationFiltroDto;
 import com.opsfactor.community.capability.transactionaldata.inventory.stock.integration.mapper.EstoqueIntegrationMapper;
 import com.opsfactor.community.capability.transactionaldata.inventory.stock.integration.mapper.EstoqueIntegrationSupportData;
-import com.opsfactor.community.capability.transactionaldata.inventory.stock.domain.Estoque;
+import com.opsfactor.community.capability.transactionaldata.inventory.stock.domain.Stock;
 import com.opsfactor.community.capability.transactionaldata.inventory.stock.repository.EstoqueRepository;
 import com.opsfactor.community.capability.masterdata.network.location.repository.LocationRepository;
 import com.opsfactor.community.capability.masterdata.product.material.repository.ProdutoRepository;
@@ -34,7 +34,7 @@ import static com.opsfactor.community.platform.integration.service.IntegrationSu
  * location/material/data; nenhum detalhe de lote/batch e materializado aqui.</p>
  */
 @Component
-public class EstoqueIntegrationService implements IntegrationServiceInterface<EstoqueIntegrationDataDto, EstoqueIntegrationDataDto.EstoquePrimaryKeyIntegrationDTO, Estoque, EstoqueIntegrationSupportData, EstoqueIntegrationMapper, EstoqueIntegrationFiltroDto> {
+public class EstoqueIntegrationService implements IntegrationServiceInterface<EstoqueIntegrationDataDto, EstoqueIntegrationDataDto.EstoquePrimaryKeyIntegrationDTO, Stock, EstoqueIntegrationSupportData, EstoqueIntegrationMapper, EstoqueIntegrationFiltroDto> {
 
     /**
      * Repository do snapshot de estoque. A persistencia em batch alimenta o
@@ -87,7 +87,7 @@ public class EstoqueIntegrationService implements IntegrationServiceInterface<Es
      * para materializar eventuais ids/estados gerados ainda dentro do lote.
      */
     @Override
-    public List<Estoque> saveEntityList(Collection<Estoque> entityList) {
+    public List<Stock> saveEntityList(Collection<Stock> entityList) {
 
         if (!entityList.isEmpty()) {
             validaSavedEntityCollection(
@@ -104,7 +104,7 @@ public class EstoqueIntegrationService implements IntegrationServiceInterface<Es
      * Remove os snapshots selecionados pela infraestrutura de integracao.
      */
     @Override
-    public void removeEntityList(Collection<Estoque> entityList) {
+    public void removeEntityList(Collection<Stock> entityList) {
 
         estoqueRepository.deleteAll(entityList);
 
@@ -156,7 +156,7 @@ public class EstoqueIntegrationService implements IntegrationServiceInterface<Es
      * de integracao, mas o repository evita carregar todo o historico.
      */
     @Override
-    public Collection<Estoque> getPersistedEntityCollectionFromPrimaryKeyDtoCollection(
+    public Collection<Stock> getPersistedEntityCollectionFromPrimaryKeyDtoCollection(
             Collection<EstoqueIntegrationDataDto.EstoquePrimaryKeyIntegrationDTO> dtoBatchList) {
 
         Collection<EstoqueIntegrationDataDto.EstoquePrimaryKeyIntegrationDTO> estoquePrimaryKeyDtoCollection =
@@ -212,7 +212,7 @@ public class EstoqueIntegrationService implements IntegrationServiceInterface<Es
      * solicitados. Extracoes operacionais devem preferir o filtro por data.
      */
     @Override
-    public Collection<Estoque> getAllPersistedEntities() {
+    public Collection<Stock> getAllPersistedEntities() {
 
         return estoqueRepository.findAll();
 
@@ -223,7 +223,7 @@ public class EstoqueIntegrationService implements IntegrationServiceInterface<Es
      * API Community contra leituras amplas de dado transacional por engano.
      */
     @Override
-    public Collection<Estoque> getFilteredPersistedEntities(EstoqueIntegrationFiltroDto filtroDto) {
+    public Collection<Stock> getFilteredPersistedEntities(EstoqueIntegrationFiltroDto filtroDto) {
 
         validaJanelaDatasEstoque(
                 filtroDto,

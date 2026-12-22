@@ -1,14 +1,14 @@
 package com.opsfactor.community.capability.supplyplanning.supplyplan.domain;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.calendar.PerfilCalendarioSupplyPlan;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.calendar.SupplyPlanCalendarProfile;
 import com.opsfactor.community.capability.supplyplanning.distributionplan.domain.DistributionPlanItem;
-import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanLinha;
-import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanLinha;
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.optimizer.presetconstraint.RestricaoPredefinidaGrupo;
+import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanItem;
+import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanItem;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.optimizer.presetconstraint.PresetConstraintGroup;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.VersaoMalha;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.SupplyNetworkVersion;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlan;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.platform.calendar.CalendarioSimples;
@@ -82,18 +82,18 @@ public class SupplyPlan implements Comparable<SupplyPlan> {
     private DemandPlan demandPlan;
     
     @ManyToOne
-    private VersaoMalha versaoMalha;
+    private SupplyNetworkVersion versaoMalha;
     
     /** Supply plan em nível mais agregado que serve de referência para a cobertura target de estoques */
     @ManyToOne
     private SupplyPlan supplyPlanReferencia;
     
     @ManyToOne
-    private PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan;
+    private SupplyPlanExecutionProfile perfilExecucaoSupplyPlan;
 
     /** Cópia da receita usada na primeira execução; nunca é renovada ao reexecutar. */
     @OneToOne(mappedBy = "supplyPlan", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    private PerfilCalendarioSupplyPlan perfilCalendarioSupplyPlan;
+    private SupplyPlanCalendarProfile perfilCalendarioSupplyPlan;
 
     /**
      * Grupo compartilhado associado ao plano para preset constraints.
@@ -103,19 +103,19 @@ public class SupplyPlan implements Comparable<SupplyPlan> {
      * grupo a partir de um plano sem tabela ou vínculo transitório paralelo.</p>
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    private RestricaoPredefinidaGrupo presetConstraintGroup;
+    private PresetConstraintGroup presetConstraintGroup;
 
     @OneToMany(mappedBy = "key.supplyPlan", orphanRemoval = true)
     private Set<DistributionPlanItem> linhasDistributionPlan = new HashSet<>();
     
     @OneToMany(mappedBy = "productionPlanLinhaCompositeKey.supplyPlan", orphanRemoval = true)
-    private Set<ProductionPlanLinha> linhasProductionPlan = new HashSet<>();
+    private Set<ProductionPlanItem> linhasProductionPlan = new HashSet<>();
     
     @OneToMany(mappedBy = "inventoryPlanLinhaCompositeKey.supplyPlan", orphanRemoval = true)
-    private Set<InventoryPlanLinha> linhasInventoryPlan = new HashSet<>();
+    private Set<InventoryPlanItem> linhasInventoryPlan = new HashSet<>();
 
     @OneToMany(mappedBy = "demandaDiretaConsideradaLinhaCompositeKey.supplyPlan", orphanRemoval = true)
-    private Set<DemandaDiretaConsideradaLinha> linhasDemandaDiretaConsiderada = new HashSet<>();
+    private Set<ConsideredDirectDemandItem> linhasDemandaDiretaConsiderada = new HashSet<>();
 
     public enum TipoLinhaSupplyPlan {
         PRODUCTION, DISTRIBUTION, INVENTORY
@@ -125,7 +125,7 @@ public class SupplyPlan implements Comparable<SupplyPlan> {
         linhasDistributionPlan.add(distributionPlanItem);
     }
     
-    public void addProductionPlanLinha(ProductionPlanLinha productionPlanLinha) {
+    public void addProductionPlanLinha(ProductionPlanItem productionPlanLinha) {
         linhasProductionPlan.add(productionPlanLinha);
     }
     
@@ -133,8 +133,8 @@ public class SupplyPlan implements Comparable<SupplyPlan> {
         return (horarioGeracao == null) ? LocalDateTime.MAX : horarioGeracao;
     }
     
-    public PerfilExecucaoSupplyPlan getPerfilExecucaoSupplyPlan() {
-        return (perfilExecucaoSupplyPlan == null) ? new PerfilExecucaoSupplyPlan() : perfilExecucaoSupplyPlan;
+    public SupplyPlanExecutionProfile getPerfilExecucaoSupplyPlan() {
+        return (perfilExecucaoSupplyPlan == null) ? new SupplyPlanExecutionProfile() : perfilExecucaoSupplyPlan;
     }
 
     /**
@@ -147,7 +147,7 @@ public class SupplyPlan implements Comparable<SupplyPlan> {
      * esconderia uma quebra real de persistencia. Services que precisam provar
      * que o Supply Plan esta completo devem usar este metodo.</p>
      */
-    public PerfilExecucaoSupplyPlan getPerfilExecucaoSupplyPlanCadastrado() {
+    public SupplyPlanExecutionProfile getPerfilExecucaoSupplyPlanCadastrado() {
 
         return perfilExecucaoSupplyPlan;
 
@@ -157,7 +157,7 @@ public class SupplyPlan implements Comparable<SupplyPlan> {
      * Traz calendário com períodos futuros (incluindo período presente) do supply plan
      * @return
      */
-    public Calendario getCalendarioDoSupplyPlan(ParametrosGlobais parametrosGlobais) {
+    public Calendario getCalendarioDoSupplyPlan(GlobalParameters parametrosGlobais) {
 
         // A receita pertence à execução. Nunca reconstruir resultados históricos
         // usando o perfil mestre, que pode ter sido alterado depois da execução.
@@ -179,7 +179,7 @@ public class SupplyPlan implements Comparable<SupplyPlan> {
         
     }
     
-    public Calendario getCalendarioDoSupplyPlanComPeriodoPassadoParaEstoqueInicial(ParametrosGlobais parametrosGlobais) {
+    public Calendario getCalendarioDoSupplyPlanComPeriodoPassadoParaEstoqueInicial(GlobalParameters parametrosGlobais) {
 
         return getCalendarioDoSupplyPlan(parametrosGlobais).comPeriodoPassado();
                 

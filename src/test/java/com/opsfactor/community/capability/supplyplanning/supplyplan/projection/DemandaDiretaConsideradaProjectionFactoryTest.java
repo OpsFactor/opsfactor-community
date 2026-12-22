@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.supplyplanning.supplyplan.projection;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.DemandaDiretaConsideradaLinha;
+import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.ConsideredDirectDemandItem;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.projection.UnidadeMedidaProjection;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.projection.UnidadeMedidaProjectionFactory;
@@ -71,7 +71,7 @@ public class DemandaDiretaConsideradaProjectionFactoryTest {
     @Test
     public void locationProjectionShouldRejectNullLineReturnedByRepository() throws Exception {
 
-        Collection<DemandaDiretaConsideradaLinha> demandaDiretaConsideradaLinhaCollection = new ArrayList<>();
+        Collection<ConsideredDirectDemandItem> demandaDiretaConsideradaLinhaCollection = new ArrayList<>();
         demandaDiretaConsideradaLinhaCollection.add(null);
         DemandaDiretaConsideradaProjectionFactory demandaDiretaConsideradaProjectionFactory =
                 createDemandaDiretaConsideradaProjectionFactory(
@@ -97,7 +97,7 @@ public class DemandaDiretaConsideradaProjectionFactoryTest {
         DemandaDiretaConsideradaProjectionFactory demandaDiretaConsideradaProjectionFactory =
                 createDemandaDiretaConsideradaProjectionFactory(
                         List.of(),
-                        List.of(new DemandaDiretaConsideradaLinha()));
+                        List.of(new ConsideredDirectDemandItem()));
 
         IllegalStateException illegalStateException = Assertions.assertThrows(
                 IllegalStateException.class,
@@ -150,8 +150,8 @@ public class DemandaDiretaConsideradaProjectionFactoryTest {
     }
 
     private DemandaDiretaConsideradaProjectionFactory createDemandaDiretaConsideradaProjectionFactory(
-            Collection<DemandaDiretaConsideradaLinha> completeProjectionRepositoryResult,
-            Collection<DemandaDiretaConsideradaLinha> locationProjectionRepositoryResult) throws Exception {
+            Collection<ConsideredDirectDemandItem> completeProjectionRepositoryResult,
+            Collection<ConsideredDirectDemandItem> locationProjectionRepositoryResult) throws Exception {
 
         DemandaDiretaConsideradaProjectionFactory demandaDiretaConsideradaProjectionFactory =
                 new DemandaDiretaConsideradaProjectionFactory();
@@ -172,8 +172,8 @@ public class DemandaDiretaConsideradaProjectionFactoryTest {
     }
 
     private DemandaDiretaConsideradaLinhaRepository createDemandaDiretaConsideradaLinhaRepository(
-            Collection<DemandaDiretaConsideradaLinha> completeProjectionRepositoryResult,
-            Collection<DemandaDiretaConsideradaLinha> locationProjectionRepositoryResult) {
+            Collection<ConsideredDirectDemandItem> completeProjectionRepositoryResult,
+            Collection<ConsideredDirectDemandItem> locationProjectionRepositoryResult) {
 
         return (DemandaDiretaConsideradaLinhaRepository) Proxy.newProxyInstance(
                 DemandaDiretaConsideradaLinhaRepository.class.getClassLoader(),

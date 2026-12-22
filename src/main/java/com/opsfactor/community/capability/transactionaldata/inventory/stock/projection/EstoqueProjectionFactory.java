@@ -1,8 +1,8 @@
 package com.opsfactor.community.capability.transactionaldata.inventory.stock.projection;
 
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.transactionaldata.common.aggregation.projection.AggregatedByLocationMaterialUOM;
 import com.opsfactor.community.capability.transactionaldata.common.aggregation.projection.AggregatedByLocationMaterialUOMDate;
@@ -47,10 +47,10 @@ public class EstoqueProjectionFactory {
 
 
     public EstoqueProjectionLocationProduto getEstoqueProjection(
-            LocalDateTime dataReferencia, Location location, Set<Produto> produtos,
+            LocalDateTime dataReferencia, Location location, Set<Material> produtos,
             UnidadeMedidaProjection unidadeMedidaProjection,
             CadastroEParametrosProjection cadastroEParametrosProjection,
-            @Nullable UnidadeMedida unidadeMedidaPadraoParaNulos) {
+            @Nullable UnitOfMeasure unidadeMedidaPadraoParaNulos) {
 
         return getEstoqueProjectionLocationProduto(dataReferencia, Sets.newHashSet(location), produtos,
                 unidadeMedidaProjection, cadastroEParametrosProjection, unidadeMedidaPadraoParaNulos);
@@ -63,10 +63,10 @@ public class EstoqueProjectionFactory {
      * @return projection de estoque consolidado para as locations informadas
      */
     public EstoqueProjectionLocationProduto getEstoqueProjectionLocationProduto(
-            LocalDateTime dataReferencia, Set<Location> locations, Set<Produto> produtos,
+            LocalDateTime dataReferencia, Set<Location> locations, Set<Material> produtos,
             UnidadeMedidaProjection unidadeMedidaProjection,
             CadastroEParametrosProjection cadastroEParametrosProjection,
-            @Nullable UnidadeMedida unidadeMedidaPadraoParaNulos) {
+            @Nullable UnitOfMeasure unidadeMedidaPadraoParaNulos) {
 
         EstoqueProjectionLocationProduto estoqueProjection = EstoqueProjectionLocationProduto.builder()
                 .conversaoUnidadeMedidaProjection(unidadeMedidaProjection)
@@ -86,7 +86,7 @@ public class EstoqueProjectionFactory {
                                 produtos);
 
         for (AggregatedByLocationMaterialUOM aggregatedByLocationMaterialUOM : estoqueAgregadoCollection) {
-            UnidadeMedida unidadeMedida = aggregatedByLocationMaterialUOM.getUom();
+            UnitOfMeasure unidadeMedida = aggregatedByLocationMaterialUOM.getUom();
             if (unidadeMedida == null) {
                 // Hibernate 6 não aceita mais coalesce de entidade; o fallback da UOM
                 // precisa acontecer depois da leitura do agregado.
@@ -117,10 +117,10 @@ public class EstoqueProjectionFactory {
      * @return projection de estoque por data para as locations informadas
      */
     public EstoqueProjectionLocationProdutoData getEstoqueProjectionLocationProdutoPeriodosPassadosCalendario(
-            Calendario calendario, Set<Location> locations, Set<Produto> produtos,
+            Calendario calendario, Set<Location> locations, Set<Material> produtos,
             UnidadeMedidaProjection unidadeMedidaProjection,
             CadastroEParametrosProjection cadastroEParametrosProjection,
-            @Nullable UnidadeMedida unidadeMedidaPadraoParaNulos) {
+            @Nullable UnitOfMeasure unidadeMedidaPadraoParaNulos) {
 
         EstoqueProjectionLocationProdutoData estoqueProjection = EstoqueProjectionLocationProdutoData.builder()
                 .conversaoUnidadeMedidaProjection(unidadeMedidaProjection)
@@ -142,7 +142,7 @@ public class EstoqueProjectionFactory {
                                 produtos);
 
         for (AggregatedByLocationMaterialUOMDate aggregatedByLocationMaterialUOMDate : estoqueAgregadoCollection) {
-            UnidadeMedida unidadeMedida = aggregatedByLocationMaterialUOMDate.getUom();
+            UnitOfMeasure unidadeMedida = aggregatedByLocationMaterialUOMDate.getUom();
             if (unidadeMedida == null) {
                 // Hibernate 6 não aceita mais coalesce de entidade; o fallback da UOM
                 // precisa acontecer depois da leitura do agregado.
@@ -172,10 +172,10 @@ public class EstoqueProjectionFactory {
      * finais; não há leitura da faixa diária completa nem consulta por folha.</p>
      */
     public EstoqueProjectionLocationProdutoData getEstoqueProjectionLocationProdutoUltimosDiasPeriodosPassadosCalendario(
-            Calendario calendario, Set<Location> locations, Set<Produto> produtos,
+            Calendario calendario, Set<Location> locations, Set<Material> produtos,
             UnidadeMedidaProjection unidadeMedidaProjection,
             CadastroEParametrosProjection cadastroEParametrosProjection,
-            @Nullable UnidadeMedida unidadeMedidaPadraoParaNulos) {
+            @Nullable UnitOfMeasure unidadeMedidaPadraoParaNulos) {
 
         EstoqueProjectionLocationProdutoData estoqueProjection = EstoqueProjectionLocationProdutoData.builder()
                 .conversaoUnidadeMedidaProjection(unidadeMedidaProjection)
@@ -206,7 +206,7 @@ public class EstoqueProjectionFactory {
                                 produtos);
 
         for (AggregatedByLocationMaterialUOMDate aggregatedByLocationMaterialUOMDate : estoqueAgregadoCollection) {
-            UnidadeMedida unidadeMedida = aggregatedByLocationMaterialUOMDate.getUom();
+            UnitOfMeasure unidadeMedida = aggregatedByLocationMaterialUOMDate.getUom();
             if (unidadeMedida == null) {
                 unidadeMedida = (unidadeMedidaPadraoParaNulos != null)
                         ? unidadeMedidaPadraoParaNulos
@@ -239,13 +239,13 @@ public class EstoqueProjectionFactory {
             LocalDateTime dataReferencia,
             UnidadeMedidaProjection unidadeMedidaProjection,
             CadastroEParametrosProjection cadastroEParametrosProjection,
-            @Nullable UnidadeMedida unidadeMedidaPadraoParaNulos) {
+            @Nullable UnitOfMeasure unidadeMedidaPadraoParaNulos) {
 
         Collection<AggregatedByLocationMaterialUOM> estoqueAgregadoCollection =
                 estoqueRepository.consolidatedStockQuantityByMaterialAndLocation(
                                 dataReferencia);
 
-        Set<Produto> materiais = estoqueAgregadoCollection.stream().map(x -> x.getMaterial()).collect(Collectors.toSet());
+        Set<Material> materiais = estoqueAgregadoCollection.stream().map(x -> x.getMaterial()).collect(Collectors.toSet());
         Set<Location> locations = estoqueAgregadoCollection.stream().map(x -> x.getLocation()).collect(Collectors.toSet());
 
         EstoqueProjectionLocationProduto estoqueProjection = EstoqueProjectionLocationProduto.builder()
@@ -258,7 +258,7 @@ public class EstoqueProjectionFactory {
                 .build();
 
         for (AggregatedByLocationMaterialUOM aggregatedByLocationMaterialUOM : estoqueAgregadoCollection) {
-            UnidadeMedida unidadeMedida = aggregatedByLocationMaterialUOM.getUom();
+            UnitOfMeasure unidadeMedida = aggregatedByLocationMaterialUOM.getUom();
             if (unidadeMedida == null) {
                 // Hibernate 6 não aceita mais coalesce de entidade; o fallback da UOM
                 // precisa acontecer depois da leitura do agregado.
@@ -279,10 +279,10 @@ public class EstoqueProjectionFactory {
     }
 
     public EstoqueProjectionProduto getEstoqueProjectionProduto(
-            LocalDateTime dataReferencia, Location location, Set<Produto> produtos,
+            LocalDateTime dataReferencia, Location location, Set<Material> produtos,
             UnidadeMedidaProjection unidadeMedidaProjection,
             CadastroEParametrosProjection cadastroEParametrosProjection,
-            @Nullable UnidadeMedida unidadeMedidaPadraoParaNulos) {
+            @Nullable UnitOfMeasure unidadeMedidaPadraoParaNulos) {
 
         EstoqueProjectionProduto estoqueProjection = EstoqueProjectionProduto.builder()
                 .conversaoUnidadeMedidaProjection(unidadeMedidaProjection)
@@ -302,7 +302,7 @@ public class EstoqueProjectionFactory {
                                 produtos);
 
         for (AggregatedByMaterialUOM aggregatedByMaterialUOM : estoqueAgregadoCollection) {
-            UnidadeMedida unidadeMedida = aggregatedByMaterialUOM.getUom();
+            UnitOfMeasure unidadeMedida = aggregatedByMaterialUOM.getUom();
             if (unidadeMedida == null) {
                 // Hibernate 6 não aceita mais coalesce de entidade; o fallback da UOM
                 // precisa acontecer depois da leitura do agregado.
@@ -391,7 +391,7 @@ public class EstoqueProjectionFactory {
     }
 
     private void validaMaterial(
-            Produto material,
+            Material material,
             String projectionDescription,
             int indice) {
 
@@ -454,7 +454,7 @@ public class EstoqueProjectionFactory {
             String projectionDescription,
             int indice) {
 
-        UnidadeMedida unidadeMedida = aggregatedDataInterface.getUom();
+        UnitOfMeasure unidadeMedida = aggregatedDataInterface.getUom();
         if (unidadeMedida == null) {
             return null;
         }

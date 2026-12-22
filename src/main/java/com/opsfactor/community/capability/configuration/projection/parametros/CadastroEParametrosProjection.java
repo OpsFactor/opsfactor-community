@@ -2,16 +2,16 @@ package com.opsfactor.community.capability.configuration.projection.parametros;
 
 import com.opsfactor.community.capability.cluster.domain.location.*;
 import com.opsfactor.community.capability.cluster.domain.produto.*;
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais.ModeloCadastroProdutoLocation;
-import com.opsfactor.community.capability.configuration.domain.ParametrosProdutoLocation;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters.ModeloCadastroProdutoLocation;
+import com.opsfactor.community.capability.configuration.domain.MaterialLocationParameters;
 import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaLocationInterface;
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaLocation;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.LocationCharacteristic;
 import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaProdutoInterface;
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaProduto;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.MaterialCharacteristic;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.projection.UnidadeMedidaProjection;
 import com.opsfactor.community.platform.calendar.CalendarioSimples;
 import com.opsfactor.community.platform.calendar.Calendario;
@@ -45,13 +45,13 @@ public class CadastroEParametrosProjection {
      * Materiais carregados no snapshot.
      */
     @Getter
-    protected Set<Produto> materialSet;
+    protected Set<Material> materialSet;
 
     /**
      * Indice materialId -> material persistido.
      */
     @Getter
-    protected Map<String,Produto> materialMap;
+    protected Map<String,Material> materialMap;
 
     /**
      * Locations carregadas no snapshot.
@@ -72,11 +72,11 @@ public class CadastroEParametrosProjection {
 
     /** Índice público de características materiais, com seus valores já carregados. */
     @Getter
-    protected Map<String, CaracteristicaProduto> caracteristicaProdutoMap;
+    protected Map<String, MaterialCharacteristic> caracteristicaProdutoMap;
 
     /** Índice público de características de location, com seus valores já carregados. */
     @Getter
-    protected Map<String, CaracteristicaLocation> caracteristicaLocationMap;
+    protected Map<String, LocationCharacteristic> caracteristicaLocationMap;
 
     /**
      * Location efetiva para ler parametros material/location de cada location
@@ -91,8 +91,8 @@ public class CadastroEParametrosProjection {
     
     // PARAMETROS
     @Getter
-    protected ParametrosGlobais parametrosGlobais;
-    protected Map<Location,Map<Produto,ParametrosProdutoLocation>> mapaParametrosProdutoLocation;
+    protected GlobalParameters parametrosGlobais;
+    protected Map<Location,Map<Material,MaterialLocationParameters>> mapaParametrosProdutoLocation;
         
     /**
      * Extrai location do projection a partir de seu Id
@@ -107,9 +107,9 @@ public class CadastroEParametrosProjection {
     }
 
     /** Resolve uma característica material da mesma fotografia usada pelo cálculo. */
-    public CaracteristicaProduto getCaracteristicaProdutoDeId(String caracteristicaProdutoId) {
+    public MaterialCharacteristic getCaracteristicaProdutoDeId(String caracteristicaProdutoId) {
 
-        CaracteristicaProduto caracteristicaProduto = caracteristicaProdutoMap.get(caracteristicaProdutoId);
+        MaterialCharacteristic caracteristicaProduto = caracteristicaProdutoMap.get(caracteristicaProdutoId);
         if (caracteristicaProduto == null) {
             throw new NoResultException(
                     "Material Characteristic " + caracteristicaProdutoId + " not available in Projection");
@@ -119,9 +119,9 @@ public class CadastroEParametrosProjection {
     }
 
     /** Resolve uma característica de location da mesma fotografia usada pelo cálculo. */
-    public CaracteristicaLocation getCaracteristicaLocationDeId(String caracteristicaLocationId) {
+    public LocationCharacteristic getCaracteristicaLocationDeId(String caracteristicaLocationId) {
 
-        CaracteristicaLocation caracteristicaLocation = caracteristicaLocationMap.get(caracteristicaLocationId);
+        LocationCharacteristic caracteristicaLocation = caracteristicaLocationMap.get(caracteristicaLocationId);
         if (caracteristicaLocation == null) {
             throw new NoResultException(
                     "Location Characteristic " + caracteristicaLocationId + " not available in Projection");
@@ -136,8 +136,8 @@ public class CadastroEParametrosProjection {
      * @param materialId
      * @return 
      */
-    public Produto getMaterialPersistido (String materialId) {
-        Produto material = materialMap.get(materialId);
+    public Material getMaterialPersistido (String materialId) {
+        Material material = materialMap.get(materialId);
         if (material == null) throw new NoResultException("Material " + materialId + " not available in Projection");
         return material;
     }
@@ -150,7 +150,7 @@ public class CadastroEParametrosProjection {
      * @param location
      * @return
      */
-    private Optional<ParametrosProdutoLocation> getParametrosProdutoLocation(Produto material, Location location) {
+    private Optional<MaterialLocationParameters> getParametrosProdutoLocation(Material material, Location location) {
 
         Location locationBuscada = getLocationForProductLocationParameters(location);
 
@@ -160,7 +160,7 @@ public class CadastroEParametrosProjection {
 
     }
 
-    public double getSNPFrequenciaReabascecimentoDias(Produto material, Location location) {
+    public double getSNPFrequenciaReabascecimentoDias(Material material, Location location) {
 
         /*
          * Frequencia de reabastecimento passou a ser parametro da otimizacao de
@@ -180,11 +180,11 @@ public class CadastroEParametrosProjection {
      * parameter location, so this method never follows a JPA relationship or
      * performs a database query while an optimization is running.</p>
      */
-    public OptionalDouble getShelfLifeDays(Location location, Produto material) {
+    public OptionalDouble getShelfLifeDays(Location location, Material material) {
 
-        Produto persistedMaterial = getMaterialPersistido(material.getId());
+        Material persistedMaterial = getMaterialPersistido(material.getId());
         Double materialLocationShelfLifeDays = getParametrosProdutoLocation(persistedMaterial, location)
-                .map(ParametrosProdutoLocation::getPrazoValidadeDiasCadastrado)
+                .map(MaterialLocationParameters::getPrazoValidadeDiasCadastrado)
                 .orElse(0.0d);
 
         if (materialLocationShelfLifeDays != null && materialLocationShelfLifeDays > 0.0d) {
@@ -203,7 +203,7 @@ public class CadastroEParametrosProjection {
      */
     public Optional<Integer> getShelfLifePeriods(
             Location location,
-            Produto material,
+            Material material,
             CalendarioSimples calendario) {
 
         OptionalDouble shelfLifeDays = getShelfLifeDays(location, material);
@@ -220,7 +220,7 @@ public class CadastroEParametrosProjection {
      * Returns the smallest configured shelf life across the supplied locations.
      */
     public Optional<Integer> getMinimumShelfLifePeriods(
-            Produto material,
+            Material material,
             Collection<Location> locationsToEvaluate,
             CalendarioSimples calendario) {
 
@@ -268,7 +268,7 @@ public class CadastroEParametrosProjection {
      * @param dataReferencia
      * @return 
      */
-    public Constantes.StatusProduto getStatusProduto(Produto material, Location location, LocalDateTime dataReferencia) {
+    public Constantes.StatusProduto getStatusProduto(Material material, Location location, LocalDateTime dataReferencia) {
         
         Location locationBuscada = getLocationForProductLocationParameters(location);
         
@@ -308,26 +308,26 @@ public class CadastroEParametrosProjection {
      * @param location
      * @return 
      */
-    public UnidadeMedida getSNPUnidadeMedidaPadrao(Produto material, Location location) {
+    public UnitOfMeasure getSNPUnidadeMedidaPadrao(Material material, Location location) {
         
         Location locationBuscada = getLocationForProductLocationParameters(location);
         
-        Produto materialComDadosCompletos = getMaterialMap().get(material.getId());
+        Material materialComDadosCompletos = getMaterialMap().get(material.getId());
 
-        Optional<ParametrosProdutoLocation> optionalParametrosProdutoLocation = FuncoesMap.getElementoDeNestedMap(
+        Optional<MaterialLocationParameters> optionalParametrosProdutoLocation = FuncoesMap.getElementoDeNestedMap(
                 mapaParametrosProdutoLocation,
-                ParametrosProdutoLocation.class,
+                MaterialLocationParameters.class,
                 locationBuscada, material);
 
         return optionalParametrosProdutoLocation
-                .map(ParametrosProdutoLocation::getUnidadeMedidaPadraoCadastrado)
+                .map(MaterialLocationParameters::getUnidadeMedidaPadraoCadastrado)
                 .orElseGet(() -> getSNPUnidadeMedidaPadrao(material));
 
     }
     
-    public UnidadeMedida getSNPUnidadeMedidaPadrao(Produto material) {
+    public UnitOfMeasure getSNPUnidadeMedidaPadrao(Material material) {
         
-        Produto materialComDadosCompletos = getMaterialMap().get(material.getId());
+        Material materialComDadosCompletos = getMaterialMap().get(material.getId());
         
         // configuração principal : material/location
         if (materialComDadosCompletos.getUnidadeMedidaPadraoCadastrado() != null) { 
@@ -339,13 +339,13 @@ public class CadastroEParametrosProjection {
         
     }
     
-    public UnidadeMedida getSNPUnidadeMedidaPadraoGlobal() {
+    public UnitOfMeasure getSNPUnidadeMedidaPadraoGlobal() {
         
         return parametrosGlobais.getUnidadeMedidaPadraoSNP();
         
     }
     
-    public UnidadeMedida getSNPUnidadeMedidaProdutoLocationCadastrado(Produto material, Location location) {
+    public UnitOfMeasure getSNPUnidadeMedidaProdutoLocationCadastrado(Material material, Location location) {
         
         Location locationBuscada = getLocationForProductLocationParameters(location);
         
@@ -358,11 +358,11 @@ public class CadastroEParametrosProjection {
     }
      
     
-    public UnidadeMedida getSNPUnidadeMedidaLoteMinimoEMultiploProducao(
-            Produto material, Location location) {
+    public UnitOfMeasure getSNPUnidadeMedidaLoteMinimoEMultiploProducao(
+            Material material, Location location) {
         
         // A location efetiva ja foi resolvida no snapshot em um unico salto.
-        Optional<ParametrosProdutoLocation> optionalParametrosProdutoLocation = getParametrosProdutoLocation(material, location);
+        Optional<MaterialLocationParameters> optionalParametrosProdutoLocation = getParametrosProdutoLocation(material, location);
         
         return optionalParametrosProdutoLocation
                 .map(parametrosProdutoLocation ->
@@ -380,20 +380,20 @@ public class CadastroEParametrosProjection {
      * @return 
      */
     public OptionalDouble getSNPLoteMinimoProducao(
-            Produto material, Location location, 
-            UnidadeMedida unidadeMedidaTarget,
+            Material material, Location location,
+            UnitOfMeasure unidadeMedidaTarget,
             UnidadeMedidaProjection unidadeMedidaProjection) {
         
         // A location efetiva ja foi resolvida no snapshot em um unico salto.
-        Optional<ParametrosProdutoLocation> optionalParametrosProdutoLocation = getParametrosProdutoLocation(material, location);
+        Optional<MaterialLocationParameters> optionalParametrosProdutoLocation = getParametrosProdutoLocation(material, location);
         
         if (optionalParametrosProdutoLocation.isPresent()) {
-            ParametrosProdutoLocation parametrosProdutoLocation = optionalParametrosProdutoLocation.orElseThrow(
+            MaterialLocationParameters parametrosProdutoLocation = optionalParametrosProdutoLocation.orElseThrow(
                     () -> new IllegalStateException("Parâmetros material/location presentes não podem desaparecer"));
             OptionalDouble loteMinimoProducaoUnidadeOrigem = parametrosProdutoLocation.getLoteMinimoProducao();
             if (loteMinimoProducaoUnidadeOrigem.isEmpty()) return OptionalDouble.empty();
 
-            UnidadeMedida unidadeMedidaOrigem = parametrosProdutoLocation.getUnidadeMedidaLoteMinimoMultiploProducao(getParametrosGlobais());
+            UnitOfMeasure unidadeMedidaOrigem = parametrosProdutoLocation.getUnidadeMedidaLoteMinimoMultiploProducao(getParametrosGlobais());
             return OptionalDouble.of(loteMinimoProducaoUnidadeOrigem.getAsDouble() *
                     unidadeMedidaProjection.getConversaoParaUnidadeDestino(material, unidadeMedidaOrigem, unidadeMedidaTarget));
         }
@@ -411,18 +411,18 @@ public class CadastroEParametrosProjection {
      * @return 
      */
     public OptionalDouble getSNPMultiploProducao(
-            Produto material, Location location, 
-            UnidadeMedida unidadeMedidaTarget,
+            Material material, Location location,
+            UnitOfMeasure unidadeMedidaTarget,
             UnidadeMedidaProjection unidadeMedidaProjection) {
         
         // A location efetiva ja foi resolvida no snapshot em um unico salto.
-        Optional<ParametrosProdutoLocation> optionalParametrosProdutoLocation = getParametrosProdutoLocation(material, location);
+        Optional<MaterialLocationParameters> optionalParametrosProdutoLocation = getParametrosProdutoLocation(material, location);
                 
         if (optionalParametrosProdutoLocation.isPresent()) {
-            ParametrosProdutoLocation parametrosProdutoLocation = optionalParametrosProdutoLocation.orElseThrow(
+            MaterialLocationParameters parametrosProdutoLocation = optionalParametrosProdutoLocation.orElseThrow(
                     () -> new IllegalStateException("Parâmetros material/location presentes não podem desaparecer"));
             OptionalDouble multiploProducaoUnidadeOrigem = parametrosProdutoLocation.getMultiploProducao();
-            UnidadeMedida unidadeMedidaOrigem = parametrosProdutoLocation.getUnidadeMedidaLoteMinimoMultiploProducao(getParametrosGlobais());
+            UnitOfMeasure unidadeMedidaOrigem = parametrosProdutoLocation.getUnidadeMedidaLoteMinimoMultiploProducao(getParametrosGlobais());
             if (multiploProducaoUnidadeOrigem.isPresent()) {
                 return OptionalDouble.of(
                         multiploProducaoUnidadeOrigem.getAsDouble() *
@@ -434,15 +434,15 @@ public class CadastroEParametrosProjection {
         
     }
     
-    public Optional<Integer> getDPHorizonteCongeladoEmPeriodos(Location location, Produto material, Calendario calendarioDemandPlan) {
+    public Optional<Integer> getDPHorizonteCongeladoEmPeriodos(Location location, Material material, Calendario calendarioDemandPlan) {
         
         Location locationBuscada = getLocationForProductLocationParameters(location);
         
-        Optional<ParametrosProdutoLocation> optionalParametrosProdutoLocation = Optional.ofNullable(mapaParametrosProdutoLocation
+        Optional<MaterialLocationParameters> optionalParametrosProdutoLocation = Optional.ofNullable(mapaParametrosProdutoLocation
                 .getOrDefault(locationBuscada, new HashMap<>()) 
                 .getOrDefault(material, null));
         if (optionalParametrosProdutoLocation.isPresent()) {
-            ParametrosProdutoLocation parametrosProdutoLocation = optionalParametrosProdutoLocation.orElseThrow(
+            MaterialLocationParameters parametrosProdutoLocation = optionalParametrosProdutoLocation.orElseThrow(
                     () -> new IllegalStateException("Parâmetros material/location presentes não podem desaparecer"));
             if (parametrosProdutoLocation.getNumeroDiasHorizonteCongeladoDpCadastrado() != null) {
                 return Optional.of(
@@ -462,11 +462,11 @@ public class CadastroEParametrosProjection {
         
     }
     
-    public Optional<Integer> getDPHorizonteCongeladoEmPeriodos(Collection<Location> locations, Collection<Produto> materiais, Calendario calendarioDemandPlan) {
+    public Optional<Integer> getDPHorizonteCongeladoEmPeriodos(Collection<Location> locations, Collection<Material> materiais, Calendario calendarioDemandPlan) {
         
         Integer totalizador = null;
         for (Location location : locations) {
-            for (Produto material : materiais) {
+            for (Material material : materiais) {
                 Optional<Integer> optionalValor = getDPHorizonteCongeladoEmPeriodos(location, material,
                         calendarioDemandPlan);
                 if (optionalValor.isPresent()) {
@@ -485,14 +485,14 @@ public class CadastroEParametrosProjection {
         
     }
     
-    public UnidadeMedida getDPUnidadeVendas(Produto material) {
+    public UnitOfMeasure getDPUnidadeVendas(Material material) {
         
-        Produto materialNoMapa = materialMap.get(material.getId());
+        Material materialNoMapa = materialMap.get(material.getId());
         return materialNoMapa.getUnidadeMedidaVendas(parametrosGlobais);
         
     }
     
-    public String getValorCaracteristicaProduto(Produto material, CaracteristicaProdutoInterface caracteristica) {
+    public String getValorCaracteristicaProduto(Material material, CaracteristicaProdutoInterface caracteristica) {
 
         // A própria característica pública resolve seu valor no material do snapshot.
         return caracteristica.getValorCaracteristicaDeProduto(material);
@@ -504,7 +504,7 @@ public class CadastroEParametrosProjection {
         return caracteristica.getValorCaracteristicaDeLocation(location);
     }
 
-    public boolean isDfuAtiva(Produto material, Location location) {
+    public boolean isDfuAtiva(Material material, Location location) {
         
         if (!location.getAtivo()) return false;
         if (!material.getAtivo()) return false;
@@ -512,29 +512,29 @@ public class CadastroEParametrosProjection {
         
         Location locationBuscada = getLocationForProductLocationParameters(location);
         
-        Optional<ParametrosProdutoLocation> optionalParametrosProdutoLocation = Optional.ofNullable(mapaParametrosProdutoLocation
+        Optional<MaterialLocationParameters> optionalParametrosProdutoLocation = Optional.ofNullable(mapaParametrosProdutoLocation
                 .getOrDefault(locationBuscada, new HashMap<>()) 
                 .getOrDefault(material, null));
         if (optionalParametrosProdutoLocation.isEmpty() && parametrosGlobais.getModeloCadastroProdutoLocation().equals(ModeloCadastroProdutoLocation.INATIVO_SE_AUSENTE)) return false;
         return optionalParametrosProdutoLocation
-                .map(ParametrosProdutoLocation::getAtivoCadastrado)
+                .map(MaterialLocationParameters::getAtivoCadastrado)
                 .orElseGet(material::getAtivo);
         
     }
     
-    public Set<Produto> getMateriaisAtivosEmLocation(Location location) {
+    public Set<Material> getMateriaisAtivosEmLocation(Location location) {
         return getMaterialSet().stream()
                 .filter(x -> isDfuAtiva(x, location))
                 .collect(Collectors.toSet());
     }
     
-    public Set<Produto> getMateriais(boolean apenasMateriaisAtivos) {
+    public Set<Material> getMateriais(boolean apenasMateriaisAtivos) {
         return (apenasMateriaisAtivos) ?
                 getMateriaisAtivos()
                 : getMaterialSet();
     }
-    public Set<Produto> getMateriaisAtivos() {
-        return Produto.filtraMaterialSetAtivos(getMaterialSet());
+    public Set<Material> getMateriaisAtivos() {
+        return Material.filtraMaterialSetAtivos(getMaterialSet());
     }
 
     public Set<Location> getLocations(boolean apenasLocationsAtivas) {
@@ -550,8 +550,8 @@ public class CadastroEParametrosProjection {
 
 
     
-    public UnidadeMedida getTransferenciaUnidadeMedida(Produto material, Location locationOrigem, Location locationDestino) {
-        Produto materialComCamposPopulados = getMaterialMap().get(material.getId());
+    public UnitOfMeasure getTransferenciaUnidadeMedida(Material material, Location locationOrigem, Location locationDestino) {
+        Material materialComCamposPopulados = getMaterialMap().get(material.getId());
         return materialComCamposPopulados.getUnidadeMedidaTransferencia(getParametrosGlobais());
     }
 
@@ -572,7 +572,7 @@ public class CadastroEParametrosProjection {
      */
     public Optional<Integer> getPrazoValidadeEmPeriodos(
             Location location,
-            Produto material,
+            Material material,
             Calendario calendario) {
 
         return Optional.empty();
@@ -588,14 +588,14 @@ public class CadastroEParametrosProjection {
      */
     public Optional<Integer> getTempoProcessoEmPeriodos(
             Location location,
-            Produto material,
+            Material material,
             Calendario calendario) {
 
         return Optional.empty();
 
     }
 
-    public boolean getMaterialPossuiAlgumTempoProcessoOuPrazoValidade(Produto material) {
+    public boolean getMaterialPossuiAlgumTempoProcessoOuPrazoValidade(Material material) {
 
         /*
          * Community nao executa shelf life, write-off ou aging por lote. O

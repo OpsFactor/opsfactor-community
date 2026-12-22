@@ -5,8 +5,8 @@ import com.opsfactor.community.capability.masterdata.demand.dfu.projection.Mater
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.MaterialProjectionFactory;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.projection.SupplyNetworkProjection;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import com.opsfactor.community.capability.supplyplanning.engine.SupplyPlanning;
 import com.opsfactor.community.capability.supplyplanning.engine.constrained.ConstrainedPlanningHeuristicoRotinas;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
@@ -37,7 +37,7 @@ public class ReconciliacaoFisicaPlanoRestritoHeuristicoService {
      */
     public void reconcilia(
             SupplyPlan supplyPlan,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             SupplyNetworkProjection supplyNetworkProjection,
             LowLevelCode lowLevelCode,
             SupplyPlanningBiProjection supplyPlanningBiProjection) {
@@ -95,7 +95,7 @@ public class ReconciliacaoFisicaPlanoRestritoHeuristicoService {
 
     /** Reduz produção dependente quando o estoque de um insumo foi cortado. */
     private void limitaProducaoPorInsumos(
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             SupplyNetworkProjection supplyNetworkProjection,
             LowLevelCode lowLevelCode,
             MaterialProjection materialProjection,
@@ -110,7 +110,7 @@ public class ReconciliacaoFisicaPlanoRestritoHeuristicoService {
                 if (!perfilExecucaoSupplyPlan.getConsideraRestricaoProducao(location)) {
                     continue;
                 }
-                Set<Produto> materiaisOutput = lowLevelCode.getMateriaisLowLevelCodeEmLocation(
+                Set<Material> materiaisOutput = lowLevelCode.getMateriaisLowLevelCodeEmLocation(
                         posicaoLowLevelCode, location);
                 if (materiaisOutput.isEmpty()) {
                     continue;
@@ -123,7 +123,7 @@ public class ReconciliacaoFisicaPlanoRestritoHeuristicoService {
                 if (projectionOutput.getProductionPlanLinhaOutput(posicaoPeriodo).isEmpty()) {
                     continue;
                 }
-                Set<Produto> materiaisLocation = materialProjection.getMateriaisAtivosEmLocation(location);
+                Set<Material> materiaisLocation = materialProjection.getMateriaisAtivosEmLocation(location);
                 SupplyPlanningProjection projectionInsumos = supplyPlanningBiProjection
                         .getSupplyPlanningProjection(location,
                                 MaterialProjectionFactory.getProjectionSetMateriais(
@@ -151,7 +151,7 @@ public class ReconciliacaoFisicaPlanoRestritoHeuristicoService {
                 posicaoLowLevelCode > 0;
                 posicaoLowLevelCode--) {
             for (Location location : lowLevelCode.getLocationsLowLevelCode(posicaoLowLevelCode)) {
-                Set<Produto> materiais = lowLevelCode.getMateriaisLowLevelCodeEmLocation(
+                Set<Material> materiais = lowLevelCode.getMateriaisLowLevelCodeEmLocation(
                         posicaoLowLevelCode, location);
                 if (materiais.isEmpty()) {
                     continue;
@@ -203,7 +203,7 @@ public class ReconciliacaoFisicaPlanoRestritoHeuristicoService {
                     posicaoLowLevelCode > 0;
                     posicaoLowLevelCode--) {
                 for (Location location : lowLevelCode.getLocationsLowLevelCode(posicaoLowLevelCode)) {
-                    Set<Produto> materiais = lowLevelCode.getMateriaisLowLevelCodeEmLocation(
+                    Set<Material> materiais = lowLevelCode.getMateriaisLowLevelCodeEmLocation(
                             posicaoLowLevelCode, location);
                     if (materiais.isEmpty() || location.getTipoLocation().equals(Location.TipoLocation.FORNECEDOR)) {
                         continue;
@@ -213,7 +213,7 @@ public class ReconciliacaoFisicaPlanoRestritoHeuristicoService {
                                     MaterialProjectionFactory.getProjectionSetMateriais(
                                             materiais,
                                             supplyNetworkProjection.getCadastroEParametrosProjection()));
-                    for (Produto material : materiais) {
+                    for (Material material : materiais) {
                         double saldoFisico = SupplyPlanning.getEstoqueProjetado(
                                 projection,
                                 posicaoPeriodo - 1,

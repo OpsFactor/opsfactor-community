@@ -1,8 +1,8 @@
 package com.opsfactor.community.capability.transactionaldata.sales.saleshistory.projection;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.transactionaldata.common.aggregation.projection.AggregatedDataInterface;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.projection.UnidadeMedidaProjection;
@@ -54,14 +54,14 @@ public abstract class SalesProjectionAbstract {
      * novos devem preferir conjuntos explicitos quando possivel.
      */
     protected Set<Location> locations;
-    protected Set<Produto> materiais;
+    protected Set<Material> materiais;
 
     /**
      * UOM default usada pela factory quando o agregado vem sem unidade fisica.
      * O valor fica registrado na projection para debug/overlays, mas os
      * agregados devem entrar ja normalizados para evitar conversao ambigua.
      */
-    protected UnidadeMedida unidadeMedidaPadraoParaNulos;
+    protected UnitOfMeasure unidadeMedidaPadraoParaNulos;
 
     /**
      * Valida o corpo quantitativo comum de um agregado antes de qualquer classe
@@ -107,7 +107,7 @@ public abstract class SalesProjectionAbstract {
      * projection aceitar a linha no mapa.</p>
      */
     protected void validaSalesAgregadoMaterialObrigatorio(
-            Produto material,
+            Material material,
             String contexto) {
 
         if (material == null) {

@@ -1,8 +1,8 @@
 package com.opsfactor.community.capability.transactionaldata.inventory.stock.projection;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.transactionaldata.common.aggregation.projection.AggregatedByLocationMaterialUOMDate;
 import com.pivovarit.function.ThrowingFunction;
 import lombok.AccessLevel;
@@ -33,7 +33,7 @@ public class EstoqueProjectionLocationProdutoData extends EstoqueProjectionAbstr
      */
     @Builder.Default
     @Getter(AccessLevel.NONE)
-    private Map<Produto,Map<Location,Map<LocalDate,Set<AggregatedByLocationMaterialUOMDate>>>> mapaEstoquePorMaterialLocationUnidadeMedidaPorData = new HashMap<>();
+    private Map<Material,Map<Location,Map<LocalDate,Set<AggregatedByLocationMaterialUOMDate>>>> mapaEstoquePorMaterialLocationUnidadeMedidaPorData = new HashMap<>();
     
     public void addEstoque(AggregatedByLocationMaterialUOMDate aggregatedByLocationMaterialUOMDate) {
 
@@ -58,7 +58,7 @@ public class EstoqueProjectionLocationProdutoData extends EstoqueProjectionAbstr
 
     }
     
-    public Set<AggregatedByLocationMaterialUOMDate> getEstoques(Produto material) {
+    public Set<AggregatedByLocationMaterialUOMDate> getEstoques(Material material) {
                 
         return mapaEstoquePorMaterialLocationUnidadeMedidaPorData
                 .getOrDefault(material, new HashMap<>())
@@ -79,7 +79,7 @@ public class EstoqueProjectionLocationProdutoData extends EstoqueProjectionAbstr
         
     }
     
-    public Set<AggregatedByLocationMaterialUOMDate> getEstoques(Location location, Produto material) {
+    public Set<AggregatedByLocationMaterialUOMDate> getEstoques(Location location, Material material) {
         
         return mapaEstoquePorMaterialLocationUnidadeMedidaPorData
                 .getOrDefault(material, new HashMap<>())
@@ -90,7 +90,7 @@ public class EstoqueProjectionLocationProdutoData extends EstoqueProjectionAbstr
         
     }
     
-    public Set<AggregatedByLocationMaterialUOMDate> getEstoques(Location location, Produto material, LocalDate dataReferencia) {
+    public Set<AggregatedByLocationMaterialUOMDate> getEstoques(Location location, Material material, LocalDate dataReferencia) {
         
         return mapaEstoquePorMaterialLocationUnidadeMedidaPorData
                 .getOrDefault(material, new HashMap<>())
@@ -105,21 +105,21 @@ public class EstoqueProjectionLocationProdutoData extends EstoqueProjectionAbstr
      * @param unidadeMedida
      * @return 
      */
-    public Float getQuantidadeEstoque(Produto produto, UnidadeMedida unidadeMedida) {
+    public Float getQuantidadeEstoque(Material produto, UnitOfMeasure unidadeMedida) {
         return (float) getEstoques(produto).stream()
                 .map(ThrowingFunction.unchecked(x -> x.getTotalQuantity() * conversaoUnidadeMedidaProjection.getConversaoParaUnidadeDestino(produto, x.getUom(), unidadeMedida)))
                 .mapToDouble(x -> x)
                 .sum();
     }
 
-    public Float getQuantidadeEstoque(Produto material, Location location, LocalDate dataReferencia, UnidadeMedida unidadeMedida) {
+    public Float getQuantidadeEstoque(Material material, Location location, LocalDate dataReferencia, UnitOfMeasure unidadeMedida) {
         return (float) getEstoques(location, material, dataReferencia).stream()
                 .map(ThrowingFunction.unchecked(x -> x.getTotalQuantity() * conversaoUnidadeMedidaProjection.getConversaoParaUnidadeDestino(material, x.getUom(), unidadeMedida)))
                 .mapToDouble(x -> x)
                 .sum();
     }
     
-    public Float getQuantidadeEstoque(Produto material, Location location, int posicaoPeriodo, UnidadeMedida unidadeMedida) {
+    public Float getQuantidadeEstoque(Material material, Location location, int posicaoPeriodo, UnitOfMeasure unidadeMedida) {
         return (float) getEstoques(location, material, calendario.getUltimaDataPeriodo(posicaoPeriodo)).stream()
                 .map(ThrowingFunction.unchecked(x -> x.getTotalQuantity() * conversaoUnidadeMedidaProjection.getConversaoParaUnidadeDestino(material, x.getUom(), unidadeMedida)))
                 .mapToDouble(x -> x)
@@ -130,14 +130,14 @@ public class EstoqueProjectionLocationProdutoData extends EstoqueProjectionAbstr
      * Extrai a quantidade de estoque na unidade target especificada.
      * @return
      */
-    public Float getQuantidadeEstoque(Location location, Produto produto, UnidadeMedida unidadeMedida) {
+    public Float getQuantidadeEstoque(Location location, Material produto, UnitOfMeasure unidadeMedida) {
         return (float) getEstoques(location, produto).stream()
                 .map(ThrowingFunction.unchecked(x -> x.getTotalQuantity() * conversaoUnidadeMedidaProjection.getConversaoParaUnidadeDestino(produto, x.getUom(), unidadeMedida)))
                 .mapToDouble(x -> x)
                 .sum();
     }
     
-    public Set<Produto> getMateriaisComEstoque() {
+    public Set<Material> getMateriaisComEstoque() {
         return mapaEstoquePorMaterialLocationUnidadeMedidaPorData.keySet();
     }
     public Set<Location> getLocationsComEstoque() {
@@ -152,7 +152,7 @@ public class EstoqueProjectionLocationProdutoData extends EstoqueProjectionAbstr
                 .collect(Collectors.toSet());
     }
     
-    public Set<Produto> getMateriaisComEstoqueNaLocation(Location location) {
+    public Set<Material> getMateriaisComEstoqueNaLocation(Location location) {
         return mapaEstoquePorMaterialLocationUnidadeMedidaPorData.keySet().stream()
                 .filter(x -> mapaEstoquePorMaterialLocationUnidadeMedidaPorData.get(x).containsKey(location))
                 .collect(Collectors.toSet());

@@ -1,9 +1,9 @@
 package com.opsfactor.community.capability.demandplanning.configuration.repository;
 
 import com.opsfactor.community.capability.cluster.domain.location.ClusterLocations;
-import com.opsfactor.community.capability.cluster.domain.produto.ClusterMateriais;
-import com.opsfactor.community.capability.demandplanning.configuration.domain.ParametrosDemandPlanNivelCluster;
-import com.opsfactor.community.capability.demandplanning.configuration.domain.PerfilExecucaoDemandPlan;
+import com.opsfactor.community.capability.cluster.domain.produto.MaterialClusterDefinition;
+import com.opsfactor.community.capability.demandplanning.configuration.domain.DemandPlanClusterParameters;
+import com.opsfactor.community.capability.demandplanning.configuration.domain.DemandPlanningExecutionProfile;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
@@ -18,10 +18,10 @@ import java.util.Optional;
  */
 @Repository
 public interface ParametrosDemandPlanNivelClusterRepository extends CrudRepository<
-        ParametrosDemandPlanNivelCluster,
-        ParametrosDemandPlanNivelCluster.ParametrosDemandPlanNivelClusterCompositeKey> {
+        DemandPlanClusterParameters,
+        DemandPlanClusterParameters.ParametrosDemandPlanNivelClusterCompositeKey> {
 
-    public List<ParametrosDemandPlanNivelCluster> findAll();
+    public List<DemandPlanClusterParameters> findAll();
 
     /*
      * As queries Community buscam perfil, unidade padrao e clusters necessarios
@@ -29,16 +29,16 @@ public interface ParametrosDemandPlanNivelClusterRepository extends CrudReposito
      * fora do fetch porque pertencem ao Enterprise e sao bloqueadas na borda de
      * execucao antes da criacao das projections.
      */
-    @Query("SELECT pcpdpcl FROM ParametrosDemandPlanNivelCluster pcpdpcl " +
+    @Query("SELECT pcpdpcl FROM DemandPlanClusterParameters pcpdpcl " +
             "LEFT JOIN FETCH pcpdpcl.parametrosDemandPlanNivelClusterCompositeKey.perfilExecucaoDemandPlan pedp " +
             "LEFT JOIN FETCH pedp.unidadeMedidaPadraoDP uomdp " +
             "LEFT JOIN FETCH pcpdpcl.parametrosDemandPlanNivelClusterCompositeKey.clusterMateriais cpdp " +
             "LEFT JOIN FETCH pcpdpcl.parametrosDemandPlanNivelClusterCompositeKey.clusterLocations cl " +
             "WHERE cpdp.perfilClusterizacao.id = pedp.perfilClusterizacao.id AND cl.perfilClusterizacao.id = pedp.perfilClusterizacao.id AND pedp = :perfilExecucaoDemandPlan")
-    public List<ParametrosDemandPlanNivelCluster> customFindAllDePerfilExecucaoDemandPlan(
-            PerfilExecucaoDemandPlan perfilExecucaoDemandPlan);
+    public List<DemandPlanClusterParameters> customFindAllDePerfilExecucaoDemandPlan(
+            DemandPlanningExecutionProfile perfilExecucaoDemandPlan);
 
-    @Query("SELECT pcpdpcl FROM ParametrosDemandPlanNivelCluster pcpdpcl " +
+    @Query("SELECT pcpdpcl FROM DemandPlanClusterParameters pcpdpcl " +
             "LEFT JOIN FETCH pcpdpcl.parametrosDemandPlanNivelClusterCompositeKey.perfilExecucaoDemandPlan pedp " +
             "LEFT JOIN FETCH pedp.unidadeMedidaPadraoDP uomdp " +
             "LEFT JOIN FETCH pcpdpcl.parametrosDemandPlanNivelClusterCompositeKey.clusterMateriais cpdp " +
@@ -46,9 +46,9 @@ public interface ParametrosDemandPlanNivelClusterRepository extends CrudReposito
             "WHERE cpdp.perfilClusterizacao.id = pedp.perfilClusterizacao.id AND cl.perfilClusterizacao.id = pedp.perfilClusterizacao.id AND cpdp = :clusterMateriais " +
             "AND cl = :clusterLocations " +
             "AND pedp = :perfilExecucaoDemandPlan")
-    public Optional<ParametrosDemandPlanNivelCluster> findByParametrosClusterProdutosDemandPlanningClusterLocationsCompositeKeyClusterProdutosDemandPlanningAndParametrosClusterProdutosDemandPlanningClusterLocationsCompositeKeyClusterLocations(
-            PerfilExecucaoDemandPlan perfilExecucaoDemandPlan,
-            ClusterMateriais clusterMateriais,
+    public Optional<DemandPlanClusterParameters> findByParametrosClusterProdutosDemandPlanningClusterLocationsCompositeKeyClusterProdutosDemandPlanningAndParametrosClusterProdutosDemandPlanningClusterLocationsCompositeKeyClusterLocations(
+            DemandPlanningExecutionProfile perfilExecucaoDemandPlan,
+            MaterialClusterDefinition clusterMateriais,
             ClusterLocations clusterLocations);
 
     /*
@@ -56,7 +56,7 @@ public interface ParametrosDemandPlanNivelClusterRepository extends CrudReposito
      * em threads diferentes daquela usada para extração do perfilExecucaoDemandPlan
      * Erro: org.springframework.dao.InvalidDataAccessApiUsageException: Parameter value [PerfilExecucaoDemandPlan(id=PADRAO)] did not match expected type [com.opsfactor.community.capability.demandplanning.configuration.domain.PerfilExecucaoDemandPlan (n/a)]; nested exception is java.lang.IllegalArgumentException: Parameter value [PerfilExecucaoDemandPlan(id=PADRAO)] did not match expected type [com.opsfactor.community.capability.demandplanning.configuration.domain.PerfilExecucaoDemandPlan (n/a)]
      */
-    @Query("SELECT pcpdpcl FROM ParametrosDemandPlanNivelCluster pcpdpcl " +
+    @Query("SELECT pcpdpcl FROM DemandPlanClusterParameters pcpdpcl " +
             "LEFT JOIN FETCH pcpdpcl.parametrosDemandPlanNivelClusterCompositeKey.perfilExecucaoDemandPlan pedp " +
             "LEFT JOIN FETCH pedp.unidadeMedidaPadraoDP uomdp " +
             "LEFT JOIN FETCH pcpdpcl.parametrosDemandPlanNivelClusterCompositeKey.clusterMateriais cpdp " +
@@ -64,7 +64,7 @@ public interface ParametrosDemandPlanNivelClusterRepository extends CrudReposito
             "WHERE cpdp.perfilClusterizacao.id = pedp.perfilClusterizacao.id AND cl.perfilClusterizacao.id = pedp.perfilClusterizacao.id AND cpdp.id = :clusterProdutosDemandPlanningId " +
             "AND cl.id = :clusterLocationsId " +
             "AND pedp.id = :perfilExecucaoDemandPlanId")
-    public Optional<ParametrosDemandPlanNivelCluster> findByParametrosClusterProdutosDemandPlanningClusterLocationsCompositeKeyClusterProdutosDemandPlanningAndParametrosClusterProdutosDemandPlanningClusterLocationsCompositeKeyClusterLocations(
+    public Optional<DemandPlanClusterParameters> findByParametrosClusterProdutosDemandPlanningClusterLocationsCompositeKeyClusterProdutosDemandPlanningAndParametrosClusterProdutosDemandPlanningClusterLocationsCompositeKeyClusterLocations(
             String perfilExecucaoDemandPlanId,
             Long clusterProdutosDemandPlanningId,
             Long clusterLocationsId);
@@ -77,7 +77,7 @@ public interface ParametrosDemandPlanNivelClusterRepository extends CrudReposito
      * Ordinary Demand Planning reads keep using the non-locking query above.</p>
      */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("SELECT pcpdpcl FROM ParametrosDemandPlanNivelCluster pcpdpcl " +
+    @Query("SELECT pcpdpcl FROM DemandPlanClusterParameters pcpdpcl " +
             "LEFT JOIN FETCH pcpdpcl.parametrosDemandPlanNivelClusterCompositeKey.perfilExecucaoDemandPlan pedp " +
             "LEFT JOIN FETCH pedp.unidadeMedidaPadraoDP uomdp " +
             "LEFT JOIN FETCH pcpdpcl.parametrosDemandPlanNivelClusterCompositeKey.clusterMateriais cpdp " +
@@ -85,7 +85,7 @@ public interface ParametrosDemandPlanNivelClusterRepository extends CrudReposito
             "WHERE cpdp.perfilClusterizacao.id = pedp.perfilClusterizacao.id AND cl.perfilClusterizacao.id = pedp.perfilClusterizacao.id AND cpdp.id = :clusterProdutosDemandPlanningId " +
             "AND cl.id = :clusterLocationsId " +
             "AND pedp.id = :perfilExecucaoDemandPlanId")
-    Optional<ParametrosDemandPlanNivelCluster> findByKeyForEnterpriseOverlayUpdate(
+    Optional<DemandPlanClusterParameters> findByKeyForEnterpriseOverlayUpdate(
             String perfilExecucaoDemandPlanId,
             Long clusterProdutosDemandPlanningId,
             Long clusterLocationsId);
@@ -95,23 +95,23 @@ public interface ParametrosDemandPlanNivelClusterRepository extends CrudReposito
      * em threads diferentes daquela usada para extração do perfilExecucaoDemandPlan
      * Erro: org.springframework.dao.InvalidDataAccessApiUsageException: Parameter value [PerfilExecucaoDemandPlan(id=PADRAO)] did not match expected type [com.opsfactor.community.capability.demandplanning.configuration.domain.PerfilExecucaoDemandPlan (n/a)]; nested exception is java.lang.IllegalArgumentException: Parameter value [PerfilExecucaoDemandPlan(id=PADRAO)] did not match expected type [com.opsfactor.community.capability.demandplanning.configuration.domain.PerfilExecucaoDemandPlan (n/a)]
      */
-    @Query("SELECT pcpdpcl FROM ParametrosDemandPlanNivelCluster pcpdpcl " +
+    @Query("SELECT pcpdpcl FROM DemandPlanClusterParameters pcpdpcl " +
             "LEFT JOIN FETCH pcpdpcl.parametrosDemandPlanNivelClusterCompositeKey.perfilExecucaoDemandPlan pedp " +
             "LEFT JOIN FETCH pedp.unidadeMedidaPadraoDP uomdp " +
             "LEFT JOIN FETCH pcpdpcl.parametrosDemandPlanNivelClusterCompositeKey.clusterMateriais cpdp " +
             "LEFT JOIN FETCH pcpdpcl.parametrosDemandPlanNivelClusterCompositeKey.clusterLocations cl " +
             "WHERE cpdp.perfilClusterizacao.id = pedp.perfilClusterizacao.id AND cl.perfilClusterizacao.id = pedp.perfilClusterizacao.id AND pedp.id = :perfilExecucaoDemandPlanId")
-    public List<ParametrosDemandPlanNivelCluster> findByPerfilExecucaoDemandPlanId(
+    public List<DemandPlanClusterParameters> findByPerfilExecucaoDemandPlanId(
             String perfilExecucaoDemandPlanId);
 
     /** Leitura operacional pela origem efetiva; evita colisões de ids locais entre versões. */
-    @Query("SELECT pcpdpcl FROM ParametrosDemandPlanNivelCluster pcpdpcl " +
+    @Query("SELECT pcpdpcl FROM DemandPlanClusterParameters pcpdpcl " +
             "LEFT JOIN FETCH pcpdpcl.parametrosDemandPlanNivelClusterCompositeKey.perfilExecucaoDemandPlan pedp " +
             "LEFT JOIN FETCH pedp.unidadeMedidaPadraoDP uomdp " +
             "LEFT JOIN FETCH pcpdpcl.parametrosDemandPlanNivelClusterCompositeKey.clusterMateriais cpdp " +
             "LEFT JOIN FETCH pcpdpcl.parametrosDemandPlanNivelClusterCompositeKey.clusterLocations cl " +
             "WHERE cpdp.perfilClusterizacao.id = :perfilClusterizacaoId AND cl.perfilClusterizacao.id = :perfilClusterizacaoId AND pedp.id = :perfilExecucaoDemandPlanId")
-    public List<ParametrosDemandPlanNivelCluster> findByPerfilExecucaoDemandPlanId(
+    public List<DemandPlanClusterParameters> findByPerfilExecucaoDemandPlanId(
             String perfilExecucaoDemandPlanId, String perfilClusterizacaoId);
 
     // OVERRIDES SAVE E DELETE PARA @CACHEEVICT -------------------------------------------------------------------------------------------
@@ -120,24 +120,24 @@ public interface ParametrosDemandPlanNivelClusterRepository extends CrudReposito
      * Salva parametro Demand Planning por nivel de cluster e invalida snapshot do perfil associado.
      */
     @Override
-    public <S extends ParametrosDemandPlanNivelCluster> S save(S entity);
+    public <S extends DemandPlanClusterParameters> S save(S entity);
 
     /**
      * Salva parametros Demand Planning por nivel de cluster em lote e invalida snapshot do perfil associado.
      */
     @Override
-    <S extends ParametrosDemandPlanNivelCluster> List<S> saveAll(Iterable<S> entities);
+    <S extends DemandPlanClusterParameters> List<S> saveAll(Iterable<S> entities);
 
     /**
      * Remove parametro Demand Planning por nivel de cluster e invalida snapshot do perfil associado.
      */
     @Override
-    public void delete(ParametrosDemandPlanNivelCluster entity);
+    public void delete(DemandPlanClusterParameters entity);
 
     /**
      * Remove parametros Demand Planning por nivel de cluster em lote e invalida snapshot do perfil associado.
      */
     @Override
-    void deleteAll(Iterable<? extends ParametrosDemandPlanNivelCluster> entities);
+    void deleteAll(Iterable<? extends DemandPlanClusterParameters> entities);
 
 }

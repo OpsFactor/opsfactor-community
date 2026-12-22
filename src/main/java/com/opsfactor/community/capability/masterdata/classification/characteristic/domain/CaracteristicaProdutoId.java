@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.masterdata.classification.characteristic.domain;
 
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 
 /**
  * Pseudo-caracteristica Community que expõe somente o id tecnico do material.
@@ -11,7 +11,7 @@ import com.opsfactor.community.capability.masterdata.product.material.domain.Pro
 public class CaracteristicaProdutoId implements CaracteristicaProdutoInterface {
 
     @Override
-    public String getValorCaracteristicaDeProduto(Produto produto) {
+    public String getValorCaracteristicaDeProduto(Material produto) {
 
         return produto.getId();
 

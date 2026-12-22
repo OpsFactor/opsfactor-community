@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.supplyplanning.inventoryplan.repository;
 
-import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanLinha;
+import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanItem;
 import com.opsfactor.community.capability.transactionaldata.common.aggregation.projection.AggregatedByLocationMaterialUOMDatePlanType;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -42,10 +42,10 @@ class InventoryPlanLinhaRepositoryContractTest {
         ParameterizedType jpaRepositoryType = resolveJpaRepositoryType();
 
         Assertions.assertEquals(
-                InventoryPlanLinha.class,
+                InventoryPlanItem.class,
                 jpaRepositoryType.getActualTypeArguments()[0]);
         Assertions.assertEquals(
-                InventoryPlanLinha.InventoryPlanLinhaCompositeKey.class,
+                InventoryPlanItem.InventoryPlanLinhaCompositeKey.class,
                 jpaRepositoryType.getActualTypeArguments()[1]);
 
     }

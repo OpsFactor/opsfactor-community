@@ -2,7 +2,7 @@ package com.opsfactor.community.capability.cluster.repository;
 
 import com.opsfactor.community.capability.cluster.domain.ClusterKey;
 import org.springframework.data.jpa.repository.JpaRepository;
-import com.opsfactor.community.capability.configuration.domain.cluster.PerfilClusterizacao;
+import com.opsfactor.community.capability.configuration.domain.cluster.ClusteringProfile;
 import org.springframework.data.repository.NoRepositoryBean;
 import java.util.*;
 
@@ -20,7 +20,7 @@ public interface ClusterProfileRepository<T> extends JpaRepository<T, ClusterKey
     @Override @Deprecated
     default List<T> findAll() {
 
-        return findAllByPerfilClusterizacaoId(PerfilClusterizacao.ID_LEGADO);
+        return findAllByPerfilClusterizacaoId(ClusteringProfile.ID_LEGADO);
 
     }
 

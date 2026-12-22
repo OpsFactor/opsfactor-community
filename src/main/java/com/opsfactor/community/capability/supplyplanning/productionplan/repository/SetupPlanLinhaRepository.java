@@ -2,8 +2,8 @@ package com.opsfactor.community.capability.supplyplanning.productionplan.reposit
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
-import com.opsfactor.community.capability.supplyplanning.productionplan.domain.SetupPlanLinha;
-import com.opsfactor.community.capability.supplyplanning.productionplan.domain.SetupPlanLinha.SetupPlanLinhaCompositeKey;
+import com.opsfactor.community.capability.supplyplanning.productionplan.domain.SetupPlanItem;
+import com.opsfactor.community.capability.supplyplanning.productionplan.domain.SetupPlanItem.SetupPlanLinhaCompositeKey;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -18,7 +18,7 @@ import java.util.List;
  * Repository Enterprise dos outputs de setup do Production Plan.
  */
 @Repository
-public interface SetupPlanLinhaRepository extends JpaRepository<SetupPlanLinha, SetupPlanLinhaCompositeKey> {
+public interface SetupPlanLinhaRepository extends JpaRepository<SetupPlanItem, SetupPlanLinhaCompositeKey> {
 
     /**
      * Remove em lote os setups pertencentes ao Supply Plan antes da exclusao
@@ -34,7 +34,7 @@ public interface SetupPlanLinhaRepository extends JpaRepository<SetupPlanLinha, 
     @Transactional
     @Modifying
     @Query("""
-            DELETE FROM SetupPlanLinha setupPlanLinha
+            DELETE FROM SetupPlanItem setupPlanLinha
             WHERE setupPlanLinha.setupPlanLinhaCompositeKey.supplyPlan.id = :supplyPlanId
             """)
     int deleteBySupplyPlanId(@Param("supplyPlanId") Long supplyPlanId);
@@ -43,7 +43,7 @@ public interface SetupPlanLinhaRepository extends JpaRepository<SetupPlanLinha, 
      * Carrega setups de um supply plan com as dimensoes necessarias para
      * exportacao de ocupacao produtiva.
      */
-    @Query("SELECT DISTINCT spl FROM SetupPlanLinha spl "
+    @Query("SELECT DISTINCT spl FROM SetupPlanItem spl "
             + "LEFT JOIN FETCH spl.setupPlanLinhaCompositeKey.supplyPlan sp "
             + "LEFT JOIN FETCH spl.setupPlanLinhaCompositeKey.recursoProdutivo rp "
             + "LEFT JOIN FETCH rp.location "
@@ -56,13 +56,13 @@ public interface SetupPlanLinhaRepository extends JpaRepository<SetupPlanLinha, 
             + "LEFT JOIN FETCH lt.location "
             + "LEFT JOIN FETCH lt.materialOutput "
             + "WHERE sp.id = :supplyPlanId")
-    List<SetupPlanLinha> customFindBySupplyPlanIdForProductionPlanOccupationExport(
+    List<SetupPlanItem> customFindBySupplyPlanIdForProductionPlanOccupationExport(
             @Param("supplyPlanId") Long supplyPlanId);
 
     /**
      * Carrega o envelope de supply plans recebido por um batch de chaves.
      */
-    @Query("SELECT DISTINCT spl FROM SetupPlanLinha spl "
+    @Query("SELECT DISTINCT spl FROM SetupPlanItem spl "
             + "LEFT JOIN FETCH spl.setupPlanLinhaCompositeKey.supplyPlan sp "
             + "LEFT JOIN FETCH spl.setupPlanLinhaCompositeKey.recursoProdutivo rp "
             + "LEFT JOIN FETCH rp.location "
@@ -75,7 +75,7 @@ public interface SetupPlanLinhaRepository extends JpaRepository<SetupPlanLinha, 
             + "LEFT JOIN FETCH lt.location "
             + "LEFT JOIN FETCH lt.materialOutput "
             + "WHERE sp.id IN :supplyPlanIds")
-    List<SetupPlanLinha> customFindBySupplyPlanIdInForProductionPlanOccupationExport(
+    List<SetupPlanItem> customFindBySupplyPlanIdInForProductionPlanOccupationExport(
             @Param("supplyPlanIds") Collection<Long> supplyPlanIds);
 
     /**
@@ -90,7 +90,7 @@ public interface SetupPlanLinhaRepository extends JpaRepository<SetupPlanLinha, 
      * @param location location produtiva exibida pela superficie privada.
      * @return linhas de setup do plano filtradas pela location do recurso.
      */
-    @Query("SELECT DISTINCT setupPlanLine FROM SetupPlanLinha setupPlanLine "
+    @Query("SELECT DISTINCT setupPlanLine FROM SetupPlanItem setupPlanLine "
             + "JOIN FETCH setupPlanLine.setupPlanLinhaCompositeKey.supplyPlan supplyPlan "
             + "JOIN FETCH setupPlanLine.setupPlanLinhaCompositeKey.recursoProdutivo productionResource "
             + "JOIN FETCH productionResource.location location "
@@ -99,7 +99,7 @@ public interface SetupPlanLinhaRepository extends JpaRepository<SetupPlanLinha, 
             + "JOIN FETCH setupPlanLine.setupPlanLinhaCompositeKey.listaTecnica billOfMaterials "
             + "WHERE supplyPlan = :supplyPlan "
             + "AND location = :location")
-    List<SetupPlanLinha> findBySupplyPlanAndLocationForLineScheduling(
+    List<SetupPlanItem> findBySupplyPlanAndLocationForLineScheduling(
             @Param("supplyPlan") SupplyPlan supplyPlan,
             @Param("location") Location location);
 

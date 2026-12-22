@@ -1,10 +1,10 @@
 package com.opsfactor.community.capability.masterdata.production.productionversion.integration.mapper;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.ListaTecnica;
-import com.opsfactor.community.capability.masterdata.production.productionversion.domain.VersaoProducao;
-import com.opsfactor.community.capability.masterdata.production.routing.domain.Roteiro;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.BillOfMaterials;
+import com.opsfactor.community.capability.masterdata.production.productionversion.domain.ProductionVersion;
+import com.opsfactor.community.capability.masterdata.production.routing.domain.Routing;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -18,14 +18,14 @@ class VersaoProducaoIntegrationMapperTest {
 
         VersaoProducaoIntegrationMapper mapper =
                 new VersaoProducaoIntegrationMapper();
-        VersaoProducao versaoProducao = new VersaoProducao();
+        ProductionVersion versaoProducao = new ProductionVersion();
         versaoProducao.setId("PV");
         versaoProducao.setLocation(new Location("LOC", "Location"));
-        Produto outputMaterial = new Produto("MAT");
-        versaoProducao.setRoteiro(new Roteiro());
+        Material outputMaterial = new Material("MAT");
+        versaoProducao.setRoteiro(new Routing());
         versaoProducao.getRoteiro().setId("ROUTING");
         versaoProducao.getRoteiro().setMaterialOutput(outputMaterial);
-        versaoProducao.setListaTecnica(new ListaTecnica());
+        versaoProducao.setListaTecnica(new BillOfMaterials());
         versaoProducao.getListaTecnica().setId("BOM");
         versaoProducao.getListaTecnica().setMaterialOutput(outputMaterial);
 

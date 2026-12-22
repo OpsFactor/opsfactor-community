@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.supplyplanning.service.spi;
 
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import jakarta.annotation.Nullable;
 
@@ -39,7 +39,7 @@ public interface SupplyPlanExecutionServiceSpi {
     void executaSupplyPlan(
             SupplyPlan supplyPlan,
             @Nullable SupplyPlan supplyPlanParaProjecaoEstoqueInicial,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             boolean novoSupplyPlan,
             boolean consideraRequisicoesEtapaAnterior,
             boolean consideraOrdensProducaoPlanejadasEtapaAnterior);

@@ -1,13 +1,13 @@
 package com.opsfactor.community.capability.supplyplanning.engine.constrained;
 
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
 import com.opsfactor.community.capability.masterdata.network.location.domain.LocationAbstract;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.VersaoMalha;
-import com.opsfactor.community.capability.masterdata.production.productionresource.domain.RecursoProdutivo;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
-import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.DemandaDiretaConsideradaLinha;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.SupplyNetworkVersion;
+import com.opsfactor.community.capability.masterdata.production.productionresource.domain.ProductionResource;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
+import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.ConsideredDirectDemandItem;
 import com.opsfactor.community.capability.supplyplanning.distributionplan.domain.DistributionPlanItem;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.LocationProjection;
@@ -53,15 +53,15 @@ public class ConstrainedPlanningHeuristicoRotinas {
         
         SupplyNetworkProjection supplyNetworkProjection = supplyPlanningProjection.getSupplyNetworkProjection();
         
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = supplyPlanningProjection.getPerfilExecucaoSupplyPlanConsiderado();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = supplyPlanningProjection.getPerfilExecucaoSupplyPlanConsiderado();
         
         Calendario calendario = supplyPlanningProjection.getCalendario();
         Location location = supplyPlanningProjection.getLocation();
-        VersaoMalha versaoMalha = supplyPlanningProjection.getSupplyPlan().getVersaoMalha();
+        SupplyNetworkVersion versaoMalha = supplyPlanningProjection.getSupplyPlan().getVersaoMalha();
         
         boolean houveRestricaoPlano = false;
         
-        for (Produto material : supplyPlanningProjection.getMaterialProjection().getMateriaisAtivos()) {
+        for (Material material : supplyPlanningProjection.getMaterialProjection().getMateriaisAtivos()) {
 
             // se for um fornecedor e não houver roteiro / linha transporte inbound, não restringir
             // demanda ou fluxo outbound
@@ -83,7 +83,7 @@ public class ConstrainedPlanningHeuristicoRotinas {
                 continue;
             }
             
-            UnidadeMedida unidadeMedidaPadrao = parametrosProjection.getSNPUnidadeMedidaPadrao(material, location);
+            UnitOfMeasure unidadeMedidaPadrao = parametrosProjection.getSNPUnidadeMedidaPadrao(material, location);
             
             SupplyPlanning.atualizaEstoqueProjetadoSemLimitarAZero(
                     supplyPlanningProjection,
@@ -127,8 +127,8 @@ public class ConstrainedPlanningHeuristicoRotinas {
     static double restringeDemandaPorDisponibilidade(
             SupplyPlanningProjection projection,
             int periodo,
-            Produto material,
-            UnidadeMedida unidade,
+            Material material,
+            UnitOfMeasure unidade,
             double deficit) {
 
         Collection<DistributionPlanItem> transferencias =
@@ -168,11 +168,11 @@ public class ConstrainedPlanningHeuristicoRotinas {
     }
 
     private static List<CorteProporcional.Parcela> parcelasPlanoDemanda(
-            SupplyPlanningProjection projection, int periodo, Produto material, UnidadeMedida unidade,
+            SupplyPlanningProjection projection, int periodo, Material material, UnitOfMeasure unidade,
             Collection<DistributionPlanItem> expedicoes) {
 
         var tipoPlano = Constantes.TipoPlano.PLANO_RESTRITO;
-        var tipoDemanda = DemandaDiretaConsideradaLinha.TipoDemandaDireta.PLANO_DEMANDA;
+        var tipoDemanda = ConsideredDirectDemandItem.TipoDemandaDireta.PLANO_DEMANDA;
         UnidadeMedidaProjection conversoes = projection.getConversaoUnidadeMedidaProjection();
         List<CorteProporcional.Parcela> parcelas = new ArrayList<>();
         projection.getDemandaDiretaConsideradaProjection()
@@ -183,7 +183,7 @@ public class ConstrainedPlanningHeuristicoRotinas {
                         return;
                     }
                     double quantidadeConvertida = linha.getQuantidadeConsideradaSupplyPlan(
-                            DemandaDiretaConsideradaLinha.UsoDemandaDireta.PROJECAO_ESTOQUE,
+                            ConsideredDirectDemandItem.UsoDemandaDireta.PROJECAO_ESTOQUE,
                             tipoDemanda, tipoPlano, unidade, conversoes);
                     parcelas.add(new CorteProporcional.Parcela(quantidadeConvertida, fracao -> {
                         linha.setQuantidadeDemandaDiretaConsideradaSegregada(
@@ -209,7 +209,7 @@ public class ConstrainedPlanningHeuristicoRotinas {
     private static List<CorteProporcional.Parcela> parcelasTransferencias(
             Collection<DistributionPlanItem> transferencias, List<Constantes.FirmePlanejado> tiposTransferencia,
             UnidadeMedidaProjection conversoes,
-            UnidadeMedida unidade, boolean paraAtendimentoDemanda) {
+            UnitOfMeasure unidade, boolean paraAtendimentoDemanda) {
 
         var tipoPlano = Constantes.TipoPlano.PLANO_RESTRITO;
         List<CorteProporcional.Parcela> parcelas = new ArrayList<>();
@@ -230,7 +230,7 @@ public class ConstrainedPlanningHeuristicoRotinas {
 
     private static CorteProporcional.Parcela parcelaDistribuicao(
             DistributionPlanItem linha, Constantes.FirmePlanejado tipo, double quantidade, double parcela,
-            UnidadeMedidaProjection conversoes, UnidadeMedida unidade) {
+            UnidadeMedidaProjection conversoes, UnitOfMeasure unidade) {
 
         double fatorConversao = conversoes.getConversaoParaUnidadeDestino(
                 linha.getProduto(), linha.getUnidadeMedida(conversoes.getParametrosGlobais()), unidade);
@@ -241,7 +241,7 @@ public class ConstrainedPlanningHeuristicoRotinas {
     }
 
     private static void arredondaTransferenciasInternas(
-            SupplyPlanningProjection projection, int periodo, Produto material, UnidadeMedida unidade) {
+            SupplyPlanningProjection projection, int periodo, Material material, UnitOfMeasure unidade) {
 
         var tipoPlano = Constantes.TipoPlano.PLANO_RESTRITO;
         var rede = projection.getSupplyNetworkProjection();
@@ -325,21 +325,21 @@ public class ConstrainedPlanningHeuristicoRotinas {
                 
         boolean restricaoAplicada = false;
                 
-        Set<Produto> materiaisInput = supplyPlanningProjectionLowLevelCodeAtual.getProductionPlanLinhaOutput(posicaoPeriodo).stream()
+        Set<Material> materiaisInput = supplyPlanningProjectionLowLevelCodeAtual.getProductionPlanLinhaOutput(posicaoPeriodo).stream()
                 .map(x -> x.getMateriaisInput(supplyNetworkProjection))
                 .flatMap(x -> x.stream())
                 .collect(Collectors.toSet());
         
         // Material output -> Material input que o restringe
-        Map<Produto, Produto> mapaMaterialInputQueRestringeMaterialOutput = new HashMap();
-        Map<Produto, Double> mapaQuantidadeRestringidaPorMaterialOutput = new HashMap();
+        Map<Material, Material> mapaMaterialInputQueRestringeMaterialOutput = new HashMap();
+        Map<Material, Double> mapaQuantidadeRestringidaPorMaterialOutput = new HashMap();
         
         // LOOP PRINCIPAL : PELA RESTRIÇÃO, MATERIAL INPUT
-        for (Produto materialInput : materiaisInput) {
+        for (Material materialInput : materiaisInput) {
             
-            UnidadeMedida unidadeMedidaPadraoMaterialInput = cadastroEParametrosProjection.getSNPUnidadeMedidaPadrao(materialInput, location);
+            UnitOfMeasure unidadeMedidaPadraoMaterialInput = cadastroEParametrosProjection.getSNPUnidadeMedidaPadrao(materialInput, location);
             
-            Map<Produto,Double> quantidadeInputNecessariaTotalPorMaterialOutput = supplyPlanningProjectionLowLevelCodeAtual.getQuantidadeConsumidaMaterialInputPorMaterialOutput(
+            Map<Material,Double> quantidadeInputNecessariaTotalPorMaterialOutput = supplyPlanningProjectionLowLevelCodeAtual.getQuantidadeConsumidaMaterialInputPorMaterialOutput(
                     posicaoPeriodo, materialInput, Constantes.FirmePlanejado.TOTAL, Constantes.TipoPlano.PLANO_RESTRITO, unidadeMedidaPadraoMaterialInput);
             
             double quantidadeInputNecessariaOrdensProducao = supplyPlanningProjectionLowLevelCodeAtual.getQuantidadeMaterialInputConsumidoNoProductionPlan(posicaoPeriodo, materialInput, Constantes.FirmePlanejado.ORDEM, Constantes.TipoPlano.PLANO_RESTRITO, unidadeMedidaPadraoMaterialInput);
@@ -354,14 +354,14 @@ public class ConstrainedPlanningHeuristicoRotinas {
 
             if (quantidadeInputDisponivelSemConsumoProducao >= quantidadeInputNecessariaTotal) continue;
             
-            Set<Produto> materiaisOutput = supplyPlanningProjectionLowLevelCodeAtual.getProductionPlanLinhaInput(posicaoPeriodo, materialInput).stream()
+            Set<Material> materiaisOutput = supplyPlanningProjectionLowLevelCodeAtual.getProductionPlanLinhaInput(posicaoPeriodo, materialInput).stream()
                     .map(x -> x.getMaterialOutput())
                     .collect(Collectors.toSet());
             
             // ATUALIZA MAPAS QUE GERARÃO RESTRIÇÕES RAW MATERIAL
-            for (Produto materialOutput : materiaisOutput) {
+            for (Material materialOutput : materiaisOutput) {
                 
-                UnidadeMedida unidadeMedidaPadraoMaterialOutput = cadastroEParametrosProjection.getSNPUnidadeMedidaPadrao(materialOutput, location);
+                UnitOfMeasure unidadeMedidaPadraoMaterialOutput = cadastroEParametrosProjection.getSNPUnidadeMedidaPadrao(materialOutput, location);
                 
                 double percentualDisponibilidadeInsumo = quantidadeInputDisponivelSemConsumoProducao / quantidadeInputNecessariaTotal;
 
@@ -384,7 +384,7 @@ public class ConstrainedPlanningHeuristicoRotinas {
                 restricaoAplicada = true;
                 double percentualDisponibilidade = quantidadeInputDisponivelSemConsumoProducao / quantidadeInputNecessariaOrdensProducao;
                 
-                for (Produto materialOutput : materiaisOutput) {
+                for (Material materialOutput : materiaisOutput) {
                     // ATUALIZA PRODUCTION PLAN - RESTRITO
                     // atende 0% das sugestões de produção
                     setPercentualQuantidadeOriginalOutputNoProductionPlanLinha(
@@ -406,7 +406,7 @@ public class ConstrainedPlanningHeuristicoRotinas {
                 double percentualDisponibilidade = quantidadeInputDisponivelAposConsumoOrdens / quantidadeInputNecessariaSugestoesProducao;
 
                 // atende 100% das ordens de produção e x% das sugestões de produção
-                for (Produto materialOutput : materiaisOutput) {      
+                for (Material materialOutput : materiaisOutput) {
                     // ATUALIZA PRODUCTION PLAN - RESTRITO
                     setPercentualQuantidadeOriginalOutputNoProductionPlanLinha(
                             percentualDisponibilidade, supplyPlanningProjectionLowLevelCodeAtual, posicaoPeriodo, 
@@ -437,7 +437,7 @@ public class ConstrainedPlanningHeuristicoRotinas {
             SupplyPlanningProjection supplyPlanningProjection,
             BIProjectionCapacidadeProdutiva biProjectionCapacidadeProdutiva,
             int posicaoPeriodo,
-            Map<RecursoProdutivo, Map<Integer, Double>> consumoCapacidadeAcumuladoPorRecursoPeriodo) {
+            Map<ProductionResource, Map<Integer, Double>> consumoCapacidadeAcumuladoPorRecursoPeriodo) {
         
         boolean restricaoAplicada = false;
         
@@ -445,12 +445,12 @@ public class ConstrainedPlanningHeuristicoRotinas {
         SupplyNetworkProjection supplyNetworkProjection = supplyPlanningProjection.getSupplyNetworkProjection();
         
         Location location = supplyPlanningProjection.getLocation();
-        PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva tipoCapacidadeProdutiva = supplyPlanningProjection.getPerfilExecucaoSupplyPlanConsiderado().getTipoCapacidadeProdutiva();
+        SupplyPlanExecutionProfile.TipoCapacidadeProdutiva tipoCapacidadeProdutiva = supplyPlanningProjection.getPerfilExecucaoSupplyPlanConsiderado().getTipoCapacidadeProdutiva();
 
-        Set<RecursoProdutivo> recursosProdutivos = supplyNetworkProjection.getRecursoProdutivoAtivoSet(location);
+        Set<ProductionResource> recursosProdutivos = supplyNetworkProjection.getRecursoProdutivoAtivoSet(location);
 
         // LOOP PRINCIPAL : PELA RESTRIÇÃO, RECURSO PRODUTIVO
-        for (RecursoProdutivo recursoProdutivo : recursosProdutivos) {
+        for (ProductionResource recursoProdutivo : recursosProdutivos) {
             // valor das horas disponíveis NÃO será reduzido ao longo das iterações
             double capacidadeDisponivel = biProjectionCapacidadeProdutiva.getCapacidadeEmQuantidadeOuHorasEmPosicaoPeriodo(
                     posicaoPeriodo, recursoProdutivo, BIProjectionCapacidadeProdutiva.MasterOrPlanningData.MASTER_DATA); // = getCapacidadeRecursoHoras(calendario, recursoProdutivo, posicaoPeriodo);
@@ -474,7 +474,7 @@ public class ConstrainedPlanningHeuristicoRotinas {
                     Constantes.FirmePlanejado.PLANEJADO,
                     tipoCapacidadeProdutiva);
 
-            Set<Produto> materiaisComProductionPlanLinha = supplyPlanningProjection.getProductionPlanLinhaOutput(posicaoPeriodo, recursoProdutivo).stream()
+            Set<Material> materiaisComProductionPlanLinha = supplyPlanningProjection.getProductionPlanLinhaOutput(posicaoPeriodo, recursoProdutivo).stream()
                     .map(x -> x.getMaterialOutput())
                     .collect(Collectors.toSet());
             
@@ -483,9 +483,9 @@ public class ConstrainedPlanningHeuristicoRotinas {
             double consumoCapacidadeRecursoPelosMateriaisProjection = consumoCapacidadeRecursoPelasOrdensNoProjection + consumoCapacidadeRecursoPelasSugestoesNoProjection;
             if (capacidadeRestante < consumoCapacidadeRecursoPelosMateriaisProjection) {
                 double percentualDemandaPeloRecursoAtendida = capacidadeRestante / consumoCapacidadeRecursoPelosMateriaisProjection;
-                for (Produto material : materiaisComProductionPlanLinha) {
+                for (Material material : materiaisComProductionPlanLinha) {
                     
-                    UnidadeMedida unidadeMedidaPadrao = cadastroEParametrosProjection.getSNPUnidadeMedidaPadrao(
+                    UnitOfMeasure unidadeMedidaPadrao = cadastroEParametrosProjection.getSNPUnidadeMedidaPadrao(
                             material, location);
                     double quantidadeOutputMaterialOrdens = supplyPlanningProjection.getQuantidadeProductionPlan(
                             posicaoPeriodo, material, recursoProdutivo, 
@@ -504,7 +504,7 @@ public class ConstrainedPlanningHeuristicoRotinas {
             // seta ordens firmes / planejadas como 0 no plano restrito
             if (consumoCapacidadeAcumulado > capacidadeDisponivel) {
                 restricaoAplicada = true;
-                for (Produto materialComProductionPlanLinha : materiaisComProductionPlanLinha) {
+                for (Material materialComProductionPlanLinha : materiaisComProductionPlanLinha) {
                     // 1.1 : ORDENS FIRMES NO PLANO RESTRITO = 0
                     setPercentualQuantidadeOriginalOutputProductionPlanLinha(
                             0, supplyPlanningProjection, posicaoPeriodo, 
@@ -520,11 +520,11 @@ public class ConstrainedPlanningHeuristicoRotinas {
                             supplyPlanningProjection, posicaoPeriodo, materialComProductionPlanLinha, Constantes.TipoPlano.PLANO_RESTRITO);
                     
                     // atualiza estoque projetado restrito dos insumos
-                    Set<Produto> materiaisInput = supplyPlanningProjection.getProductionPlanLinhaOutput(posicaoPeriodo, materialComProductionPlanLinha).stream()
+                    Set<Material> materiaisInput = supplyPlanningProjection.getProductionPlanLinhaOutput(posicaoPeriodo, materialComProductionPlanLinha).stream()
                             .map(x -> x.getMateriaisInput(supplyNetworkProjection))
                             .flatMap(x -> x.stream())
                             .collect(Collectors.toSet());
-                    for (Produto materialInput : materiaisInput) {
+                    for (Material materialInput : materiaisInput) {
                         SupplyPlanning.atualizaEstoqueProjetadoSemLimitarAZero(
                                 supplyPlanningProjection, posicaoPeriodo, materialInput, Constantes.TipoPlano.PLANO_RESTRITO);
                     }
@@ -535,7 +535,7 @@ public class ConstrainedPlanningHeuristicoRotinas {
             } else if (consumoCapacidadeAcumulado + consumoCapacidadeRecursoPelasOrdensNoProjection > capacidadeDisponivel) {
                 restricaoAplicada = true;
                 double percentualConsumoCapacidadeRecursoPelasOrdensNoProjectionAtendido = (capacidadeDisponivel - consumoCapacidadeAcumulado) / consumoCapacidadeRecursoPelasOrdensNoProjection;
-                for (Produto materialComProductionPlanLinha : materiaisComProductionPlanLinha) {
+                for (Material materialComProductionPlanLinha : materiaisComProductionPlanLinha) {
                     // 2.1 : RESTRINGE ORDENS FIRMES : PRODUCAO = % HORAS DISPONIVEIS
                     setPercentualQuantidadeOriginalOutputProductionPlanLinha(
                             percentualConsumoCapacidadeRecursoPelasOrdensNoProjectionAtendido, supplyPlanningProjection, posicaoPeriodo, 
@@ -550,11 +550,11 @@ public class ConstrainedPlanningHeuristicoRotinas {
                     SupplyPlanning.atualizaEstoqueProjetadoSemLimitarAZero(
                             supplyPlanningProjection, posicaoPeriodo, materialComProductionPlanLinha, Constantes.TipoPlano.PLANO_RESTRITO);
                     
-                    Set<Produto> materiaisInput = supplyPlanningProjection.getProductionPlanLinhaOutput(posicaoPeriodo, materialComProductionPlanLinha).stream()
+                    Set<Material> materiaisInput = supplyPlanningProjection.getProductionPlanLinhaOutput(posicaoPeriodo, materialComProductionPlanLinha).stream()
                             .map(x -> x.getMateriaisInput(supplyNetworkProjection))
                             .flatMap(x -> x.stream())
                             .collect(Collectors.toSet());
-                    for (Produto materialInput : materiaisInput) {
+                    for (Material materialInput : materiaisInput) {
                         SupplyPlanning.atualizaEstoqueProjetadoSemLimitarAZero(
                                 supplyPlanningProjection, posicaoPeriodo, materialInput, Constantes.TipoPlano.PLANO_RESTRITO);
                     }
@@ -565,7 +565,7 @@ public class ConstrainedPlanningHeuristicoRotinas {
             } else if (consumoCapacidadeAcumulado + consumoCapacidadeRecursoPelasOrdensNoProjection + consumoCapacidadeRecursoPelasSugestoesNoProjection> capacidadeDisponivel) {
                 restricaoAplicada = true;
                 double percentualConsumoCapacidadeRecursoPelasSugestoesNoProjectionAtendido = (capacidadeDisponivel - consumoCapacidadeAcumulado - consumoCapacidadeRecursoPelasOrdensNoProjection) / consumoCapacidadeRecursoPelasSugestoesNoProjection;
-                for (Produto materialComProductionPlanLinha : materiaisComProductionPlanLinha) {
+                for (Material materialComProductionPlanLinha : materiaisComProductionPlanLinha) {
                     // 3.1 : RESTRINGE ORDENS PLANEJADAS : PRODUCAO = % HORAS DISPONIVEIS
                     setPercentualQuantidadeOriginalOutputProductionPlanLinha(
                             percentualConsumoCapacidadeRecursoPelasSugestoesNoProjectionAtendido, supplyPlanningProjection, posicaoPeriodo, 
@@ -575,11 +575,11 @@ public class ConstrainedPlanningHeuristicoRotinas {
                     SupplyPlanning.atualizaEstoqueProjetadoSemLimitarAZero(
                             supplyPlanningProjection, posicaoPeriodo, materialComProductionPlanLinha, Constantes.TipoPlano.PLANO_RESTRITO);
                     
-                    Set<Produto> materiaisInput = supplyPlanningProjection.getProductionPlanLinhaOutput(posicaoPeriodo, materialComProductionPlanLinha).stream()
+                    Set<Material> materiaisInput = supplyPlanningProjection.getProductionPlanLinhaOutput(posicaoPeriodo, materialComProductionPlanLinha).stream()
                             .map(x -> x.getMateriaisInput(supplyNetworkProjection))
                             .flatMap(x -> x.stream())
                             .collect(Collectors.toSet());
-                    for (Produto materialInput : materiaisInput) {
+                    for (Material materialInput : materiaisInput) {
                         SupplyPlanning.atualizaEstoqueProjetadoSemLimitarAZero(
                                 supplyPlanningProjection, posicaoPeriodo, materialInput, Constantes.TipoPlano.PLANO_RESTRITO);
                     }

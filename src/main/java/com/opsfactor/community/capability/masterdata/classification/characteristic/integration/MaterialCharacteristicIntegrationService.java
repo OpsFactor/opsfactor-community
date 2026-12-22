@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.masterdata.classification.characteristic.integration;
 
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaProduto;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.MaterialCharacteristic;
 import com.opsfactor.community.capability.masterdata.classification.characteristic.repository.CaracteristicaLocationRepository;
 import com.opsfactor.community.capability.masterdata.classification.characteristic.repository.CaracteristicaMaterialRepository;
 import com.opsfactor.community.platform.integration.service.EmptyIntegrationDataFilter;
@@ -19,7 +19,7 @@ import java.util.Set;
 public class MaterialCharacteristicIntegrationService implements IntegrationServiceInterface<
         MaterialCharacteristicIntegrationDataDto,
         MaterialCharacteristicIntegrationDataDto.MaterialCharacteristicPrimaryKeyIntegrationDTO,
-        CaracteristicaProduto,
+        MaterialCharacteristic,
         MaterialCharacteristicIntegrationSupportData,
         MaterialCharacteristicIntegrationMapper,
         EmptyIntegrationDataFilter> {
@@ -44,7 +44,7 @@ public class MaterialCharacteristicIntegrationService implements IntegrationServ
     }
 
     @Override
-    public List<CaracteristicaProduto> saveEntityList(Collection<CaracteristicaProduto> entityList) {
+    public List<MaterialCharacteristic> saveEntityList(Collection<MaterialCharacteristic> entityList) {
 
         CharacteristicIntegrationValidation.validaCharacteristicCollection(entityList, "Material Characteristic entity collection");
         return entityList.isEmpty() ? new ArrayList<>() : caracteristicaMaterialRepository.saveAll(entityList);
@@ -52,7 +52,7 @@ public class MaterialCharacteristicIntegrationService implements IntegrationServ
     }
 
     @Override
-    public void removeEntityList(Collection<CaracteristicaProduto> entityList) {
+    public void removeEntityList(Collection<MaterialCharacteristic> entityList) {
 
         CharacteristicIntegrationValidation.validaCharacteristicCollection(entityList, "Material Characteristic entity collection");
         if (!entityList.isEmpty()) {
@@ -88,7 +88,7 @@ public class MaterialCharacteristicIntegrationService implements IntegrationServ
     }
 
     @Override
-    public Collection<CaracteristicaProduto> getPersistedEntityCollectionFromPrimaryKeyDtoCollection(
+    public Collection<MaterialCharacteristic> getPersistedEntityCollectionFromPrimaryKeyDtoCollection(
             Collection<MaterialCharacteristicIntegrationDataDto.MaterialCharacteristicPrimaryKeyIntegrationDTO> dtoBatchList) {
 
         Collection<MaterialCharacteristicIntegrationDataDto.MaterialCharacteristicPrimaryKeyIntegrationDTO> primaryKeys =
@@ -107,10 +107,10 @@ public class MaterialCharacteristicIntegrationService implements IntegrationServ
     }
 
     @Override
-    public Collection<CaracteristicaProduto> getAllPersistedEntities() {
+    public Collection<MaterialCharacteristic> getAllPersistedEntities() {
 
         return caracteristicaMaterialRepository.findAll().stream()
-                .sorted(Comparator.comparing(CaracteristicaProduto::getId))
+                .sorted(Comparator.comparing(MaterialCharacteristic::getId))
                 .toList();
 
     }

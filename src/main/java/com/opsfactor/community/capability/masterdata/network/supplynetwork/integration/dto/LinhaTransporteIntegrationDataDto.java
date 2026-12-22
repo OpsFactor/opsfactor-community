@@ -8,7 +8,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.opsfactor.community.platform.integration.dto.IntegrationDataDtoAbstract;
 import com.opsfactor.community.platform.integration.dto.IntegrationPrimaryKeyDTOAbstract;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.LinhaTransporte;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.TransportationLane;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
@@ -29,7 +29,7 @@ import lombok.experimental.SuperBuilder;
 @ToString 
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class LinhaTransporteIntegrationDataDto extends IntegrationDataDtoAbstract<LinhaTransporteIntegrationDataDto, LinhaTransporteIntegrationDataDto.LinhaTransportePrimaryKeyIntegrationDTO, LinhaTransporte> {
+public class LinhaTransporteIntegrationDataDto extends IntegrationDataDtoAbstract<LinhaTransporteIntegrationDataDto, LinhaTransporteIntegrationDataDto.LinhaTransportePrimaryKeyIntegrationDTO, TransportationLane> {
  
     @IntegrationFileColumn(3)
     public Integer priority;
@@ -62,7 +62,7 @@ public class LinhaTransporteIntegrationDataDto extends IntegrationDataDtoAbstrac
     public Boolean active;
 
     @EqualsAndHashCode
-    public static class LinhaTransportePrimaryKeyIntegrationDTO extends IntegrationPrimaryKeyDTOAbstract<LinhaTransportePrimaryKeyIntegrationDTO, LinhaTransporte> {
+    public static class LinhaTransportePrimaryKeyIntegrationDTO extends IntegrationPrimaryKeyDTOAbstract<LinhaTransportePrimaryKeyIntegrationDTO, TransportationLane> {
 
         @IntegrationFileColumn(0)
         public String supplyNetworkVersionId;
@@ -82,7 +82,7 @@ public class LinhaTransporteIntegrationDataDto extends IntegrationDataDtoAbstrac
         }
 
         @Override
-        public boolean hasSameKeyAsEntity(LinhaTransporte entity) {
+        public boolean hasSameKeyAsEntity(TransportationLane entity) {
             return (entity.getVersaoMalha().getId().equals(this.supplyNetworkVersionId)
                     && entity.getLocationOrigem().getId().equals(this.originLocationId)
                     && entity.getLocationDestino().getId().equals(this.destinationLocationId));

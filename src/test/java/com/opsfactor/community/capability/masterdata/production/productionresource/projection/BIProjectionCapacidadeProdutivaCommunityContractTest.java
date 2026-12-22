@@ -1,14 +1,14 @@
 package com.opsfactor.community.capability.masterdata.production.productionresource.projection;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.production.productionresource.domain.DisponibilidadeRecursoProdutivo;
-import com.opsfactor.community.capability.masterdata.production.productionresource.domain.DisponibilidadeRecursoProdutivo.DisponibilidadeRecursoProdutivoCompositeKey;
-import com.opsfactor.community.capability.masterdata.production.productionresource.domain.RecursoProdutivo;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
-import com.opsfactor.community.capability.supplyplanning.productionplan.domain.CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlan;
-import com.opsfactor.community.capability.supplyplanning.productionplan.domain.CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlan.CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlanCompositeKey;
+import com.opsfactor.community.capability.masterdata.production.productionresource.domain.ProductionResourceAvailability;
+import com.opsfactor.community.capability.masterdata.production.productionresource.domain.ProductionResourceAvailability.DisponibilidadeRecursoProdutivoCompositeKey;
+import com.opsfactor.community.capability.masterdata.production.productionresource.domain.ProductionResource;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
+import com.opsfactor.community.capability.supplyplanning.productionplan.domain.SupplyPlanEffectiveProductionResourceCapacity;
+import com.opsfactor.community.capability.supplyplanning.productionplan.domain.SupplyPlanEffectiveProductionResourceCapacity.CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlanCompositeKey;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.projection.SupplyNetworkProjection;
@@ -44,7 +44,7 @@ class BIProjectionCapacidadeProdutivaCommunityContractTest {
     void communityProjectionShouldRejectQuantityBasedCapacityBeforeUsingSnapshot() {
 
         ProjectionFixture projectionFixture = criaProjectionComTipoCapacidade(
-                PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva.QUANTIDADE_POR_UOM);
+                SupplyPlanExecutionProfile.TipoCapacidadeProdutiva.QUANTIDADE_POR_UOM);
 
         /*
          * O snapshot e preenchido manualmente para provar que a validacao de
@@ -69,7 +69,7 @@ class BIProjectionCapacidadeProdutivaCommunityContractTest {
     void communityProjectionShouldRejectShiftBasedCapacityBeforeUsingMasterData() {
 
         ProjectionFixture projectionFixture = criaProjectionComTipoCapacidade(
-                PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva.ALOCACAO_TURNOS);
+                SupplyPlanExecutionProfile.TipoCapacidadeProdutiva.ALOCACAO_TURNOS);
 
         Assertions.assertThrows(
                 RequiresEnterpriseVersionException.class,
@@ -101,7 +101,7 @@ class BIProjectionCapacidadeProdutivaCommunityContractTest {
     void communityProjectionShouldKeepHoursPerDayAsTheOnlySupportedCapacityType() {
 
         ProjectionFixture projectionFixture = criaProjectionComTipoCapacidade(
-                PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva.HORAS_POR_DIA);
+                SupplyPlanExecutionProfile.TipoCapacidadeProdutiva.HORAS_POR_DIA);
 
         double capacidadeEmHoras = projectionFixture.biProjectionCapacidadeProdutiva
                 .getCapacidadeEmQuantidadeOuHorasEmPosicaoPeriodo(
@@ -138,9 +138,9 @@ class BIProjectionCapacidadeProdutivaCommunityContractTest {
     void factoryShouldRejectNullPersistedCapacityRepositoryResultBeforeIteratingSnapshot() throws Exception {
 
         ProjectionFixture projectionFixture = criaProjectionComTipoCapacidade(
-                PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva.HORAS_POR_DIA,
+                SupplyPlanExecutionProfile.TipoCapacidadeProdutiva.HORAS_POR_DIA,
                 getCalendarioTeste(),
-                new ParametrosGlobais());
+                new GlobalParameters());
         BIProjectionCapacidadeProdutivaFactory biProjectionCapacidadeProdutivaFactory =
                 new BIProjectionCapacidadeProdutivaFactory();
         CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlanRepository repository =
@@ -155,7 +155,7 @@ class BIProjectionCapacidadeProdutivaCommunityContractTest {
                         new FakeSupplyNetworkProjection(
                                 projectionFixture.recursoProdutivo().getLocation(),
                                 projectionFixture.recursoProdutivo(),
-                                new ParametrosGlobais())));
+                                new GlobalParameters())));
         setPrivateField(
                 biProjectionCapacidadeProdutivaFactory,
                 "capacidadeProdutivaEfetivaRecursoProdutivoSupplyPlanRepository",
@@ -179,9 +179,9 @@ class BIProjectionCapacidadeProdutivaCommunityContractTest {
     void factoryShouldRejectNullMasterDataCapacityRepositoryResultBeforeIteratingSnapshot() throws Exception {
 
         ProjectionFixture projectionFixture = criaProjectionComTipoCapacidade(
-                PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva.HORAS_POR_DIA,
+                SupplyPlanExecutionProfile.TipoCapacidadeProdutiva.HORAS_POR_DIA,
                 getCalendarioTeste(),
-                new ParametrosGlobais());
+                new GlobalParameters());
         BIProjectionCapacidadeProdutivaFactory biProjectionCapacidadeProdutivaFactory =
                 new BIProjectionCapacidadeProdutivaFactory();
         DisponibilidadeRecursoProdutivoRepository repository =
@@ -198,7 +198,7 @@ class BIProjectionCapacidadeProdutivaCommunityContractTest {
                         new FakeSupplyNetworkProjection(
                                 projectionFixture.recursoProdutivo().getLocation(),
                                 projectionFixture.recursoProdutivo(),
-                                new ParametrosGlobais())));
+                                new GlobalParameters())));
         setPrivateField(
                 biProjectionCapacidadeProdutivaFactory,
                 "disponibilidadeRecursoProdutivoRepository",
@@ -220,16 +220,16 @@ class BIProjectionCapacidadeProdutivaCommunityContractTest {
     void projectionShouldRejectDuplicatedMasterDataCapacityResourceDateKey() {
 
         ProjectionFixture projectionFixture = criaProjectionComTipoCapacidade(
-                PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva.HORAS_POR_DIA,
+                SupplyPlanExecutionProfile.TipoCapacidadeProdutiva.HORAS_POR_DIA,
                 getCalendarioTeste(),
-                new ParametrosGlobais());
-        DisponibilidadeRecursoProdutivo primeiraDisponibilidade =
+                new GlobalParameters());
+        ProductionResourceAvailability primeiraDisponibilidade =
                 criaDisponibilidadeRecursoProdutivo(
                         projectionFixture.recursoProdutivo(),
                         LocalDate.of(2026, 1, 1),
                         8.0f,
                         null);
-        DisponibilidadeRecursoProdutivo segundaDisponibilidade =
+        ProductionResourceAvailability segundaDisponibilidade =
                 criaDisponibilidadeRecursoProdutivo(
                         projectionFixture.recursoProdutivo(),
                         LocalDate.of(2026, 1, 1),
@@ -255,17 +255,17 @@ class BIProjectionCapacidadeProdutivaCommunityContractTest {
     void projectionShouldRejectDuplicatedPersistedCapacityResourcePeriodKey() {
 
         ProjectionFixture projectionFixture = criaProjectionComTipoCapacidade(
-                PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva.HORAS_POR_DIA,
+                SupplyPlanExecutionProfile.TipoCapacidadeProdutiva.HORAS_POR_DIA,
                 getCalendarioTeste(),
-                new ParametrosGlobais());
+                new GlobalParameters());
         LocalDateTime dataReferencia = LocalDateTime.of(2026, 1, 1, 0, 0);
-        CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlan primeiraCapacidadeEfetiva =
+        SupplyPlanEffectiveProductionResourceCapacity primeiraCapacidadeEfetiva =
                 criaCapacidadeProdutivaEfetiva(
                         projectionFixture.supplyPlan(),
                         projectionFixture.recursoProdutivo(),
                         dataReferencia,
                         8.0d);
-        CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlan segundaCapacidadeEfetiva =
+        SupplyPlanEffectiveProductionResourceCapacity segundaCapacidadeEfetiva =
                 criaCapacidadeProdutivaEfetiva(
                         projectionFixture.supplyPlan(),
                         projectionFixture.recursoProdutivo(),
@@ -293,18 +293,18 @@ class BIProjectionCapacidadeProdutivaCommunityContractTest {
     void projectionShouldKeepPersistedUnitOfMeasureAlongsideCapacitySnapshot() {
 
         ProjectionFixture projectionFixture = criaProjectionComTipoCapacidade(
-                PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva.QUANTIDADE_POR_UOM,
+                SupplyPlanExecutionProfile.TipoCapacidadeProdutiva.QUANTIDADE_POR_UOM,
                 getCalendarioTeste(),
-                new ParametrosGlobais());
-        CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlan capacidadeProdutivaEfetiva =
+                new GlobalParameters());
+        SupplyPlanEffectiveProductionResourceCapacity capacidadeProdutivaEfetiva =
                 criaCapacidadeProdutivaEfetiva(
                         projectionFixture.supplyPlan(),
                         projectionFixture.recursoProdutivo(),
                         LocalDateTime.of(2026, 1, 1, 0, 0),
                         8.0d);
         capacidadeProdutivaEfetiva.setTipoCapacidadeProdutiva(
-                PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva.QUANTIDADE_POR_UOM);
-        capacidadeProdutivaEfetiva.setUnidadeMedidaCapacidade(new UnidadeMedida("EA"));
+                SupplyPlanExecutionProfile.TipoCapacidadeProdutiva.QUANTIDADE_POR_UOM);
+        capacidadeProdutivaEfetiva.setUnidadeMedidaCapacidade(new UnitOfMeasure("EA"));
 
         projectionFixture.biProjectionCapacidadeProdutiva().addDadoAoBI(capacidadeProdutivaEfetiva);
 
@@ -318,28 +318,28 @@ class BIProjectionCapacidadeProdutivaCommunityContractTest {
     }
 
     private static ProjectionFixture criaProjectionComTipoCapacidade(
-            PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva tipoCapacidadeProdutiva) {
+            SupplyPlanExecutionProfile.TipoCapacidadeProdutiva tipoCapacidadeProdutiva) {
 
         return criaProjectionComTipoCapacidade(tipoCapacidadeProdutiva, null, null);
 
     }
 
     private static ProjectionFixture criaProjectionComTipoCapacidade(
-            PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva tipoCapacidadeProdutiva,
+            SupplyPlanExecutionProfile.TipoCapacidadeProdutiva tipoCapacidadeProdutiva,
             CalendarioSimples calendario,
-            ParametrosGlobais parametrosGlobais) {
+            GlobalParameters parametrosGlobais) {
 
         Location location = new Location();
         location.setId("LOC");
         location.setAtivo(true);
 
-        RecursoProdutivo recursoProdutivo = new RecursoProdutivo();
+        ProductionResource recursoProdutivo = new ProductionResource();
         recursoProdutivo.setId("RES");
         recursoProdutivo.setLocation(location);
 
         SupplyPlan supplyPlan = new SupplyPlan();
         supplyPlan.setId(7L);
-        supplyPlan.setPerfilExecucaoSupplyPlan(new PerfilExecucaoSupplyPlan());
+        supplyPlan.setPerfilExecucaoSupplyPlan(new SupplyPlanExecutionProfile());
 
         BIProjectionCapacidadeProdutiva biProjectionCapacidadeProdutiva =
                 new BIProjectionCapacidadeProdutiva(
@@ -355,34 +355,34 @@ class BIProjectionCapacidadeProdutivaCommunityContractTest {
 
     }
 
-    private static CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlan criaCapacidadeProdutivaEfetiva(
+    private static SupplyPlanEffectiveProductionResourceCapacity criaCapacidadeProdutivaEfetiva(
             SupplyPlan supplyPlan,
-            RecursoProdutivo recursoProdutivo,
+            ProductionResource recursoProdutivo,
             LocalDateTime dataReferencia,
             Double capacidadeEfetiva) {
 
-        CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlan capacidadeProdutivaEfetiva =
-                new CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlan(
+        SupplyPlanEffectiveProductionResourceCapacity capacidadeProdutivaEfetiva =
+                new SupplyPlanEffectiveProductionResourceCapacity(
                         new CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlanCompositeKey(
                                 supplyPlan,
                                 recursoProdutivo,
                                 dataReferencia));
         capacidadeProdutivaEfetiva.setTipoCapacidadeProdutiva(
-                PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva.HORAS_POR_DIA);
+                SupplyPlanExecutionProfile.TipoCapacidadeProdutiva.HORAS_POR_DIA);
         capacidadeProdutivaEfetiva.setCapacidadeEfetiva(capacidadeEfetiva);
 
         return capacidadeProdutivaEfetiva;
 
     }
 
-    private static DisponibilidadeRecursoProdutivo criaDisponibilidadeRecursoProdutivo(
-            RecursoProdutivo recursoProdutivo,
+    private static ProductionResourceAvailability criaDisponibilidadeRecursoProdutivo(
+            ProductionResource recursoProdutivo,
             LocalDate dataReferencia,
             Float horasDisponiveis,
             Float capacidadeEmQuantidade) {
 
-        DisponibilidadeRecursoProdutivo disponibilidadeRecursoProdutivo =
-                new DisponibilidadeRecursoProdutivo(
+        ProductionResourceAvailability disponibilidadeRecursoProdutivo =
+                new ProductionResourceAvailability(
                         new DisponibilidadeRecursoProdutivoCompositeKey(
                                 recursoProdutivo,
                                 dataReferencia));
@@ -435,15 +435,15 @@ class BIProjectionCapacidadeProdutivaCommunityContractTest {
     private record ProjectionFixture(
             SupplyPlan supplyPlan,
             BIProjectionCapacidadeProdutiva biProjectionCapacidadeProdutiva,
-            RecursoProdutivo recursoProdutivo) {
+            ProductionResource recursoProdutivo) {
     }
 
     private static class FakeSupplyNetworkProjection extends SupplyNetworkProjection {
 
         private final FakeCadastroEParametrosProjection cadastroEParametrosProjection;
-        private final RecursoProdutivo recursoProdutivo;
+        private final ProductionResource recursoProdutivo;
 
-        private FakeSupplyNetworkProjection(Location location, RecursoProdutivo recursoProdutivo) {
+        private FakeSupplyNetworkProjection(Location location, ProductionResource recursoProdutivo) {
 
             this(location, recursoProdutivo, null);
 
@@ -451,8 +451,8 @@ class BIProjectionCapacidadeProdutivaCommunityContractTest {
 
         private FakeSupplyNetworkProjection(
                 Location location,
-                RecursoProdutivo recursoProdutivo,
-                ParametrosGlobais parametrosGlobais) {
+                ProductionResource recursoProdutivo,
+                GlobalParameters parametrosGlobais) {
 
             this.cadastroEParametrosProjection = new FakeCadastroEParametrosProjection(location, parametrosGlobais);
             this.recursoProdutivo = recursoProdutivo;
@@ -467,7 +467,7 @@ class BIProjectionCapacidadeProdutivaCommunityContractTest {
         }
 
         @Override
-        public Set<RecursoProdutivo> getRecursoProdutivoAtivoSet(Location location) {
+        public Set<ProductionResource> getRecursoProdutivoAtivoSet(Location location) {
 
             return Set.of(recursoProdutivo);
 
@@ -478,7 +478,7 @@ class BIProjectionCapacidadeProdutivaCommunityContractTest {
     private static class FakeCadastroEParametrosProjection extends CadastroEParametrosProjection {
 
         private final Location location;
-        private final ParametrosGlobais parametrosGlobais;
+        private final GlobalParameters parametrosGlobais;
 
         private FakeCadastroEParametrosProjection(Location location) {
 
@@ -486,7 +486,7 @@ class BIProjectionCapacidadeProdutivaCommunityContractTest {
 
         }
 
-        private FakeCadastroEParametrosProjection(Location location, ParametrosGlobais parametrosGlobais) {
+        private FakeCadastroEParametrosProjection(Location location, GlobalParameters parametrosGlobais) {
 
             this.location = location;
             this.parametrosGlobais = parametrosGlobais;
@@ -501,7 +501,7 @@ class BIProjectionCapacidadeProdutivaCommunityContractTest {
         }
 
         @Override
-        public ParametrosGlobais getParametrosGlobais() {
+        public GlobalParameters getParametrosGlobais() {
 
             return parametrosGlobais;
 

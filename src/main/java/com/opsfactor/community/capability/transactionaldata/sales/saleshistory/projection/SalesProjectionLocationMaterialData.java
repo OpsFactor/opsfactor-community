@@ -1,8 +1,8 @@
 package com.opsfactor.community.capability.transactionaldata.sales.saleshistory.projection;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.DFU;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.LocationProjection;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.MaterialProjection;
@@ -46,14 +46,14 @@ public class SalesProjectionLocationMaterialData extends SalesProjectionAbstract
      */
     @Builder.Default
     @Getter(AccessLevel.NONE)
-    private Map<Produto,Map<Location,Map<LocalDate,Set<AggregatedByLocationMaterialUOMDate>>>> mapaVendasAgregadasPorPeriodo = new HashMap<>();
+    private Map<Material,Map<Location,Map<LocalDate,Set<AggregatedByLocationMaterialUOMDate>>>> mapaVendasAgregadasPorPeriodo = new HashMap<>();
 
     /**
      * Testa a presença de documentos no intervalo fechado, pelo índice já materializado.
      * Um lançamento de quantidade zero é observação. Uma primeira venda posterior
      * à origem da previsão não comprova que a DFU já existia no histórico.
      */
-    public boolean temRegistroSalesNoPeriodo(Produto material, Location location, LocalDate inicio, LocalDate fim) {
+    public boolean temRegistroSalesNoPeriodo(Material material, Location location, LocalDate inicio, LocalDate fim) {
 
         var registros = mapaVendasAgregadasPorPeriodo.getOrDefault(material, Collections.emptyMap()).get(location);
         if (registros == null) return false;
@@ -66,7 +66,7 @@ public class SalesProjectionLocationMaterialData extends SalesProjectionAbstract
 
     public Set<DFU> getDFUsComSales() {
         Set<DFU> dfus = new HashSet<>();
-        for (Produto produto : mapaVendasAgregadasPorPeriodo.keySet()) {
+        for (Material produto : mapaVendasAgregadasPorPeriodo.keySet()) {
             for (Location location : mapaVendasAgregadasPorPeriodo.get(produto).keySet()) {
                 dfus.add(new DFU(produto, location));
             }
@@ -98,11 +98,11 @@ public class SalesProjectionLocationMaterialData extends SalesProjectionAbstract
         
     }
     
-    public Set<Produto> getMateriaisComSales() {
+    public Set<Material> getMateriaisComSales() {
         return mapaVendasAgregadasPorPeriodo.keySet();
     }
 
-    public Set<Produto> getMateriaisComSalesNaLocation(Location location) {
+    public Set<Material> getMateriaisComSalesNaLocation(Location location) {
         return mapaVendasAgregadasPorPeriodo
                 .entrySet()
                 .stream()
@@ -117,7 +117,7 @@ public class SalesProjectionLocationMaterialData extends SalesProjectionAbstract
                 .collect(Collectors.toSet());
     }
     
-    public Set<Location> getLocationsComSales(Produto material) {
+    public Set<Location> getLocationsComSales(Material material) {
         return mapaVendasAgregadasPorPeriodo.getOrDefault(material, new HashMap<>()).keySet();
     }
     
@@ -155,7 +155,7 @@ public class SalesProjectionLocationMaterialData extends SalesProjectionAbstract
         
     }
 
-    public Set<AggregatedByLocationMaterialUOMDate> getSetSalesConsolidado(Produto material) {
+    public Set<AggregatedByLocationMaterialUOMDate> getSetSalesConsolidado(Material material) {
 
         return mapaVendasAgregadasPorPeriodo
                 .getOrDefault(material, new HashMap<>())
@@ -166,7 +166,7 @@ public class SalesProjectionLocationMaterialData extends SalesProjectionAbstract
 
     }
 
-    public Set<AggregatedByLocationMaterialUOMDate> getSetSalesConsolidado(Produto produto, LocalDate data) {
+    public Set<AggregatedByLocationMaterialUOMDate> getSetSalesConsolidado(Material produto, LocalDate data) {
         
         if (!mapaVendasAgregadasPorPeriodo.containsKey(produto)) return new HashSet<>();
         
@@ -179,7 +179,7 @@ public class SalesProjectionLocationMaterialData extends SalesProjectionAbstract
         
     }
     
-    public Set<AggregatedByLocationMaterialUOMDate> getSetSalesConsolidado(Produto produto, Location location) {
+    public Set<AggregatedByLocationMaterialUOMDate> getSetSalesConsolidado(Material produto, Location location) {
         
         return mapaVendasAgregadasPorPeriodo
                 .getOrDefault(produto, new HashMap<>())
@@ -190,7 +190,7 @@ public class SalesProjectionLocationMaterialData extends SalesProjectionAbstract
         
     }
 
-    public Map<Integer, Double> getQuantidadeTotalSalesPorPeriodo(MaterialProjection materialProjection, LocationProjection locationProjection, UnidadeMedida unidadeMedida) {
+    public Map<Integer, Double> getQuantidadeTotalSalesPorPeriodo(MaterialProjection materialProjection, LocationProjection locationProjection, UnitOfMeasure unidadeMedida) {
 
         return mapaVendasAgregadasPorPeriodo
                 .entrySet()
@@ -207,7 +207,7 @@ public class SalesProjectionLocationMaterialData extends SalesProjectionAbstract
 
     }
 
-    public Set<AggregatedByLocationMaterialUOMDate> getSetSalesConsolidado(Location location, Produto produto, LocalDate data) {
+    public Set<AggregatedByLocationMaterialUOMDate> getSetSalesConsolidado(Location location, Material produto, LocalDate data) {
         
         return mapaVendasAgregadasPorPeriodo
                 .getOrDefault(produto, new HashMap<>())
@@ -239,7 +239,7 @@ public class SalesProjectionLocationMaterialData extends SalesProjectionAbstract
     }
 
     // EXTRAÇÃO QUANTIDADE SALES MATERIAL/PERIODO
-    public double getQuantidadeSales(Produto produto, LocalDate data, UnidadeMedida unidadeMedida) {
+    public double getQuantidadeSales(Material produto, LocalDate data, UnitOfMeasure unidadeMedida) {
         
         return getSetSalesConsolidado(produto, data).stream()
                 .map(ThrowingFunction.unchecked(x -> x.getTotalQuantity() * conversaoUnidadeMedidaProjection.getConversaoParaUnidadeDestino(produto, x.getUom(), unidadeMedida)))
@@ -248,7 +248,7 @@ public class SalesProjectionLocationMaterialData extends SalesProjectionAbstract
         
     }
 
-    public double getQuantidadeSales(Set<DFU> dfus,  UnidadeMedida unidadeMedida) {
+    public double getQuantidadeSales(Set<DFU> dfus,  UnitOfMeasure unidadeMedida) {
         return dfus
                 .parallelStream()
                 .mapToDouble(dfu -> getQuantidadeSales(dfu.getProduto(), dfu.getLocation(), unidadeMedida))
@@ -256,7 +256,7 @@ public class SalesProjectionLocationMaterialData extends SalesProjectionAbstract
     }
     
     // EXTRAÇÃO QUANTIDADE SALES MATERIAL/LOCATION/PERIODO
-    public double getQuantidadeSales(Produto produto, Location location, Calendario calendario, int posicaoPeriodo, UnidadeMedida unidadeMedida) {
+    public double getQuantidadeSales(Material produto, Location location, Calendario calendario, int posicaoPeriodo, UnitOfMeasure unidadeMedida) {
         if (calendario == null
                 || this.calendario == null) {
             throw getIncompatibleSalesProjectionCalendarException(calendario);
@@ -272,16 +272,16 @@ public class SalesProjectionLocationMaterialData extends SalesProjectionAbstract
         }
         return getQuantidadeSales(produto, location, calendario.getUltimaDataPeriodo(posicaoPeriodo), unidadeMedida);
     }
-    public double getQuantidadeSales(Produto produto, Location location, int posicaoPeriodo, UnidadeMedida unidadeMedida) {
+    public double getQuantidadeSales(Material produto, Location location, int posicaoPeriodo, UnitOfMeasure unidadeMedida) {
         return getQuantidadeSales(produto, location, calendario.getUltimaDataPeriodo(posicaoPeriodo), unidadeMedida);
     }
-    public double getQuantidadeSales(Location location, int posicaoPeriodo, UnidadeMedida unidadeMedida) {
+    public double getQuantidadeSales(Location location, int posicaoPeriodo, UnitOfMeasure unidadeMedida) {
         return getQuantidadeSales(location, calendario.getUltimaDataPeriodo(posicaoPeriodo), unidadeMedida);
     }
-    public double getQuantidadeSales(Produto produto, int posicaoPeriodo, UnidadeMedida unidadeMedida) {
+    public double getQuantidadeSales(Material produto, int posicaoPeriodo, UnitOfMeasure unidadeMedida) {
         return getQuantidadeSales(produto, calendario.getUltimaDataPeriodo(posicaoPeriodo), unidadeMedida);
     }
-    public double getQuantidadeSales(Collection<Produto> produtos, Location location, int posicaoPeriodo, UnidadeMedida unidadeMedida) {
+    public double getQuantidadeSales(Collection<Material> produtos, Location location, int posicaoPeriodo, UnitOfMeasure unidadeMedida) {
         LocalDate dataReferencia = calendario.getUltimaDataPeriodo(posicaoPeriodo);
 
         return mapaVendasAgregadasPorPeriodo.entrySet()
@@ -296,13 +296,13 @@ public class SalesProjectionLocationMaterialData extends SalesProjectionAbstract
                             .sum())
                 .sum();
     }
-    public double getQuantidadeSales(Produto produto, Location location, LocalDate data, UnidadeMedida unidadeMedida) {
+    public double getQuantidadeSales(Material produto, Location location, LocalDate data, UnitOfMeasure unidadeMedida) {
         return getSetSalesConsolidado(location, produto, data).stream()
                 .map(ThrowingFunction.unchecked(x -> x.getTotalQuantity() * conversaoUnidadeMedidaProjection.getConversaoParaUnidadeDestino(produto, x.getUom(), unidadeMedida)))
                 .mapToDouble(x -> x)
                 .sum();
     }
-    public double getQuantidadeSales(Location location, LocalDate data, UnidadeMedida unidadeMedida) {
+    public double getQuantidadeSales(Location location, LocalDate data, UnitOfMeasure unidadeMedida) {
         return getSetSalesConsolidado(location, data).stream()
                 .map(ThrowingFunction.unchecked(x -> x.getTotalQuantity() * conversaoUnidadeMedidaProjection.getConversaoParaUnidadeDestino(x.getMaterial(), x.getUom(), unidadeMedida)))
                 .mapToDouble(x -> x)
@@ -327,13 +327,13 @@ public class SalesProjectionLocationMaterialData extends SalesProjectionAbstract
                 : String.valueOf(calendario.getTamanhoBucket(calendario.getPosicaoPeriodoPresente()));
 
     }
-    public double getQuantidadeSales(Location location, UnidadeMedida unidadeMedida) {
+    public double getQuantidadeSales(Location location, UnitOfMeasure unidadeMedida) {
         return getSetSalesConsolidado(location).stream()
                 .map(ThrowingFunction.unchecked(x -> x.getTotalQuantity() * conversaoUnidadeMedidaProjection.getConversaoParaUnidadeDestino(x.getMaterial(), x.getUom(), unidadeMedida)))
                 .mapToDouble(x -> x)
                 .sum();
     }
-    public double getQuantidadeSales(Produto produto, UnidadeMedida unidadeMedida) {
+    public double getQuantidadeSales(Material produto, UnitOfMeasure unidadeMedida) {
         return FuncoesMap.flattenMapToStream(
                 mapaVendasAgregadasPorPeriodo.getOrDefault(produto, new HashMap<>()),
                 AggregatedByLocationMaterialUOMDate.class)
@@ -342,7 +342,7 @@ public class SalesProjectionLocationMaterialData extends SalesProjectionAbstract
                 .sum();
     }
 
-    public double getQuantidadeSales(Produto produto, Location location, UnidadeMedida unidadeMedida) {
+    public double getQuantidadeSales(Material produto, Location location, UnitOfMeasure unidadeMedida) {
         return mapaVendasAgregadasPorPeriodo
                 .getOrDefault(produto, new HashMap<>())
                 .getOrDefault(location, new HashMap<>())
@@ -354,13 +354,13 @@ public class SalesProjectionLocationMaterialData extends SalesProjectionAbstract
                 .sum();
     }
 
-    public double getQuantidadeSales(UnidadeMedida unidadeMedida) {
+    public double getQuantidadeSales(UnitOfMeasure unidadeMedida) {
         return getSetSalesConsolidado().stream()
                 .map(ThrowingFunction.unchecked(x -> x.getTotalQuantity() * conversaoUnidadeMedidaProjection.getConversaoParaUnidadeDestino(x.getMaterial(), x.getUom(), unidadeMedida)))
                 .mapToDouble(x -> x)
                 .sum();
     }
-    public double getQuantidadeSales(Produto produto, Location location, LocalDate dataInicial, LocalDate dataFinal, UnidadeMedida unidadeMedida) {
+    public double getQuantidadeSales(Material produto, Location location, LocalDate dataInicial, LocalDate dataFinal, UnitOfMeasure unidadeMedida) {
         return getSetSalesConsolidado(produto, location).stream()
                 .filter(x ->
                         (x.getReferenceDate().isAfter(dataInicial) || x.getReferenceDate().isEqual(dataInicial))

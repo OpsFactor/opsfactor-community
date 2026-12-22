@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.supplyplanning.productionplan.repository;
 
-import com.opsfactor.community.capability.supplyplanning.productionplan.domain.CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlan;
-import com.opsfactor.community.capability.supplyplanning.productionplan.domain.CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlan.CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlanCompositeKey;
+import com.opsfactor.community.capability.supplyplanning.productionplan.domain.SupplyPlanEffectiveProductionResourceCapacity;
+import com.opsfactor.community.capability.supplyplanning.productionplan.domain.SupplyPlanEffectiveProductionResourceCapacity.CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlanCompositeKey;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -19,23 +19,23 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Repository
 public interface CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlanRepository
-        extends JpaRepository<CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlan, CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlanCompositeKey> {
+        extends JpaRepository<SupplyPlanEffectiveProductionResourceCapacity, CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlanCompositeKey> {
 
     /**
      * Remove o snapshot de capacidade produtiva efetiva por recurso do Supply Plan informado.
      */
     @Transactional
     @Modifying
-    @Query("DELETE FROM CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlan capacidade " +
+    @Query("DELETE FROM SupplyPlanEffectiveProductionResourceCapacity capacidade " +
             "WHERE capacidade.capacidadeProdutivaEfetivaRecursoProdutivoSupplyPlanCompositeKey.supplyPlan.id = :supplyPlanId")
     void removeBySupplyPlanId(@Param("supplyPlanId") Long supplyPlanId);
 
-    @Query("SELECT capacidade FROM CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlan capacidade " +
+    @Query("SELECT capacidade FROM SupplyPlanEffectiveProductionResourceCapacity capacidade " +
             "LEFT JOIN FETCH capacidade.capacidadeProdutivaEfetivaRecursoProdutivoSupplyPlanCompositeKey.supplyPlan supplyPlan " +
             "LEFT JOIN FETCH capacidade.capacidadeProdutivaEfetivaRecursoProdutivoSupplyPlanCompositeKey.recursoProdutivo recursoProdutivo " +
             "LEFT JOIN FETCH recursoProdutivo.location location " +
             "LEFT JOIN FETCH capacidade.unidadeMedidaCapacidade unidadeMedida " +
             "WHERE supplyPlan = :supplyPlan")
-    List<CapacidadeProdutivaEfetivaRecursoProdutivoSupplyPlan> customFindBySupplyPlan(SupplyPlan supplyPlan);
+    List<SupplyPlanEffectiveProductionResourceCapacity> customFindBySupplyPlan(SupplyPlan supplyPlan);
 
 }

@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.masterdata.classification.characteristic.integration;
 
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaProduto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.MaterialCharacteristic;
 
 import java.util.Map;
 
@@ -13,11 +13,11 @@ public class MaterialCharacteristicValueIntegrationSupportData {
     /**
      * Materiais Community indexados por id.
      */
-    public Map<String, Produto> materialPorId;
+    public Map<String, Material> materialPorId;
 
     /**
      * Caracteristicas Enterprise de material indexadas por id.
      */
-    public Map<String, CaracteristicaProduto> materialCharacteristicById;
+    public Map<String, MaterialCharacteristic> materialCharacteristicById;
 
 }

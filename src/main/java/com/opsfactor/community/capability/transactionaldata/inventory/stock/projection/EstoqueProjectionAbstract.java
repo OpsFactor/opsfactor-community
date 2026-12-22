@@ -1,8 +1,8 @@
 package com.opsfactor.community.capability.transactionaldata.inventory.stock.projection;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.transactionaldata.common.aggregation.projection.AggregatedDataInterface;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.projection.UnidadeMedidaProjection;
@@ -38,7 +38,7 @@ public abstract class EstoqueProjectionAbstract {
      * Escopo material/location considerado na extracao.
      */
     protected Set<Location> locations;
-    protected Set<Produto> materiais;
+    protected Set<Material> materiais;
 
     /**
      * Calendario usado para extracao e consultas por posicao de periodo.
@@ -48,7 +48,7 @@ public abstract class EstoqueProjectionAbstract {
     /**
      * UOM default aplicada quando o agregado historico chega sem unidade.
      */
-    protected UnidadeMedida unidadeMedidaPadraoParaNulos;
+    protected UnitOfMeasure unidadeMedidaPadraoParaNulos;
 
     /**
      * Valida o corpo quantitativo comum de um agregado de estoque antes de
@@ -89,7 +89,7 @@ public abstract class EstoqueProjectionAbstract {
      * projection aceitar a linha no mapa.</p>
      */
     protected void validaEstoqueAgregadoMaterialObrigatorio(
-            Produto material,
+            Material material,
             String contexto) {
 
         if (material == null) {

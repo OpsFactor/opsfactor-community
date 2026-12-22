@@ -2,10 +2,10 @@ package com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.
 
 import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.integration.dto.PoliticaEstoquesIntegrationDataDto;
 import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.integration.dto.PoliticaEstoquesMaterialLocationIntegrationDataDto;
-import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.PoliticaEstoques;
-import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.PoliticaEstoquesMaterialLocation;
+import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.InventoryPolicy;
+import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.MaterialLocationInventoryPolicy;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.platform.exception.MissingDependencyDataUploadException;
 import com.opsfactor.community.platform.exception.RequiresEnterpriseVersionException;
 import com.opsfactor.community.platform.utility.Constantes;
@@ -54,7 +54,7 @@ public class PoliticaEstoquesIntegrationMapperCommunityTest {
                 new PoliticaEstoquesIntegrationMapper();
         LocalDateTime dataInicio = LocalDateTime.of(2026, 1, 1, 0, 0);
         LocalDateTime dataFim = LocalDateTime.of(2026, 12, 31, 23, 59);
-        PoliticaEstoques politicaEstoques = new PoliticaEstoques();
+        InventoryPolicy politicaEstoques = new InventoryPolicy();
         politicaEstoques.setId("POL_01");
         politicaEstoques.setPrioridade(10);
         politicaEstoques.setDataHorarioInicio(dataInicio);
@@ -106,7 +106,7 @@ public class PoliticaEstoquesIntegrationMapperCommunityTest {
 
         PoliticaEstoquesMaterialLocationIntegrationMapper mapper =
                 new PoliticaEstoquesMaterialLocationIntegrationMapper();
-        PoliticaEstoquesMaterialLocation entity = getPoliticaEstoquesMaterialLocation();
+        MaterialLocationInventoryPolicy entity = getPoliticaEstoquesMaterialLocation();
         PoliticaEstoquesMaterialLocationIntegrationDataDto dto =
                 PoliticaEstoquesMaterialLocationIntegrationDataDto.builder()
                         .reorderFrequencyDays(7.0d)
@@ -127,7 +127,7 @@ public class PoliticaEstoquesIntegrationMapperCommunityTest {
 
         PoliticaEstoquesMaterialLocationIntegrationMapper mapper =
                 new PoliticaEstoquesMaterialLocationIntegrationMapper();
-        PoliticaEstoquesMaterialLocation entity = getPoliticaEstoquesMaterialLocation();
+        MaterialLocationInventoryPolicy entity = getPoliticaEstoquesMaterialLocation();
         PoliticaEstoquesMaterialLocationIntegrationDataDto dto =
                 PoliticaEstoquesMaterialLocationIntegrationDataDto.builder()
                         .operationalModel(Constantes.SNPModeloOperacional.MTO)
@@ -157,7 +157,7 @@ public class PoliticaEstoquesIntegrationMapperCommunityTest {
 
         PoliticaEstoquesMaterialLocationIntegrationMapper mapper =
                 new PoliticaEstoquesMaterialLocationIntegrationMapper();
-        PoliticaEstoquesMaterialLocation entity = getPoliticaEstoquesMaterialLocation();
+        MaterialLocationInventoryPolicy entity = getPoliticaEstoquesMaterialLocation();
         entity.setModeloOperacional(Constantes.SNPModeloOperacional.MTS);
         entity.setModeloReabastecimento(Constantes.SNPModeloReabastecimento.DRP);
         entity.setCalculoSafetyStock(Constantes.SNPCalculoSafetyStock.DAYS);
@@ -187,8 +187,8 @@ public class PoliticaEstoquesIntegrationMapperCommunityTest {
 
         PoliticaEstoquesMaterialLocationIntegrationMapper mapper =
                 new PoliticaEstoquesMaterialLocationIntegrationMapper();
-        PoliticaEstoques politicaEstoques = getPoliticaEstoques("POL_01");
-        Produto material = new Produto("MAT_01");
+        InventoryPolicy politicaEstoques = getPoliticaEstoques("POL_01");
+        Material material = new Material("MAT_01");
         Location location = new Location("LOC_01");
         PoliticaEstoquesMaterialLocationIntegrationSupportData supportData =
                 new PoliticaEstoquesMaterialLocationIntegrationSupportData();
@@ -196,7 +196,7 @@ public class PoliticaEstoquesIntegrationMapperCommunityTest {
         supportData.mapaMaterialPorId = Map.of("MAT_01", material);
         supportData.mapaLocationPorId = Map.of("LOC_01", location);
 
-        PoliticaEstoquesMaterialLocation entity =
+        MaterialLocationInventoryPolicy entity =
                 mapper.createNewEntityWithPrimaryKeyFromPrimaryKeyDTO(
                         new PoliticaEstoquesMaterialLocationIntegrationDataDto.PoliticaEstoquesMaterialLocationPrimaryKeyIntegrationDTO(
                                 "POL_01",
@@ -218,7 +218,7 @@ public class PoliticaEstoquesIntegrationMapperCommunityTest {
         PoliticaEstoquesMaterialLocationIntegrationSupportData supportData =
                 new PoliticaEstoquesMaterialLocationIntegrationSupportData();
         supportData.mapaPoliticaEstoquesPorId = Map.of();
-        supportData.mapaMaterialPorId = Map.of("MAT_01", new Produto("MAT_01"));
+        supportData.mapaMaterialPorId = Map.of("MAT_01", new Material("MAT_01"));
         supportData.mapaLocationPorId = Map.of("LOC_01", new Location("LOC_01"));
 
         Assertions.assertThrows(
@@ -268,19 +268,19 @@ public class PoliticaEstoquesIntegrationMapperCommunityTest {
 
     }
 
-    private PoliticaEstoquesMaterialLocation getPoliticaEstoquesMaterialLocation() {
+    private MaterialLocationInventoryPolicy getPoliticaEstoquesMaterialLocation() {
 
-        return new PoliticaEstoquesMaterialLocation(
-                new PoliticaEstoquesMaterialLocation.PoliticaEstoquesMaterialLocationCompositeKey(
+        return new MaterialLocationInventoryPolicy(
+                new MaterialLocationInventoryPolicy.PoliticaEstoquesMaterialLocationCompositeKey(
                         getPoliticaEstoques("POL_01"),
-                        new Produto("MAT_01"),
+                        new Material("MAT_01"),
                         new Location("LOC_01")));
 
     }
 
-    private PoliticaEstoques getPoliticaEstoques(String id) {
+    private InventoryPolicy getPoliticaEstoques(String id) {
 
-        PoliticaEstoques politicaEstoques = new PoliticaEstoques();
+        InventoryPolicy politicaEstoques = new InventoryPolicy();
         politicaEstoques.setId(id);
         return politicaEstoques;
 

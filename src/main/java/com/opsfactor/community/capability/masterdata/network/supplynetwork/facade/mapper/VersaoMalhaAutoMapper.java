@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.masterdata.network.supplynetwork.facade.mapper;
 
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.VersaoMalha;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.SupplyNetworkVersion;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.facade.dto.VersaoMalhaDTO;
 import java.util.List;
 import org.mapstruct.Mapper;
@@ -19,7 +19,7 @@ public interface VersaoMalhaAutoMapper {
     @Mapping(
             source = "leadTimeDiasLocationOrigemPadraoMateriasPrimas",
             target = "defaultRawMaterialOriginLeadTimeDays")
-    public VersaoMalhaDTO converte(VersaoMalha versaoMalha);
+    public VersaoMalhaDTO converte(SupplyNetworkVersion versaoMalha);
 
     @Mapping(source = "description", target = "descricao")
     @Mapping(
@@ -28,10 +28,10 @@ public interface VersaoMalhaAutoMapper {
     @Mapping(target = "locationOrigemPadraoMateriasPrimas", ignore = true)
     @Mapping(target = "locationOrigemPadraoClientes", ignore = true)
     @Mapping(target = "linhaTransporteSet", ignore = true)
-    public VersaoMalha converte(VersaoMalhaDTO versaoMalhaDTO);
+    public SupplyNetworkVersion converte(VersaoMalhaDTO versaoMalhaDTO);
         
-    public List<VersaoMalhaDTO> converteListaEntidadesParaDTOs(List<VersaoMalha> versaoMalhaList);
+    public List<VersaoMalhaDTO> converteListaEntidadesParaDTOs(List<SupplyNetworkVersion> versaoMalhaList);
     
-    public List<VersaoMalha> converteListaDTOsParaEntidade(List<VersaoMalhaDTO> versaoMalhaDTOList);
+    public List<SupplyNetworkVersion> converteListaDTOsParaEntidade(List<VersaoMalhaDTO> versaoMalhaDTOList);
     
 }

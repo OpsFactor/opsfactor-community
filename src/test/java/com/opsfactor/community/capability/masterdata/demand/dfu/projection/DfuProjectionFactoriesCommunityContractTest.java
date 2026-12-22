@@ -1,8 +1,8 @@
 package com.opsfactor.community.capability.masterdata.demand.dfu.projection;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -92,7 +92,7 @@ public class DfuProjectionFactoriesCommunityContractTest {
         IllegalArgumentException nullDfuLocationException = Assertions.assertThrows(
                 IllegalArgumentException.class,
                 () -> LocationProjectionFactory.getProjectionDeDfus(
-                        List.of(new DFU(new Produto("MAT_01"), null)),
+                        List.of(new DFU(new Material("MAT_01"), null)),
                         new CadastroEParametrosProjection()));
         Assertions.assertEquals(
                 "LocationProjectionFactory received DFU without location at index 0.",
@@ -132,7 +132,7 @@ public class DfuProjectionFactoriesCommunityContractTest {
     public void explicitScopeFactoriesShouldAllowMissingClusterProjectionWhenScopeDoesNotNeedStatusLookup() {
 
         MaterialProjection materialProjection = MaterialProjectionFactory.getProjectionSetMateriais(
-                Set.of(new Produto("MAT_01")),
+                Set.of(new Material("MAT_01")),
                 null);
         LocationProjection locationProjection = LocationProjectionFactory.getProjectionSetLocations(
                 Set.of(new Location("LOC_01")),
@@ -146,13 +146,13 @@ public class DfuProjectionFactoriesCommunityContractTest {
     @Test
     public void supplyProfileMaterialProjectionShouldRemainCompleteWhenPrivateFilterBridgeIsPresent() {
 
-        Produto firstMaterial = new Produto("MAT_01");
-        Produto secondMaterial = new Produto("MAT_02");
+        Material firstMaterial = new Material("MAT_01");
+        Material secondMaterial = new Material("MAT_02");
         CadastroEParametrosProjection clusterAndParametersProjection = Mockito.mock(
                 CadastroEParametrosProjection.class);
         Mockito.when(clusterAndParametersProjection.getMateriaisAtivos())
                 .thenReturn(Set.of(firstMaterial, secondMaterial));
-        PerfilExecucaoSupplyPlan profile = new PerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile profile = new SupplyPlanExecutionProfile();
         profile.setMaterialFilterId("PRIVATE-FILTER");
 
         MaterialProjection materialProjection =
@@ -171,8 +171,8 @@ public class DfuProjectionFactoriesCommunityContractTest {
     @Test
     public void materialCharacteristicProjectionShouldUseOnlyCommunityMaterialIdWithoutDataAccess() {
 
-        Produto firstMaterial = new Produto("MAT_01");
-        Produto secondMaterial = new Produto("MAT_02");
+        Material firstMaterial = new Material("MAT_01");
+        Material secondMaterial = new Material("MAT_02");
         CadastroEParametrosProjection clusterAndParametersProjection = Mockito.mock(
                 CadastroEParametrosProjection.class);
         Mockito.when(clusterAndParametersProjection.getMateriais(false))

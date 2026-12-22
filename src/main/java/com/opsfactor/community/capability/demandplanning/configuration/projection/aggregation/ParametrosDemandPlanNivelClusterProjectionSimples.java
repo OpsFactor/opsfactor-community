@@ -1,10 +1,10 @@
 package com.opsfactor.community.capability.demandplanning.configuration.projection.aggregation;
 
 import com.opsfactor.community.capability.cluster.domain.location.ClusterLocations;
-import com.opsfactor.community.capability.cluster.domain.produto.ClusterMateriais;
-import com.opsfactor.community.capability.demandplanning.configuration.domain.PerfilExecucaoDemandPlan;
+import com.opsfactor.community.capability.cluster.domain.produto.MaterialClusterDefinition;
+import com.opsfactor.community.capability.demandplanning.configuration.domain.DemandPlanningExecutionProfile;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.demandplanning.configuration.projection.ParametrosForecastProjection;
 import com.opsfactor.community.capability.demandplanning.configuration.projection.ParametrosGeraisDemandPlanningProjection;
 import lombok.Getter;
@@ -32,9 +32,9 @@ public class ParametrosDemandPlanNivelClusterProjectionSimples extends Parametro
      * resolvidos pela factory Community.
      */
     public ParametrosDemandPlanNivelClusterProjectionSimples(
-            PerfilExecucaoDemandPlan perfilExecucaoDemandPlan,
+            DemandPlanningExecutionProfile perfilExecucaoDemandPlan,
             ClusterLocations clusterLocations,
-            ClusterMateriais clusterMateriaisDemandPlanning,
+            MaterialClusterDefinition clusterMateriaisDemandPlanning,
             ParametrosGeraisDemandPlanningProjection parametrosGeraisDemandPlanningProjection,
             ParametrosForecastProjection parametrosForecastProjection) {
         super(perfilExecucaoDemandPlan,
@@ -44,7 +44,7 @@ public class ParametrosDemandPlanNivelClusterProjectionSimples extends Parametro
     }
 
     @Override
-    public ParametrosForecastProjection getParametrosForecastProjection(Location location, Produto material) {
+    public ParametrosForecastProjection getParametrosForecastProjection(Location location, Material material) {
 
         /*
          * No Community, location e material nao alteram o modelo estatistico:

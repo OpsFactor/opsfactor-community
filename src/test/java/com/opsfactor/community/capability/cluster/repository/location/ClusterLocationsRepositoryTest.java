@@ -1,18 +1,18 @@
 package com.opsfactor.community.capability.cluster.repository.location;
 
 import com.opsfactor.community.capability.cluster.domain.location.ClusterLocations;
-import com.opsfactor.community.capability.cluster.domain.location.RegraAlocacaoClusterLocations;
-import com.opsfactor.community.capability.cluster.domain.location.RegraAlocacaoClusterLocationsPaisEstado;
-import com.opsfactor.community.capability.cluster.domain.location.RegraAlocacaoClusterLocationsTipoLocation;
-import com.opsfactor.community.capability.configuration.domain.cluster.location.ParametrosClusterLocations;
+import com.opsfactor.community.capability.configuration.domain.cluster.ClusteringProfile;
+import com.opsfactor.community.capability.cluster.domain.location.LocationClusterAssignmentRule;
+import com.opsfactor.community.capability.cluster.domain.location.LocationClusterAssignmentRuleCountryState;
+import com.opsfactor.community.capability.cluster.domain.location.LocationClusterAssignmentRuleLocationType;
+import com.opsfactor.community.capability.configuration.domain.cluster.location.LocationClusterParameters;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
 import com.opsfactor.community.capability.cluster.facade.mapper.ClusterLocationsMapper;
 import com.opsfactor.community.platform.database.CommunityJpaConfiguration;
 import com.opsfactor.community.platform.utility.Constantes;
 import org.hibernate.Hibernate;
-import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
@@ -32,8 +32,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 //@RunWith(SpringRunner.class) // deprecated, junit4
 @ExtendWith(SpringExtension.class)
-@TestInstance(TestInstance.Lifecycle.PER_CLASS)
-@DataJpaTest
+@DataJpaTest(properties = {
+        "spring.jpa.properties.hibernate.globally_quoted_identifiers=true",
+        "spring.jpa.properties.hibernate.globally_quoted_identifiers_skip_column_definitions=true",
+        "spring.jpa.properties.hibernate.hbm2ddl.halt_on_error=true"
+})
 @ContextConfiguration(classes = CommunityJpaConfiguration.class)
 public class ClusterLocationsRepositoryTest {
 
@@ -46,8 +49,12 @@ public class ClusterLocationsRepositoryTest {
     EntityManager entityManager;
 
 
-    @BeforeAll
-    public void setUp() throws Exception {
+    /** The cluster key references the profile also present in upgraded installations. */
+    @BeforeEach
+    void persistDefaultProfile() {
+
+        entityManager.persist(ClusteringProfile.referenciaLegada());
+        entityManager.flush();
 
     }
 
@@ -68,10 +75,10 @@ public class ClusterLocationsRepositoryTest {
         clusterLocationsRepository.save(clusterLocationsM);
         clusterLocationsRepository.save(clusterLocationsN);
 
-        ParametrosClusterLocations parametrosClusterLocationsM = new ParametrosClusterLocations(
-                new ParametrosClusterLocations.ParametrosClusterLocationsCompositeKey(clusterLocationsM));
-        ParametrosClusterLocations parametrosClusterLocationsN = new ParametrosClusterLocations(
-                new ParametrosClusterLocations.ParametrosClusterLocationsCompositeKey(clusterLocationsN));
+        LocationClusterParameters parametrosClusterLocationsM = new LocationClusterParameters(
+                new LocationClusterParameters.ParametrosClusterLocationsCompositeKey(clusterLocationsM));
+        LocationClusterParameters parametrosClusterLocationsN = new LocationClusterParameters(
+                new LocationClusterParameters.ParametrosClusterLocationsCompositeKey(clusterLocationsN));
 
 //        parametrosClusterLocationsM.setTamanhoBucketDp(Constantes.TamanhoBucket.SEMANAL);
 //        parametrosClusterLocationsN.setTamanhoBucketDp(Constantes.TamanhoBucket.MENSAL);
@@ -110,11 +117,11 @@ public class ClusterLocationsRepositoryTest {
         ClusterLocations clusterLocations = new ClusterLocations("Regional", false, 1);
         clusterLocations = clusterLocationsRepository.saveAndFlush(clusterLocations);
 
-        RegraAlocacaoClusterLocations regraPaisEstado = new RegraAlocacaoClusterLocations();
+        LocationClusterAssignmentRule regraPaisEstado = new LocationClusterAssignmentRule();
         regraPaisEstado.setClusterLocations(clusterLocations);
         regraPaisEstado.setRegraAlocacaoTipo(Constantes.RegraAlocacaoClusterLocationsTipo.PAIS_ESTADO);
-        regraPaisEstado.addRegraAlocacaoPaisEstado(new RegraAlocacaoClusterLocationsPaisEstado(
-                new RegraAlocacaoClusterLocationsPaisEstado.RegraAlocacaoClusterLocationsPaisEstadoCompositeKey(
+        regraPaisEstado.addRegraAlocacaoPaisEstado(new LocationClusterAssignmentRuleCountryState(
+                new LocationClusterAssignmentRuleCountryState.RegraAlocacaoClusterLocationsPaisEstadoCompositeKey(
                         regraPaisEstado,
                         "BR",
                         "SP")));
@@ -122,11 +129,11 @@ public class ClusterLocationsRepositoryTest {
         clusterLocations.getRegrasAlocacaoClusterLocations().add(regraPaisEstado);
         clusterLocationsRepository.saveAndFlush(clusterLocations);
 
-        RegraAlocacaoClusterLocations regraTipoLocation = new RegraAlocacaoClusterLocations();
+        LocationClusterAssignmentRule regraTipoLocation = new LocationClusterAssignmentRule();
         regraTipoLocation.setClusterLocations(clusterLocations);
         regraTipoLocation.setRegraAlocacaoTipo(Constantes.RegraAlocacaoClusterLocationsTipo.TIPO_LOCATION);
-        regraTipoLocation.addRegraAlocacaoTipoLocation(new RegraAlocacaoClusterLocationsTipoLocation(
-                new RegraAlocacaoClusterLocationsTipoLocation.RegraAlocacaoClusterLocationsTipoLocationCompositeKey(
+        regraTipoLocation.addRegraAlocacaoTipoLocation(new LocationClusterAssignmentRuleLocationType(
+                new LocationClusterAssignmentRuleLocationType.RegraAlocacaoClusterLocationsTipoLocationCompositeKey(
                         regraTipoLocation,
                         Location.TipoLocation.INTERNA)));
 
@@ -142,14 +149,14 @@ public class ClusterLocationsRepositoryTest {
         assertTrue(Hibernate.isInitialized(clusterCarregado.getRegrasAlocacaoClusterLocations()));
         assertEquals(2, clusterCarregado.getRegrasAlocacaoClusterLocations().size());
 
-        RegraAlocacaoClusterLocations regraCarregadaPaisEstado = clusterCarregado
+        LocationClusterAssignmentRule regraCarregadaPaisEstado = clusterCarregado
                 .getRegrasAlocacaoClusterLocations()
                 .stream()
                 .filter(regra -> regra.getRegraAlocacaoTipo()
                         == Constantes.RegraAlocacaoClusterLocationsTipo.PAIS_ESTADO)
                 .findFirst()
                 .orElseThrow();
-        RegraAlocacaoClusterLocations regraCarregadaTipoLocation = clusterCarregado
+        LocationClusterAssignmentRule regraCarregadaTipoLocation = clusterCarregado
                 .getRegrasAlocacaoClusterLocations()
                 .stream()
                 .filter(regra -> regra.getRegraAlocacaoTipo()

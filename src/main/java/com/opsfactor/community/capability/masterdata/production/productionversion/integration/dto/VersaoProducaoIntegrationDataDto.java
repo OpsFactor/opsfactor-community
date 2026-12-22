@@ -8,7 +8,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.opsfactor.community.platform.integration.dto.IntegrationDataDtoAbstract;
 import com.opsfactor.community.platform.integration.dto.IntegrationPrimaryKeyDTOAbstract;
-import com.opsfactor.community.capability.masterdata.production.productionversion.domain.VersaoProducao;
+import com.opsfactor.community.capability.masterdata.production.productionversion.domain.ProductionVersion;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
@@ -28,7 +28,7 @@ import lombok.experimental.SuperBuilder;
 @ToString 
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class VersaoProducaoIntegrationDataDto extends IntegrationDataDtoAbstract<VersaoProducaoIntegrationDataDto, VersaoProducaoIntegrationDataDto.VersaoProducaoPrimaryKeyIntegrationDTO, VersaoProducao> {
+public class VersaoProducaoIntegrationDataDto extends IntegrationDataDtoAbstract<VersaoProducaoIntegrationDataDto, VersaoProducaoIntegrationDataDto.VersaoProducaoPrimaryKeyIntegrationDTO, ProductionVersion> {
 
     @IntegrationFileColumn(1)
     public String locationId;
@@ -44,7 +44,7 @@ public class VersaoProducaoIntegrationDataDto extends IntegrationDataDtoAbstract
     public Boolean active;
 
     @EqualsAndHashCode
-    public static class VersaoProducaoPrimaryKeyIntegrationDTO extends IntegrationPrimaryKeyDTOAbstract<VersaoProducaoPrimaryKeyIntegrationDTO, VersaoProducao> {
+    public static class VersaoProducaoPrimaryKeyIntegrationDTO extends IntegrationPrimaryKeyDTOAbstract<VersaoProducaoPrimaryKeyIntegrationDTO, ProductionVersion> {
 
         @IntegrationFileColumn(0)
         public String id;
@@ -55,7 +55,7 @@ public class VersaoProducaoIntegrationDataDto extends IntegrationDataDtoAbstract
         }
 
         @Override
-        public boolean hasSameKeyAsEntity(VersaoProducao entity) {
+        public boolean hasSameKeyAsEntity(ProductionVersion entity) {
             return entity.getId().equals(this.id);
         }
 

@@ -8,7 +8,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.opsfactor.community.platform.integration.dto.IntegrationDataDtoAbstract;
 import com.opsfactor.community.platform.integration.dto.IntegrationPrimaryKeyDTOAbstract;
-import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.ListaTecnica;
+import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.BillOfMaterials;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
@@ -29,7 +29,7 @@ import lombok.experimental.SuperBuilder;
 @ToString 
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class ListaTecnicaIntegrationDataDto extends IntegrationDataDtoAbstract<ListaTecnicaIntegrationDataDto, ListaTecnicaIntegrationDataDto.ListaTecnicaPrimaryKeyIntegrationDTO, ListaTecnica> {
+public class ListaTecnicaIntegrationDataDto extends IntegrationDataDtoAbstract<ListaTecnicaIntegrationDataDto, ListaTecnicaIntegrationDataDto.ListaTecnicaPrimaryKeyIntegrationDTO, BillOfMaterials> {
 
     @IntegrationFileColumn(1)
     public String description;
@@ -49,7 +49,7 @@ public class ListaTecnicaIntegrationDataDto extends IntegrationDataDtoAbstract<L
     public Boolean canBeUsedWithoutProductionVersion;
 
     @EqualsAndHashCode
-    public static class ListaTecnicaPrimaryKeyIntegrationDTO extends IntegrationPrimaryKeyDTOAbstract<ListaTecnicaPrimaryKeyIntegrationDTO, ListaTecnica> {
+    public static class ListaTecnicaPrimaryKeyIntegrationDTO extends IntegrationPrimaryKeyDTOAbstract<ListaTecnicaPrimaryKeyIntegrationDTO, BillOfMaterials> {
 
         @IntegrationFileColumn(value = 0, required = true)
         public String id;
@@ -60,7 +60,7 @@ public class ListaTecnicaIntegrationDataDto extends IntegrationDataDtoAbstract<L
         }
 
         @Override
-        public boolean hasSameKeyAsEntity(ListaTecnica entity) {
+        public boolean hasSameKeyAsEntity(BillOfMaterials entity) {
             return entity.getId().equals(this.id);
         }
 

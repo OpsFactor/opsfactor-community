@@ -4,7 +4,7 @@ import com.opsfactor.community.capability.configuration.user.domain.ConfiguredVi
 import com.opsfactor.community.capability.configuration.user.domain.ConfiguredViewCharacteristicFilter;
 import com.opsfactor.community.capability.configuration.user.domain.ConfiguredView.TipoView;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.FiltroDFUProjection;
 import com.opsfactor.community.capability.planningbook.domain.PlanningBookDfuScope;
@@ -72,7 +72,7 @@ public class ConfiguredViewProjectionFactory {
     public ConfiguredViewProjection getConfiguredViewProjection(
             String userId, String nomeView, TipoView tipoView, 
             CadastroEParametrosProjection cadastroEParametrosProjection,
-            BiFunction<Produto,Location,Boolean> filtrosAdicionaisDfus) {
+            BiFunction<Material,Location,Boolean> filtrosAdicionaisDfus) {
 
         ConfiguredView configuredView = resolveConfiguredViewObrigatoria(
                 userId,
@@ -112,7 +112,7 @@ public class ConfiguredViewProjectionFactory {
     public ConfiguredViewProjection getConfiguredViewProjection(
             ConfiguredView configuredView,
             CadastroEParametrosProjection cadastroEParametrosProjection,
-            @Nullable BiFunction<Produto,Location,Boolean> filtrosAdicionaisDfus) {
+            @Nullable BiFunction<Material,Location,Boolean> filtrosAdicionaisDfus) {
 
         validaConfiguredViewProjectionInputsCommunity(
                 configuredView,
@@ -129,7 +129,7 @@ public class ConfiguredViewProjectionFactory {
          * Filtros por atributos públicos são avaliados nessa fotografia em
          * memória; não há consulta por linha nem estrutura de agrupamento.
          */
-        Set<Produto> materiaisFiltrados = new HashSet<>(cadastroEParametrosProjection.getMateriaisAtivos());
+        Set<Material> materiaisFiltrados = new HashSet<>(cadastroEParametrosProjection.getMateriaisAtivos());
 
         Set<Location> locationsFiltradas = new HashSet<>(cadastroEParametrosProjection.getLocationsAtivas());
 
@@ -298,11 +298,11 @@ public class ConfiguredViewProjectionFactory {
      * Planning Book com chave funcional ambigua.</p>
      */
     private void validaMaterialSnapshotPlanningBookCommunity(
-            Set<Produto> materiais) {
+            Set<Material> materiais) {
 
         Set<String> materialIds = new HashSet<>();
         int index = 0;
-        for (Produto material : materiais) {
+        for (Material material : materiais) {
             if (material == null) {
                 throw new IllegalArgumentException(
                         "Material at index " + index + " is required in cluster and parameters projection for Planning Book projection.");
@@ -349,7 +349,7 @@ public class ConfiguredViewProjectionFactory {
     /** Aplica os filtros persistidos sem criar consultas nem estruturas Enterprise. */
     private void aplicaFiltrosIdCommunity(
             ConfiguredView configuredView,
-            Set<Produto> materiaisFiltrados,
+            Set<Material> materiaisFiltrados,
             Set<Location> locationsFiltradas) {
 
         Set<String> materialIdFilterSet = getIdFilterSet(
@@ -376,7 +376,7 @@ public class ConfiguredViewProjectionFactory {
      */
     private void aplicaFiltrosCaracteristicasCommunity(
             ConfiguredView configuredView,
-            Set<Produto> materiaisFiltrados,
+            Set<Material> materiaisFiltrados,
             Set<Location> locationsFiltradas,
             CadastroEParametrosProjection cadastroEParametrosProjection) {
 
@@ -497,11 +497,11 @@ public class ConfiguredViewProjectionFactory {
      */
         
     private void aplicaFiltrosMaterialLocationEmMateriaisFiltradosELocationsFiltradasECriaDFUProjection(
-            Set<Produto> materiaisAFiltrar,
+            Set<Material> materiaisAFiltrar,
             Set<Location> locationsAFiltrar,
             ConfiguredViewProjection configuredViewProjection,
             CadastroEParametrosProjection cadastroEParametrosProjection,
-            @Nullable BiFunction<Produto,Location,Boolean> filtrosAdicionaisDfus) {
+            @Nullable BiFunction<Material,Location,Boolean> filtrosAdicionaisDfus) {
         
         // Sem filtro ad-hoc, a projection pode representar todas as
         // combinacoes material/location e deixar a propria FiltroDFUProjection
@@ -513,10 +513,10 @@ public class ConfiguredViewProjectionFactory {
         } else {
             FiltroDFUProjection dfuProjection = new FiltroDFUProjection(false, cadastroEParametrosProjection);
             
-            Set<Produto> materiaisRemanescentes = new HashSet<>();
+            Set<Material> materiaisRemanescentes = new HashSet<>();
             Set<Location> locationsRemanescentes = new HashSet<>();
 
-            for (Produto material : materiaisAFiltrar) {
+            for (Material material : materiaisAFiltrar) {
                 for (Location location : locationsAFiltrar) {
                     boolean passouNosFiltros = filtrosAdicionaisDfus.apply(material, location);
                     

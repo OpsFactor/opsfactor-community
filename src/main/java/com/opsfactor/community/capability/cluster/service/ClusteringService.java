@@ -1,8 +1,8 @@
 package com.opsfactor.community.capability.cluster.service;
 
-import com.opsfactor.community.capability.cluster.domain.produto.ClusterMateriais;
+import com.opsfactor.community.capability.cluster.domain.produto.MaterialClusterDefinition;
 import com.opsfactor.community.capability.cluster.repository.material.ClusterMateriaisRepository;
-import com.opsfactor.community.capability.configuration.domain.cluster.PerfilClusterizacao;
+import com.opsfactor.community.capability.configuration.domain.cluster.ClusteringProfile;
 import jakarta.annotation.PostConstruct;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
@@ -60,12 +60,12 @@ public class ClusteringService {
     public void inicializaClusterMaterialPadrao() {
 
         new TransactionTemplate(transactionManager).executeWithoutResult(status -> {
-            PerfilClusterizacao perfil = entityManager.find(
-                    PerfilClusterizacao.class, PerfilClusterizacao.ID_LEGADO, LockModeType.PESSIMISTIC_WRITE);
+            ClusteringProfile perfil = entityManager.find(
+                    ClusteringProfile.class, ClusteringProfile.ID_LEGADO, LockModeType.PESSIMISTIC_WRITE);
             if (perfil == null) {
                 throw new IllegalStateException("Default clustering profile must exist before material cluster bootstrap.");
             }
-            List<ClusterMateriais> defaults = clusterMateriaisDemandPlanningRepository
+            List<MaterialClusterDefinition> defaults = clusterMateriaisDemandPlanningRepository
                     .findAllByPerfilClusterizacaoIdAndPadraoTrue(perfil.getId());
             if (defaults.size() > 1) {
                 throw new IllegalStateException("Default clustering profile has multiple default material clusters.");
@@ -94,20 +94,20 @@ public class ClusteringService {
     /**
      * Retorna o cluster padrao de Demand Planning, criando-o se necessario.
      */
-    public ClusterMateriais getClusterProdutosDemandPlanningDefault() {
+    public MaterialClusterDefinition getClusterProdutosDemandPlanningDefault() {
 
-        ClusterMateriais clusterMateriais;
-        Optional<ClusterMateriais> optionalClusterProdutos =
+        MaterialClusterDefinition clusterMateriais;
+        Optional<MaterialClusterDefinition> optionalClusterProdutos =
                 clusterMateriaisDemandPlanningRepository.findByDescricao(CLUSTER_PADRAO_HASH_DEMAND_PLANNING);
         validaOptionalClusterProdutosDemandPlanningDefaultCommunity(optionalClusterProdutos);
         clusterMateriais = optionalClusterProdutos.orElseGet(
                 () -> {
-                    ClusterMateriais clusterMateriaisCriado =
-                            new ClusterMateriais(
+                    MaterialClusterDefinition clusterMateriaisCriado =
+                            new MaterialClusterDefinition(
                                     CLUSTER_PADRAO_HASH_DEMAND_PLANNING,
                                     true,
                                     9999999);
-                    ClusterMateriais clusterMateriaisSalvo =
+                    MaterialClusterDefinition clusterMateriaisSalvo =
                             clusterMateriaisDemandPlanningRepository.save(clusterMateriaisCriado);
                     validaClusterProdutosDemandPlanningDefaultCommunity(clusterMateriaisSalvo);
                     return clusterMateriaisSalvo;
@@ -119,7 +119,7 @@ public class ClusteringService {
     }
 
     private void validaOptionalClusterProdutosDemandPlanningDefaultCommunity(
-            Optional<ClusterMateriais> optionalClusterProdutos) {
+            Optional<MaterialClusterDefinition> optionalClusterProdutos) {
 
         if (optionalClusterProdutos == null) {
             throw new IllegalArgumentException("Default material DP cluster lookup result is required.");
@@ -128,7 +128,7 @@ public class ClusteringService {
     }
 
     private void validaClusterProdutosDemandPlanningDefaultCommunity(
-            ClusterMateriais clusterMateriais) {
+            MaterialClusterDefinition clusterMateriais) {
 
         if (clusterMateriais == null) {
             throw new IllegalArgumentException("Default material DP cluster is required.");

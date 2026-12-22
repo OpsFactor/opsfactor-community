@@ -1,9 +1,9 @@
 package com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.facade;
 
-import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.PoliticaEstoques;
-import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.PoliticaEstoquesMaterialLocation;
+import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.InventoryPolicy;
+import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.domain.MaterialLocationInventoryPolicy;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.repository.PoliticaEstoquesMaterialLocationRepository;
 import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.repository.PoliticaEstoquesRepository;
 import com.opsfactor.community.capability.masterdata.network.location.repository.LocationRepository;
@@ -55,7 +55,7 @@ public class PoliticaEstoquesFacadeCommunityTest {
                 query,
                 "Inventory policy lookup deve declarar query explicita com fetch join.");
         Assertions.assertTrue(
-                query.value().contains("SELECT DISTINCT pe FROM PoliticaEstoques pe"),
+                query.value().contains("SELECT DISTINCT pe FROM InventoryPolicy pe"),
                 "Lookup de Inventory Policy deve usar DISTINCT para nao duplicar a raiz no fetch join.");
         Assertions.assertTrue(
                 query.value().contains("LEFT JOIN FETCH pe.politicaEstoquesMaterialLocationList"),
@@ -267,7 +267,7 @@ public class PoliticaEstoquesFacadeCommunityTest {
         injetaRepositoriesParaSaveAllRetornandoComMaterialELocation(
                 politicaEstoquesFrontServiceComLocationQuebrada,
                 List.of(),
-                Optional.of(new Produto("MAT_01")),
+                Optional.of(new Material("MAT_01")),
                 null);
 
         IllegalStateException locationException = Assertions.assertThrows(
@@ -284,7 +284,7 @@ public class PoliticaEstoquesFacadeCommunityTest {
             throws Exception {
 
         PoliticaEstoquesFacade politicaEstoquesFrontService = new PoliticaEstoquesFacade();
-        PoliticaEstoques politicaEstoques = criaPoliticaEstoquesComFrequenciaLegada();
+        InventoryPolicy politicaEstoques = criaPoliticaEstoquesComFrequenciaLegada();
         injetaPoliticaEstoquesRepositorySomenteLeitura(politicaEstoquesFrontService, politicaEstoques);
 
         List<PoliticaEstoquesDTO> politicaEstoquesDTOList =
@@ -339,7 +339,7 @@ public class PoliticaEstoquesFacadeCommunityTest {
                 "Inventory policy repository returned null list for Community listing.",
                 listaNulaException.getMessage());
 
-        List<PoliticaEstoques> politicaEstoquesListComItemNulo = new ArrayList<>();
+        List<InventoryPolicy> politicaEstoquesListComItemNulo = new ArrayList<>();
         politicaEstoquesListComItemNulo.add(null);
         PoliticaEstoquesFacade politicaEstoquesFrontServiceComItemNulo =
                 new PoliticaEstoquesFacade();
@@ -355,7 +355,7 @@ public class PoliticaEstoquesFacadeCommunityTest {
                 "Inventory policy repository returned null item at index 0 for Community listing.",
                 itemNuloException.getMessage());
 
-        PoliticaEstoques politicaEstoquesSemId = criaPoliticaEstoquesComFrequenciaLegada();
+        InventoryPolicy politicaEstoquesSemId = criaPoliticaEstoquesComFrequenciaLegada();
         politicaEstoquesSemId.setId(null);
         PoliticaEstoquesFacade politicaEstoquesFrontServiceComPolicySemId =
                 new PoliticaEstoquesFacade();
@@ -501,7 +501,7 @@ public class PoliticaEstoquesFacadeCommunityTest {
                 "Saved inventory policy snapshot is required",
                 nullSnapshotException.getMessage());
 
-        PoliticaEstoques politicaEstoquesSalvaSemId = new PoliticaEstoques();
+        InventoryPolicy politicaEstoquesSalvaSemId = new InventoryPolicy();
         politicaEstoquesSalvaSemId.setId(" ");
         PoliticaEstoquesFacade politicaEstoquesFrontServiceComSnapshotSemId =
                 new PoliticaEstoquesFacade();
@@ -534,19 +534,19 @@ public class PoliticaEstoquesFacadeCommunityTest {
 
     }
 
-    private static PoliticaEstoques criaPoliticaEstoquesComFrequenciaLegada() {
+    private static InventoryPolicy criaPoliticaEstoquesComFrequenciaLegada() {
 
-        PoliticaEstoques politicaEstoques = new PoliticaEstoques();
+        InventoryPolicy politicaEstoques = new InventoryPolicy();
         politicaEstoques.setId("INV_POLICY_01");
         politicaEstoques.setPrioridade(10);
         politicaEstoques.setDataHorarioInicio(LocalDateTime.of(2026, 1, 1, 0, 0));
         politicaEstoques.setDataHorarioFim(LocalDateTime.of(2026, 12, 31, 23, 59));
 
-        Produto material = new Produto("MAT_01");
+        Material material = new Material("MAT_01");
         Location location = new Location("LOC_01");
-        PoliticaEstoquesMaterialLocation politicaEstoquesMaterialLocation =
-                new PoliticaEstoquesMaterialLocation(
-                        new PoliticaEstoquesMaterialLocation.PoliticaEstoquesMaterialLocationCompositeKey(
+        MaterialLocationInventoryPolicy politicaEstoquesMaterialLocation =
+                new MaterialLocationInventoryPolicy(
+                        new MaterialLocationInventoryPolicy.PoliticaEstoquesMaterialLocationCompositeKey(
                                 politicaEstoques,
                                 material,
                                 location));
@@ -563,7 +563,7 @@ public class PoliticaEstoquesFacadeCommunityTest {
 
     private static void injetaPoliticaEstoquesRepositorySomenteLeitura(
             PoliticaEstoquesFacade politicaEstoquesFrontService,
-            PoliticaEstoques politicaEstoques) throws Exception {
+            InventoryPolicy politicaEstoques) throws Exception {
 
         injetaPoliticaEstoquesRepositorySomenteLeituraLista(
                 politicaEstoquesFrontService,
@@ -573,7 +573,7 @@ public class PoliticaEstoquesFacadeCommunityTest {
 
     private static void injetaPoliticaEstoquesRepositorySomenteLeituraLista(
             PoliticaEstoquesFacade politicaEstoquesFrontService,
-            List<PoliticaEstoques> politicaEstoquesList) throws Exception {
+            List<InventoryPolicy> politicaEstoquesList) throws Exception {
 
         PoliticaEstoquesRepository politicaEstoquesRepository =
                 (PoliticaEstoquesRepository) Proxy.newProxyInstance(
@@ -615,20 +615,20 @@ public class PoliticaEstoquesFacadeCommunityTest {
 
     private static void injetaRepositoriesParaSaveAllRetornando(
             PoliticaEstoquesFacade politicaEstoquesFrontService,
-            List<PoliticaEstoquesMaterialLocation> politicaEstoquesMaterialLocationListSalva) throws Exception {
+            List<MaterialLocationInventoryPolicy> politicaEstoquesMaterialLocationListSalva) throws Exception {
 
         injetaRepositoriesParaSaveAllRetornandoComMaterialELocation(
                 politicaEstoquesFrontService,
                 politicaEstoquesMaterialLocationListSalva,
-                Optional.of(new Produto("MAT_01")),
+                Optional.of(new Material("MAT_01")),
                 Optional.of(new Location("LOC_01")));
 
     }
 
     private static void injetaRepositoriesParaSaveAllRetornandoComMaterialELocation(
             PoliticaEstoquesFacade politicaEstoquesFrontService,
-            List<PoliticaEstoquesMaterialLocation> politicaEstoquesMaterialLocationListSalva,
-            Optional<Produto> materialOptional,
+            List<MaterialLocationInventoryPolicy> politicaEstoquesMaterialLocationListSalva,
+            Optional<Material> materialOptional,
             Optional<Location> locationOptional) throws Exception {
 
         PoliticaEstoquesRepository politicaEstoquesRepository =
@@ -754,17 +754,17 @@ public class PoliticaEstoquesFacadeCommunityTest {
 
     }
 
-    private static PoliticaEstoquesMaterialLocation criaPoliticaEstoquesMaterialLocationSalva(
+    private static MaterialLocationInventoryPolicy criaPoliticaEstoquesMaterialLocationSalva(
             String politicaEstoquesId,
             String materialId,
             String locationId) {
 
-        PoliticaEstoques politicaEstoques = new PoliticaEstoques();
+        InventoryPolicy politicaEstoques = new InventoryPolicy();
         politicaEstoques.setId(politicaEstoquesId);
-        Produto material = new Produto(materialId);
+        Material material = new Material(materialId);
         Location location = new Location(locationId);
-        return new PoliticaEstoquesMaterialLocation(
-                new PoliticaEstoquesMaterialLocation.PoliticaEstoquesMaterialLocationCompositeKey(
+        return new MaterialLocationInventoryPolicy(
+                new MaterialLocationInventoryPolicy.PoliticaEstoquesMaterialLocationCompositeKey(
                         politicaEstoques,
                         material,
                         location));
@@ -773,7 +773,7 @@ public class PoliticaEstoquesFacadeCommunityTest {
 
     private static void injetaPoliticaEstoquesRepositoryParaSaveRetornando(
             PoliticaEstoquesFacade politicaEstoquesFrontService,
-            PoliticaEstoques politicaEstoquesSalva) throws Exception {
+            InventoryPolicy politicaEstoquesSalva) throws Exception {
 
         PoliticaEstoquesRepository politicaEstoquesRepository =
                 (PoliticaEstoquesRepository) Proxy.newProxyInstance(
@@ -808,7 +808,7 @@ public class PoliticaEstoquesFacadeCommunityTest {
     }
 
     private static PoliticaEstoquesRepository getPoliticaEstoquesRepositoryParaFindByIdRetornando(
-            Optional<PoliticaEstoques> politicaEstoquesOptional) {
+            Optional<InventoryPolicy> politicaEstoquesOptional) {
 
         return (PoliticaEstoquesRepository) Proxy.newProxyInstance(
                 PoliticaEstoquesRepository.class.getClassLoader(),
@@ -834,7 +834,7 @@ public class PoliticaEstoquesFacadeCommunityTest {
     }
 
     private static PoliticaEstoquesRepository getPoliticaEstoquesRepositoryParaSaveComFindByIdRetornando(
-            Optional<PoliticaEstoques> politicaEstoquesOptional) {
+            Optional<InventoryPolicy> politicaEstoquesOptional) {
 
         return (PoliticaEstoquesRepository) Proxy.newProxyInstance(
                 PoliticaEstoquesRepository.class.getClassLoader(),

@@ -1,19 +1,19 @@
 package com.opsfactor.community.capability.supplyplanning.service.heuristic;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
 import com.opsfactor.community.capability.lowlevelcode.engine.LowLevelCode;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.LinhaTransporte;
-import com.opsfactor.community.capability.masterdata.production.productionresource.domain.RecursoProdutivo;
-import com.opsfactor.community.capability.masterdata.production.productionversion.domain.VersaoProducao;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.TransportationLane;
+import com.opsfactor.community.capability.masterdata.production.productionresource.domain.ProductionResource;
+import com.opsfactor.community.capability.masterdata.production.productionversion.domain.ProductionVersion;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import com.opsfactor.community.capability.supplyplanning.distributionplan.domain.DistributionPlanItem;
 import com.opsfactor.community.capability.supplyplanning.distributionplan.domain.DistributionPlanItem.DistributionPlanItemKey;
-import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanLinha;
-import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanLinha;
-import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanLinha.ProductionPlanLinhaCompositeKey;
+import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanItem;
+import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanItem;
+import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanItem.ProductionPlanLinhaCompositeKey;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.projection.SupplyNetworkProjection;
@@ -61,7 +61,7 @@ public class NivelamentoCapacidadePlanoIrrestritoHeuristicoService {
     @Transactional
     public boolean aplica(
             SupplyPlan supplyPlan,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             Calendario calendario,
             SupplyNetworkProjection supplyNetworkProjection,
             BIProjectionCapacidadeProdutiva biProjectionCapacidadeProdutiva,
@@ -91,7 +91,7 @@ public class NivelamentoCapacidadePlanoIrrestritoHeuristicoService {
     @Transactional
     public boolean aplica(
             SupplyPlan supplyPlan,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             Calendario calendario,
             SupplyNetworkProjection supplyNetworkProjection,
             BIProjectionCapacidadeProdutiva biProjectionCapacidadeProdutiva,
@@ -141,8 +141,8 @@ public class NivelamentoCapacidadePlanoIrrestritoHeuristicoService {
         UnidadeMedidaProjection unidadeMedidaProjection =
                 supplyNetworkProjection.getConversaoUnidadeMedidaProjection();
         Map<ProductionPlanLinhaCompositeKey, Double> producaoPlanejadaPorChave = new LinkedHashMap<>();
-        for (ProductionPlanLinha productionPlanLinha : supplyPlanningBiProjection.getTodosProductionPlanLinhas()) {
-            UnidadeMedida unidadeMedidaPadrao = cadastroEParametrosProjection.getSNPUnidadeMedidaPadrao(
+        for (ProductionPlanItem productionPlanLinha : supplyPlanningBiProjection.getTodosProductionPlanLinhas()) {
+            UnitOfMeasure unidadeMedidaPadrao = cadastroEParametrosProjection.getSNPUnidadeMedidaPadrao(
                     productionPlanLinha.getMaterialOutput(),
                     productionPlanLinha.getLocation());
             producaoPlanejadaPorChave.put(
@@ -221,7 +221,7 @@ public class NivelamentoCapacidadePlanoIrrestritoHeuristicoService {
     public boolean aplicaIncrementosGeradosApos(
             FotografiaPlanoIrrestrito fotografiaAnterior,
             SupplyPlan supplyPlan,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             Calendario calendario,
             SupplyNetworkProjection supplyNetworkProjection,
             BIProjectionCapacidadeProdutiva biProjectionCapacidadeProdutiva,
@@ -245,7 +245,7 @@ public class NivelamentoCapacidadePlanoIrrestritoHeuristicoService {
     public boolean aplicaIncrementosGeradosApos(
             FotografiaPlanoIrrestrito fotografiaAnterior,
             SupplyPlan supplyPlan,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             Calendario calendario,
             SupplyNetworkProjection supplyNetworkProjection,
             BIProjectionCapacidadeProdutiva biProjectionCapacidadeProdutiva,
@@ -276,7 +276,7 @@ public class NivelamentoCapacidadePlanoIrrestritoHeuristicoService {
     public boolean aplicaIncrementosGeradosApos(
             FotografiaPlanoIrrestrito fotografiaAnterior,
             SupplyPlan supplyPlan,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             Calendario calendario,
             SupplyNetworkProjection supplyNetworkProjection,
             BIProjectionCapacidadeProdutiva biProjectionCapacidadeProdutiva,
@@ -286,7 +286,7 @@ public class NivelamentoCapacidadePlanoIrrestritoHeuristicoService {
             LowLevelCode lowLevelCode,
             Integer posicaoLowLevelCodeAtual) {
 
-        Map<ProductionPlanLinha, Double> incrementoPlanejadoPorLinha =
+        Map<ProductionPlanItem, Double> incrementoPlanejadoPorLinha =
                 getIncrementoPlanejadoPorLinha(
                         fotografiaAnterior,
                         supplyNetworkProjection,
@@ -330,7 +330,7 @@ public class NivelamentoCapacidadePlanoIrrestritoHeuristicoService {
      * essa fotografia intermediária sem gerar novas ordens.
      */
     public void atualizaEstoquesDoPlano(
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             SupplyPlanningBiProjection supplyPlanningBiProjection,
             Constantes.TipoPlano tipoPlano) {
 
@@ -350,14 +350,14 @@ public class NivelamentoCapacidadePlanoIrrestritoHeuristicoService {
      * que existirá somente no plano irrestrito.</p>
      */
     public void reconciliaComprasPlanejadasDeFornecedoresComPlanoRestrito(
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             SupplyPlanningBiProjection supplyPlanningBiProjection) {
 
         if (!perfilExecucaoSupplyPlan.getSalvaInventoryPlan()) {
             return;
         }
 
-        Map<Pair<Location, Produto>, List<DistributionPlanItem>> comprasPorDestinoEMaterial =
+        Map<Pair<Location, Material>, List<DistributionPlanItem>> comprasPorDestinoEMaterial =
                 supplyPlanningBiProjection.getTodosDistributionPlanItems().stream()
                         .filter(distributionPlanItem -> distributionPlanItem.getLocationOrigem()
                                 .getTipoLocation()
@@ -374,15 +374,15 @@ public class NivelamentoCapacidadePlanoIrrestritoHeuristicoService {
 
         UnidadeMedidaProjection unidadeMedidaProjection =
                 supplyPlanningBiProjection.getConversaoUnidadeMedidaProjection();
-        ParametrosGlobais parametrosGlobais = supplyPlanningBiProjection
+        GlobalParameters parametrosGlobais = supplyPlanningBiProjection
                 .getCadastroEParametrosProjection()
                 .getParametrosGlobais();
 
-        for (Map.Entry<Pair<Location, Produto>, List<DistributionPlanItem>> entry :
+        for (Map.Entry<Pair<Location, Material>, List<DistributionPlanItem>> entry :
                 comprasPorDestinoEMaterial.entrySet()) {
             Location locationDestino = entry.getKey().getValue0();
-            Produto material = entry.getKey().getValue1();
-            List<InventoryPlanLinha> estoquesOrdenados = supplyPlanningBiProjection
+            Material material = entry.getKey().getValue1();
+            List<InventoryPlanItem> estoquesOrdenados = supplyPlanningBiProjection
                     .getTodosInventoryPlanLinhas()
                     .stream()
                     .filter(inventoryPlanLinha -> inventoryPlanLinha
@@ -408,7 +408,7 @@ public class NivelamentoCapacidadePlanoIrrestritoHeuristicoService {
                 continue;
             }
 
-            UnidadeMedida unidadeMedidaEstoque = estoquesOrdenados.getFirst()
+            UnitOfMeasure unidadeMedidaEstoque = estoquesOrdenados.getFirst()
                     .getUnidadeMedida(parametrosGlobais);
             Map<Pair<Integer, Integer>, List<DistributionPlanItem>> comprasPorAnoEMes = entry
                     .getValue()
@@ -421,7 +421,7 @@ public class NivelamentoCapacidadePlanoIrrestritoHeuristicoService {
                             Collectors.toCollection(ArrayList::new)));
 
             double reducaoAcumulada = 0;
-            for (InventoryPlanLinha inventoryPlanLinha : estoquesOrdenados) {
+            for (InventoryPlanItem inventoryPlanLinha : estoquesOrdenados) {
                 double estoqueAjustado = inventoryPlanLinha.getQuantidadeEstoqueProjetado(
                         Constantes.TipoPlano.PLANO_RESTRITO) - reducaoAcumulada;
                 double quantidadeExcedenteNoPeriodo = Math.max(0, estoqueAjustado);
@@ -467,12 +467,12 @@ public class NivelamentoCapacidadePlanoIrrestritoHeuristicoService {
     /** Executa o mesmo algoritmo para o plano completo ou para um delta. */
     private boolean aplicaQuantidadesPlanejadas(
             SupplyPlan supplyPlan,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             Calendario calendario,
             SupplyNetworkProjection supplyNetworkProjection,
             BIProjectionCapacidadeProdutiva biProjectionCapacidadeProdutiva,
             SupplyPlanningBiProjection supplyPlanningBiProjection,
-            Map<ProductionPlanLinha, Double> quantidadeNivelavelPorLinha,
+            Map<ProductionPlanItem, Double> quantidadeNivelavelPorLinha,
             Constantes.TipoPlano tipoPlano,
             boolean mantemResidualNaOrigemPrimaria,
             LowLevelCode lowLevelCode,
@@ -481,10 +481,10 @@ public class NivelamentoCapacidadePlanoIrrestritoHeuristicoService {
         if (!perfilExecucaoSupplyPlan.getHeuristicUnconstrainedPlanCapacityLeveling()) {
             return false;
         }
-        if (!perfilExecucaoSupplyPlan.getModoExecucao().equals(PerfilExecucaoSupplyPlan.ModoExecucao.HEURISTICO)) {
+        if (!perfilExecucaoSupplyPlan.getModoExecucao().equals(SupplyPlanExecutionProfile.ModoExecucao.HEURISTICO)) {
             return false;
         }
-        Set<ProductionPlanLinha> productionPlanLinhas = supplyPlanningBiProjection.getTodosProductionPlanLinhas();
+        Set<ProductionPlanItem> productionPlanLinhas = supplyPlanningBiProjection.getTodosProductionPlanLinhas();
         if (productionPlanLinhas.isEmpty()) {
             return false;
         }
@@ -499,8 +499,8 @@ public class NivelamentoCapacidadePlanoIrrestritoHeuristicoService {
             return false;
         }
 
-        Map<RecursoProdutivo, Map<Integer, Double>> capacidadeResidualPorRecursoEPeriodo = new HashMap<>();
-        Map<ProductionPlanLinha, Double> quantidadeEfetivamenteNivelavelPorLinha = necessidades.stream()
+        Map<ProductionResource, Map<Integer, Double>> capacidadeResidualPorRecursoEPeriodo = new HashMap<>();
+        Map<ProductionPlanItem, Double> quantidadeEfetivamenteNivelavelPorLinha = necessidades.stream()
                 .collect(Collectors.toMap(
                         NecessidadeProducao::linhaOriginal,
                         NecessidadeProducao::quantidadeOriginal,
@@ -543,22 +543,22 @@ public class NivelamentoCapacidadePlanoIrrestritoHeuristicoService {
     }
 
     private List<NecessidadeProducao> criaNecessidadesPlanejadas(
-            Collection<ProductionPlanLinha> productionPlanLinhas,
+            Collection<ProductionPlanItem> productionPlanLinhas,
             Calendario calendario,
             SupplyNetworkProjection supplyNetworkProjection,
             CadastroEParametrosProjection cadastroEParametrosProjection,
             UnidadeMedidaProjection unidadeMedidaProjection,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
-            Map<ProductionPlanLinha, Double> quantidadeNivelavelPorLinha,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
+            Map<ProductionPlanItem, Double> quantidadeNivelavelPorLinha,
             Constantes.TipoPlano tipoPlano) {
 
         List<NecessidadeProducao> necessidades = new ArrayList<>();
-        for (ProductionPlanLinha productionPlanLinha : productionPlanLinhas) {
+        for (ProductionPlanItem productionPlanLinha : productionPlanLinhas) {
             if (!perfilExecucaoSupplyPlan.getConsideraRestricaoProducao(productionPlanLinha.getLocation())) {
                 continue;
             }
-            VersaoProducao versaoProducaoOriginal = productionPlanLinha.getVersaoProducao();
-            UnidadeMedida unidadeMedidaPadrao = cadastroEParametrosProjection.getSNPUnidadeMedidaPadrao(
+            ProductionVersion versaoProducaoOriginal = productionPlanLinha.getVersaoProducao();
+            UnitOfMeasure unidadeMedidaPadrao = cadastroEParametrosProjection.getSNPUnidadeMedidaPadrao(
                     productionPlanLinha.getMaterialOutput(), productionPlanLinha.getLocation());
             double quantidadePlanejadaTotal = productionPlanLinha.getQuantidade(
                     tipoPlano, Constantes.FirmePlanejado.PLANEJADO,
@@ -576,7 +576,7 @@ public class NivelamentoCapacidadePlanoIrrestritoHeuristicoService {
                     || posicaoPeriodoNecessidade > calendario.getPosicaoPeriodoFinalFuturo()) {
                 continue;
             }
-            List<VersaoProducao> alternativasOrdenadas = getAlternativasMesmoBomOrdenadas(
+            List<ProductionVersion> alternativasOrdenadas = getAlternativasMesmoBomOrdenadas(
                     versaoProducaoOriginal, supplyNetworkProjection);
             necessidades.add(new NecessidadeProducao(productionPlanLinha, unidadeMedidaPadrao,
                     posicaoPeriodoNecessidade, quantidadePlanejada, alternativasOrdenadas));
@@ -586,7 +586,7 @@ public class NivelamentoCapacidadePlanoIrrestritoHeuristicoService {
     }
 
     /** Calcula os incrementos positivos de produção na UOM padrão de cada DFU. */
-    private Map<ProductionPlanLinha, Double> getIncrementoPlanejadoPorLinha(
+    private Map<ProductionPlanItem, Double> getIncrementoPlanejadoPorLinha(
             FotografiaPlanoIrrestrito fotografiaAnterior,
             SupplyNetworkProjection supplyNetworkProjection,
             SupplyPlanningBiProjection supplyPlanningBiProjection,
@@ -596,9 +596,9 @@ public class NivelamentoCapacidadePlanoIrrestritoHeuristicoService {
                 supplyNetworkProjection.getCadastroEParametrosProjection();
         UnidadeMedidaProjection unidadeMedidaProjection =
                 supplyNetworkProjection.getConversaoUnidadeMedidaProjection();
-        Map<ProductionPlanLinha, Double> incrementoPlanejadoPorLinha = new LinkedHashMap<>();
-        for (ProductionPlanLinha productionPlanLinha : supplyPlanningBiProjection.getTodosProductionPlanLinhas()) {
-            UnidadeMedida unidadeMedidaPadrao = cadastroEParametrosProjection.getSNPUnidadeMedidaPadrao(
+        Map<ProductionPlanItem, Double> incrementoPlanejadoPorLinha = new LinkedHashMap<>();
+        for (ProductionPlanItem productionPlanLinha : supplyPlanningBiProjection.getTodosProductionPlanLinhas()) {
+            UnitOfMeasure unidadeMedidaPadrao = cadastroEParametrosProjection.getSNPUnidadeMedidaPadrao(
                     productionPlanLinha.getMaterialOutput(),
                     productionPlanLinha.getLocation());
             double quantidadeAtual = productionPlanLinha.getQuantidade(
@@ -629,11 +629,11 @@ public class NivelamentoCapacidadePlanoIrrestritoHeuristicoService {
 
     }
 
-    private List<VersaoProducao> getAlternativasMesmoBomOrdenadas(
-            VersaoProducao versaoProducaoOriginal,
+    private List<ProductionVersion> getAlternativasMesmoBomOrdenadas(
+            ProductionVersion versaoProducaoOriginal,
             SupplyNetworkProjection supplyNetworkProjection) {
 
-        List<VersaoProducao> alternativas = supplyNetworkProjection
+        List<ProductionVersion> alternativas = supplyNetworkProjection
                 .getVersoesProducaoViaveisOrdenadasPorPrioridade(
                         versaoProducaoOriginal.getLocation(), versaoProducaoOriginal.getMaterialOutput(), false, null)
                 .stream()
@@ -646,17 +646,17 @@ public class NivelamentoCapacidadePlanoIrrestritoHeuristicoService {
     }
 
     private void reservaCapacidadeParaLinhasFixas(
-            Collection<ProductionPlanLinha> productionPlanLinhas,
-            Map<ProductionPlanLinha, Double> quantidadeNivelavelPorLinha,
-            Map<RecursoProdutivo, Map<Integer, Double>> capacidadeResidualPorRecursoEPeriodo,
+            Collection<ProductionPlanItem> productionPlanLinhas,
+            Map<ProductionPlanItem, Double> quantidadeNivelavelPorLinha,
+            Map<ProductionResource, Map<Integer, Double>> capacidadeResidualPorRecursoEPeriodo,
             Calendario calendario,
             SupplyNetworkProjection supplyNetworkProjection,
             BIProjectionCapacidadeProdutiva biProjectionCapacidadeProdutiva,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
             Constantes.TipoPlano tipoPlano) {
 
-        Map<RecursoProdutivo, Map<Integer, Double>> consumoFixoPorRecursoEPeriodo = new HashMap<>();
-        for (ProductionPlanLinha productionPlanLinha : productionPlanLinhas) {
+        Map<ProductionResource, Map<Integer, Double>> consumoFixoPorRecursoEPeriodo = new HashMap<>();
+        for (ProductionPlanItem productionPlanLinha : productionPlanLinhas) {
             int posicaoPeriodo = calendario.getPosicaoPeriodo(productionPlanLinha.getDataReferencia());
             if (posicaoPeriodo < calendario.getPosicaoPeriodoPresente()
                     || posicaoPeriodo > calendario.getPosicaoPeriodoFinalFuturo()) {
@@ -670,13 +670,13 @@ public class NivelamentoCapacidadePlanoIrrestritoHeuristicoService {
                             recursoProdutivo,
                             posicaoPeriodo,
                             consumo));
-            Map<RecursoProdutivo, Double> consumoPlanejadoPorRecurso =
+            Map<ProductionResource, Double> consumoPlanejadoPorRecurso =
                     productionPlanLinha.getCapacidadeConsumidaPorRecursoProdutivoEmHorasOuQuantidade(
                             tipoPlano,
                             Constantes.FirmePlanejado.PLANEJADO,
                             perfilExecucaoSupplyPlan.getTipoCapacidadeProdutiva(),
                             supplyNetworkProjection);
-            UnidadeMedida unidadeMedidaPadrao = supplyNetworkProjection.getCadastroEParametrosProjection()
+            UnitOfMeasure unidadeMedidaPadrao = supplyNetworkProjection.getCadastroEParametrosProjection()
                     .getSNPUnidadeMedidaPadrao(
                             productionPlanLinha.getMaterialOutput(),
                             productionPlanLinha.getLocation());
@@ -719,8 +719,8 @@ public class NivelamentoCapacidadePlanoIrrestritoHeuristicoService {
             Calendario calendario,
             SupplyNetworkProjection supplyNetworkProjection,
             BIProjectionCapacidadeProdutiva biProjectionCapacidadeProdutiva,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
-            Map<RecursoProdutivo, Map<Integer, Double>> capacidadeResidualPorRecursoEPeriodo,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
+            Map<ProductionResource, Map<Integer, Double>> capacidadeResidualPorRecursoEPeriodo,
             List<AlocacaoProducao> alocacoes) {
 
         int posicaoPeriodoNecessidade = necessidadesMesmoPeriodo.getFirst().posicaoPeriodoNecessidade();
@@ -737,8 +737,8 @@ public class NivelamentoCapacidadePlanoIrrestritoHeuristicoService {
                             || indiceAlternativa >= necessidade.alternativasOrdenadas().size()) {
                         continue;
                     }
-                    VersaoProducao alternativa = necessidade.alternativasOrdenadas().get(indiceAlternativa);
-                    Map<RecursoProdutivo, Double> consumoPorUnidade = supplyNetworkProjection
+                    ProductionVersion alternativa = necessidade.alternativasOrdenadas().get(indiceAlternativa);
+                    Map<ProductionResource, Double> consumoPorUnidade = supplyNetworkProjection
                             .getConsumoCapacidadePorRecursoProdutivoEmHorasOuQuantidade(
                                     alternativa.getRoteiro(), 1, necessidade.unidadeMedidaPadrao(),
                                     perfilExecucaoSupplyPlan.getTipoCapacidadeProdutiva());
@@ -760,8 +760,8 @@ public class NivelamentoCapacidadePlanoIrrestritoHeuristicoService {
             Calendario calendario,
             SupplyNetworkProjection supplyNetworkProjection,
             BIProjectionCapacidadeProdutiva biProjectionCapacidadeProdutiva,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
-            Map<RecursoProdutivo, Map<Integer, Double>> capacidadeResidualPorRecursoEPeriodo,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
+            Map<ProductionResource, Map<Integer, Double>> capacidadeResidualPorRecursoEPeriodo,
             List<AlocacaoProducao> alocacoes,
             SupplyPlanningBiProjection supplyPlanningBiProjection,
             LowLevelCode lowLevelCode,
@@ -810,8 +810,8 @@ public class NivelamentoCapacidadePlanoIrrestritoHeuristicoService {
                                         || indiceVersao >= alternativaOrigem.versoesProducaoOrdenadas().size()) continue;
                                 int posicaoPeriodoProducao = alternativaOrigem.posicaoPeriodoExpedicao() - antecipacao;
                                 if (posicaoPeriodoProducao < calendario.getPosicaoPeriodoPresente()) continue;
-                                VersaoProducao versaoProducao = alternativaOrigem.versoesProducaoOrdenadas().get(indiceVersao);
-                                Map<RecursoProdutivo, Double> consumoPorUnidade = perfilExecucaoSupplyPlan
+                                ProductionVersion versaoProducao = alternativaOrigem.versoesProducaoOrdenadas().get(indiceVersao);
+                                Map<ProductionResource, Double> consumoPorUnidade = perfilExecucaoSupplyPlan
                                         .getConsideraRestricaoProducao(alternativaOrigem.locationOrigem())
                                         ? supplyNetworkProjection.getConsumoCapacidadePorRecursoProdutivoEmHorasOuQuantidade(
                                                 versaoProducao.getRoteiro(), 1, necessidade.unidadeMedidaPadrao(),
@@ -838,12 +838,12 @@ public class NivelamentoCapacidadePlanoIrrestritoHeuristicoService {
             LowLevelCode lowLevelCode,
             Integer posicaoLowLevelCodeAtual) {
 
-        ProductionPlanLinha linhaOriginal = necessidade.linhaOriginal();
+        ProductionPlanItem linhaOriginal = necessidade.linhaOriginal();
         Location locationDestino = linhaOriginal.getLocation();
-        Produto material = linhaOriginal.getMaterialOutput();
+        Material material = linhaOriginal.getMaterialOutput();
         Set<Location> locationsNoEscopo = supplyPlanningBiProjection.getLocationProjection().getLocationsAtivas();
         List<AlternativaOrigem> alternativasOrigem = new ArrayList<>();
-        for (LinhaTransporte linhaTransporte : supplyNetworkProjection.getLinhaTransporteInboundViavelListOrdenadaPorPrioridade(
+        for (TransportationLane linhaTransporte : supplyNetworkProjection.getLinhaTransporteInboundViavelListOrdenadaPorPrioridade(
                 linhaOriginal.getSupplyPlan().getVersaoMalha(), locationDestino, material,
                 linhaOriginal.getDataReferencia(), locationsNoEscopo)) {
             Location locationOrigem = linhaTransporte.getLocationOrigem();
@@ -855,7 +855,7 @@ public class NivelamentoCapacidadePlanoIrrestritoHeuristicoService {
                     material)) {
                 continue;
             }
-            List<VersaoProducao> versoesProducao = supplyNetworkProjection
+            List<ProductionVersion> versoesProducao = supplyNetworkProjection
                     .getVersoesProducaoViaveisOrdenadasPorPrioridade(locationOrigem, material, false, null).stream()
                     .collect(Collectors.toCollection(ArrayList::new));
             if (versoesProducao.isEmpty()) continue;
@@ -886,7 +886,7 @@ public class NivelamentoCapacidadePlanoIrrestritoHeuristicoService {
             LowLevelCode lowLevelCode,
             Integer posicaoLowLevelCodeAtual,
             Location locationOrigem,
-            Produto material) {
+            Material material) {
 
         if (lowLevelCode == null || posicaoLowLevelCodeAtual == null) {
             return false;
@@ -899,7 +899,7 @@ public class NivelamentoCapacidadePlanoIrrestritoHeuristicoService {
     }
 
     private void aplicaFairShare(List<CandidatoAlocacao> candidatos,
-            Map<RecursoProdutivo, Map<Integer, Double>> capacidadeResidualPorRecursoEPeriodo,
+            Map<ProductionResource, Map<Integer, Double>> capacidadeResidualPorRecursoEPeriodo,
             BIProjectionCapacidadeProdutiva biProjectionCapacidadeProdutiva,
             List<AlocacaoProducao> alocacoes) {
 
@@ -910,7 +910,7 @@ public class NivelamentoCapacidadePlanoIrrestritoHeuristicoService {
             Map<CandidatoAlocacao, Double> quantidadeSolicitada = new LinkedHashMap<>();
             candidatosAtivos.forEach(candidato -> quantidadeSolicitada.put(candidato,
                     candidato.necessidade().quantidadeResidual() / quantidadeCandidatosPorNecessidade.get(candidato.necessidade())));
-            Map<RecursoProdutivo, Map<Integer, Double>> cargaSolicitadaPorRecursoEPeriodo = new HashMap<>();
+            Map<ProductionResource, Map<Integer, Double>> cargaSolicitadaPorRecursoEPeriodo = new HashMap<>();
             for (CandidatoAlocacao candidato : candidatosAtivos) {
                 candidato.consumoPorUnidade().forEach((recurso, consumo) -> {
                     if (consumo > EPSILON) {
@@ -922,7 +922,7 @@ public class NivelamentoCapacidadePlanoIrrestritoHeuristicoService {
                     }
                 });
             }
-            Map<RecursoProdutivo, Map<Integer, Double>> fatorAtendimentoPorRecursoEPeriodo = new HashMap<>();
+            Map<ProductionResource, Map<Integer, Double>> fatorAtendimentoPorRecursoEPeriodo = new HashMap<>();
             cargaSolicitadaPorRecursoEPeriodo.forEach((recursoProdutivo, cargaSolicitadaPorPeriodo) ->
                     cargaSolicitadaPorPeriodo.forEach((posicaoPeriodo, cargaSolicitada) ->
                             putQuantidadePorRecursoEPeriodo(
@@ -980,20 +980,20 @@ public class NivelamentoCapacidadePlanoIrrestritoHeuristicoService {
 
     }
 
-    private void materializaAlocacoesNoPlano(Collection<ProductionPlanLinha> productionPlanLinhas,
+    private void materializaAlocacoesNoPlano(Collection<ProductionPlanItem> productionPlanLinhas,
                                              Collection<NecessidadeProducao> necessidades, Collection<AlocacaoProducao> alocacoes,
                                              Calendario calendario, CadastroEParametrosProjection parametros, UnidadeMedidaProjection uomProjection,
                                              SupplyPlanningBiProjection snapshot, Constantes.TipoPlano tipoPlano,
                                              boolean mantemResidualNaOrigemPrimaria) {
 
-        Map<ProductionPlanLinhaCompositeKey, ProductionPlanLinha> linhasPorChave = new LinkedHashMap<>();
+        Map<ProductionPlanLinhaCompositeKey, ProductionPlanItem> linhasPorChave = new LinkedHashMap<>();
         productionPlanLinhas.forEach(linha -> linhasPorChave.put(linha.getProductionPlanLinhaCompositeKey(), linha));
         Map<DistributionPlanItemKey, DistributionPlanItem> distribuicoesPorChave = snapshot
                 .getTodosDistributionPlanItems().stream().collect(Collectors.toMap(
                         DistributionPlanItem::getKey, linha -> linha,
                         (primeira, segunda) -> primeira, LinkedHashMap::new));
         for (NecessidadeProducao necessidade : necessidades) {
-            ProductionPlanLinha linhaOriginal = necessidade.linhaOriginal();
+            ProductionPlanItem linhaOriginal = necessidade.linhaOriginal();
             double quantidadeAtual = linhaOriginal.getQuantidade(
                     tipoPlano,
                     Constantes.FirmePlanejado.PLANEJADO,
@@ -1028,18 +1028,18 @@ public class NivelamentoCapacidadePlanoIrrestritoHeuristicoService {
 
     }
 
-    private void adicionaQuantidadePlanejada(Map<ProductionPlanLinhaCompositeKey, ProductionPlanLinha> linhasPorChave,
-            SupplyPlan supplyPlan, Location location, Produto materialOutput, VersaoProducao versaoProducao,
-            int posicaoPeriodo, double quantidade, UnidadeMedida unidadeMedidaQuantidade, Calendario calendario,
+    private void adicionaQuantidadePlanejada(Map<ProductionPlanLinhaCompositeKey, ProductionPlanItem> linhasPorChave,
+            SupplyPlan supplyPlan, Location location, Material materialOutput, ProductionVersion versaoProducao,
+            int posicaoPeriodo, double quantidade, UnitOfMeasure unidadeMedidaQuantidade, Calendario calendario,
             CadastroEParametrosProjection parametros, UnidadeMedidaProjection uomProjection,
             SupplyPlanningBiProjection snapshot, Constantes.TipoPlano tipoPlano) {
 
         ProductionPlanLinhaCompositeKey chave = new ProductionPlanLinhaCompositeKey(supplyPlan, location, versaoProducao,
                 versaoProducao.getRoteiro(), versaoProducao.getListaTecnica(), calendario.getUltimoSegundoPeriodo(posicaoPeriodo));
-        ProductionPlanLinha linha = linhasPorChave.get(chave);
-        UnidadeMedida uomPadrao = parametros.getSNPUnidadeMedidaPadrao(materialOutput, location);
+        ProductionPlanItem linha = linhasPorChave.get(chave);
+        UnitOfMeasure uomPadrao = parametros.getSNPUnidadeMedidaPadrao(materialOutput, location);
         if (linha == null) {
-            linha = new ProductionPlanLinha(chave, materialOutput);
+            linha = new ProductionPlanItem(chave, materialOutput);
             linha.setUnidadeMedida(uomPadrao);
             linhasPorChave.put(chave, linha);
             snapshot.addProductionPlanLinha(linha);
@@ -1058,13 +1058,13 @@ public class NivelamentoCapacidadePlanoIrrestritoHeuristicoService {
             CadastroEParametrosProjection parametros, UnidadeMedidaProjection uomProjection,
             SupplyPlanningBiProjection snapshot, Constantes.TipoPlano tipoPlano) {
 
-        ProductionPlanLinha linhaOriginal = necessidade.linhaOriginal();
+        ProductionPlanItem linhaOriginal = necessidade.linhaOriginal();
         DistributionPlanItemKey chave = new DistributionPlanItemKey(linhaOriginal.getSupplyPlan(),
                 origem.locationDestino(), origem.locationOrigem(), linhaOriginal.getMaterialOutput(),
                 calendario.getPrimeiraDataHorarioPeriodo(origem.posicaoPeriodoExpedicao()),
                 calendario.getUltimoSegundoPeriodo(origem.posicaoPeriodoRecebimento()));
         DistributionPlanItem linha = distribuicoesPorChave.get(chave);
-        UnidadeMedida uomDestino = parametros.getSNPUnidadeMedidaPadrao(linhaOriginal.getMaterialOutput(), origem.locationDestino());
+        UnitOfMeasure uomDestino = parametros.getSNPUnidadeMedidaPadrao(linhaOriginal.getMaterialOutput(), origem.locationDestino());
         if (linha == null) {
             linha = new DistributionPlanItem(chave);
             linha.setUnidadeMedida(uomDestino);
@@ -1080,7 +1080,7 @@ public class NivelamentoCapacidadePlanoIrrestritoHeuristicoService {
 
     }
 
-    private void atualizaEstoques(PerfilExecucaoSupplyPlan perfil, SupplyPlanningBiProjection snapshot,
+    private void atualizaEstoques(SupplyPlanExecutionProfile perfil, SupplyPlanningBiProjection snapshot,
             Constantes.TipoPlano tipoPlano) {
 
         if (!perfil.getSalvaInventoryPlan()) return;
@@ -1093,9 +1093,9 @@ public class NivelamentoCapacidadePlanoIrrestritoHeuristicoService {
     }
 
     private double getCapacidadeInicial(
-            RecursoProdutivo recursoProdutivo,
+            ProductionResource recursoProdutivo,
             int posicaoPeriodo,
-            Map<RecursoProdutivo, Map<Integer, Double>> capacidadeResidualPorRecursoEPeriodo,
+            Map<ProductionResource, Map<Integer, Double>> capacidadeResidualPorRecursoEPeriodo,
             BIProjectionCapacidadeProdutiva biProjectionCapacidadeProdutiva) {
 
         return capacidadeResidualPorRecursoEPeriodo
@@ -1112,8 +1112,8 @@ public class NivelamentoCapacidadePlanoIrrestritoHeuristicoService {
     }
 
     private void mergeQuantidadePorRecursoEPeriodo(
-            Map<RecursoProdutivo, Map<Integer, Double>> quantidadePorRecursoEPeriodo,
-            RecursoProdutivo recursoProdutivo,
+            Map<ProductionResource, Map<Integer, Double>> quantidadePorRecursoEPeriodo,
+            ProductionResource recursoProdutivo,
             int posicaoPeriodo,
             double quantidade) {
 
@@ -1124,8 +1124,8 @@ public class NivelamentoCapacidadePlanoIrrestritoHeuristicoService {
     }
 
     private void putQuantidadePorRecursoEPeriodo(
-            Map<RecursoProdutivo, Map<Integer, Double>> quantidadePorRecursoEPeriodo,
-            RecursoProdutivo recursoProdutivo,
+            Map<ProductionResource, Map<Integer, Double>> quantidadePorRecursoEPeriodo,
+            ProductionResource recursoProdutivo,
             int posicaoPeriodo,
             double quantidade) {
 
@@ -1136,8 +1136,8 @@ public class NivelamentoCapacidadePlanoIrrestritoHeuristicoService {
     }
 
     private double getQuantidadePorRecursoEPeriodo(
-            Map<RecursoProdutivo, Map<Integer, Double>> quantidadePorRecursoEPeriodo,
-            RecursoProdutivo recursoProdutivo,
+            Map<ProductionResource, Map<Integer, Double>> quantidadePorRecursoEPeriodo,
+            ProductionResource recursoProdutivo,
             int posicaoPeriodo) {
 
         return quantidadePorRecursoEPeriodo.get(recursoProdutivo).get(posicaoPeriodo);
@@ -1145,14 +1145,14 @@ public class NivelamentoCapacidadePlanoIrrestritoHeuristicoService {
     }
 
     private static final class NecessidadeProducao {
-        private final ProductionPlanLinha linhaOriginal;
-        private final UnidadeMedida unidadeMedidaPadrao;
+        private final ProductionPlanItem linhaOriginal;
+        private final UnitOfMeasure unidadeMedidaPadrao;
         private final int posicaoPeriodoNecessidade;
         private final double quantidadeOriginal;
         private double quantidadeResidual;
-        private final List<VersaoProducao> alternativasOrdenadas;
-        private NecessidadeProducao(ProductionPlanLinha linhaOriginal, UnidadeMedida unidadeMedidaPadrao,
-                int posicaoPeriodoNecessidade, double quantidadeResidual, List<VersaoProducao> alternativasOrdenadas) {
+        private final List<ProductionVersion> alternativasOrdenadas;
+        private NecessidadeProducao(ProductionPlanItem linhaOriginal, UnitOfMeasure unidadeMedidaPadrao,
+                int posicaoPeriodoNecessidade, double quantidadeResidual, List<ProductionVersion> alternativasOrdenadas) {
             this.linhaOriginal = linhaOriginal;
             this.unidadeMedidaPadrao = unidadeMedidaPadrao;
             this.posicaoPeriodoNecessidade = posicaoPeriodoNecessidade;
@@ -1160,22 +1160,22 @@ public class NivelamentoCapacidadePlanoIrrestritoHeuristicoService {
             this.quantidadeResidual = quantidadeResidual;
             this.alternativasOrdenadas = alternativasOrdenadas;
         }
-        private ProductionPlanLinha linhaOriginal() { return linhaOriginal; }
-        private UnidadeMedida unidadeMedidaPadrao() { return unidadeMedidaPadrao; }
+        private ProductionPlanItem linhaOriginal() { return linhaOriginal; }
+        private UnitOfMeasure unidadeMedidaPadrao() { return unidadeMedidaPadrao; }
         private int posicaoPeriodoNecessidade() { return posicaoPeriodoNecessidade; }
         private double quantidadeOriginal() { return quantidadeOriginal; }
         private double quantidadeResidual() { return quantidadeResidual; }
-        private List<VersaoProducao> alternativasOrdenadas() { return alternativasOrdenadas; }
+        private List<ProductionVersion> alternativasOrdenadas() { return alternativasOrdenadas; }
         private void reduzQuantidadeResidual(double quantidadeAlocada) { quantidadeResidual = Math.max(0, quantidadeResidual - quantidadeAlocada); }
     }
-    private record AlocacaoProducao(NecessidadeProducao necessidade, VersaoProducao versaoProducao,
+    private record AlocacaoProducao(NecessidadeProducao necessidade, ProductionVersion versaoProducao,
             int posicaoPeriodoProducao, AlternativaOrigem alternativaOrigem, double quantidade) { }
     private record AlternativaOrigem(Location locationOrigem, Location locationDestino, int prioridade,
             int posicaoPeriodoExpedicao, int posicaoPeriodoRecebimento,
-            List<VersaoProducao> versoesProducaoOrdenadas) { }
-    private record CandidatoAlocacao(NecessidadeProducao necessidade, VersaoProducao versaoProducao,
+            List<ProductionVersion> versoesProducaoOrdenadas) { }
+    private record CandidatoAlocacao(NecessidadeProducao necessidade, ProductionVersion versaoProducao,
             int posicaoPeriodoProducao, AlternativaOrigem alternativaOrigem,
-            Map<RecursoProdutivo, Double> consumoPorUnidade) { }
+            Map<ProductionResource, Double> consumoPorUnidade) { }
 
     /** Fotografia esparsa usada para convergência e cálculo incremental. */
     public record FotografiaPlanoIrrestrito(

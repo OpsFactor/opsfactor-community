@@ -1,10 +1,10 @@
 package com.opsfactor.community.capability.demandplanning.configuration.projection.aggregation;
 
 import com.opsfactor.community.capability.cluster.domain.location.ClusterLocations;
-import com.opsfactor.community.capability.cluster.domain.produto.ClusterMateriais;
-import com.opsfactor.community.capability.demandplanning.configuration.domain.PerfilExecucaoDemandPlan;
+import com.opsfactor.community.capability.cluster.domain.produto.MaterialClusterDefinition;
+import com.opsfactor.community.capability.demandplanning.configuration.domain.DemandPlanningExecutionProfile;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.demandplanning.configuration.projection.ParametrosForecastProjection;
 import com.opsfactor.community.capability.demandplanning.configuration.projection.ParametrosGeraisDemandPlanningProjection;
 import java.util.Collection;
@@ -27,20 +27,20 @@ import lombok.Setter;
 @Setter
 public abstract class ParametrosDemandPlanNivelClusterProjection {
 
-    private PerfilExecucaoDemandPlan perfilExecucaoDemandPlan;
+    private DemandPlanningExecutionProfile perfilExecucaoDemandPlan;
     private ClusterLocations clusterLocations;
-    private ClusterMateriais clusterMateriais;
+    private MaterialClusterDefinition clusterMateriais;
 
     /**
      * Alias funcional para a entidade transicional
-     * {@link ClusterMateriais}.
+     * {@link MaterialClusterDefinition}.
      *
      * <p>O getter gerado por Lombok (`getClusterProdutosDemandPlanning`) segue
      * existindo para os pontos ainda acoplados ao nome fisico legado. Codigo
      * novo no Community deve preferir este getter quando estiver tratando o
      * conceito de cluster de materiais.</p>
      */
-    public ClusterMateriais getClusterMateriaisDemandPlanning() {
+    public MaterialClusterDefinition getClusterMateriaisDemandPlanning() {
         return clusterMateriais;
     }
 
@@ -63,9 +63,9 @@ public abstract class ParametrosDemandPlanNivelClusterProjection {
      * Enterprise. O opt-out começa efetivamente habilitado para linhas novas.
      */
     protected ParametrosDemandPlanNivelClusterProjection(
-            PerfilExecucaoDemandPlan perfilExecucaoDemandPlan,
+            DemandPlanningExecutionProfile perfilExecucaoDemandPlan,
             ClusterLocations clusterLocations,
-            ClusterMateriais clusterMateriais,
+            MaterialClusterDefinition clusterMateriais,
             ParametrosGeraisDemandPlanningProjection parametrosGeraisDemandPlanningProjection) {
 
         this.perfilExecucaoDemandPlan = perfilExecucaoDemandPlan;
@@ -89,7 +89,7 @@ public abstract class ParametrosDemandPlanNivelClusterProjection {
      * @param material material da DFU avaliada
      * @return parametros de forecast efetivos para a DFU
      */
-    public abstract ParametrosForecastProjection getParametrosForecastProjection(Location location, Produto material);
+    public abstract ParametrosForecastProjection getParametrosForecastProjection(Location location, Material material);
 
     /** Modelos efetivos do escopo, sem construir DFUs artificiais; árvores especializam por folha. */
     public Collection<ParametrosForecastProjection> getAllForecastParameters() {

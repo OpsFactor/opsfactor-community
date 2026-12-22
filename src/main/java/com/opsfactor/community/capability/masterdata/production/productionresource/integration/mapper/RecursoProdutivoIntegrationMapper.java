@@ -2,7 +2,7 @@ package com.opsfactor.community.capability.masterdata.production.productionresou
 
 import com.opsfactor.community.capability.masterdata.production.productionresource.integration.dto.RecursoProdutivoIntegrationDataDto;
 import com.opsfactor.community.platform.integration.mapper.IntegrationMapperInterface;
-import com.opsfactor.community.capability.masterdata.production.productionresource.domain.RecursoProdutivo;
+import com.opsfactor.community.capability.masterdata.production.productionresource.domain.ProductionResource;
 import com.opsfactor.community.platform.exception.RequiresEnterpriseVersionException;
 import com.opsfactor.community.platform.utility.fileprocessing.ProcessedFileRow;
 import org.springframework.stereotype.Component;
@@ -20,7 +20,7 @@ import java.util.Map;
  * para rejeitar payloads Enterprise explicitamente.</p>
  */
 @Component
-public class RecursoProdutivoIntegrationMapper implements IntegrationMapperInterface<RecursoProdutivoIntegrationDataDto, RecursoProdutivoIntegrationDataDto.RecursoProdutivoPrimaryKeyIntegrationDTO,RecursoProdutivo, RecursoProdutivoIntegrationSupportData> {
+public class RecursoProdutivoIntegrationMapper implements IntegrationMapperInterface<RecursoProdutivoIntegrationDataDto, RecursoProdutivoIntegrationDataDto.RecursoProdutivoPrimaryKeyIntegrationDTO,ProductionResource, RecursoProdutivoIntegrationSupportData> {
 
     /**
      * Headers publicados para recursos produtivos Community.
@@ -56,7 +56,7 @@ public class RecursoProdutivoIntegrationMapper implements IntegrationMapperInter
 
 
     @Override
-    public RecursoProdutivoIntegrationDataDto getDtoWithoutPrimaryKeyFromEntity(RecursoProdutivo entity) {
+    public RecursoProdutivoIntegrationDataDto getDtoWithoutPrimaryKeyFromEntity(ProductionResource entity) {
         
         return RecursoProdutivoIntegrationDataDto.builder()
                 .description(entity.getDescricao())
@@ -69,17 +69,17 @@ public class RecursoProdutivoIntegrationMapper implements IntegrationMapperInter
     }
 
     @Override
-    public RecursoProdutivoIntegrationDataDto.RecursoProdutivoPrimaryKeyIntegrationDTO getPrimaryKeyDtoFromEntity(RecursoProdutivo recursoProdutivo) {
+    public RecursoProdutivoIntegrationDataDto.RecursoProdutivoPrimaryKeyIntegrationDTO getPrimaryKeyDtoFromEntity(ProductionResource recursoProdutivo) {
         return new RecursoProdutivoIntegrationDataDto.RecursoProdutivoPrimaryKeyIntegrationDTO(
                 recursoProdutivo.getId());
     }
 
     @Override
-    public RecursoProdutivo createNewEntityWithPrimaryKeyFromPrimaryKeyDTO(
+    public ProductionResource createNewEntityWithPrimaryKeyFromPrimaryKeyDTO(
             RecursoProdutivoIntegrationDataDto.RecursoProdutivoPrimaryKeyIntegrationDTO dto,
             RecursoProdutivoIntegrationSupportData supportData) {
         
-        RecursoProdutivo recursoProdutivo = new RecursoProdutivo();
+        ProductionResource recursoProdutivo = new ProductionResource();
         recursoProdutivo.setId(dto.id);
         
         return recursoProdutivo;
@@ -88,7 +88,7 @@ public class RecursoProdutivoIntegrationMapper implements IntegrationMapperInter
     
     @Override
     public void updateEntityNonPrimaryFieldsFromDTO(
-            RecursoProdutivo entity,
+            ProductionResource entity,
             RecursoProdutivoIntegrationDataDto dto,
             RecursoProdutivoIntegrationSupportData supportData,
             @Nullable Map<String,MetodoAtualizacaoCampo> camposASobrecrever) {
@@ -116,7 +116,7 @@ public class RecursoProdutivoIntegrationMapper implements IntegrationMapperInter
     }
 
     @Override
-    public ProcessedFileRow convertEntityToProcessedFileRow(RecursoProdutivo entity, RecursoProdutivoIntegrationSupportData supportData) {
+    public ProcessedFileRow convertEntityToProcessedFileRow(ProductionResource entity, RecursoProdutivoIntegrationSupportData supportData) {
         
         ProcessedFileRow linhaArquivo = new ProcessedFileRow();
         linhaArquivo.addContent(entity.getId());

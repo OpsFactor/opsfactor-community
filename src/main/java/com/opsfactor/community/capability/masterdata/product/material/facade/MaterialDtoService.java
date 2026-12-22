@@ -1,13 +1,13 @@
 package com.opsfactor.community.capability.masterdata.product.material.facade;
 
-import com.opsfactor.community.capability.configuration.domain.cluster.PerfilClusterizacao;
+import com.opsfactor.community.capability.configuration.domain.cluster.ClusteringProfile;
 
 import com.opsfactor.community.capability.cluster.facade.dto.ClusterProdutosDTO;
 import com.opsfactor.community.capability.masterdata.product.material.facade.dto.ProdutoDTO;
 import com.opsfactor.community.capability.cluster.facade.mapper.ClusterProdutosMapper;
 import com.opsfactor.community.capability.masterdata.product.material.facade.mapper.MaterialMapper;
-import com.opsfactor.community.capability.cluster.domain.produto.ClusterProdutos;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.cluster.domain.produto.MaterialCluster;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.configuration.projection.cluster.ClusterizacaoProjection;
 import com.opsfactor.community.capability.configuration.projection.cluster.ClusterizacaoProjectionFactory;
 import com.opsfactor.community.capability.cluster.repository.material.ClusterProdutosRepository;
@@ -22,7 +22,7 @@ import java.util.stream.Collectors;
  * Service DTO Community para a borda publica de materiais.
  *
  * <p>As entidades, repositories e alguns DTOs continuam com nomes fisicos
- * `Produto`/`ClusterProdutos` enquanto o schema compartilhado nao for
+ * `Material`/`MaterialCluster` enquanto o schema compartilhado nao for
  * renomeado. Esta classe e a borda de traducao usada pelos controllers novos:
  * nomes de metodos e variaveis seguem material, e os nomes fisicos ficam
  * restritos aos tipos Java inevitaveis.</p>
@@ -31,7 +31,7 @@ import java.util.stream.Collectors;
 public class MaterialDtoService {
 
     /**
-     * Repository da entidade fisica transicional `Produto`, usado aqui apenas
+     * Repository da entidade fisica transicional `Material`, usado aqui apenas
      * para listar materiais ativos da borda publica.
      */
     @Autowired
@@ -39,7 +39,7 @@ public class MaterialDtoService {
 
     /**
      * Repository dos clusters fisicos de material. O nome Java ainda segue
-     * `ClusterProdutos`, mas o contrato publico exposto pela service e
+     * `MaterialCluster`, mas o contrato publico exposto pela service e
      * material cluster.
      */
     @Autowired
@@ -68,7 +68,7 @@ public class MaterialDtoService {
      */
     public List<ProdutoDTO> getMaterialDTOList() {
 
-        List<Produto> materiaisAtivos = produtoRepository.customFindProdutosAtivos();
+        List<Material> materiaisAtivos = produtoRepository.customFindProdutosAtivos();
         validaMateriaisAtivosSnapshot(materiaisAtivos);
         if (!materiaisAtivos.isEmpty()) {
             return materialMapper.convertComStatusSemCaracteristicasPorMaterial(materiaisAtivos);
@@ -80,17 +80,17 @@ public class MaterialDtoService {
 
     /**
      * Lista clusters de materiais no formato DTO ainda compartilhado com o
-     * dominio fisico `ClusterProdutos`.
+     * dominio fisico `MaterialCluster`.
      */
     public List<ClusterProdutosDTO> getMaterialClusterDTOList() {
 
         List<ClusterProdutosDTO> materialClusterDTOList = new ArrayList<>();
 
-        Iterable<ClusterProdutos> clusterMateriaisIterable = clusterProdutosRepository.findAll();
-        List<ClusterProdutos> clusterMateriaisList =
+        Iterable<MaterialCluster> clusterMateriaisIterable = clusterProdutosRepository.findAll();
+        List<MaterialCluster> clusterMateriaisList =
                 getClusterMateriaisSnapshotValidado(clusterMateriaisIterable);
 
-        for (ClusterProdutos clusterMateriais : clusterMateriaisList) {
+        for (MaterialCluster clusterMateriais : clusterMateriaisList) {
             materialClusterDTOList.add(ClusterProdutosMapper.convertBase(clusterMateriais));
         }
 
@@ -101,7 +101,7 @@ public class MaterialDtoService {
     /**
      * Lista materiais pertencentes a um cluster de material.
      *
-     * <p>A entidade fisica e o repository continuam usando `Produto`, mas a
+     * <p>A entidade fisica e o repository continuam usando `Material`, mas a
      * borda publica Community/Enterprise deve nomear o conceito como
      * material. O retorno permanece sem caracteristicas porque caracteristicas
      * dinamicas de material sao Enterprise.</p>
@@ -113,13 +113,13 @@ public class MaterialDtoService {
                     "Material cluster id is required to list Community material DTOs.");
         }
 
-        ClusterizacaoProjection clusterizacaoProjection = clusterizacaoProjectionFactory.getClusterizacaoProjectionDeCache(PerfilClusterizacao.ID_LEGADO);
+        ClusterizacaoProjection clusterizacaoProjection = clusterizacaoProjectionFactory.getClusterizacaoProjectionDeCache(ClusteringProfile.ID_LEGADO);
         if (clusterizacaoProjection == null) {
             throw new IllegalStateException(
                     "Cluster and parameters projection snapshot is required to list Community material DTOs.");
         }
 
-        Set<Produto> materiaisDoCluster =
+        Set<Material> materiaisDoCluster =
                 clusterizacaoProjection.getMateriaisDeClusterProdutosId(materialClusterId, true);
         validaMateriaisDoClusterSnapshot(
                 materialClusterId,
@@ -140,7 +140,7 @@ public class MaterialDtoService {
      * falhar antes de o mapper calcular status ou devolver uma lista
      * aparentemente vazia para a SPA.</p>
      */
-    private void validaMateriaisAtivosSnapshot(Collection<Produto> materiaisAtivos) {
+    private void validaMateriaisAtivosSnapshot(Collection<Material> materiaisAtivos) {
 
         validaMateriaisSnapshot(
                 materiaisAtivos,
@@ -154,21 +154,21 @@ public class MaterialDtoService {
      * <p>Clusters sem id nao podem alimentar seletores de configuracao porque
      * a tela e as factories usam esse id para resolver o escopo material.</p>
      */
-    private List<ClusterProdutos> getClusterMateriaisSnapshotValidado(
-            Iterable<ClusterProdutos> clusterMateriaisIterable) {
+    private List<MaterialCluster> getClusterMateriaisSnapshotValidado(
+            Iterable<MaterialCluster> clusterMateriaisIterable) {
 
         if (clusterMateriaisIterable == null) {
             throw new IllegalStateException(
                     "Material cluster repository snapshot is required.");
         }
 
-        List<ClusterProdutos> clusterMateriaisList = new ArrayList<>();
+        List<MaterialCluster> clusterMateriaisList = new ArrayList<>();
         clusterMateriaisIterable.forEach(clusterMateriaisList::add);
 
         for (int indiceCluster = 0;
              indiceCluster < clusterMateriaisList.size();
              indiceCluster++) {
-            ClusterProdutos clusterMateriais = clusterMateriaisList.get(indiceCluster);
+            MaterialCluster clusterMateriais = clusterMateriaisList.get(indiceCluster);
             if (clusterMateriais == null) {
                 throw new IllegalStateException(
                         "Material cluster repository snapshot item at index "
@@ -197,7 +197,7 @@ public class MaterialDtoService {
      */
     private void validaMateriaisDoClusterSnapshot(
             Long materialClusterId,
-            Set<Produto> materiaisDoCluster) {
+            Set<Material> materiaisDoCluster) {
 
         validaMateriaisSnapshot(
                 materiaisDoCluster,
@@ -211,7 +211,7 @@ public class MaterialDtoService {
      * Valida uma colecao de materiais de uma borda DTO Community.
      */
     private void validaMateriaisSnapshot(
-            Collection<Produto> materiais,
+            Collection<Material> materiais,
             String descricaoSnapshot) {
 
         if (materiais == null) {
@@ -220,7 +220,7 @@ public class MaterialDtoService {
 
         Set<String> materialIds = new HashSet<>();
         int indiceMaterial = 0;
-        for (Produto material : materiais) {
+        for (Material material : materiais) {
             if (material == null) {
                 throw new IllegalStateException(
                         descricaoSnapshot

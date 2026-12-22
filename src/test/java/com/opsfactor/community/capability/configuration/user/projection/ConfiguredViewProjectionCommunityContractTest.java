@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.configuration.user.projection;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.FiltroDFUProjection;
 import com.opsfactor.community.capability.planningbook.domain.AjusteCelulaPlanningBook;
 import com.opsfactor.community.capability.planningbook.domain.PlanningBookDfuScope;
@@ -109,7 +109,7 @@ public class ConfiguredViewProjectionCommunityContractTest {
     public void selectedCellsShouldRejectMissingEditableCellCoordinatesOrValue() {
 
         PlanningBookDfuScope planningBookDfuScope = PlanningBookDfuScope.deMaterialLocation(
-                new Produto("MAT_01", "Material 01"),
+                new Material("MAT_01", "Material 01"),
                 new Location("LOC_01", "Location 01"));
         ConfiguredViewProjection configuredViewProjection = new ConfiguredViewProjection();
 
@@ -174,8 +174,8 @@ public class ConfiguredViewProjectionCommunityContractTest {
     @Test
     public void selectedMaterialLocationScopeShouldDriveUpdateScopeWhenPresent() {
 
-        Produto materialFiltrado = new Produto("MAT_FILTER", "Material Filter");
-        Produto materialSelecionado = new Produto("MAT_SELECTED", "Material Selected");
+        Material materialFiltrado = new Material("MAT_FILTER", "Material Filter");
+        Material materialSelecionado = new Material("MAT_SELECTED", "Material Selected");
         Location locationFiltrada = new Location("LOC_FILTER", "Location Filter");
         Location locationSelecionada = new Location("LOC_SELECTED", "Location Selected");
 
@@ -272,7 +272,7 @@ public class ConfiguredViewProjectionCommunityContractTest {
                 10.0,
                 0.0,
                 PlanningBookDfuScope.deMaterialLocation(
-                        new Produto("MAT_01", "Material 01"),
+                        new Material("MAT_01", "Material 01"),
                         new Location("LOC_01", "Location 01")));
 
     }

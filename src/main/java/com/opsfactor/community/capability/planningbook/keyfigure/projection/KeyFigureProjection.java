@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.planningbook.keyfigure.projection;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlan;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.platform.projection.inmemorybi.applied.BIProjectionMaterialLocationPeriodo;
@@ -88,7 +88,7 @@ public class KeyFigureProjection {
      * nao pode ser interpretada como zero nem agregada parcialmente.
      */
     private final Map<Location,
-            Map<Produto, Map<LocalDateTime, Map<KeyFigureInterface, String>>>>
+            Map<Material, Map<LocalDateTime, Map<KeyFigureInterface, String>>>>
             unavailableReasonsByLocationMaterialDateAndKeyFigure = new HashMap<>();
 
     // Planos de referência
@@ -110,7 +110,7 @@ public class KeyFigureProjection {
 
     public DFUDataKeyFigurePadrao addDadoDFUKeyFigurePadrao(
             Location location,
-            Produto material,
+            Material material,
             int periodoCalendario,
             KeyFigureInterface keyFigure,
             double valor) {
@@ -128,7 +128,7 @@ public class KeyFigureProjection {
 
     public DFUDataKeyFigurePadrao addDadoDFUKeyFigurePadrao(
             Location location,
-            Produto material,
+            Material material,
             LocalDateTime data,
             KeyFigureInterface keyFigure,
             double valor) {
@@ -158,7 +158,7 @@ public class KeyFigureProjection {
 
     public DFUDataKeyFigurePadrao getOrAddDadoDFUKeyFigurePadrao(
             Location location,
-            Produto material,
+            Material material,
             int periodoCalendario,
             KeyFigureInterface keyFigure) {
 
@@ -193,7 +193,7 @@ public class KeyFigureProjection {
 
     public DFUDataKeyFigurePadrao getOrAddDadoDFUKeyFigurePadrao(
             Location location,
-            Produto material,
+            Material material,
             LocalDateTime data,
             KeyFigureInterface keyFigure) {
 
@@ -212,7 +212,7 @@ public class KeyFigureProjection {
 
     public List<DFUDataKeyFigureAbstract> getDadosKeyFigure(
             KeyFigureInterface keyFigure,
-            @Nullable Produto material,
+            @Nullable Material material,
             @Nullable Location location) {
 
         validaBiKeyFigureProjection(
@@ -242,7 +242,7 @@ public class KeyFigureProjection {
      */
     public DFUDataKeyFigureRelacaoEntreValores addDadoDFUKeyFigureRelacaoEntreValores(
             Location location,
-            Produto material,
+            Material material,
             LocalDateTime data,
             KeyFigureInterface keyFigure,
             double valorNominador,
@@ -272,7 +272,7 @@ public class KeyFigureProjection {
      */
     public DFUDataKeyFigureCoberturaEstoque addDadoDFUKeyFigureCoberturaEstoque(
             Location location,
-            Produto material,
+            Material material,
             LocalDateTime data,
             KeyFigureInterface keyFigure,
             double quantidadeEstoqueProjetado,
@@ -321,7 +321,7 @@ public class KeyFigureProjection {
      */
     public void defineUnavailableReason(
             Location location,
-            Produto material,
+            Material material,
             LocalDateTime data,
             KeyFigureInterface keyFigure,
             String unavailableReason) {
@@ -356,7 +356,7 @@ public class KeyFigureProjection {
      */
     public Map<LocalDateTime, String> getUnavailableReasons(
             KeyFigureInterface keyFigure,
-            Produto material,
+            Material material,
             Location location) {
 
 
@@ -396,7 +396,7 @@ public class KeyFigureProjection {
 
     private void validaDadoDfuKeyFigurePadrao(
             Location location,
-            Produto material,
+            Material material,
             LocalDateTime data,
             KeyFigureInterface keyFigure,
             double valor) {
@@ -415,7 +415,7 @@ public class KeyFigureProjection {
 
     private void validaDfuKeyFigurePadrao(
             Location location,
-            Produto material,
+            Material material,
             LocalDateTime data,
             KeyFigureInterface keyFigure) {
 
@@ -450,7 +450,7 @@ public class KeyFigureProjection {
 
     }
 
-    private static void validaMaterialOpcional(@Nullable Produto material) {
+    private static void validaMaterialOpcional(@Nullable Material material) {
 
         if (material != null && (material.getId() == null || material.getId().isBlank())) {
             throw new IllegalArgumentException(

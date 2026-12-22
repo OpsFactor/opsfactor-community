@@ -3,7 +3,7 @@ package com.opsfactor.community.capability.configuration.projection.parametros;
 import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaLocationId;
 import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaProdutoId;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -27,7 +27,7 @@ public class CadastroEParametrosProjectionCommunityContractTest {
     public void getValorCaracteristicaProdutoShouldKeepMaterialIdPseudoCharacteristic() {
 
         CadastroEParametrosProjection cadastroEParametrosProjection = new CadastroEParametrosProjection();
-        Produto material = new Produto();
+        Material material = new Material();
         material.setId("M1");
 
         Assertions.assertEquals(

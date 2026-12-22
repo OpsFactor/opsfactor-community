@@ -1,9 +1,9 @@
 package com.opsfactor.community.capability.masterdata.production.productionversion.integration.mapper;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.ListaTecnica;
-import com.opsfactor.community.capability.masterdata.production.routing.domain.Roteiro;
-import com.opsfactor.community.capability.masterdata.production.productionversion.domain.VersaoProducao;
+import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.BillOfMaterials;
+import com.opsfactor.community.capability.masterdata.production.routing.domain.Routing;
+import com.opsfactor.community.capability.masterdata.production.productionversion.domain.ProductionVersion;
 import java.util.Map;
 
 /**
@@ -12,9 +12,9 @@ import java.util.Map;
  */
 public class VersaoProducaoIntegrationSupportData {
     
-    public Map<String,VersaoProducao> mapaVersaoProducaoPorId;
+    public Map<String,ProductionVersion> mapaVersaoProducaoPorId;
     public Map<String,Location> mapaLocationPorId;
-    public Map<String,Roteiro> mapaRoteiroPorId;
-    public Map<String,ListaTecnica> mapaListaTecnicaPorId;
+    public Map<String,Routing> mapaRoteiroPorId;
+    public Map<String,BillOfMaterials> mapaListaTecnicaPorId;
     
 }

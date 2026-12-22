@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.configuration.repository.cluster.location;
 
-import com.opsfactor.community.capability.cluster.domain.location.RegraAlocacaoClusterLocations;
+import com.opsfactor.community.capability.cluster.domain.location.LocationClusterAssignmentRule;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
@@ -11,7 +11,7 @@ import java.util.List;
  * Repository JPA de RegraAlocacaoClusterLocationsRepository.
  */
 @Repository
-public interface RegraAlocacaoClusterLocationsRepository extends JpaRepository<RegraAlocacaoClusterLocations, Long> {
+public interface RegraAlocacaoClusterLocationsRepository extends JpaRepository<LocationClusterAssignmentRule, Long> {
 
     /**
      * Remove regras de alocacao ligadas ao cluster de locations informado.
@@ -26,27 +26,27 @@ public interface RegraAlocacaoClusterLocationsRepository extends JpaRepository<R
      */
     @Override
     @CacheEvict(value = {"cadastroEParametrosProjection", "clusterizacaoProjection", "supplyNetworkProjection"}, allEntries = true)
-    public <S extends RegraAlocacaoClusterLocations> S save(S entity);
+    public <S extends LocationClusterAssignmentRule> S save(S entity);
 
     /**
      * Salva regras de alocacao de cluster de locations em lote e invalida snapshots de parametros/cluster e malha.
      */
     @Override
     @CacheEvict(value = {"cadastroEParametrosProjection", "clusterizacaoProjection", "supplyNetworkProjection"}, allEntries = true)
-    <S extends RegraAlocacaoClusterLocations> List<S> saveAll(Iterable<S> entities);
+    <S extends LocationClusterAssignmentRule> List<S> saveAll(Iterable<S> entities);
 
     /**
      * Remove regra de alocacao de cluster de locations e invalida snapshots de parametros/cluster e malha.
      */
     @Override
     @CacheEvict(value = {"cadastroEParametrosProjection", "clusterizacaoProjection", "supplyNetworkProjection"}, allEntries = true)
-    public void delete(RegraAlocacaoClusterLocations entity);
+    public void delete(LocationClusterAssignmentRule entity);
 
     /**
      * Remove regras de alocacao de cluster de locations em lote e invalida snapshots de parametros/cluster e malha.
      */
     @Override
     @CacheEvict(value = {"cadastroEParametrosProjection", "clusterizacaoProjection", "supplyNetworkProjection"}, allEntries = true)
-    void deleteAll(Iterable<? extends RegraAlocacaoClusterLocations> entities);
+    void deleteAll(Iterable<? extends LocationClusterAssignmentRule> entities);
 
 }

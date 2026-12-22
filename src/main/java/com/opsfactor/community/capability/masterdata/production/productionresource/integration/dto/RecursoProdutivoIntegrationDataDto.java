@@ -8,7 +8,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.opsfactor.community.platform.integration.dto.IntegrationDataDtoAbstract;
 import com.opsfactor.community.platform.integration.dto.IntegrationPrimaryKeyDTOAbstract;
-import com.opsfactor.community.capability.masterdata.production.productionresource.domain.RecursoProdutivo;
+import com.opsfactor.community.capability.masterdata.production.productionresource.domain.ProductionResource;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
@@ -29,7 +29,7 @@ import lombok.experimental.SuperBuilder;
 @ToString 
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class RecursoProdutivoIntegrationDataDto extends IntegrationDataDtoAbstract<RecursoProdutivoIntegrationDataDto, RecursoProdutivoIntegrationDataDto.RecursoProdutivoPrimaryKeyIntegrationDTO, RecursoProdutivo> {
+public class RecursoProdutivoIntegrationDataDto extends IntegrationDataDtoAbstract<RecursoProdutivoIntegrationDataDto, RecursoProdutivoIntegrationDataDto.RecursoProdutivoPrimaryKeyIntegrationDTO, ProductionResource> {
 
     @IntegrationFileColumn(2)
     public String locationId;
@@ -49,7 +49,7 @@ public class RecursoProdutivoIntegrationDataDto extends IntegrationDataDtoAbstra
     public String capacityInQuantityUomId;
 
     @EqualsAndHashCode
-    public static class RecursoProdutivoPrimaryKeyIntegrationDTO extends IntegrationPrimaryKeyDTOAbstract<RecursoProdutivoPrimaryKeyIntegrationDTO, RecursoProdutivo> {
+    public static class RecursoProdutivoPrimaryKeyIntegrationDTO extends IntegrationPrimaryKeyDTOAbstract<RecursoProdutivoPrimaryKeyIntegrationDTO, ProductionResource> {
 
         @IntegrationFileColumn(0)
         public String id;
@@ -60,7 +60,7 @@ public class RecursoProdutivoIntegrationDataDto extends IntegrationDataDtoAbstra
         }
 
         @Override
-        public boolean hasSameKeyAsEntity(RecursoProdutivo entity) {
+        public boolean hasSameKeyAsEntity(ProductionResource entity) {
             return entity.getId().equals(this.id);
         }
 

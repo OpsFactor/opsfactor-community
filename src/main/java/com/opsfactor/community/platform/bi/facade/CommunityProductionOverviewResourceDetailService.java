@@ -1,14 +1,14 @@
 package com.opsfactor.community.platform.bi.facade;
 
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.ListaTecnica;
-import com.opsfactor.community.capability.masterdata.production.productionresource.domain.RecursoProdutivo;
-import com.opsfactor.community.capability.masterdata.production.routing.domain.Roteiro;
-import com.opsfactor.community.capability.masterdata.production.productionversion.domain.VersaoProducao;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
-import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanLinha;
+import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.BillOfMaterials;
+import com.opsfactor.community.capability.masterdata.production.productionresource.domain.ProductionResource;
+import com.opsfactor.community.capability.masterdata.production.routing.domain.Routing;
+import com.opsfactor.community.capability.masterdata.production.productionversion.domain.ProductionVersion;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
+import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanItem;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjectionFactory;
@@ -92,10 +92,10 @@ public class CommunityProductionOverviewResourceDetailService {
         SupplyNetworkProjection supplyNetworkProjection =
                 supplyNetworkProjectionFactory.getSupplyNetworkProjectionCompletoDeCache();
         SupplyPlan supplyPlan = supplyPlanService.getSupplyPlanDeId(supplyPlanId);
-        PerfilExecucaoSupplyPlan supplyExecutionProfile = supplyPlan.getPerfilExecucaoSupplyPlan();
-        PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva productionCapacityType =
+        SupplyPlanExecutionProfile supplyExecutionProfile = supplyPlan.getPerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile.TipoCapacidadeProdutiva productionCapacityType =
                 supplyExecutionProfile.getTipoCapacidadeProdutiva();
-        RecursoProdutivo productionResource = supplyNetworkProjection
+        ProductionResource productionResource = supplyNetworkProjection
                 .getRecursoProdutivoPersistido(productionResourceId);
         /* A rota referencia um recurso persistido: continuar sem ele produziria
          * um detalhe inconsistente, portanto a seleção inválida falha claramente. */
@@ -192,10 +192,10 @@ public class CommunityProductionOverviewResourceDetailService {
     private CommunityProductionOverviewResourceDetailResponseDTO getResponseHeader(
             SupplyPlan supplyPlan,
             Location location,
-            RecursoProdutivo productionResource,
+            ProductionResource productionResource,
             Integer periodIndex,
             Calendario supplyPlanCalendar,
-            PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva productionCapacityType,
+            SupplyPlanExecutionProfile.TipoCapacidadeProdutiva productionCapacityType,
             BIProjectionCapacidadeProdutiva productionCapacityProjection,
             CadastroEParametrosProjection clusterAndParametersProjection) {
 
@@ -223,19 +223,19 @@ public class CommunityProductionOverviewResourceDetailService {
 
     /** Constrói uma linha de produção individual, sem soma entre materiais. */
     private CommunityProductionOverviewResourceDetailDTO getDetailLine(
-            ProductionPlanLinha productionPlanLine,
-            RecursoProdutivo productionResource,
+            ProductionPlanItem productionPlanLine,
+            ProductionResource productionResource,
             SupplyPlan supplyPlan,
             Integer periodIndex,
-            PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva productionCapacityType,
+            SupplyPlanExecutionProfile.TipoCapacidadeProdutiva productionCapacityType,
             SupplyNetworkProjection supplyNetworkProjection,
             CadastroEParametrosProjection clusterAndParametersProjection) {
 
-        Produto outputMaterial = productionPlanLine.getMaterialOutput();
-        Roteiro routing = productionPlanLine.getRoteiro();
-        ListaTecnica billOfMaterials = productionPlanLine.getListaTecnica();
-        VersaoProducao productionVersion = productionPlanLine.getVersaoProducaoCadastrada();
-        UnidadeMedida outputUnitOfMeasure = getOutputUnitOfMeasure(
+        Material outputMaterial = productionPlanLine.getMaterialOutput();
+        Routing routing = productionPlanLine.getRoteiro();
+        BillOfMaterials billOfMaterials = productionPlanLine.getListaTecnica();
+        ProductionVersion productionVersion = productionPlanLine.getVersaoProducaoCadastrada();
+        UnitOfMeasure outputUnitOfMeasure = getOutputUnitOfMeasure(
                 productionPlanLine,
                 productionResource,
                 supplyNetworkProjection);
@@ -306,12 +306,12 @@ public class CommunityProductionOverviewResourceDetailService {
     }
 
     /** A UOM pertence ao cabeçalho do roteiro e vale para todas as suas operações. */
-    private UnidadeMedida getOutputUnitOfMeasure(
-            ProductionPlanLinha productionPlanLine,
-            RecursoProdutivo productionResource,
+    private UnitOfMeasure getOutputUnitOfMeasure(
+            ProductionPlanItem productionPlanLine,
+            ProductionResource productionResource,
             SupplyNetworkProjection supplyNetworkProjection) {
 
-        Roteiro routing = supplyNetworkProjection.getRoteiroFromId(
+        Routing routing = supplyNetworkProjection.getRoteiroFromId(
                 productionPlanLine.getRoteiro().getId()).get();
         boolean resourceBelongsToRouting = supplyNetworkProjection
                 .getOperacoesRoteiro(routing).stream()
@@ -329,9 +329,9 @@ public class CommunityProductionOverviewResourceDetailService {
 
     /** Lê o valor da própria linha na UOM operacional publicada por ela. */
     private Double getProductionQuantity(
-            ProductionPlanLinha productionPlanLine,
+            ProductionPlanItem productionPlanLine,
             Constantes.TipoPlano planType,
-            UnidadeMedida outputUnitOfMeasure,
+            UnitOfMeasure outputUnitOfMeasure,
             SupplyNetworkProjection supplyNetworkProjection) {
 
         return productionPlanLine.getQuantidade(
@@ -344,13 +344,13 @@ public class CommunityProductionOverviewResourceDetailService {
 
     /** Lê consumo de capacidade existente da linha, sem recalcular capacidade. */
     private Double getResourceConsumption(
-            ProductionPlanLinha productionPlanLine,
-            RecursoProdutivo productionResource,
+            ProductionPlanItem productionPlanLine,
+            ProductionResource productionResource,
             Constantes.TipoPlano planType,
-            PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva productionCapacityType,
+            SupplyPlanExecutionProfile.TipoCapacidadeProdutiva productionCapacityType,
             SupplyNetworkProjection supplyNetworkProjection) {
 
-        Map<RecursoProdutivo, Double> consumptionByProductionResource = productionPlanLine
+        Map<ProductionResource, Double> consumptionByProductionResource = productionPlanLine
                 .getCapacidadeConsumidaPorRecursoProdutivoEmHorasOuQuantidade(
                         planType,
                         Constantes.FirmePlanejado.TOTAL,
@@ -365,9 +365,9 @@ public class CommunityProductionOverviewResourceDetailService {
      * e então restrito. O cálculo ocorre somente sobre a própria linha.
      */
     private Double getThroughputQuantityPerHour(
-            ProductionPlanLinha productionPlanLine,
-            RecursoProdutivo productionResource,
-            UnidadeMedida outputUnitOfMeasure,
+            ProductionPlanItem productionPlanLine,
+            ProductionResource productionResource,
+            UnitOfMeasure outputUnitOfMeasure,
             SupplyNetworkProjection supplyNetworkProjection) {
 
         for (Constantes.TipoPlano planType : List.of(
@@ -407,8 +407,8 @@ public class CommunityProductionOverviewResourceDetailService {
 
     /** Expõe a unidade real da capacidade, usando Hours para capacidade temporal. */
     private String getResourceCapacityUnitOfMeasureId(
-            RecursoProdutivo productionResource,
-            PerfilExecucaoSupplyPlan.TipoCapacidadeProdutiva productionCapacityType,
+            ProductionResource productionResource,
+            SupplyPlanExecutionProfile.TipoCapacidadeProdutiva productionCapacityType,
             CadastroEParametrosProjection clusterAndParametersProjection) {
 
         return switch (productionCapacityType) {

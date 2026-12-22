@@ -2,10 +2,10 @@ package com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.
 
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.integration.dto.ConversaoUnidadeIntegrationDataDto;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.integration.dto.ConversaoUnidadeProdutoIntegrationDataDto;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.ConversaoUnidade;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.ConversaoUnidadeProduto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasureConversion;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.MaterialUnitOfMeasureConversion;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasureConversionLegacyRatioState;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.integration.dto.ConversaoUnidadeIntegrationDataDto.ConversaoUnidadePrimaryKeyIntegrationDTO;
 import org.junit.jupiter.api.Assertions;
@@ -20,12 +20,12 @@ class ConversaoUnidadeCanonicalUploadMapperTest {
     @Test
     void globalUploadShouldAllowConversionBetweenAnyRegisteredUnits() {
 
-        UnidadeMedida unidadeMedidaOrigem = new UnidadeMedida("ML");
-        UnidadeMedida unidadeMedidaDestino = new UnidadeMedida("G");
+        UnitOfMeasure unidadeMedidaOrigem = new UnitOfMeasure("ML");
+        UnitOfMeasure unidadeMedidaDestino = new UnitOfMeasure("G");
         ConversaoUnidadeIntegrationMapper conversaoUnidadeIntegrationMapper =
                 new ConversaoUnidadeIntegrationMapper();
 
-        ConversaoUnidade conversaoUnidade = conversaoUnidadeIntegrationMapper
+        UnitOfMeasureConversion conversaoUnidade = conversaoUnidadeIntegrationMapper
                 .createNewEntityWithPrimaryKeyFromPrimaryKeyDTO(
                         new ConversaoUnidadePrimaryKeyIntegrationDTO("ML", "G"),
                         ConversaoUnidadeIntegrationSupportData.builder()
@@ -42,10 +42,10 @@ class ConversaoUnidadeCanonicalUploadMapperTest {
     @Test
     void globalCanonicalUploadShouldClearDeprecatedDirectRatio() {
 
-        ConversaoUnidade conversaoUnidade = new ConversaoUnidade(
-                new ConversaoUnidade.ConversaoUnidadeCompositeKey(
-                        new UnidadeMedida("KG"),
-                        new UnidadeMedida("UN")));
+        UnitOfMeasureConversion conversaoUnidade = new UnitOfMeasureConversion(
+                new UnitOfMeasureConversion.ConversaoUnidadeCompositeKey(
+                        new UnitOfMeasure("KG"),
+                        new UnitOfMeasure("UN")));
         conversaoUnidade.setQuantidadeUnidadeDestinoPorUnidadeOrigem(2.0);
 
         new ConversaoUnidadeIntegrationMapper().updateEntityNonPrimaryFieldsFromDTO(
@@ -69,11 +69,11 @@ class ConversaoUnidadeCanonicalUploadMapperTest {
     @Test
     void materialCanonicalUploadShouldClearDeprecatedDirectRatio() {
 
-        ConversaoUnidadeProduto conversaoUnidadeProduto = new ConversaoUnidadeProduto(
-                new ConversaoUnidadeProduto.ConversaoUnidadeProdutoCompositeKey(
-                        new Produto("MAT-1"),
-                        new UnidadeMedida("KG"),
-                        new UnidadeMedida("UN")));
+        MaterialUnitOfMeasureConversion conversaoUnidadeProduto = new MaterialUnitOfMeasureConversion(
+                new MaterialUnitOfMeasureConversion.ConversaoUnidadeProdutoCompositeKey(
+                        new Material("MAT-1"),
+                        new UnitOfMeasure("KG"),
+                        new UnitOfMeasure("UN")));
         conversaoUnidadeProduto.setQuantidadeUnidadeDestinoPorUnidadeOrigem(2.0);
 
         new ConversaoUnidadeProdutoIntegrationMapper().updateEntityNonPrimaryFieldsFromDTO(

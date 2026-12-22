@@ -1,8 +1,8 @@
 package com.opsfactor.community.capability.supplyplanning.inventoryplan.integration.mapper;
 
 import com.opsfactor.community.capability.supplyplanning.inventoryplan.integration.dto.InventoryPlanIntegrationDataDto;
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import jakarta.annotation.Nullable;
 
 import java.util.Collection;
@@ -30,13 +30,13 @@ public class InventoryPlanIntegrationValidation {
     /**
      * Valida parametros globais antes de usar a UOM padrao SNP no export.
      */
-    public static UnidadeMedida validaUnidadeMedidaPadraoSnp(
-            ParametrosGlobais parametrosGlobais) {
+    public static UnitOfMeasure validaUnidadeMedidaPadraoSnp(
+            GlobalParameters parametrosGlobais) {
 
         if (parametrosGlobais == null) {
             throw new IllegalStateException("Global parameters are required to export Inventory Plan.");
         }
-        UnidadeMedida unidadeMedidaPadraoSnp = parametrosGlobais.getUnidadeMedidaPadraoSNP();
+        UnitOfMeasure unidadeMedidaPadraoSnp = parametrosGlobais.getUnidadeMedidaPadraoSNP();
         if (unidadeMedidaPadraoSnp == null || isBlank(unidadeMedidaPadraoSnp.getId())) {
             throw new IllegalStateException("Default SNP unit of measure is required to export Inventory Plan.");
         }

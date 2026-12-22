@@ -1,10 +1,10 @@
 package com.opsfactor.community.capability.supplyplanning.productionplan.domain;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.ListaTecnica;
-import com.opsfactor.community.capability.masterdata.production.routing.domain.Roteiro;
-import com.opsfactor.community.capability.masterdata.production.productionversion.domain.VersaoProducao;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.BillOfMaterials;
+import com.opsfactor.community.capability.masterdata.production.routing.domain.Routing;
+import com.opsfactor.community.capability.masterdata.production.productionversion.domain.ProductionVersion;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -27,10 +27,10 @@ class ProductionPlanLinhaCommunityContractTest {
     void shouldRejectProductionVersionWhenRoutingAndBillOfMaterialsOutputsDiffer() {
 
         Location location = new Location("PLANT");
-        Produto materialLinha = new Produto("FG_LINE");
-        Produto materialRoteiro = new Produto("FG_ROUTING");
-        ListaTecnica listaTecnica = criaListaTecnica("BOM", location, materialLinha);
-        Roteiro roteiro = criaRoteiro("ROUTING", location, materialRoteiro);
+        Material materialLinha = new Material("FG_LINE");
+        Material materialRoteiro = new Material("FG_ROUTING");
+        BillOfMaterials listaTecnica = criaListaTecnica("BOM", location, materialLinha);
+        Routing roteiro = criaRoteiro("ROUTING", location, materialRoteiro);
         IllegalStateException illegalStateException = Assertions.assertThrows(
                 IllegalStateException.class,
                 () -> criaProductionPlanLinha(
@@ -49,10 +49,10 @@ class ProductionPlanLinhaCommunityContractTest {
     void shouldRejectProductionVersionWhenBillOfMaterialsAndRoutingOutputsDiffer() {
 
         Location location = new Location("PLANT");
-        Produto materialLinha = new Produto("FG_LINE");
-        Produto materialListaTecnica = new Produto("FG_BOM");
-        Roteiro roteiro = criaRoteiro("ROUTING", location, materialLinha);
-        ListaTecnica listaTecnica = criaListaTecnica("BOM", location, materialListaTecnica);
+        Material materialLinha = new Material("FG_LINE");
+        Material materialListaTecnica = new Material("FG_BOM");
+        Routing roteiro = criaRoteiro("ROUTING", location, materialLinha);
+        BillOfMaterials listaTecnica = criaListaTecnica("BOM", location, materialListaTecnica);
         IllegalStateException illegalStateException = Assertions.assertThrows(
                 IllegalStateException.class,
                 () -> criaProductionPlanLinha(
@@ -71,10 +71,10 @@ class ProductionPlanLinhaCommunityContractTest {
     void productionQuantitiesShouldRejectNegativeRegisteredValues() {
 
         Location location = new Location("PLANT");
-        Produto materialLinha = new Produto("FG_LINE");
-        ListaTecnica listaTecnica = criaListaTecnica("BOM", location, materialLinha);
-        Roteiro roteiro = criaRoteiro("ROUTING", location, materialLinha);
-        ProductionPlanLinha productionPlanLinha = criaProductionPlanLinha(
+        Material materialLinha = new Material("FG_LINE");
+        BillOfMaterials listaTecnica = criaListaTecnica("BOM", location, materialLinha);
+        Routing roteiro = criaRoteiro("ROUTING", location, materialLinha);
+        ProductionPlanItem productionPlanLinha = criaProductionPlanLinha(
                 location,
                 materialLinha,
                 roteiro,
@@ -96,10 +96,10 @@ class ProductionPlanLinhaCommunityContractTest {
     void productionQuantitiesShouldRejectNonFiniteRegisteredValues() {
 
         Location location = new Location("PLANT");
-        Produto materialLinha = new Produto("FG_LINE");
-        ListaTecnica listaTecnica = criaListaTecnica("BOM", location, materialLinha);
-        Roteiro roteiro = criaRoteiro("ROUTING", location, materialLinha);
-        ProductionPlanLinha productionPlanLinha = criaProductionPlanLinha(
+        Material materialLinha = new Material("FG_LINE");
+        BillOfMaterials listaTecnica = criaListaTecnica("BOM", location, materialLinha);
+        Routing roteiro = criaRoteiro("ROUTING", location, materialLinha);
+        ProductionPlanItem productionPlanLinha = criaProductionPlanLinha(
                 location,
                 materialLinha,
                 roteiro,
@@ -117,17 +117,17 @@ class ProductionPlanLinhaCommunityContractTest {
 
     }
 
-    private static ProductionPlanLinha criaProductionPlanLinha(
+    private static ProductionPlanItem criaProductionPlanLinha(
             Location location,
-            Produto materialLinha,
-            Roteiro roteiro,
-            ListaTecnica listaTecnica) {
+            Material materialLinha,
+            Routing roteiro,
+            BillOfMaterials listaTecnica) {
 
         SupplyPlan supplyPlan = new SupplyPlan();
-        VersaoProducao versaoProducao =
-                new VersaoProducao("PV", location, 1, roteiro, listaTecnica);
-        ProductionPlanLinha.ProductionPlanLinhaCompositeKey productionPlanLinhaCompositeKey =
-                new ProductionPlanLinha.ProductionPlanLinhaCompositeKey(
+        ProductionVersion versaoProducao =
+                new ProductionVersion("PV", location, 1, roteiro, listaTecnica);
+        ProductionPlanItem.ProductionPlanLinhaCompositeKey productionPlanLinhaCompositeKey =
+                new ProductionPlanItem.ProductionPlanLinhaCompositeKey(
                         supplyPlan,
                         location,
                         versaoProducao,
@@ -135,13 +135,13 @@ class ProductionPlanLinhaCommunityContractTest {
                         listaTecnica,
                         LocalDateTime.of(2026, 1, 1, 0, 0));
 
-        return new ProductionPlanLinha(productionPlanLinhaCompositeKey, materialLinha);
+        return new ProductionPlanItem(productionPlanLinhaCompositeKey, materialLinha);
 
     }
 
-    private static Roteiro criaRoteiro(String id, Location location, Produto material) {
+    private static Routing criaRoteiro(String id, Location location, Material material) {
 
-        Roteiro roteiro = new Roteiro();
+        Routing roteiro = new Routing();
         roteiro.setId(id);
         roteiro.setLocation(location);
         roteiro.setMaterialOutput(material);
@@ -150,9 +150,9 @@ class ProductionPlanLinhaCommunityContractTest {
 
     }
 
-    private static ListaTecnica criaListaTecnica(String id, Location location, Produto material) {
+    private static BillOfMaterials criaListaTecnica(String id, Location location, Material material) {
 
-        ListaTecnica listaTecnica = new ListaTecnica();
+        BillOfMaterials listaTecnica = new BillOfMaterials();
         listaTecnica.setId(id);
         listaTecnica.setLocation(location);
         listaTecnica.setMaterialOutput(material);

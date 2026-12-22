@@ -3,13 +3,13 @@ package com.opsfactor.community.capability.supplyplanning.supplyplan.projection;
 import com.opsfactor.community.capability.supplyplanning.distributionplan.projection.DistributionPlanItemBiProjection;
 import com.opsfactor.community.capability.supplyplanning.inventoryplan.projection.InventoryPlanLinhaBiProjection;
 import com.opsfactor.community.capability.supplyplanning.productionplan.projection.ProductionPlanLinhaBiProjection;
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.DemandaDiretaConsideradaLinha;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.ConsideredDirectDemandItem;
 import com.opsfactor.community.capability.supplyplanning.distributionplan.domain.DistributionPlanItem;
-import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanLinha;
-import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanLinha;
+import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanItem;
+import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanItem;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.LocationProjection;
@@ -38,7 +38,7 @@ import java.util.Set;
 public class SupplyPlanningBiProjection {
 
     private final SupplyPlan supplyPlan;
-    private final PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlanConsiderado;
+    private final SupplyPlanExecutionProfile perfilExecucaoSupplyPlanConsiderado;
     private final SupplyNetworkProjection supplyNetworkProjection;
     private final PoliticaEstoquesProjection politicaEstoquesProjection;
     private final MaterialProjection materialProjection;
@@ -61,7 +61,7 @@ public class SupplyPlanningBiProjection {
 
     public SupplyPlanningBiProjection(
             SupplyPlan supplyPlan,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlanConsiderado,
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlanConsiderado,
             SupplyNetworkProjection supplyNetworkProjection,
             PoliticaEstoquesProjection politicaEstoquesProjection,
             MaterialProjection materialProjection,
@@ -99,7 +99,7 @@ public class SupplyPlanningBiProjection {
 
     }
 
-    public void addInventoryPlanLinha(InventoryPlanLinha inventoryPlanLinha) {
+    public void addInventoryPlanLinha(InventoryPlanItem inventoryPlanLinha) {
 
         inventoryPlanLinhaBiProjection.addDadoAoBI(inventoryPlanLinha);
 
@@ -111,7 +111,7 @@ public class SupplyPlanningBiProjection {
 
     }
 
-    public void addProductionPlanLinha(ProductionPlanLinha productionPlanLinha) {
+    public void addProductionPlanLinha(ProductionPlanItem productionPlanLinha) {
 
         productionPlanLinhaBiProjection.addDadoAoBI(productionPlanLinha);
 
@@ -132,7 +132,7 @@ public class SupplyPlanningBiProjection {
 
     }
 
-    public Set<InventoryPlanLinha> getTodosInventoryPlanLinhas() {
+    public Set<InventoryPlanItem> getTodosInventoryPlanLinhas() {
 
         return inventoryPlanLinhaBiProjection.getTodosInventoryPlanLinhas();
 
@@ -145,13 +145,13 @@ public class SupplyPlanningBiProjection {
 
     }
 
-    public Set<ProductionPlanLinha> getTodosProductionPlanLinhas() {
+    public Set<ProductionPlanItem> getTodosProductionPlanLinhas() {
 
         return productionPlanLinhaBiProjection.getTodosProductionPlanLinhas();
 
     }
 
-    public Collection<DemandaDiretaConsideradaLinha> getTodasDemandasDiretasConsideradas() {
+    public Collection<ConsideredDirectDemandItem> getTodasDemandasDiretasConsideradas() {
 
         return demandaDiretaConsideradaProjection.getAllDemandaDiretaConsideradaLinha();
 
@@ -170,7 +170,7 @@ public class SupplyPlanningBiProjection {
 
         // A reexecução reaplica os movimentos firmes já persistidos. Reabre a
         // base operacional do bucket técnico antes de debitar essas ordens.
-        for (InventoryPlanLinha linha : inventoryPlanLinhaBiProjection.getTodosInventoryPlanLinhas()) {
+        for (InventoryPlanItem linha : inventoryPlanLinhaBiProjection.getTodosInventoryPlanLinhas()) {
             Calendario calendario = getCalendario(linha.getLocation());
             boolean abertura = calendario.getPosicaoPeriodo(linha.getDataReferencia())
                     == calendario.getPosicaoPeriodoPresente() - 1;
@@ -315,7 +315,7 @@ final class SupplyPlanningBiLocationProjection extends SupplyPlanningProjection 
 
     private void populaDistributionPlan(Location location, MaterialProjection materialProjectionEscopo) {
 
-        Set<Produto> materiaisLocation = materialProjectionEscopo.getMateriaisAtivosEmLocation(location);
+        Set<Material> materiaisLocation = materialProjectionEscopo.getMateriaisAtivosEmLocation(location);
         supplyPlanningBiProjection.getDistributionPlanItemBiProjection()
                 .getDistributionPlanItemsPorDestino(getSupplyPlan(), location, materiaisLocation)
                 .forEach(super::addDistributionPlanItemInbound);
@@ -328,12 +328,12 @@ final class SupplyPlanningBiLocationProjection extends SupplyPlanningProjection 
     private void populaProductionPlan(Location location, MaterialProjection materialProjectionEscopo) {
 
         ProductionPlanLinhaBiProjection productionPlanLinhaBiProjection = supplyPlanningBiProjection.getProductionPlanLinhaBiProjection();
-        Set<Produto> materiaisFiltradosAtivos = materialProjectionEscopo.getMateriaisAtivos();
-        Set<ProductionPlanLinha> productionPlanLinhasOutput =
+        Set<Material> materiaisFiltradosAtivos = materialProjectionEscopo.getMateriaisAtivos();
+        Set<ProductionPlanItem> productionPlanLinhasOutput =
                 productionPlanLinhaBiProjection.getProductionPlanLinhasOutput(location, materiaisFiltradosAtivos);
         productionPlanLinhasOutput.forEach(super::addProductionPlanLinhaOutput);
 
-        Set<Produto> materiaisInputConsiderados = new LinkedHashSet<>(materiaisFiltradosAtivos);
+        Set<Material> materiaisInputConsiderados = new LinkedHashSet<>(materiaisFiltradosAtivos);
         productionPlanLinhasOutput.stream()
                 .flatMap(productionPlanLinha -> productionPlanLinha.getMateriaisInput(getSupplyNetworkProjection()).stream())
                 .forEach(materiaisInputConsiderados::add);
@@ -344,7 +344,7 @@ final class SupplyPlanningBiLocationProjection extends SupplyPlanningProjection 
 
     private void populaDemandaDiretaConsiderada(Location location, MaterialProjection materialProjectionEscopo) {
 
-        Set<Produto> materiaisEscopo = materialProjectionEscopo.getMateriaisAtivos();
+        Set<Material> materiaisEscopo = materialProjectionEscopo.getMateriaisAtivos();
         DemandaDiretaConsideradaProjection demandaDiretaConsideradaProjectionEscopo = new DemandaDiretaConsideradaProjection(
                 getSupplyPlan(), getCalendario(), getConversaoUnidadeMedidaProjection());
         supplyPlanningBiProjection.getDemandaDiretaConsideradaProjection().getDemandaDiretaConsideradaLinha(location).stream()
@@ -355,7 +355,7 @@ final class SupplyPlanningBiLocationProjection extends SupplyPlanningProjection 
     }
 
     @Override
-    public void addInventoryPlanLinha(InventoryPlanLinha inventoryPlanLinha) {
+    public void addInventoryPlanLinha(InventoryPlanItem inventoryPlanLinha) {
 
         supplyPlanningBiProjection.addInventoryPlanLinha(inventoryPlanLinha);
         super.addInventoryPlanLinha(inventoryPlanLinha);
@@ -363,9 +363,9 @@ final class SupplyPlanningBiLocationProjection extends SupplyPlanningProjection 
     }
 
     @Override
-    public InventoryPlanLinha getOrAddInventoryPlanLinha(int posicaoPeriodo, Produto material) {
+    public InventoryPlanItem getOrAddInventoryPlanLinha(int posicaoPeriodo, Material material) {
 
-        InventoryPlanLinha inventoryPlanLinha = super.getOrAddInventoryPlanLinha(posicaoPeriodo, material);
+        InventoryPlanItem inventoryPlanLinha = super.getOrAddInventoryPlanLinha(posicaoPeriodo, material);
         supplyPlanningBiProjection.addInventoryPlanLinha(inventoryPlanLinha);
         return inventoryPlanLinha;
 
@@ -388,7 +388,7 @@ final class SupplyPlanningBiLocationProjection extends SupplyPlanningProjection 
     }
 
     @Override
-    public void addProductionPlanLinhaOutput(ProductionPlanLinha productionPlanLinha) {
+    public void addProductionPlanLinhaOutput(ProductionPlanItem productionPlanLinha) {
 
         supplyPlanningBiProjection.addProductionPlanLinha(productionPlanLinha);
         super.addProductionPlanLinhaOutput(productionPlanLinha);
@@ -396,7 +396,7 @@ final class SupplyPlanningBiLocationProjection extends SupplyPlanningProjection 
     }
 
     @Override
-    public void addProductionPlanLinhaInput(ProductionPlanLinha productionPlanLinha) {
+    public void addProductionPlanLinhaInput(ProductionPlanItem productionPlanLinha) {
 
         supplyPlanningBiProjection.addProductionPlanLinha(productionPlanLinha);
         super.addProductionPlanLinhaInput(productionPlanLinha);

@@ -3,7 +3,7 @@ package com.opsfactor.community.capability.masterdata.network.supplynetwork.inte
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.integration.dto.VersaoMalhaIntegrationDataDto;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.integration.mapper.VersaoMalhaIntegrationMapper;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.VersaoMalha;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.SupplyNetworkVersion;
 import com.opsfactor.community.capability.masterdata.network.location.repository.LocationRepository;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.repository.VersaoMalhaRepository;
 import com.opsfactor.community.platform.exception.DataUploadException;
@@ -99,13 +99,13 @@ class VersaoMalhaIntegrationServiceCommunityContractTest {
         VersaoMalhaRepository versaoMalhaRepository =
                 criaRepositoryProxy(
                         VersaoMalhaRepository.class,
-                        Map.of("findAllById", List.of(new VersaoMalha("SNV-1"))));
+                        Map.of("findAllById", List.of(new SupplyNetworkVersion("SNV-1"))));
         VersaoMalhaIntegrationService versaoMalhaIntegrationService =
                 criaVersaoMalhaIntegrationService(
                         versaoMalhaRepository,
                         null);
 
-        Collection<VersaoMalha> versoesMalha =
+        Collection<SupplyNetworkVersion> versoesMalha =
                 versaoMalhaIntegrationService.getPersistedEntityCollectionFromPrimaryKeyDtoCollection(
                         List.of(new VersaoMalhaIntegrationDataDto.VersaoMalhaPrimaryKeyIntegrationDTO("SNV-1")));
 

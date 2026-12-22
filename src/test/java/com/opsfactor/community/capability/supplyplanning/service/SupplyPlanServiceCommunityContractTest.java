@@ -1,19 +1,19 @@
 package com.opsfactor.community.capability.supplyplanning.service;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.VersaoMalha;
-import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.ListaTecnica;
-import com.opsfactor.community.capability.masterdata.production.routing.domain.Roteiro;
-import com.opsfactor.community.capability.masterdata.production.productionversion.domain.VersaoProducao;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.SupplyNetworkVersion;
+import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.BillOfMaterials;
+import com.opsfactor.community.capability.masterdata.production.routing.domain.Routing;
+import com.opsfactor.community.capability.masterdata.production.productionversion.domain.ProductionVersion;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlan;
-import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.DemandaDiretaConsideradaLinha;
+import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.ConsideredDirectDemandItem;
 import com.opsfactor.community.capability.supplyplanning.distributionplan.domain.DistributionPlanItem;
-import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanLinha;
-import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanLinha;
+import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanItem;
+import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanItem;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.repository.DemandaDiretaConsideradaLinhaDAO;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
@@ -45,7 +45,7 @@ import com.opsfactor.community.capability.supplyplanning.service.heuristic.Const
 import com.opsfactor.community.capability.supplyplanning.service.heuristic.HeuristicoService;
 import com.opsfactor.community.platform.exception.RequiresEnterpriseVersionException;
 import com.opsfactor.community.platform.calendar.CalendarioSimples;
-import com.opsfactor.community.capability.masterdata.calendar.profile.domain.PerfilCalendarioSimples;
+import com.opsfactor.community.capability.masterdata.calendar.profile.domain.SimpleCalendarProfile;
 import com.opsfactor.community.platform.utility.Constantes;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -381,8 +381,8 @@ public class SupplyPlanServiceCommunityContractTest {
     public void heuristicExecutionShouldRejectMissingSupplyPlanBeforeLowLevelCode() {
 
         HeuristicoService heuristicoService = new HeuristicoService();
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
-        perfilExecucaoSupplyPlan.setModoExecucao(PerfilExecucaoSupplyPlan.ModoExecucao.HEURISTICO);
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
+        perfilExecucaoSupplyPlan.setModoExecucao(SupplyPlanExecutionProfile.ModoExecucao.HEURISTICO);
 
         IllegalArgumentException illegalArgumentException = Assertions.assertThrows(
                 IllegalArgumentException.class,
@@ -410,8 +410,8 @@ public class SupplyPlanServiceCommunityContractTest {
 
         HeuristicoService heuristicoService = new HeuristicoService();
         SupplyPlan supplyPlan = new SupplyPlan();
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
-        perfilExecucaoSupplyPlan.setModoExecucao(PerfilExecucaoSupplyPlan.ModoExecucao.HEURISTICO);
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
+        perfilExecucaoSupplyPlan.setModoExecucao(SupplyPlanExecutionProfile.ModoExecucao.HEURISTICO);
 
         IllegalArgumentException illegalArgumentException = Assertions.assertThrows(
                 IllegalArgumentException.class,
@@ -435,9 +435,9 @@ public class SupplyPlanServiceCommunityContractTest {
 
         HeuristicoService heuristicoService = new HeuristicoService();
         SupplyPlan supplyPlan = new SupplyPlan();
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
         supplyPlan.setId(42L);
-        perfilExecucaoSupplyPlan.setModoExecucao(PerfilExecucaoSupplyPlan.ModoExecucao.OTIMIZADOR);
+        perfilExecucaoSupplyPlan.setModoExecucao(SupplyPlanExecutionProfile.ModoExecucao.OTIMIZADOR);
 
         RequiresEnterpriseVersionException requiresEnterpriseVersionException = Assertions.assertThrows(
                 RequiresEnterpriseVersionException.class,
@@ -465,9 +465,9 @@ public class SupplyPlanServiceCommunityContractTest {
 
         HeuristicoService heuristicoService = new HeuristicoService();
         SupplyPlan supplyPlan = new SupplyPlan();
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
         supplyPlan.setId(42L);
-        perfilExecucaoSupplyPlan.setModoExecucao(PerfilExecucaoSupplyPlan.ModoExecucao.HEURISTICO);
+        perfilExecucaoSupplyPlan.setModoExecucao(SupplyPlanExecutionProfile.ModoExecucao.HEURISTICO);
 
         IllegalArgumentException illegalArgumentException = Assertions.assertThrows(
                 IllegalArgumentException.class,
@@ -491,10 +491,10 @@ public class SupplyPlanServiceCommunityContractTest {
 
         HeuristicoService heuristicoService = new HeuristicoService();
         SupplyPlan supplyPlan = new SupplyPlan();
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
         SupplyNetworkProjection supplyNetworkProjection = new SupplyNetworkProjection();
         supplyPlan.setId(42L);
-        perfilExecucaoSupplyPlan.setModoExecucao(PerfilExecucaoSupplyPlan.ModoExecucao.HEURISTICO);
+        perfilExecucaoSupplyPlan.setModoExecucao(SupplyPlanExecutionProfile.ModoExecucao.HEURISTICO);
 
         IllegalArgumentException illegalArgumentException = Assertions.assertThrows(
                 IllegalArgumentException.class,
@@ -523,10 +523,10 @@ public class SupplyPlanServiceCommunityContractTest {
 
         HeuristicoService heuristicoService = new HeuristicoService();
         SupplyPlan supplyPlan = new SupplyPlan();
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
         SupplyNetworkProjection supplyNetworkProjection = new SupplyNetworkProjection();
         supplyPlan.setId(42L);
-        perfilExecucaoSupplyPlan.setModoExecucao(PerfilExecucaoSupplyPlan.ModoExecucao.HEURISTICO);
+        perfilExecucaoSupplyPlan.setModoExecucao(SupplyPlanExecutionProfile.ModoExecucao.HEURISTICO);
         setField(
                 supplyNetworkProjection,
                 "cadastroEParametrosProjection",
@@ -563,9 +563,9 @@ public class SupplyPlanServiceCommunityContractTest {
         Assertions.assertDoesNotThrow(
                 () -> invokeValidaRestricoesLogisticasCommunity(
                         constrainedPlanService,
-                        new PerfilExecucaoSupplyPlan()));
+                        new SupplyPlanExecutionProfile()));
 
-        PerfilExecucaoSupplyPlan perfilComRestricaoOutbound = new PerfilExecucaoSupplyPlan() {
+        SupplyPlanExecutionProfile perfilComRestricaoOutbound = new SupplyPlanExecutionProfile() {
 
             @Override
             public boolean getConsideraRestricaoOutbound() {
@@ -685,9 +685,9 @@ public class SupplyPlanServiceCommunityContractTest {
 
         ConstrainedPlanService constrainedPlanService = new ConstrainedPlanService();
         SupplyPlan supplyPlan = new SupplyPlan();
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
         supplyPlan.setId(42L);
-        perfilExecucaoSupplyPlan.setModoExecucao(PerfilExecucaoSupplyPlan.ModoExecucao.OTIMIZADOR);
+        perfilExecucaoSupplyPlan.setModoExecucao(SupplyPlanExecutionProfile.ModoExecucao.OTIMIZADOR);
 
         /*
          * O plano restrito direto e parte do heuristico Community. Optimizer e
@@ -715,8 +715,8 @@ public class SupplyPlanServiceCommunityContractTest {
     public void constrainedPlanDirectExecutionShouldRejectMissingSupplyPlanBeforeProjectionUse() {
 
         ConstrainedPlanService constrainedPlanService = new ConstrainedPlanService();
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
-        perfilExecucaoSupplyPlan.setModoExecucao(PerfilExecucaoSupplyPlan.ModoExecucao.HEURISTICO);
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
+        perfilExecucaoSupplyPlan.setModoExecucao(SupplyPlanExecutionProfile.ModoExecucao.HEURISTICO);
 
         IllegalArgumentException illegalArgumentException = Assertions.assertThrows(
                 IllegalArgumentException.class,
@@ -745,9 +745,9 @@ public class SupplyPlanServiceCommunityContractTest {
 
         ConstrainedPlanService constrainedPlanService = new ConstrainedPlanService();
         SupplyPlan supplyPlan = new SupplyPlan();
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
         supplyPlan.setId(42L);
-        perfilExecucaoSupplyPlan.setModoExecucao(PerfilExecucaoSupplyPlan.ModoExecucao.HEURISTICO);
+        perfilExecucaoSupplyPlan.setModoExecucao(SupplyPlanExecutionProfile.ModoExecucao.HEURISTICO);
 
         IllegalArgumentException illegalArgumentException = Assertions.assertThrows(
                 IllegalArgumentException.class,
@@ -776,9 +776,9 @@ public class SupplyPlanServiceCommunityContractTest {
 
         ConstrainedPlanService constrainedPlanService = new ConstrainedPlanService();
         SupplyPlan supplyPlan = new SupplyPlan();
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
         supplyPlan.setId(42L);
-        perfilExecucaoSupplyPlan.setModoExecucao(PerfilExecucaoSupplyPlan.ModoExecucao.HEURISTICO);
+        perfilExecucaoSupplyPlan.setModoExecucao(SupplyPlanExecutionProfile.ModoExecucao.HEURISTICO);
 
         IllegalArgumentException illegalArgumentException = Assertions.assertThrows(
                 IllegalArgumentException.class,
@@ -807,10 +807,10 @@ public class SupplyPlanServiceCommunityContractTest {
 
         ConstrainedPlanService constrainedPlanService = new ConstrainedPlanService();
         SupplyPlan supplyPlan = new SupplyPlan();
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
         SupplyNetworkProjection supplyNetworkProjection = new SupplyNetworkProjection();
         supplyPlan.setId(42L);
-        perfilExecucaoSupplyPlan.setModoExecucao(PerfilExecucaoSupplyPlan.ModoExecucao.HEURISTICO);
+        perfilExecucaoSupplyPlan.setModoExecucao(SupplyPlanExecutionProfile.ModoExecucao.HEURISTICO);
 
         IllegalArgumentException illegalArgumentException = Assertions.assertThrows(
                 IllegalArgumentException.class,
@@ -839,9 +839,9 @@ public class SupplyPlanServiceCommunityContractTest {
 
         ConstrainedPlanService constrainedPlanService = new ConstrainedPlanService();
         SupplyPlan supplyPlan = new SupplyPlan();
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
         supplyPlan.setId(42L);
-        perfilExecucaoSupplyPlan.setModoExecucao(PerfilExecucaoSupplyPlan.ModoExecucao.OTIMIZADOR);
+        perfilExecucaoSupplyPlan.setModoExecucao(SupplyPlanExecutionProfile.ModoExecucao.OTIMIZADOR);
         supplyPlan.setPerfilExecucaoSupplyPlan(perfilExecucaoSupplyPlan);
         setField(
                 constrainedPlanService,
@@ -862,8 +862,8 @@ public class SupplyPlanServiceCommunityContractTest {
     public void validaModoExecucaoCommunityShouldAcceptHeuristicWithoutEnterpriseBeans() {
 
         SupplyPlanService supplyPlanService = new SupplyPlanService();
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
-        perfilExecucaoSupplyPlan.setModoExecucao(PerfilExecucaoSupplyPlan.ModoExecucao.HEURISTICO);
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
+        perfilExecucaoSupplyPlan.setModoExecucao(SupplyPlanExecutionProfile.ModoExecucao.HEURISTICO);
 
         Assertions.assertDoesNotThrow(
                 () -> invokeValidaModoExecucaoCommunity(
@@ -882,12 +882,12 @@ public class SupplyPlanServiceCommunityContractTest {
          * enum continuam no contrato para bloquear visualmente no front e para
          * permitir o overlay Enterprise quando o bean real existir.
          */
-        for (PerfilExecucaoSupplyPlan.ModoExecucao modoExecucao : PerfilExecucaoSupplyPlan.ModoExecucao.values()) {
-            if (PerfilExecucaoSupplyPlan.ModoExecucao.HEURISTICO.equals(modoExecucao)) {
+        for (SupplyPlanExecutionProfile.ModoExecucao modoExecucao : SupplyPlanExecutionProfile.ModoExecucao.values()) {
+            if (SupplyPlanExecutionProfile.ModoExecucao.HEURISTICO.equals(modoExecucao)) {
                 continue;
             }
 
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
             perfilExecucaoSupplyPlan.setModoExecucao(modoExecucao);
 
             InvocationTargetException invocationTargetException = Assertions.assertThrows(
@@ -946,8 +946,8 @@ public class SupplyPlanServiceCommunityContractTest {
     public void validaPedidosTransacionaisCommunityShouldRejectTransactionalOrdersForHeuristicEvenWithEnterpriseOptimizerBean() throws Exception {
 
         SupplyPlanService supplyPlanService = new SupplyPlanService();
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
-        perfilExecucaoSupplyPlan.setModoExecucao(PerfilExecucaoSupplyPlan.ModoExecucao.HEURISTICO);
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
+        perfilExecucaoSupplyPlan.setModoExecucao(SupplyPlanExecutionProfile.ModoExecucao.HEURISTICO);
         perfilExecucaoSupplyPlan.setConsideraOrdensSelloutBacklog(true);
         setField(
                 supplyPlanService,
@@ -979,8 +979,8 @@ public class SupplyPlanServiceCommunityContractTest {
             throws Exception {
 
         SupplyPlanService supplyPlanService = new SupplyPlanService();
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
-        perfilExecucaoSupplyPlan.setModoExecucao(PerfilExecucaoSupplyPlan.ModoExecucao.HEURISTICO);
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
+        perfilExecucaoSupplyPlan.setModoExecucao(SupplyPlanExecutionProfile.ModoExecucao.HEURISTICO);
         perfilExecucaoSupplyPlan.setConsideraOrdensSelloutBacklog(true);
         perfilExecucaoSupplyPlan.setConsideraOrdensSellinFuturas(true);
         perfilExecucaoSupplyPlan.setConsideraOrdensTransferenciaBacklog(true);
@@ -1006,8 +1006,8 @@ public class SupplyPlanServiceCommunityContractTest {
     public void validaPedidosTransacionaisCommunityShouldRejectTransactionalOrdersForOptimizerWithoutEnterpriseBean() {
 
         SupplyPlanService supplyPlanService = new SupplyPlanService();
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
-        perfilExecucaoSupplyPlan.setModoExecucao(PerfilExecucaoSupplyPlan.ModoExecucao.OTIMIZADOR);
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
+        perfilExecucaoSupplyPlan.setModoExecucao(SupplyPlanExecutionProfile.ModoExecucao.OTIMIZADOR);
         perfilExecucaoSupplyPlan.setConsideraOrdensCompraFuturas(true);
 
         InvocationTargetException invocationTargetException = Assertions.assertThrows(
@@ -1034,8 +1034,8 @@ public class SupplyPlanServiceCommunityContractTest {
     public void validaPedidosTransacionaisCommunityShouldAllowTransactionalOrdersForOptimizerWhenEnterpriseBeanIsAvailable() throws Exception {
 
         SupplyPlanService supplyPlanService = new SupplyPlanService();
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
-        perfilExecucaoSupplyPlan.setModoExecucao(PerfilExecucaoSupplyPlan.ModoExecucao.OTIMIZADOR);
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
+        perfilExecucaoSupplyPlan.setModoExecucao(SupplyPlanExecutionProfile.ModoExecucao.OTIMIZADOR);
         perfilExecucaoSupplyPlan.setConsideraOrdensSelloutBacklog(true);
         perfilExecucaoSupplyPlan.setConsideraOrdensSellinFuturas(true);
         perfilExecucaoSupplyPlan.setConsideraOrdensTransferenciaBacklog(true);
@@ -1062,8 +1062,8 @@ public class SupplyPlanServiceCommunityContractTest {
     public void validaPedidosTransacionaisCommunityShouldRejectBacklogCarryOverForHeuristicEvenWithEnterpriseOptimizerBean() throws Exception {
 
         SupplyPlanService supplyPlanService = new SupplyPlanService();
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
-        perfilExecucaoSupplyPlan.setModoExecucao(PerfilExecucaoSupplyPlan.ModoExecucao.HEURISTICO);
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
+        perfilExecucaoSupplyPlan.setModoExecucao(SupplyPlanExecutionProfile.ModoExecucao.HEURISTICO);
         perfilExecucaoSupplyPlan.setAllowBacklogCarryOver(true);
         setField(
                 supplyPlanService,
@@ -1089,8 +1089,8 @@ public class SupplyPlanServiceCommunityContractTest {
     public void validaPedidosTransacionaisCommunityShouldAllowBacklogCarryOverForOptimizerWhenEnterpriseBeanIsAvailable() throws Exception {
 
         SupplyPlanService supplyPlanService = new SupplyPlanService();
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
-        perfilExecucaoSupplyPlan.setModoExecucao(PerfilExecucaoSupplyPlan.ModoExecucao.OTIMIZADOR);
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
+        perfilExecucaoSupplyPlan.setModoExecucao(SupplyPlanExecutionProfile.ModoExecucao.OTIMIZADOR);
         perfilExecucaoSupplyPlan.setAllowBacklogCarryOver(true);
         setField(
                 supplyPlanService,
@@ -1108,8 +1108,8 @@ public class SupplyPlanServiceCommunityContractTest {
     public void validaPedidosTransacionaisCommunityShouldRejectForceMakeToOrderForHeuristicEvenWithEnterpriseOptimizerBean() throws Exception {
 
         SupplyPlanService supplyPlanService = new SupplyPlanService();
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
-        perfilExecucaoSupplyPlan.setModoExecucao(PerfilExecucaoSupplyPlan.ModoExecucao.HEURISTICO);
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
+        perfilExecucaoSupplyPlan.setModoExecucao(SupplyPlanExecutionProfile.ModoExecucao.HEURISTICO);
         perfilExecucaoSupplyPlan.setForceMakeToOrderModel(true);
         setField(
                 supplyPlanService,
@@ -1135,8 +1135,8 @@ public class SupplyPlanServiceCommunityContractTest {
     public void validaPedidosTransacionaisCommunityShouldAllowForceMakeToOrderForOptimizerWhenEnterpriseBeanIsAvailable() throws Exception {
 
         SupplyPlanService supplyPlanService = new SupplyPlanService();
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
-        perfilExecucaoSupplyPlan.setModoExecucao(PerfilExecucaoSupplyPlan.ModoExecucao.OTIMIZADOR);
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
+        perfilExecucaoSupplyPlan.setModoExecucao(SupplyPlanExecutionProfile.ModoExecucao.OTIMIZADOR);
         perfilExecucaoSupplyPlan.setForceMakeToOrderModel(true);
         setField(
                 supplyPlanService,
@@ -1154,10 +1154,10 @@ public class SupplyPlanServiceCommunityContractTest {
     public void validaOtimizadorInteligenciaArtificialCommunityShouldRejectAiOptimizerForHeuristicEvenWithEnterpriseOptimizerBean() throws Exception {
 
         SupplyPlanService supplyPlanService = new SupplyPlanService();
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
-        perfilExecucaoSupplyPlan.setModoExecucao(PerfilExecucaoSupplyPlan.ModoExecucao.HEURISTICO);
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
+        perfilExecucaoSupplyPlan.setModoExecucao(SupplyPlanExecutionProfile.ModoExecucao.HEURISTICO);
         perfilExecucaoSupplyPlan.setOtimizadorInteligenciaArtificial(
-                PerfilExecucaoSupplyPlan.OtimizadorInteligenciaArtificial.SNP);
+                SupplyPlanExecutionProfile.OtimizadorInteligenciaArtificial.SNP);
         setField(
                 supplyPlanService,
                 "supplyPlanOptimizationService",
@@ -1186,10 +1186,10 @@ public class SupplyPlanServiceCommunityContractTest {
     public void validaOtimizadorInteligenciaArtificialCommunityShouldRejectAiOptimizerForOptimizerWithoutEnterpriseBean() {
 
         SupplyPlanService supplyPlanService = new SupplyPlanService();
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
-        perfilExecucaoSupplyPlan.setModoExecucao(PerfilExecucaoSupplyPlan.ModoExecucao.OTIMIZADOR);
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
+        perfilExecucaoSupplyPlan.setModoExecucao(SupplyPlanExecutionProfile.ModoExecucao.OTIMIZADOR);
         perfilExecucaoSupplyPlan.setOtimizadorInteligenciaArtificial(
-                PerfilExecucaoSupplyPlan.OtimizadorInteligenciaArtificial.GREENFIELD);
+                SupplyPlanExecutionProfile.OtimizadorInteligenciaArtificial.GREENFIELD);
 
         InvocationTargetException invocationTargetException = Assertions.assertThrows(
                 InvocationTargetException.class,
@@ -1214,10 +1214,10 @@ public class SupplyPlanServiceCommunityContractTest {
     public void validaOtimizadorInteligenciaArtificialCommunityShouldAllowAiOptimizerForOptimizerWhenEnterpriseBeanIsAvailable() throws Exception {
 
         SupplyPlanService supplyPlanService = new SupplyPlanService();
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
-        perfilExecucaoSupplyPlan.setModoExecucao(PerfilExecucaoSupplyPlan.ModoExecucao.OTIMIZADOR);
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
+        perfilExecucaoSupplyPlan.setModoExecucao(SupplyPlanExecutionProfile.ModoExecucao.OTIMIZADOR);
         perfilExecucaoSupplyPlan.setOtimizadorInteligenciaArtificial(
-                PerfilExecucaoSupplyPlan.OtimizadorInteligenciaArtificial.DETALHADO);
+                SupplyPlanExecutionProfile.OtimizadorInteligenciaArtificial.DETALHADO);
         setField(
                 supplyPlanService,
                 "supplyPlanOptimizationService",
@@ -1240,8 +1240,8 @@ public class SupplyPlanServiceCommunityContractTest {
 
         SupplyPlanService supplyPlanService = new SupplyPlanService();
         SupplyPlan supplyPlan = new SupplyPlan();
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
-        perfilExecucaoSupplyPlan.setModoExecucao(PerfilExecucaoSupplyPlan.ModoExecucao.OTIMIZADOR);
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
+        perfilExecucaoSupplyPlan.setModoExecucao(SupplyPlanExecutionProfile.ModoExecucao.OTIMIZADOR);
         supplyPlan.setPerfilExecucaoSupplyPlan(perfilExecucaoSupplyPlan);
 
         RequiresEnterpriseVersionException requiresEnterpriseVersionException = Assertions.assertThrows(
@@ -1271,10 +1271,10 @@ public class SupplyPlanServiceCommunityContractTest {
 
         SupplyPlanService supplyPlanService = new SupplyPlanService();
         SupplyPlan supplyPlan = new SupplyPlan();
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
-        perfilExecucaoSupplyPlan.setModoExecucao(PerfilExecucaoSupplyPlan.ModoExecucao.HEURISTICO);
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
+        perfilExecucaoSupplyPlan.setModoExecucao(SupplyPlanExecutionProfile.ModoExecucao.HEURISTICO);
         perfilExecucaoSupplyPlan.setOtimizadorInteligenciaArtificial(
-                PerfilExecucaoSupplyPlan.OtimizadorInteligenciaArtificial.SNP);
+                SupplyPlanExecutionProfile.OtimizadorInteligenciaArtificial.SNP);
         supplyPlan.setPerfilExecucaoSupplyPlan(perfilExecucaoSupplyPlan);
 
         RequiresEnterpriseVersionException requiresEnterpriseVersionException = Assertions.assertThrows(
@@ -1303,8 +1303,8 @@ public class SupplyPlanServiceCommunityContractTest {
 
         SupplyPlanService supplyPlanService = new SupplyPlanService();
         SupplyPlan supplyPlan = new SupplyPlan();
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
-        perfilExecucaoSupplyPlan.setModoExecucao(PerfilExecucaoSupplyPlan.ModoExecucao.HEURISTICO);
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
+        perfilExecucaoSupplyPlan.setModoExecucao(SupplyPlanExecutionProfile.ModoExecucao.HEURISTICO);
         perfilExecucaoSupplyPlan.setConsideraOrdensSellinFuturas(true);
         supplyPlan.setPerfilExecucaoSupplyPlan(perfilExecucaoSupplyPlan);
 
@@ -1337,8 +1337,8 @@ public class SupplyPlanServiceCommunityContractTest {
                 new StubSupplyPlanProcessChainService();
         SupplyPlan supplyPlan = new SupplyPlan();
         SupplyPlan supplyPlanParaProjecaoEstoqueInicial = new SupplyPlan();
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
-        perfilExecucaoSupplyPlan.setModoExecucao(PerfilExecucaoSupplyPlan.ModoExecucao.PROCESS_CHAIN);
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
+        perfilExecucaoSupplyPlan.setModoExecucao(SupplyPlanExecutionProfile.ModoExecucao.PROCESS_CHAIN);
         setField(
                 supplyPlanService,
                 "supplyPlanProcessChainService",
@@ -1383,22 +1383,22 @@ public class SupplyPlanServiceCommunityContractTest {
         SupplyPlanService supplyPlanService = new SupplyPlanService();
         StubSupplyPlanProcessChainService supplyPlanProcessChainService =
                 new StubSupplyPlanProcessChainService();
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
         perfilExecucaoSupplyPlan.setId("PERFIL_PROCESS_CHAIN");
-        perfilExecucaoSupplyPlan.setModoExecucao(PerfilExecucaoSupplyPlan.ModoExecucao.PROCESS_CHAIN);
+        perfilExecucaoSupplyPlan.setModoExecucao(SupplyPlanExecutionProfile.ModoExecucao.PROCESS_CHAIN);
         perfilExecucaoSupplyPlan.setHorizontePlanoDias(7);
         perfilExecucaoSupplyPlan.setPerfilCalendario(
-                new PerfilCalendarioSimples(
+                new SimpleCalendarProfile(
                         "DIARIO_7", Constantes.TamanhoBucket.DIARIO, 7));
         DemandPlan demandPlan = new DemandPlan();
         demandPlan.setId(42L);
-        VersaoMalha versaoMalha = new VersaoMalha();
+        SupplyNetworkVersion versaoMalha = new SupplyNetworkVersion();
         versaoMalha.setId("MALHA_PADRAO");
         CadastroEParametrosProjection cadastroEParametrosProjection = new CadastroEParametrosProjection();
         setField(
                 cadastroEParametrosProjection,
                 "parametrosGlobais",
-                new ParametrosGlobais());
+                new GlobalParameters());
         setField(
                 supplyPlanService,
                 "supplyPlanRepository",
@@ -1468,8 +1468,8 @@ public class SupplyPlanServiceCommunityContractTest {
     public void executeNewSupplyPlanShouldRejectEnterpriseEngineBeforeSharedProjectionFactories() throws Exception {
 
         SupplyPlanService supplyPlanService = new SupplyPlanService();
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
-        perfilExecucaoSupplyPlan.setModoExecucao(PerfilExecucaoSupplyPlan.ModoExecucao.OTIMIZADOR);
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
+        perfilExecucaoSupplyPlan.setModoExecucao(SupplyPlanExecutionProfile.ModoExecucao.OTIMIZADOR);
         setField(
                 supplyPlanService,
                 "supplyPlanRepository",
@@ -1510,8 +1510,8 @@ public class SupplyPlanServiceCommunityContractTest {
     public void executeNewSupplyPlanShouldRejectEnterpriseEngineBeforeInitialStockProjectionLookup() throws Exception {
 
         SupplyPlanService supplyPlanService = new SupplyPlanService();
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
-        perfilExecucaoSupplyPlan.setModoExecucao(PerfilExecucaoSupplyPlan.ModoExecucao.OTIMIZADOR);
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
+        perfilExecucaoSupplyPlan.setModoExecucao(SupplyPlanExecutionProfile.ModoExecucao.OTIMIZADOR);
         setField(
                 supplyPlanService,
                 "supplyPlanRepository",
@@ -1551,8 +1551,8 @@ public class SupplyPlanServiceCommunityContractTest {
     public void executeNewSupplyPlanShouldRejectProcessChainBeforeInitialStockProjectionLookup() throws Exception {
 
         SupplyPlanService supplyPlanService = new SupplyPlanService();
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
-        perfilExecucaoSupplyPlan.setModoExecucao(PerfilExecucaoSupplyPlan.ModoExecucao.PROCESS_CHAIN);
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
+        perfilExecucaoSupplyPlan.setModoExecucao(SupplyPlanExecutionProfile.ModoExecucao.PROCESS_CHAIN);
         setField(
                 supplyPlanService,
                 "supplyPlanRepository",
@@ -1675,8 +1675,8 @@ public class SupplyPlanServiceCommunityContractTest {
 
         SupplyPlanService supplyPlanService = new SupplyPlanService();
         SupplyPlan supplyPlanExistente = new SupplyPlan();
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
-        perfilExecucaoSupplyPlan.setModoExecucao(PerfilExecucaoSupplyPlan.ModoExecucao.OTIMIZADOR);
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
+        perfilExecucaoSupplyPlan.setModoExecucao(SupplyPlanExecutionProfile.ModoExecucao.OTIMIZADOR);
         supplyPlanExistente.setId(42L);
         supplyPlanExistente.setPerfilExecucaoSupplyPlan(perfilExecucaoSupplyPlan);
         supplyPlanExistente.setDataInicioPlano(LocalDateTime.of(2026, 1, 1, 0, 0));
@@ -1715,8 +1715,8 @@ public class SupplyPlanServiceCommunityContractTest {
 
         SupplyPlanService supplyPlanService = new SupplyPlanService();
         SupplyPlan supplyPlanExistente = new SupplyPlan();
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
-        perfilExecucaoSupplyPlan.setModoExecucao(PerfilExecucaoSupplyPlan.ModoExecucao.OTIMIZADOR);
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
+        perfilExecucaoSupplyPlan.setModoExecucao(SupplyPlanExecutionProfile.ModoExecucao.OTIMIZADOR);
         supplyPlanExistente.setId(42L);
         supplyPlanExistente.setPerfilExecucaoSupplyPlan(perfilExecucaoSupplyPlan);
         supplyPlanExistente.setDataInicioPlano(LocalDateTime.of(2026, 1, 1, 0, 0));
@@ -1755,8 +1755,8 @@ public class SupplyPlanServiceCommunityContractTest {
 
         SupplyPlanService supplyPlanService = new SupplyPlanService();
         SupplyPlan supplyPlanExistente = new SupplyPlan();
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
-        perfilExecucaoSupplyPlan.setModoExecucao(PerfilExecucaoSupplyPlan.ModoExecucao.PROCESS_CHAIN);
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
+        perfilExecucaoSupplyPlan.setModoExecucao(SupplyPlanExecutionProfile.ModoExecucao.PROCESS_CHAIN);
         supplyPlanExistente.setId(42L);
         supplyPlanExistente.setPerfilExecucaoSupplyPlan(perfilExecucaoSupplyPlan);
         supplyPlanExistente.setDataInicioPlano(LocalDateTime.of(2026, 1, 1, 0, 0));
@@ -1797,7 +1797,7 @@ public class SupplyPlanServiceCommunityContractTest {
 
         assertRequiresEnterpriseVersionException(
                 supplyPlanService,
-                PerfilExecucaoSupplyPlan.ModoExecucao.OTIMIZADOR);
+                SupplyPlanExecutionProfile.ModoExecucao.OTIMIZADOR);
 
     }
 
@@ -1808,7 +1808,7 @@ public class SupplyPlanServiceCommunityContractTest {
 
         assertRequiresEnterpriseVersionException(
                 supplyPlanService,
-                PerfilExecucaoSupplyPlan.ModoExecucao.PROCESS_CHAIN);
+                SupplyPlanExecutionProfile.ModoExecucao.PROCESS_CHAIN);
 
     }
 
@@ -1824,7 +1824,7 @@ public class SupplyPlanServiceCommunityContractTest {
 
         SupplyPlanExecutionServiceSpi supplyPlanExecutionService = invokeGetSupplyPlanEnterpriseExecutionService(
                 supplyPlanService,
-                PerfilExecucaoSupplyPlan.ModoExecucao.OTIMIZADOR);
+                SupplyPlanExecutionProfile.ModoExecucao.OTIMIZADOR);
 
         Assertions.assertSame(
                 supplyPlanOptimizationService,
@@ -1844,7 +1844,7 @@ public class SupplyPlanServiceCommunityContractTest {
 
         SupplyPlanExecutionServiceSpi supplyPlanExecutionService = invokeGetSupplyPlanEnterpriseExecutionService(
                 supplyPlanService,
-                PerfilExecucaoSupplyPlan.ModoExecucao.PROCESS_CHAIN);
+                SupplyPlanExecutionProfile.ModoExecucao.PROCESS_CHAIN);
 
         Assertions.assertSame(
                 supplyPlanProcessChainService,
@@ -1856,7 +1856,7 @@ public class SupplyPlanServiceCommunityContractTest {
     public void saveProductionPlanLinhaCollectionShouldNeutralizeFirmOrdersCommunity() {
 
         SupplyPlanService supplyPlanService = new SupplyPlanService();
-        ProductionPlanLinha productionPlanLinha = new ProductionPlanLinha();
+        ProductionPlanItem productionPlanLinha = new ProductionPlanItem();
         productionPlanLinha.setQuantidadeOrdemFirmeProducaoIrrestrita(12.0);
         productionPlanLinha.setQuantidadeOrdemFirmeProducaoRestrita(8.0);
         productionPlanLinha.setQuantidadeOrdemFirmeProducaoTrabalho(5.0);
@@ -1890,8 +1890,8 @@ public class SupplyPlanServiceCommunityContractTest {
             throws Exception {
 
         SupplyPlanService supplyPlanService = new SupplyPlanService();
-        List<ProductionPlanLinha> productionPlanLinhasSalvas = new ArrayList<>();
-        ProductionPlanLinha productionPlanLinha =
+        List<ProductionPlanItem> productionPlanLinhasSalvas = new ArrayList<>();
+        ProductionPlanItem productionPlanLinha =
                 criaProductionPlanLinhaParaTeste("MAT-FIRM-ENTERPRISE");
         productionPlanLinha.setQuantidadeOrdemFirmeProducaoIrrestrita(12.0);
         productionPlanLinha.setQuantidadeOrdemFirmeProducaoRestrita(8.0);
@@ -1941,8 +1941,8 @@ public class SupplyPlanServiceCommunityContractTest {
     public void saveProductionPlanLinhaCollectionShouldRejectBrokenCollectionsCommunity() {
 
         SupplyPlanService supplyPlanService = new SupplyPlanService();
-        List<ProductionPlanLinha> productionPlanLinhaCollectionComItemNulo = new ArrayList<>();
-        productionPlanLinhaCollectionComItemNulo.add(new ProductionPlanLinha());
+        List<ProductionPlanItem> productionPlanLinhaCollectionComItemNulo = new ArrayList<>();
+        productionPlanLinhaCollectionComItemNulo.add(new ProductionPlanItem());
         productionPlanLinhaCollectionComItemNulo.add(null);
 
         IllegalArgumentException colecaoAusenteException = Assertions.assertThrows(
@@ -1973,10 +1973,10 @@ public class SupplyPlanServiceCommunityContractTest {
     public void saveProductionPlanLinhaCollectionShouldPersistRestrictedAndWorkQuantitiesCommunity() throws Exception {
 
         SupplyPlanService supplyPlanService = new SupplyPlanService();
-        List<ProductionPlanLinha> productionPlanLinhasSalvas = new ArrayList<>();
-        ProductionPlanLinha productionPlanLinhaRestrita =
+        List<ProductionPlanItem> productionPlanLinhasSalvas = new ArrayList<>();
+        ProductionPlanItem productionPlanLinhaRestrita =
                 criaProductionPlanLinhaParaTeste("MAT-RESTRICTED");
-        ProductionPlanLinha productionPlanLinhaTrabalho =
+        ProductionPlanItem productionPlanLinhaTrabalho =
                 criaProductionPlanLinhaParaTeste("MAT-WORK");
         productionPlanLinhaRestrita.setQuantidadeOrdemPlanejadaProducaoRestrita(9.0);
         productionPlanLinhaTrabalho.setQuantidadeOrdemPlanejadaProducaoTrabalho(7.0);
@@ -2017,7 +2017,7 @@ public class SupplyPlanServiceCommunityContractTest {
         SupplyPlanService supplyPlanService = new SupplyPlanService();
         DistributionPlanItem distributionPlanItem =
                 criaDistributionPlanItemParaTeste("MAT-DIST-SAVED-NULL");
-        InventoryPlanLinha inventoryPlanLinha =
+        InventoryPlanItem inventoryPlanLinha =
                 criaInventoryPlanLinhaParaTeste("MAT-INV-SAVED-NULL");
         distributionPlanItem.setQuantidadeOrdemPlanejadaRestrita(1.0);
         inventoryPlanLinha.setQuantidadeEstoqueProjetadoRestrito(1.0);
@@ -2064,9 +2064,9 @@ public class SupplyPlanServiceCommunityContractTest {
                 criaDistributionPlanItemParaTeste("MAT-DIST-PARTIAL-1");
         DistributionPlanItem distributionPlanItemDois =
                 criaDistributionPlanItemParaTeste("MAT-DIST-PARTIAL-2");
-        InventoryPlanLinha inventoryPlanLinhaUm =
+        InventoryPlanItem inventoryPlanLinhaUm =
                 criaInventoryPlanLinhaParaTeste("MAT-INV-PARTIAL-1");
-        InventoryPlanLinha inventoryPlanLinhaDois =
+        InventoryPlanItem inventoryPlanLinhaDois =
                 criaInventoryPlanLinhaParaTeste("MAT-INV-PARTIAL-2");
         distributionPlanItemUm.setQuantidadeOrdemPlanejadaRestrita(1.0);
         distributionPlanItemDois.setQuantidadeOrdemPlanejadaRestrita(1.0);
@@ -2116,9 +2116,9 @@ public class SupplyPlanServiceCommunityContractTest {
     public void inventoryPlanLinhaPersistenceShouldRejectDuplicatedFilteredKeysBeforeRepositoryCommunity() throws Exception {
 
         SupplyPlanService supplyPlanService = new SupplyPlanService();
-        InventoryPlanLinha inventoryPlanLinha =
+        InventoryPlanItem inventoryPlanLinha =
                 criaInventoryPlanLinhaParaTeste("MAT-INV-DUP-PERSIST");
-        InventoryPlanLinha inventoryPlanLinhaTransito =
+        InventoryPlanItem inventoryPlanLinhaTransito =
                 criaInventoryPlanLinhaParaTeste("MAT-INV-DUP-TRANSIT");
         inventoryPlanLinha.setQuantidadeEstoqueProjetadoRestrito(1.0);
         inventoryPlanLinhaTransito.setQuantidadeEstoqueTransitoInbound(1.0);
@@ -2155,11 +2155,11 @@ public class SupplyPlanServiceCommunityContractTest {
     public void supplyPlanLinhaPersistenceShouldRejectDuplicatedFilteredKeysBeforeRepositoryCommunity() throws Exception {
 
         SupplyPlanService supplyPlanService = new SupplyPlanService();
-        ProductionPlanLinha productionPlanLinha =
+        ProductionPlanItem productionPlanLinha =
                 criaProductionPlanLinhaParaTeste("MAT-PROD-DUP-PERSIST");
         DistributionPlanItem distributionPlanItem =
                 criaDistributionPlanItemParaTeste("MAT-DIST-DUP-PERSIST");
-        DemandaDiretaConsideradaLinha demandaDiretaConsideradaLinha =
+        ConsideredDirectDemandItem demandaDiretaConsideradaLinha =
                 criaDemandaDiretaConsideradaLinhaParaTeste("MAT-DIRECT-DUP-PERSIST");
         productionPlanLinha.setQuantidadeOrdemPlanejadaProducaoRestrita(1.0);
         distributionPlanItem.setQuantidadeOrdemPlanejadaRestrita(1.0);
@@ -2220,9 +2220,9 @@ public class SupplyPlanServiceCommunityContractTest {
     public void savedSupplyPlanLinhaSnapshotsShouldRejectBrokenItemsAndKeysCommunity() throws Exception {
 
         SupplyPlanService supplyPlanService = new SupplyPlanService();
-        List<ProductionPlanLinha> productionPlanLinhasComItemNulo = new ArrayList<>();
+        List<ProductionPlanItem> productionPlanLinhasComItemNulo = new ArrayList<>();
         List<DistributionPlanItem> distributionPlanItemsComItemNulo = new ArrayList<>();
-        List<InventoryPlanLinha> inventoryPlanLinhasComItemNulo = new ArrayList<>();
+        List<InventoryPlanItem> inventoryPlanLinhasComItemNulo = new ArrayList<>();
         productionPlanLinhasComItemNulo.add(null);
         distributionPlanItemsComItemNulo.add(null);
         inventoryPlanLinhasComItemNulo.add(null);
@@ -2251,7 +2251,7 @@ public class SupplyPlanServiceCommunityContractTest {
         assertIllegalStateMessage(
                 () -> invokeValidaProductionPlanLinhasSalvasCommunity(
                         supplyPlanService,
-                        List.of(new ProductionPlanLinha())),
+                        List.of(new ProductionPlanItem())),
                 "Saved Production Plan line at index 0 has an incomplete Community production planning key.");
         assertIllegalStateMessage(
                 () -> invokeValidaDistributionPlanItemsSalvasCommunity(
@@ -2261,7 +2261,7 @@ public class SupplyPlanServiceCommunityContractTest {
         assertIllegalStateMessage(
                 () -> invokeValidaInventoryPlanLinhasSalvasCommunity(
                         supplyPlanService,
-                        List.of(new InventoryPlanLinha())),
+                        List.of(new InventoryPlanItem())),
                 "Saved Inventory Plan line at index 0 has an incomplete Community inventory planning key.");
 
     }
@@ -2270,9 +2270,9 @@ public class SupplyPlanServiceCommunityContractTest {
     public void removeProductionPlanLinhaZeradosCollectionShouldKeepRestrictedAndWorkQuantitiesCommunity() {
 
         SupplyPlanService supplyPlanService = new SupplyPlanService();
-        ProductionPlanLinha productionPlanLinhaRestrita =
+        ProductionPlanItem productionPlanLinhaRestrita =
                 criaProductionPlanLinhaParaTeste("MAT-RESTRICTED");
-        ProductionPlanLinha productionPlanLinhaTrabalho =
+        ProductionPlanItem productionPlanLinhaTrabalho =
                 criaProductionPlanLinhaParaTeste("MAT-WORK");
         productionPlanLinhaRestrita.setQuantidadeOrdemPlanejadaProducaoRestrita(9.0);
         productionPlanLinhaTrabalho.setQuantidadeOrdemPlanejadaProducaoTrabalho(7.0);
@@ -2298,7 +2298,7 @@ public class SupplyPlanServiceCommunityContractTest {
         IllegalArgumentException productionPlanException = Assertions.assertThrows(
                 IllegalArgumentException.class,
                 () -> supplyPlanService.removeProductionPlanLinhaZeradosCollection(
-                        List.of(new ProductionPlanLinha())));
+                        List.of(new ProductionPlanItem())));
         IllegalArgumentException distributionPlanException = Assertions.assertThrows(
                 IllegalArgumentException.class,
                 () -> supplyPlanService.removeDistributionPlanItemZeradosCollection(
@@ -2306,7 +2306,7 @@ public class SupplyPlanServiceCommunityContractTest {
         IllegalArgumentException inventoryPlanException = Assertions.assertThrows(
                 IllegalArgumentException.class,
                 () -> supplyPlanService.removeInventoryPlanLinhaZeradosCollection(
-                        List.of(new InventoryPlanLinha())));
+                        List.of(new InventoryPlanItem())));
 
         /*
          * Linhas zeradas sao candidatas reais a delete. A chave composta deve
@@ -2329,7 +2329,7 @@ public class SupplyPlanServiceCommunityContractTest {
     public void removeInventoryPlanLinhaZeradosCollectionShouldRejectDuplicatedKeysBeforeRepositoryCommunity() throws Exception {
 
         SupplyPlanService supplyPlanService = new SupplyPlanService();
-        InventoryPlanLinha inventoryPlanLinha =
+        InventoryPlanItem inventoryPlanLinha =
                 criaInventoryPlanLinhaParaTeste("MAT-INV-DUP-DELETE");
 
         setField(
@@ -2354,7 +2354,7 @@ public class SupplyPlanServiceCommunityContractTest {
     public void removeSupplyPlanLinhaZeradosCollectionShouldRejectDuplicatedKeysBeforeRepositoryCommunity() throws Exception {
 
         SupplyPlanService supplyPlanService = new SupplyPlanService();
-        ProductionPlanLinha productionPlanLinha =
+        ProductionPlanItem productionPlanLinha =
                 criaProductionPlanLinhaParaTeste("MAT-PROD-DUP-DELETE");
         DistributionPlanItem distributionPlanItem =
                 criaDistributionPlanItemParaTeste("MAT-DIST-DUP-DELETE");
@@ -2489,8 +2489,8 @@ public class SupplyPlanServiceCommunityContractTest {
     public void saveInventoryPlanLinhaCollectionShouldRejectBrokenCollectionsCommunity() {
 
         SupplyPlanService supplyPlanService = new SupplyPlanService();
-        List<InventoryPlanLinha> inventoryPlanLinhaCollectionComItemNulo = new ArrayList<>();
-        inventoryPlanLinhaCollectionComItemNulo.add(new InventoryPlanLinha());
+        List<InventoryPlanItem> inventoryPlanLinhaCollectionComItemNulo = new ArrayList<>();
+        inventoryPlanLinhaCollectionComItemNulo.add(new InventoryPlanItem());
         inventoryPlanLinhaCollectionComItemNulo.add(null);
 
         IllegalArgumentException colecaoAusenteException = Assertions.assertThrows(
@@ -2524,8 +2524,8 @@ public class SupplyPlanServiceCommunityContractTest {
         TestDemandPlanningProjection demandPlanningProjection = new TestDemandPlanningProjection();
         SplitTemporalProjectionPorDfu splitTemporalProjectionPorDfu = null;
         Location location = new Location("LOCATION");
-        Produto material = new Produto("MATERIAL");
-        UnidadeMedida unidadeMedida = new UnidadeMedida("UN");
+        Material material = new Material("MATERIAL");
+        UnitOfMeasure unidadeMedida = new UnitOfMeasure("UN");
 
         double quantidadeDemandPlanCommunityNoBucketSupply = invokeGetQuantidadeDemandPlanCommunityNoBucketSupply(
                 supplyPlanService,
@@ -2552,7 +2552,7 @@ public class SupplyPlanServiceCommunityContractTest {
         SupplyPlanService supplyPlanService = new SupplyPlanService();
         TestDemandaDiretaConsideradaLinhaDAO demandaDiretaConsideradaLinhaDAO =
                 new TestDemandaDiretaConsideradaLinhaDAO();
-        DemandaDiretaConsideradaLinha demandaDiretaConsideradaLinha =
+        ConsideredDirectDemandItem demandaDiretaConsideradaLinha =
                 criaDemandaDiretaConsideradaLinhaParaTeste("MAT-DIRECT-DEMAND");
         demandaDiretaConsideradaLinha.setQuantidadePlanoDemandaOriginal(10.0);
         demandaDiretaConsideradaLinha.setQuantidadePlanoDemandaOriginalPropagadaLocationInterna(4.0);
@@ -2619,8 +2619,8 @@ public class SupplyPlanServiceCommunityContractTest {
         SupplyPlanService supplyPlanService = new SupplyPlanService();
         TestDemandaDiretaConsideradaLinhaDAO demandaDiretaConsideradaLinhaDAO =
                 new TestDemandaDiretaConsideradaLinhaDAO();
-        DemandaDiretaConsideradaLinha demandaDiretaConsideradaLinha =
-                new DemandaDiretaConsideradaLinha();
+        ConsideredDirectDemandItem demandaDiretaConsideradaLinha =
+                new ConsideredDirectDemandItem();
         demandaDiretaConsideradaLinha.setQuantidadeCarteiraOriginal(3.0);
         demandaDiretaConsideradaLinha.setQuantidadeDemandaDiretaCarteiraIrrestrita(7.0);
         demandaDiretaConsideradaLinha.setGrossSalesCarteiraOriginal(100.0);
@@ -2655,11 +2655,11 @@ public class SupplyPlanServiceCommunityContractTest {
     public void saveDemandaDiretaConsideradaLinhaCollectionShouldRejectBrokenCollectionsCommunity() {
 
         SupplyPlanService supplyPlanService = new SupplyPlanService();
-        List<DemandaDiretaConsideradaLinha> demandaDiretaConsideradaLinhasComItemNulo =
+        List<ConsideredDirectDemandItem> demandaDiretaConsideradaLinhasComItemNulo =
                 new ArrayList<>();
-        DemandaDiretaConsideradaLinha demandaDiretaConsideradaLinhaSemChave =
-                new DemandaDiretaConsideradaLinha();
-        demandaDiretaConsideradaLinhasComItemNulo.add(new DemandaDiretaConsideradaLinha());
+        ConsideredDirectDemandItem demandaDiretaConsideradaLinhaSemChave =
+                new ConsideredDirectDemandItem();
+        demandaDiretaConsideradaLinhasComItemNulo.add(new ConsideredDirectDemandItem());
         demandaDiretaConsideradaLinhasComItemNulo.add(null);
         demandaDiretaConsideradaLinhaSemChave.setQuantidadePlanoDemandaOriginal(1.0);
 
@@ -2696,7 +2696,7 @@ public class SupplyPlanServiceCommunityContractTest {
 
         SupplyPlanService supplyPlanService = new SupplyPlanService();
         SupplyPlan supplyPlan = new SupplyPlan();
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
         supplyPlan.setId(42L);
         perfilExecucaoSupplyPlan.setAplicaCurvasCustoFrete(true);
 
@@ -2726,7 +2726,7 @@ public class SupplyPlanServiceCommunityContractTest {
 
         SupplyPlanService supplyPlanService = new SupplyPlanService();
         SupplyPlan supplyPlan = new SupplyPlan();
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
         supplyPlan.setId(42L);
 
         IllegalArgumentException illegalArgumentException = Assertions.assertThrows(
@@ -2751,7 +2751,7 @@ public class SupplyPlanServiceCommunityContractTest {
 
         SupplyPlanService supplyPlanService = new SupplyPlanService();
         SupplyPlan supplyPlan = new SupplyPlan();
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
         supplyPlan.setId(42L);
 
         IllegalArgumentException illegalArgumentException = Assertions.assertThrows(
@@ -2952,7 +2952,7 @@ public class SupplyPlanServiceCommunityContractTest {
         SupplyPlanService supplyPlanService = new SupplyPlanService();
         TestJdbcTemplate jdbcTemplate = new TestJdbcTemplate();
         SupplyPlan supplyPlan = new SupplyPlan();
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
 
         supplyPlan.setId(77L);
         perfilExecucaoSupplyPlan.setSalvaInventoryPlan(false);
@@ -3071,7 +3071,7 @@ public class SupplyPlanServiceCommunityContractTest {
 
     private static void assertRequiresEnterpriseVersionException(
             SupplyPlanService supplyPlanService,
-            PerfilExecucaoSupplyPlan.ModoExecucao modoExecucao) {
+            SupplyPlanExecutionProfile.ModoExecucao modoExecucao) {
 
         InvocationTargetException invocationTargetException = Assertions.assertThrows(
                 InvocationTargetException.class,
@@ -3106,11 +3106,11 @@ public class SupplyPlanServiceCommunityContractTest {
 
     private static SupplyPlanExecutionServiceSpi invokeGetSupplyPlanEnterpriseExecutionService(
             SupplyPlanService supplyPlanService,
-            PerfilExecucaoSupplyPlan.ModoExecucao modoExecucao) throws Exception {
+            SupplyPlanExecutionProfile.ModoExecucao modoExecucao) throws Exception {
 
         Method method = SupplyPlanService.class.getDeclaredMethod(
                 "getSupplyPlanEnterpriseExecutionService",
-                PerfilExecucaoSupplyPlan.ModoExecucao.class);
+                SupplyPlanExecutionProfile.ModoExecucao.class);
         method.setAccessible(true);
         return (SupplyPlanExecutionServiceSpi) method.invoke(
                 supplyPlanService,
@@ -3120,11 +3120,11 @@ public class SupplyPlanServiceCommunityContractTest {
 
     private static void invokeValidaModoExecucaoCommunity(
             SupplyPlanService supplyPlanService,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan) throws Exception {
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan) throws Exception {
 
         Method method = SupplyPlanService.class.getDeclaredMethod(
                 "validaModoExecucaoCommunity",
-                PerfilExecucaoSupplyPlan.class);
+                SupplyPlanExecutionProfile.class);
         method.setAccessible(true);
         method.invoke(
                 supplyPlanService,
@@ -3148,11 +3148,11 @@ public class SupplyPlanServiceCommunityContractTest {
 
     private static void invokeValidaPedidosTransacionaisCommunity(
             SupplyPlanService supplyPlanService,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan) throws Exception {
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan) throws Exception {
 
         Method method = SupplyPlanService.class.getDeclaredMethod(
                 "validaPedidosTransacionaisCommunity",
-                PerfilExecucaoSupplyPlan.class);
+                SupplyPlanExecutionProfile.class);
         method.setAccessible(true);
         method.invoke(
                 supplyPlanService,
@@ -3162,11 +3162,11 @@ public class SupplyPlanServiceCommunityContractTest {
 
     private static void invokeValidaOtimizadorInteligenciaArtificialCommunity(
             SupplyPlanService supplyPlanService,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan) throws Exception {
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan) throws Exception {
 
         Method method = SupplyPlanService.class.getDeclaredMethod(
                 "validaOtimizadorInteligenciaArtificialCommunity",
-                PerfilExecucaoSupplyPlan.class);
+                SupplyPlanExecutionProfile.class);
         method.setAccessible(true);
         method.invoke(
                 supplyPlanService,
@@ -3176,11 +3176,11 @@ public class SupplyPlanServiceCommunityContractTest {
 
     private static void invokeValidaRestricoesLogisticasCommunity(
             ConstrainedPlanService constrainedPlanService,
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan) throws Exception {
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan) throws Exception {
 
         Method method = ConstrainedPlanService.class.getDeclaredMethod(
                 "validaRestricoesLogisticasCommunity",
-                PerfilExecucaoSupplyPlan.class);
+                SupplyPlanExecutionProfile.class);
         method.setAccessible(true);
         method.invoke(
                 constrainedPlanService,
@@ -3205,7 +3205,7 @@ public class SupplyPlanServiceCommunityContractTest {
 
     }
 
-    private static ParametrosGlobais invokeGetParametrosGlobaisObrigatoriosConstrained(
+    private static GlobalParameters invokeGetParametrosGlobaisObrigatoriosConstrained(
             ConstrainedPlanService constrainedPlanService,
             CadastroEParametrosProjection cadastroEParametrosProjection,
             String contexto) throws Exception {
@@ -3215,7 +3215,7 @@ public class SupplyPlanServiceCommunityContractTest {
                 CadastroEParametrosProjection.class,
                 String.class);
         method.setAccessible(true);
-        return (ParametrosGlobais) method.invoke(
+        return (GlobalParameters) method.invoke(
                 constrainedPlanService,
                 cadastroEParametrosProjection,
                 contexto);
@@ -3338,8 +3338,8 @@ public class SupplyPlanServiceCommunityContractTest {
             SplitTemporalProjectionPorDfu splitTemporalProjectionPorDfu,
             int posicaoPeriodoCalendarioSupply,
             Location location,
-            Produto material,
-            UnidadeMedida unidadeMedida) throws Exception {
+            Material material,
+            UnitOfMeasure unidadeMedida) throws Exception {
 
         Method method = SupplyPlanService.class.getDeclaredMethod(
                 "getQuantidadeDemandPlanCommunityNoBucketSupply",
@@ -3347,8 +3347,8 @@ public class SupplyPlanServiceCommunityContractTest {
                 SplitTemporalProjectionPorDfu.class,
                 int.class,
                 Location.class,
-                Produto.class,
-                UnidadeMedida.class);
+                Material.class,
+                UnitOfMeasure.class);
         method.setAccessible(true);
         return (double) method.invoke(
                 supplyPlanService,
@@ -3361,17 +3361,17 @@ public class SupplyPlanServiceCommunityContractTest {
 
     }
 
-    private static ProductionPlanLinha criaProductionPlanLinhaParaTeste(String materialId) {
+    private static ProductionPlanItem criaProductionPlanLinhaParaTeste(String materialId) {
 
         SupplyPlan supplyPlan = new SupplyPlan();
         Location location = new Location("LOCATION-" + materialId);
-        Produto material = new Produto(materialId);
-        VersaoProducao versaoProducaoSentinela = criaVersaoProducaoSentinela();
-        Roteiro roteiro = new Roteiro();
-        ListaTecnica listaTecnica = new ListaTecnica();
-        ProductionPlanLinha productionPlanLinha = new ProductionPlanLinha();
-        ProductionPlanLinha.ProductionPlanLinhaCompositeKey productionPlanLinhaCompositeKey =
-                new ProductionPlanLinha.ProductionPlanLinhaCompositeKey();
+        Material material = new Material(materialId);
+        ProductionVersion versaoProducaoSentinela = criaVersaoProducaoSentinela();
+        Routing roteiro = new Routing();
+        BillOfMaterials listaTecnica = new BillOfMaterials();
+        ProductionPlanItem productionPlanLinha = new ProductionPlanItem();
+        ProductionPlanItem.ProductionPlanLinhaCompositeKey productionPlanLinhaCompositeKey =
+                new ProductionPlanItem.ProductionPlanLinhaCompositeKey();
 
         roteiro.setId("ROUTING-" + materialId);
         roteiro.setLocation(location);
@@ -3398,7 +3398,7 @@ public class SupplyPlanServiceCommunityContractTest {
         SupplyPlan supplyPlan = new SupplyPlan();
         Location locationOrigem = new Location("ORIGIN-" + materialId);
         Location locationDestino = new Location("DESTINATION-" + materialId);
-        Produto material = new Produto(materialId);
+        Material material = new Material(materialId);
         DistributionPlanItem distributionPlanItem = new DistributionPlanItem();
         DistributionPlanItem.DistributionPlanItemKey key =
                 new DistributionPlanItem.DistributionPlanItemKey();
@@ -3415,14 +3415,14 @@ public class SupplyPlanServiceCommunityContractTest {
 
     }
 
-    private static InventoryPlanLinha criaInventoryPlanLinhaParaTeste(String materialId) {
+    private static InventoryPlanItem criaInventoryPlanLinhaParaTeste(String materialId) {
 
         SupplyPlan supplyPlan = new SupplyPlan();
         Location location = new Location("LOCATION-" + materialId);
-        Produto material = new Produto(materialId);
-        InventoryPlanLinha inventoryPlanLinha = new InventoryPlanLinha();
-        InventoryPlanLinha.InventoryPlanLinhaCompositeKey inventoryPlanLinhaCompositeKey =
-                new InventoryPlanLinha.InventoryPlanLinhaCompositeKey();
+        Material material = new Material(materialId);
+        InventoryPlanItem inventoryPlanLinha = new InventoryPlanItem();
+        InventoryPlanItem.InventoryPlanLinhaCompositeKey inventoryPlanLinhaCompositeKey =
+                new InventoryPlanItem.InventoryPlanLinhaCompositeKey();
 
         inventoryPlanLinhaCompositeKey.setSupplyPlan(supplyPlan);
         inventoryPlanLinhaCompositeKey.setLocation(location);
@@ -3434,15 +3434,15 @@ public class SupplyPlanServiceCommunityContractTest {
 
     }
 
-    private static DemandaDiretaConsideradaLinha criaDemandaDiretaConsideradaLinhaParaTeste(String materialId) {
+    private static ConsideredDirectDemandItem criaDemandaDiretaConsideradaLinhaParaTeste(String materialId) {
 
         SupplyPlan supplyPlan = new SupplyPlan();
         Location location = new Location("LOCATION-" + materialId);
-        Produto material = new Produto(materialId);
-        DemandaDiretaConsideradaLinha demandaDiretaConsideradaLinha =
-                new DemandaDiretaConsideradaLinha();
-        DemandaDiretaConsideradaLinha.DemandaDiretaConsideradaLinhaCompositeKey demandaDiretaConsideradaLinhaCompositeKey =
-                new DemandaDiretaConsideradaLinha.DemandaDiretaConsideradaLinhaCompositeKey();
+        Material material = new Material(materialId);
+        ConsideredDirectDemandItem demandaDiretaConsideradaLinha =
+                new ConsideredDirectDemandItem();
+        ConsideredDirectDemandItem.DemandaDiretaConsideradaLinhaCompositeKey demandaDiretaConsideradaLinhaCompositeKey =
+                new ConsideredDirectDemandItem.DemandaDiretaConsideradaLinhaCompositeKey();
 
         supplyPlan.setId(42L);
         demandaDiretaConsideradaLinhaCompositeKey.setSupplyPlan(supplyPlan);
@@ -3461,8 +3461,8 @@ public class SupplyPlanServiceCommunityContractTest {
         SupplyPlan supplyPlan = new SupplyPlan();
         supplyPlan.setId(42L);
         supplyPlan.setDemandPlan(new DemandPlan());
-        supplyPlan.setVersaoMalha(new VersaoMalha());
-        supplyPlan.setPerfilExecucaoSupplyPlan(new PerfilExecucaoSupplyPlan());
+        supplyPlan.setVersaoMalha(new SupplyNetworkVersion());
+        supplyPlan.setPerfilExecucaoSupplyPlan(new SupplyPlanExecutionProfile());
         return supplyPlan;
 
     }
@@ -3476,10 +3476,10 @@ public class SupplyPlanServiceCommunityContractTest {
 
     }
 
-    private static VersaoProducao criaVersaoProducaoSentinela() {
+    private static ProductionVersion criaVersaoProducaoSentinela() {
 
-        VersaoProducao versaoProducao = new VersaoProducao();
-        versaoProducao.setId(VersaoProducao.ID_VERSAO_PRODUCAO_VAZIA);
+        ProductionVersion versaoProducao = new ProductionVersion();
+        versaoProducao.setId(ProductionVersion.ID_VERSAO_PRODUCAO_VAZIA);
         versaoProducao.setAtivo(false);
         return versaoProducao;
 
@@ -3506,7 +3506,7 @@ public class SupplyPlanServiceCommunityContractTest {
             @Override
             public void materializaEntradasECarteiraParaNovoPlanoHeuristico(
                     SupplyPlan supplyPlan,
-                    PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+                    SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
                     SupplyNetworkProjection supplyNetworkProjection,
                     PoliticaEstoquesProjection politicaEstoquesProjection,
                     MaterialProjection materialProjection,
@@ -3518,7 +3518,7 @@ public class SupplyPlanServiceCommunityContractTest {
             @Override
             public void materializaCarteiraParaDemandaDiretaHeuristica(
                     SupplyPlan supplyPlan,
-                    PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+                    SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
                     SupplyNetworkProjection supplyNetworkProjection,
                     PoliticaEstoquesProjection politicaEstoquesProjection,
                     MaterialProjection materialProjection,
@@ -3531,11 +3531,11 @@ public class SupplyPlanServiceCommunityContractTest {
     }
 
     private static ProductionPlanLinhaDAO getProductionPlanLinhaDAOCapturandoBatch(
-            List<ProductionPlanLinha> productionPlanLinhasSalvas) {
+            List<ProductionPlanItem> productionPlanLinhasSalvas) {
 
         return new ProductionPlanLinhaDAO() {
             @Override
-            public void saveInBatch(Collection<ProductionPlanLinha> productionPlanLinhas) {
+            public void saveInBatch(Collection<ProductionPlanItem> productionPlanLinhas) {
 
                 productionPlanLinhasSalvas.addAll(productionPlanLinhas);
 
@@ -3548,14 +3548,14 @@ public class SupplyPlanServiceCommunityContractTest {
 
         return new ProductionPlanLinhaDAO() {
             @Override
-            public void saveInBatch(Collection<ProductionPlanLinha> productionPlanLinhas) {
+            public void saveInBatch(Collection<ProductionPlanItem> productionPlanLinhas) {
 
                 throw new AssertionError("ProductionPlanLinhaDAO nao deveria persistir neste teste.");
 
             }
 
             @Override
-            public void deleteInBatch(Collection<ProductionPlanLinha> productionPlanLinhas) {
+            public void deleteInBatch(Collection<ProductionPlanItem> productionPlanLinhas) {
 
                 throw new AssertionError("ProductionPlanLinhaDAO nao deveria remover neste teste.");
 
@@ -3684,7 +3684,7 @@ public class SupplyPlanServiceCommunityContractTest {
     }
 
     private static VersaoMalhaRepository getVersaoMalhaRepositoryComVersaoMalha(
-            VersaoMalha versaoMalha) {
+            SupplyNetworkVersion versaoMalha) {
 
         InvocationHandler invocationHandler = (proxy, method, args) -> {
             if ("findById".equals(method.getName())) {
@@ -3734,7 +3734,7 @@ public class SupplyPlanServiceCommunityContractTest {
     }
 
     private static PerfilExecucaoSupplyPlanRepository getPerfilExecucaoSupplyPlanRepositoryComPerfil(
-            PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan) {
+            SupplyPlanExecutionProfile perfilExecucaoSupplyPlan) {
 
         InvocationHandler invocationHandler = (proxy, method, args) -> {
             if ("customFindById".equals(method.getName())) {
@@ -4031,7 +4031,7 @@ public class SupplyPlanServiceCommunityContractTest {
 
     }
 
-    private static VersaoMalha invokeGetVersaoMalhaObrigatoria(
+    private static SupplyNetworkVersion invokeGetVersaoMalhaObrigatoria(
             SupplyPlanService supplyPlanService,
             String versaoMalhaId) throws Exception {
 
@@ -4039,13 +4039,13 @@ public class SupplyPlanServiceCommunityContractTest {
                 "getVersaoMalhaObrigatoria",
                 String.class);
         method.setAccessible(true);
-        return (VersaoMalha) method.invoke(
+        return (SupplyNetworkVersion) method.invoke(
                 supplyPlanService,
                 versaoMalhaId);
 
     }
 
-    private static PerfilExecucaoSupplyPlan invokeGetPerfilExecucaoSupplyPlanObrigatorio(
+    private static SupplyPlanExecutionProfile invokeGetPerfilExecucaoSupplyPlanObrigatorio(
             SupplyPlanService supplyPlanService,
             String perfilExecucaoSupplyPlanId) throws Exception {
 
@@ -4053,7 +4053,7 @@ public class SupplyPlanServiceCommunityContractTest {
                 "getPerfilExecucaoSupplyPlanObrigatorio",
                 String.class);
         method.setAccessible(true);
-        return (PerfilExecucaoSupplyPlan) method.invoke(
+        return (SupplyPlanExecutionProfile) method.invoke(
                 supplyPlanService,
                 perfilExecucaoSupplyPlanId);
 
@@ -4109,7 +4109,7 @@ public class SupplyPlanServiceCommunityContractTest {
 
     private static void invokeValidaProductionPlanLinhasSalvasCommunity(
             SupplyPlanService supplyPlanService,
-            Collection<ProductionPlanLinha> productionPlanLinhasSalvas) throws Exception {
+            Collection<ProductionPlanItem> productionPlanLinhasSalvas) throws Exception {
 
         Method method = SupplyPlanService.class.getDeclaredMethod(
                 "validaProductionPlanLinhasSalvasCommunity",
@@ -4141,7 +4141,7 @@ public class SupplyPlanServiceCommunityContractTest {
 
     private static void invokeValidaInventoryPlanLinhasSalvasCommunity(
             SupplyPlanService supplyPlanService,
-            Collection<InventoryPlanLinha> inventoryPlanLinhasSalvas) throws Exception {
+            Collection<InventoryPlanItem> inventoryPlanLinhasSalvas) throws Exception {
 
         Method method = SupplyPlanService.class.getDeclaredMethod(
                 "validaInventoryPlanLinhasSalvasCommunity",
@@ -4260,7 +4260,7 @@ public class SupplyPlanServiceCommunityContractTest {
             SupplyPlan supplyPlan,
             Location locationConsiderada,
             Location locationComPlanoDemanda,
-            Produto material) throws Exception {
+            Material material) throws Exception {
 
         Method method = SupplyPlanService.class.getDeclaredMethod(
                 "getOffsetPeriodosLeadTimeDemandaPropagadaObrigatorio",
@@ -4268,7 +4268,7 @@ public class SupplyPlanServiceCommunityContractTest {
                 SupplyPlan.class,
                 Location.class,
                 Location.class,
-                Produto.class);
+                Material.class);
         method.setAccessible(true);
         return (Integer) method.invoke(
                 supplyPlanService,
@@ -4320,7 +4320,7 @@ public class SupplyPlanServiceCommunityContractTest {
         public void executaSupplyPlan(
                 SupplyPlan supplyPlan,
                 SupplyPlan supplyPlanParaProjecaoEstoqueInicial,
-                PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+                SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
                 boolean novoSupplyPlan,
                 boolean consideraRequisicoesEtapaAnterior,
                 boolean consideraOrdensProducaoPlanejadasEtapaAnterior) {
@@ -4331,7 +4331,7 @@ public class SupplyPlanServiceCommunityContractTest {
         public void executaSupplyPlan(
                 SupplyPlan supplyPlan,
                 SupplyPlan supplyPlanParaProjecaoEstoqueInicial,
-                PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+                SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
                 boolean novoSupplyPlan,
                 boolean consideraRequisicoesEtapaAnterior,
                 boolean consideraOrdensProducaoPlanejadasEtapaAnterior,
@@ -4351,7 +4351,7 @@ public class SupplyPlanServiceCommunityContractTest {
 
         private SupplyPlan supplyPlanParaProjecaoEstoqueInicialRecebido;
 
-        private PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlanRecebido;
+        private SupplyPlanExecutionProfile perfilExecucaoSupplyPlanRecebido;
 
         private boolean novoSupplyPlanRecebido;
 
@@ -4368,7 +4368,7 @@ public class SupplyPlanServiceCommunityContractTest {
         public void executaSupplyPlan(
                 SupplyPlan supplyPlan,
                 SupplyPlan supplyPlanParaProjecaoEstoqueInicial,
-                PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan,
+                SupplyPlanExecutionProfile perfilExecucaoSupplyPlan,
                 boolean novoSupplyPlan,
                 boolean consideraRequisicoesEtapaAnterior,
                 boolean consideraOrdensProducaoPlanejadasEtapaAnterior) {
@@ -4447,7 +4447,7 @@ public class SupplyPlanServiceCommunityContractTest {
                             "quantidade_requisicao_uplift",
                             "quantidade_requisicao_ajuste_demanda"));
                 }
-            } else if (sql.contains("inventory_plan_linha")) {
+            } else if (sql.contains("inventory_plan_item")) {
                 existingColumnNames.addAll(List.of(
                         "quantidade_estoque_seguranca_baseline",
                         "quantidade_estoque_baseline"));
@@ -4458,7 +4458,7 @@ public class SupplyPlanServiceCommunityContractTest {
                             "quantidade_estoque_uplift",
                             "quantidade_estoque_ajuste_demanda"));
                 }
-            } else if (sql.contains("production_plan_linha")) {
+            } else if (sql.contains("production_plan_item")) {
                 existingColumnNames.add("quantidade_sugestao_producao_baseline");
                 if (!communitySchemaOnly) {
                     existingColumnNames.addAll(List.of(
@@ -4493,7 +4493,7 @@ public class SupplyPlanServiceCommunityContractTest {
 
     private static class TestDemandaDiretaConsideradaLinhaDAO extends DemandaDiretaConsideradaLinhaDAO {
 
-        private final List<DemandaDiretaConsideradaLinha> demandaDiretaConsideradaLinhasSalvas =
+        private final List<ConsideredDirectDemandItem> demandaDiretaConsideradaLinhasSalvas =
                 new ArrayList<>();
 
         private final boolean falhaEmSaveInBatch;
@@ -4513,7 +4513,7 @@ public class SupplyPlanServiceCommunityContractTest {
 
         @Override
         public void saveInBatch(
-                Collection<DemandaDiretaConsideradaLinha> demandaDiretaConsideradaLinhas) {
+                Collection<ConsideredDirectDemandItem> demandaDiretaConsideradaLinhas) {
 
             if (falhaEmSaveInBatch) {
                 throw new AssertionError(
@@ -4555,10 +4555,10 @@ public class SupplyPlanServiceCommunityContractTest {
                 SplitTemporalProjectionPorDfu splitTemporalProjectionPorDfu,
                 int posicaoPeriodoCalendarioTarget,
                 Location location,
-                Produto material,
+                Material material,
                 Constantes.TipoDemanda tipoDemanda,
                 Constantes.TipoPlano tipoPlano,
-                UnidadeMedida unidadeMedida) {
+                UnitOfMeasure unidadeMedida) {
 
             tipoDemandasConsultados.add(tipoDemanda);
             return switch (tipoDemanda) {

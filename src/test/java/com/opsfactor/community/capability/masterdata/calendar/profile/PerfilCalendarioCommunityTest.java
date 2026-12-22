@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.masterdata.calendar.profile;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.opsfactor.community.capability.masterdata.calendar.profile.domain.PerfilCalendarioSimples;
+import com.opsfactor.community.capability.masterdata.calendar.profile.domain.SimpleCalendarProfile;
 import com.opsfactor.community.capability.masterdata.calendar.profile.facade.PerfilCalendarioFacade;
 import com.opsfactor.community.capability.masterdata.calendar.profile.repository.PerfilCalendarioRepository;
 import com.opsfactor.community.capability.masterdata.calendar.profile.repository.PerfilCalendarioSimplesRepository;
@@ -22,7 +22,7 @@ class PerfilCalendarioCommunityTest {
     @Test
     void copiaReceitaSemDependerDoCadastroAtual() {
 
-        var perfil = new PerfilCalendarioSimples("MENSAL_4", TamanhoBucket.MENSAL, 4);
+        var perfil = new SimpleCalendarProfile("MENSAL_4", TamanhoBucket.MENSAL, 4);
         perfil.setDescricao("Original");
         var supplyPlan = new SupplyPlan();
         supplyPlan.setId(9L);
@@ -45,9 +45,9 @@ class PerfilCalendarioCommunityTest {
     void rejeitaReceitaSemHorizonteOuIdentificador() {
 
         assertThrows(IllegalStateException.class,
-                () -> new PerfilCalendarioSimples("", TamanhoBucket.MENSAL, 4).validarEstrutura());
+                () -> new SimpleCalendarProfile("", TamanhoBucket.MENSAL, 4).validarEstrutura());
         assertThrows(IllegalStateException.class,
-                () -> new PerfilCalendarioSimples("INVALIDO", TamanhoBucket.MENSAL, 0).validarEstrutura());
+                () -> new SimpleCalendarProfile("INVALIDO", TamanhoBucket.MENSAL, 0).validarEstrutura());
 
     }
 
@@ -70,7 +70,7 @@ class PerfilCalendarioCommunityTest {
         var repository = mock(PerfilCalendarioRepository.class);
         var simplesRepository = mock(PerfilCalendarioSimplesRepository.class);
         when(simplesRepository.findAll()).thenReturn(List.of(
-                new PerfilCalendarioSimples("SEMANAL", TamanhoBucket.SEMANAL, 12)));
+                new SimpleCalendarProfile("SEMANAL", TamanhoBucket.SEMANAL, 12)));
         var facade = new PerfilCalendarioFacade(repository, simplesRepository, new ObjectMapper());
 
         var dto = facade.listar(true).getFirst();

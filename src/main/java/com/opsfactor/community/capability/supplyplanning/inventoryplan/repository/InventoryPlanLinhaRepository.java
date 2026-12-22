@@ -1,9 +1,9 @@
 package com.opsfactor.community.capability.supplyplanning.inventoryplan.repository;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanLinha;
-import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanLinha.InventoryPlanLinhaCompositeKey;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanItem;
+import com.opsfactor.community.capability.supplyplanning.inventoryplan.domain.InventoryPlanItem.InventoryPlanLinhaCompositeKey;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.capability.transactionaldata.common.aggregation.projection.AggregatedByLocationMaterialUOMDatePlanType;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -27,7 +27,7 @@ import java.util.List;
  * funcional de Supply Planning e consegue falhar com contexto suficiente.</p>
  */
 @Repository
-public interface InventoryPlanLinhaRepository extends JpaRepository<InventoryPlanLinha,InventoryPlanLinhaCompositeKey> {
+public interface InventoryPlanLinhaRepository extends JpaRepository<InventoryPlanItem,InventoryPlanLinhaCompositeKey> {
 
     /**
      * Traz todas as linhas do plano de distribuição com origem em uma location, para uma data creation_date do plano de distribuição
@@ -35,7 +35,7 @@ public interface InventoryPlanLinhaRepository extends JpaRepository<InventoryPla
      * @param location
      * @return
      */
-    Collection<InventoryPlanLinha> findByInventoryPlanLinhaCompositeKeySupplyPlanIdAndInventoryPlanLinhaCompositeKeyLocation(
+    Collection<InventoryPlanItem> findByInventoryPlanLinhaCompositeKeySupplyPlanIdAndInventoryPlanLinhaCompositeKeyLocation(
             Long supplyPlanId, Location location);
 
     /**
@@ -45,33 +45,33 @@ public interface InventoryPlanLinhaRepository extends JpaRepository<InventoryPla
      * @param produtos
      * @return
      */
-    List<InventoryPlanLinha> findByInventoryPlanLinhaCompositeKeySupplyPlanIdAndInventoryPlanLinhaCompositeKeyLocationAndInventoryPlanLinhaCompositeKeyProdutoIn(
-            Long supplyPlanId , Location location, Collection<Produto> produtos);
+    List<InventoryPlanItem> findByInventoryPlanLinhaCompositeKeySupplyPlanIdAndInventoryPlanLinhaCompositeKeyLocationAndInventoryPlanLinhaCompositeKeyProdutoIn(
+            Long supplyPlanId , Location location, Collection<Material> produtos);
 
-    List<InventoryPlanLinha> findByInventoryPlanLinhaCompositeKeySupplyPlanIdAndInventoryPlanLinhaCompositeKeyLocationInAndInventoryPlanLinhaCompositeKeyProdutoIn(
-            Long supplyPlanId , Collection<Location> locations, Collection<Produto> produtos);
+    List<InventoryPlanItem> findByInventoryPlanLinhaCompositeKeySupplyPlanIdAndInventoryPlanLinhaCompositeKeyLocationInAndInventoryPlanLinhaCompositeKeyProdutoIn(
+            Long supplyPlanId , Collection<Location> locations, Collection<Material> produtos);
 
     /** Detecta estoque de remessas empenhado em um plano sem carregar suas linhas. */
     boolean existsByInventoryPlanLinhaCompositeKeySupplyPlanIdAndQuantidadeEstoqueEmpenhadoGreaterThan(
             Long supplyPlanId, Double quantidade);
 
-    @Query("SELECT ipl FROM InventoryPlanLinha ipl "
+    @Query("SELECT ipl FROM InventoryPlanItem ipl "
             + "LEFT JOIN FETCH ipl.inventoryPlanLinhaCompositeKey.supplyPlan sp "
             + "LEFT JOIN FETCH ipl.inventoryPlanLinhaCompositeKey.location loc "
             + "LEFT JOIN FETCH ipl.inventoryPlanLinhaCompositeKey.produto p "
             + "LEFT JOIN FETCH ipl.unidadeMedida um "
             + "WHERE sp.id = :supplyPlanId "
             + "AND loc IN :locations")
-    List<InventoryPlanLinha> findByInventoryPlanLinhaCompositeKeySupplyPlanIdAndInventoryPlanLinhaCompositeKeyLocationInLocations(
+    List<InventoryPlanItem> findByInventoryPlanLinhaCompositeKeySupplyPlanIdAndInventoryPlanLinhaCompositeKeyLocationInLocations(
             Long supplyPlanId, Collection<Location> locations);
 
-    @Query("SELECT ipl FROM InventoryPlanLinha ipl "
+    @Query("SELECT ipl FROM InventoryPlanItem ipl "
             + "LEFT JOIN FETCH ipl.inventoryPlanLinhaCompositeKey.supplyPlan sp "
             + "LEFT JOIN FETCH ipl.inventoryPlanLinhaCompositeKey.location loc "
             + "LEFT JOIN FETCH ipl.inventoryPlanLinhaCompositeKey.produto p "
             + "LEFT JOIN FETCH ipl.unidadeMedida um "
             + "WHERE sp = :supplyPlan ")
-        Collection<InventoryPlanLinha> customFindBySupplyPlan(
+        Collection<InventoryPlanItem> customFindBySupplyPlan(
             @Param("supplyPlan") SupplyPlan supplyPlan);
 
     /**
@@ -81,16 +81,16 @@ public interface InventoryPlanLinhaRepository extends JpaRepository<InventoryPla
      * material, Supply Plan e UOM quando a infraestrutura generica consulta
      * chaves recebidas.</p>
      */
-    @Query("SELECT ipl FROM InventoryPlanLinha ipl "
+    @Query("SELECT ipl FROM InventoryPlanItem ipl "
             + "LEFT JOIN FETCH ipl.inventoryPlanLinhaCompositeKey.supplyPlan sp "
             + "LEFT JOIN FETCH ipl.inventoryPlanLinhaCompositeKey.location loc "
             + "LEFT JOIN FETCH ipl.inventoryPlanLinhaCompositeKey.produto p "
             + "LEFT JOIN FETCH ipl.unidadeMedida um "
             + "WHERE sp.id IN :supplyPlanIds ")
-        Collection<InventoryPlanLinha> customFindBySupplyPlanIdInForInventoryPlanExport(
+        Collection<InventoryPlanItem> customFindBySupplyPlanIdInForInventoryPlanExport(
             @Param("supplyPlanIds") Collection<Long> supplyPlanIds);
 
-    @Query("SELECT ipl FROM InventoryPlanLinha ipl "
+    @Query("SELECT ipl FROM InventoryPlanItem ipl "
             + "LEFT JOIN FETCH ipl.inventoryPlanLinhaCompositeKey.supplyPlan sp "
             + "LEFT JOIN FETCH ipl.inventoryPlanLinhaCompositeKey.location loc "
             + "LEFT JOIN FETCH ipl.inventoryPlanLinhaCompositeKey.produto p "
@@ -98,26 +98,26 @@ public interface InventoryPlanLinhaRepository extends JpaRepository<InventoryPla
             + "WHERE sp = :supplyPlan "
             + "AND loc IN :locations "
             + "AND p IN :materiais")
-        Collection<InventoryPlanLinha> customFindBySupplyPlanELocationsDeListaEMateriaisDeLista(
+        Collection<InventoryPlanItem> customFindBySupplyPlanELocationsDeListaEMateriaisDeLista(
             @Param("supplyPlan") SupplyPlan supplyPlan,
             @Param("locations") Collection<Location> locations,
-            @Param("materiais") Collection<Produto> materiais);
+            @Param("materiais") Collection<Material> materiais);
 
     /** Abertura persistida de uma localização, sem carregar os demais períodos do plano. */
-    @Query("SELECT linha FROM InventoryPlanLinha linha "
+    @Query("SELECT linha FROM InventoryPlanItem linha "
             + "JOIN FETCH linha.inventoryPlanLinhaCompositeKey.produto material "
             + "LEFT JOIN FETCH linha.unidadeMedida "
             + "WHERE linha.inventoryPlanLinhaCompositeKey.supplyPlan.id = :planId "
             + "AND linha.inventoryPlanLinhaCompositeKey.location = :location "
             + "AND material IN :materials "
             + "AND linha.inventoryPlanLinhaCompositeKey.dataReferencia BETWEEN :bucketStart AND :bucketEnd")
-    List<InventoryPlanLinha> findPersistedStockForOnePeriod(
+    List<InventoryPlanItem> findPersistedStockForOnePeriod(
             @Param("planId") Long planId, @Param("location") Location location,
-            @Param("materials") Collection<Produto> materials, @Param("bucketStart") LocalDateTime bucketStart,
+            @Param("materials") Collection<Material> materials, @Param("bucketStart") LocalDateTime bucketStart,
             @Param("bucketEnd") LocalDateTime bucketEnd);
 
     /** Posições e liberações de bloqueio persistidas na janela solicitada. */
-    @Query("SELECT linha FROM InventoryPlanLinha linha "
+    @Query("SELECT linha FROM InventoryPlanItem linha "
             + "JOIN FETCH linha.inventoryPlanLinhaCompositeKey.produto material "
             + "LEFT JOIN FETCH linha.unidadeMedida "
             + "WHERE linha.inventoryPlanLinhaCompositeKey.supplyPlan.id = :planId "
@@ -126,9 +126,9 @@ public interface InventoryPlanLinhaRepository extends JpaRepository<InventoryPla
             + "AND linha.inventoryPlanLinhaCompositeKey.dataReferencia BETWEEN :bucketStart AND :bucketEnd "
             + "AND (linha.quantidadeEstoqueBloqueado IS NOT NULL "
             + "OR linha.quantidadeLiberacaoEstoqueBloqueado IS NOT NULL)")
-    List<InventoryPlanLinha> findPersistedBlockedStockInRange(
+    List<InventoryPlanItem> findPersistedBlockedStockInRange(
             @Param("planId") Long planId, @Param("location") Location location,
-            @Param("materials") Collection<Produto> materials, @Param("bucketStart") LocalDateTime bucketStart,
+            @Param("materials") Collection<Material> materials, @Param("bucketStart") LocalDateTime bucketStart,
             @Param("bucketEnd") LocalDateTime bucketEnd);
 
     /**
@@ -148,7 +148,7 @@ public interface InventoryPlanLinhaRepository extends JpaRepository<InventoryPla
      */
     @Transactional
     @Modifying(clearAutomatically = true, flushAutomatically = true) // https://www.baeldung.com/spring-data-jpa-modifying-annotation
-    @Query("UPDATE InventoryPlanLinha ipl "
+    @Query("UPDATE InventoryPlanItem ipl "
             + "SET ipl.quantidadeEstoqueSegurancaRestrito = ipl.quantidadeEstoqueSegurancaIrrestrito, "
             + "ipl.quantidadeEstoqueMaximoRestrito = ipl.quantidadeEstoqueMaximoIrrestrito, "
             + "ipl.quantidadeEstoqueLivreProjetadoRestrito = ipl.quantidadeEstoqueLivreProjetadoIrrestrito "
@@ -160,7 +160,7 @@ public interface InventoryPlanLinhaRepository extends JpaRepository<InventoryPla
      */
     @Transactional
     @Modifying(clearAutomatically = true, flushAutomatically = true) // https://www.baeldung.com/spring-data-jpa-modifying-annotation
-    @Query("UPDATE InventoryPlanLinha ipl "
+    @Query("UPDATE InventoryPlanItem ipl "
             + "SET ipl.quantidadeEstoqueLivreProjetadoTrabalho = ipl.quantidadeEstoqueLivreProjetadoRestrito "
             + "WHERE ipl.inventoryPlanLinhaCompositeKey.supplyPlan.id = :supplyPlanId")
     public void atualizaInventoryPlanTrabalhoComPlanoRestrito(Long supplyPlanId);
@@ -170,7 +170,7 @@ public interface InventoryPlanLinhaRepository extends JpaRepository<InventoryPla
      */
     @Transactional
     @Modifying(clearAutomatically = true, flushAutomatically = true) // https://www.baeldung.com/spring-data-jpa-modifying-annotation
-    @Query("UPDATE InventoryPlanLinha ipl "
+    @Query("UPDATE InventoryPlanItem ipl "
             + "SET ipl.quantidadeEstoqueLivreProjetadoTrabalho = ipl.quantidadeEstoqueLivreProjetadoIrrestrito "
             + "WHERE ipl.inventoryPlanLinhaCompositeKey.supplyPlan.id = :supplyPlanId")
     public void atualizaInventoryPlanTrabalhoComPlanoIrrestrito(Long supplyPlanId);
@@ -189,7 +189,7 @@ public interface InventoryPlanLinhaRepository extends JpaRepository<InventoryPla
             + "COALESCE(ivpl.quantidadeEstoqueLivreProjetadoIrrestrito, 0) AS totalQuantityUnconstrained, "
             + "COALESCE(ivpl.quantidadeEstoqueLivreProjetadoRestrito, 0) AS totalQuantityConstrained, "
             + "COALESCE(ivpl.quantidadeEstoqueLivreProjetadoTrabalho, 0) AS totalQuantityWorking "
-            + "FROM InventoryPlanLinha ivpl "
+            + "FROM InventoryPlanItem ivpl "
             + "LEFT JOIN ivpl.unidadeMedida um "
             + "WHERE ivpl.inventoryPlanLinhaCompositeKey.dataReferencia BETWEEN :dataInicio AND :dataFim "
             + "AND DATA_SEM_HORARIO(ivpl.inventoryPlanLinhaCompositeKey.dataReferencia) = ULTIMO_DIA_MES_SEM_HORARIO(ivpl.inventoryPlanLinhaCompositeKey.dataReferencia) "
@@ -213,7 +213,7 @@ public interface InventoryPlanLinhaRepository extends JpaRepository<InventoryPla
             + "COALESCE(ivpl.quantidadeEstoqueLivreProjetadoIrrestrito, 0) AS totalQuantityUnconstrained, "
             + "COALESCE(ivpl.quantidadeEstoqueLivreProjetadoRestrito, 0) AS totalQuantityConstrained, "
             + "COALESCE(ivpl.quantidadeEstoqueLivreProjetadoTrabalho, 0) AS totalQuantityWorking "
-            + "FROM InventoryPlanLinha ivpl "
+            + "FROM InventoryPlanItem ivpl "
             + "LEFT JOIN ivpl.unidadeMedida um "
             + "WHERE ivpl.inventoryPlanLinhaCompositeKey.dataReferencia BETWEEN :dataInicio AND :dataFim "
             + "AND DATA_SEM_HORARIO(ivpl.inventoryPlanLinhaCompositeKey.dataReferencia) = DOMINGO_DA_SEMANA_SEM_HORARIO(ivpl.inventoryPlanLinhaCompositeKey.dataReferencia) "
@@ -237,7 +237,7 @@ public interface InventoryPlanLinhaRepository extends JpaRepository<InventoryPla
             + "COALESCE(ivpl.quantidadeEstoqueLivreProjetadoIrrestrito, 0) AS totalQuantityUnconstrained, "
             + "COALESCE(ivpl.quantidadeEstoqueLivreProjetadoRestrito, 0) AS totalQuantityConstrained, "
             + "COALESCE(ivpl.quantidadeEstoqueLivreProjetadoTrabalho, 0) AS totalQuantityWorking "
-            + "FROM InventoryPlanLinha ivpl "
+            + "FROM InventoryPlanItem ivpl "
             + "LEFT JOIN ivpl.unidadeMedida um "
             + "WHERE ivpl.inventoryPlanLinhaCompositeKey.dataReferencia BETWEEN :dataInicio AND :dataFim "
             + "AND ivpl.inventoryPlanLinhaCompositeKey.supplyPlan = :supplyPlan ")

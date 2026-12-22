@@ -1,7 +1,7 @@
 package com.opsfactor.community.platform.projection.inmemorybi.applied;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.platform.projection.inmemorybi.BIEmMemoria;
 import com.opsfactor.community.platform.calendar.Calendario;
 import lombok.Getter;
@@ -34,7 +34,7 @@ public class BIProjectionMaterialLocationPeriodo<T> {
 
     public BIProjectionMaterialLocationPeriodo(
             Calendario calendario,
-            Function<T, Produto> funcaoExtracaoMaterial,
+            Function<T, Material> funcaoExtracaoMaterial,
             Function<T, Location> funcaoExtracaoLocation,
             Function<T, TemporalAccessor> funcaoExtracaoLocalDateReferencia,
             Class<T> classeMaterialLocationPeriodo,
@@ -62,7 +62,7 @@ public class BIProjectionMaterialLocationPeriodo<T> {
 
         biEmMemoria.addObjectAttribute(
                 "material",
-                Produto.class,
+                Material.class,
                 funcaoExtracaoMaterial::apply,
                 criaIndiceMateriais);
 
@@ -79,7 +79,7 @@ public class BIProjectionMaterialLocationPeriodo<T> {
      * de atributos simples, como periodo e KeyFigure.
      */
     public Stream<T> getValores(
-            @Nullable Produto material,
+            @Nullable Material material,
             @Nullable Location location,
             Pair<String, Object>... filtrosAdicionais) {
 

@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 /**
  * Registro de uma execucao realizada por uma ScheduledTask.
  *
- * <p>No Community este historico nasce apenas de {@link ScheduledTaskImediato}, pois
+ * <p>No Community este historico nasce apenas de {@link ImmediateScheduledTask}, pois
  * tarefas recorrentes e programadas pertencem ao scheduler Enterprise.</p>
  */
 @Getter

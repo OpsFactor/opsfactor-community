@@ -1,9 +1,9 @@
 package com.opsfactor.community.capability.supplyplanning.supplyplan.repository;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
-import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.DemandaDiretaConsideradaLinha;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
+import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.ConsideredDirectDemandItem;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -34,7 +34,7 @@ class DemandaDiretaConsideradaLinhaDAOCommunityContractTest {
                 () -> demandaDiretaConsideradaLinhaDAO.saveInBatch(null),
                 "Direct demand considered JDBC batch collection is required.");
         assertIllegalArgumentMessage(
-                () -> demandaDiretaConsideradaLinhaDAO.saveInBatch(Arrays.asList((DemandaDiretaConsideradaLinha) null)),
+                () -> demandaDiretaConsideradaLinhaDAO.saveInBatch(Arrays.asList((ConsideredDirectDemandItem) null)),
                 "Direct demand considered JDBC batch line at index 0 is required.");
         Assertions.assertDoesNotThrow(
                 () -> demandaDiretaConsideradaLinhaDAO.saveInBatch(List.of()));
@@ -48,7 +48,7 @@ class DemandaDiretaConsideradaLinhaDAOCommunityContractTest {
                 new DemandaDiretaConsideradaLinhaDAO();
 
         assertIllegalArgumentMessage(
-                () -> demandaDiretaConsideradaLinhaDAO.saveInBatch(List.of(new DemandaDiretaConsideradaLinha())),
+                () -> demandaDiretaConsideradaLinhaDAO.saveInBatch(List.of(new ConsideredDirectDemandItem())),
                 "Direct demand considered JDBC batch line at index 0 must have a composite key.");
         assertIllegalArgumentMessage(
                 () -> demandaDiretaConsideradaLinhaDAO.saveInBatch(List.of(getLinhaComSupplyPlanSemId())),
@@ -68,42 +68,42 @@ class DemandaDiretaConsideradaLinhaDAOCommunityContractTest {
 
     }
 
-    private static DemandaDiretaConsideradaLinha getLinhaComSupplyPlanSemId() {
+    private static ConsideredDirectDemandItem getLinhaComSupplyPlanSemId() {
 
         return getLinha(
                 new SupplyPlan(),
                 new Location("LOC"),
-                new Produto("MAT"),
+                new Material("MAT"),
                 LocalDateTime.of(2026, 7, 3, 0, 0));
 
     }
 
-    private static DemandaDiretaConsideradaLinha getLinhaComLocationSemId() {
+    private static ConsideredDirectDemandItem getLinhaComLocationSemId() {
 
         return getLinha(
                 getSupplyPlanComId(),
                 new Location(),
-                new Produto("MAT"),
+                new Material("MAT"),
                 LocalDateTime.of(2026, 7, 3, 0, 0));
 
     }
 
-    private static DemandaDiretaConsideradaLinha getLinhaComMaterialSemId() {
+    private static ConsideredDirectDemandItem getLinhaComMaterialSemId() {
 
         return getLinha(
                 getSupplyPlanComId(),
                 new Location("LOC"),
-                new Produto(),
+                new Material(),
                 LocalDateTime.of(2026, 7, 3, 0, 0));
 
     }
 
-    private static DemandaDiretaConsideradaLinha getLinhaComDataReferenciaNula() {
+    private static ConsideredDirectDemandItem getLinhaComDataReferenciaNula() {
 
-        DemandaDiretaConsideradaLinha demandaDiretaConsideradaLinha = getLinha(
+        ConsideredDirectDemandItem demandaDiretaConsideradaLinha = getLinha(
                 getSupplyPlanComId(),
                 new Location("LOC"),
-                new Produto("MAT"),
+                new Material("MAT"),
                 LocalDateTime.of(2026, 7, 3, 0, 0));
         setField(
                 demandaDiretaConsideradaLinha.getDemandaDiretaConsideradaLinhaCompositeKey(),
@@ -113,14 +113,14 @@ class DemandaDiretaConsideradaLinhaDAOCommunityContractTest {
 
     }
 
-    private static DemandaDiretaConsideradaLinha getLinhaComUnidadeMedidaSemId() {
+    private static ConsideredDirectDemandItem getLinhaComUnidadeMedidaSemId() {
 
-        DemandaDiretaConsideradaLinha demandaDiretaConsideradaLinha = getLinha(
+        ConsideredDirectDemandItem demandaDiretaConsideradaLinha = getLinha(
                 getSupplyPlanComId(),
                 new Location("LOC"),
-                new Produto("MAT"),
+                new Material("MAT"),
                 LocalDateTime.of(2026, 7, 3, 0, 0));
-        demandaDiretaConsideradaLinha.setUnidadeMedida(new UnidadeMedida());
+        demandaDiretaConsideradaLinha.setUnidadeMedida(new UnitOfMeasure());
         return demandaDiretaConsideradaLinha;
 
     }
@@ -133,20 +133,20 @@ class DemandaDiretaConsideradaLinhaDAOCommunityContractTest {
 
     }
 
-    private static DemandaDiretaConsideradaLinha getLinha(
+    private static ConsideredDirectDemandItem getLinha(
             SupplyPlan supplyPlan,
             Location location,
-            Produto material,
+            Material material,
             LocalDateTime dataReferencia) {
 
-        DemandaDiretaConsideradaLinha.DemandaDiretaConsideradaLinhaCompositeKey compositeKey =
-                new DemandaDiretaConsideradaLinha.DemandaDiretaConsideradaLinhaCompositeKey();
+        ConsideredDirectDemandItem.DemandaDiretaConsideradaLinhaCompositeKey compositeKey =
+                new ConsideredDirectDemandItem.DemandaDiretaConsideradaLinhaCompositeKey();
         compositeKey.setSupplyPlan(supplyPlan);
         compositeKey.setLocation(location);
         compositeKey.setMaterial(material);
         compositeKey.setDataReferencia(dataReferencia);
 
-        return new DemandaDiretaConsideradaLinha(
+        return new ConsideredDirectDemandItem(
                 compositeKey);
 
     }

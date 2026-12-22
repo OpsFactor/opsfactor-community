@@ -1,14 +1,14 @@
 package com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.facade;
 
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.VersaoMalha;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.SupplyNetworkVersion;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlan;
 import com.opsfactor.community.capability.supplyplanning.distributionplan.domain.DistributionPlanItem;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjectionFactory;
 import com.opsfactor.community.capability.demandplanning.configuration.projection.ParametrosDemandPlanProjection;
@@ -73,7 +73,7 @@ public class UnidadeMedidaFacadeCommunityContractTest {
         setField(
                 unidadeMedidaFrontService,
                 "versaoMalhaRepository",
-                getVersaoMalhaRepositoryStub(Optional.of(new VersaoMalha("NETWORK"))));
+                getVersaoMalhaRepositoryStub(Optional.of(new SupplyNetworkVersion("NETWORK"))));
         setField(
                 unidadeMedidaFrontService,
                 "demandPlanRepository",
@@ -101,7 +101,7 @@ public class UnidadeMedidaFacadeCommunityContractTest {
         setField(
                 unidadeMedidaFrontService,
                 "versaoMalhaRepository",
-                getVersaoMalhaRepositoryStub(Optional.of(new VersaoMalha("NETWORK"))));
+                getVersaoMalhaRepositoryStub(Optional.of(new SupplyNetworkVersion("NETWORK"))));
         setField(
                 unidadeMedidaFrontService,
                 "demandPlanRepository",
@@ -160,7 +160,7 @@ public class UnidadeMedidaFacadeCommunityContractTest {
         setField(
                 unidadeMedidaFrontServiceComDemandPlanQuebrado,
                 "versaoMalhaRepository",
-                getVersaoMalhaRepositoryStub(Optional.of(new VersaoMalha("NETWORK"))));
+                getVersaoMalhaRepositoryStub(Optional.of(new SupplyNetworkVersion("NETWORK"))));
         setField(
                 unidadeMedidaFrontServiceComDemandPlanQuebrado,
                 "demandPlanRepository",
@@ -183,7 +183,7 @@ public class UnidadeMedidaFacadeCommunityContractTest {
         setField(
                 unidadeMedidaFrontServiceComPerfilQuebrado,
                 "versaoMalhaRepository",
-                getVersaoMalhaRepositoryStub(Optional.of(new VersaoMalha("NETWORK"))));
+                getVersaoMalhaRepositoryStub(Optional.of(new SupplyNetworkVersion("NETWORK"))));
         setField(
                 unidadeMedidaFrontServiceComPerfilQuebrado,
                 "demandPlanRepository",
@@ -216,7 +216,7 @@ public class UnidadeMedidaFacadeCommunityContractTest {
         setField(
                 unidadeMedidaFrontServiceComMalhaSemId,
                 "versaoMalhaRepository",
-                getVersaoMalhaRepositoryStub(Optional.of(new VersaoMalha())));
+                getVersaoMalhaRepositoryStub(Optional.of(new SupplyNetworkVersion())));
 
         IllegalStateException malhaSemIdException = Assertions.assertThrows(
                 IllegalStateException.class,
@@ -235,7 +235,7 @@ public class UnidadeMedidaFacadeCommunityContractTest {
         setField(
                 unidadeMedidaFrontServiceComDemandPlanDivergente,
                 "versaoMalhaRepository",
-                getVersaoMalhaRepositoryStub(Optional.of(new VersaoMalha("NETWORK"))));
+                getVersaoMalhaRepositoryStub(Optional.of(new SupplyNetworkVersion("NETWORK"))));
         setField(
                 unidadeMedidaFrontServiceComDemandPlanDivergente,
                 "demandPlanRepository",
@@ -258,7 +258,7 @@ public class UnidadeMedidaFacadeCommunityContractTest {
         setField(
                 unidadeMedidaFrontServiceComPerfilSemId,
                 "versaoMalhaRepository",
-                getVersaoMalhaRepositoryStub(Optional.of(new VersaoMalha("NETWORK"))));
+                getVersaoMalhaRepositoryStub(Optional.of(new SupplyNetworkVersion("NETWORK"))));
         setField(
                 unidadeMedidaFrontServiceComPerfilSemId,
                 "demandPlanRepository",
@@ -266,7 +266,7 @@ public class UnidadeMedidaFacadeCommunityContractTest {
         setField(
                 unidadeMedidaFrontServiceComPerfilSemId,
                 "perfilExecucaoSupplyPlanRepository",
-                getPerfilExecucaoSupplyPlanRepositoryStub(Optional.of(new PerfilExecucaoSupplyPlan())));
+                getPerfilExecucaoSupplyPlanRepositoryStub(Optional.of(new SupplyPlanExecutionProfile())));
 
         IllegalStateException perfilSemIdException = Assertions.assertThrows(
                 IllegalStateException.class,
@@ -285,7 +285,7 @@ public class UnidadeMedidaFacadeCommunityContractTest {
         setField(
                 unidadeMedidaFrontServiceComPerfilDivergente,
                 "versaoMalhaRepository",
-                getVersaoMalhaRepositoryStub(Optional.of(new VersaoMalha("NETWORK"))));
+                getVersaoMalhaRepositoryStub(Optional.of(new SupplyNetworkVersion("NETWORK"))));
         setField(
                 unidadeMedidaFrontServiceComPerfilDivergente,
                 "demandPlanRepository",
@@ -316,14 +316,14 @@ public class UnidadeMedidaFacadeCommunityContractTest {
         UnidadeMedidaFacade unidadeMedidaFrontService = new UnidadeMedidaFacade();
         SupplyPlan supplyPlan = Mockito.mock(SupplyPlan.class);
         DistributionPlanItem distributionPlanItem = Mockito.mock(DistributionPlanItem.class);
-        Produto material = Mockito.mock(Produto.class);
+        Material material = Mockito.mock(Material.class);
         Location locationOrigem = Mockito.mock(Location.class);
         Location locationDestino = Mockito.mock(Location.class);
         Location locationOrigemCanonica = Mockito.mock(Location.class);
-        UnidadeMedida unidadeMedidaPlano = Mockito.mock(UnidadeMedida.class);
-        UnidadeMedida unidadeMedidaExpedicao = Mockito.mock(UnidadeMedida.class);
-        UnidadeMedida unidadeMedidaTransferencia = Mockito.mock(UnidadeMedida.class);
-        ParametrosGlobais parametrosGlobais = new ParametrosGlobais();
+        UnitOfMeasure unidadeMedidaPlano = Mockito.mock(UnitOfMeasure.class);
+        UnitOfMeasure unidadeMedidaExpedicao = Mockito.mock(UnitOfMeasure.class);
+        UnitOfMeasure unidadeMedidaTransferencia = Mockito.mock(UnitOfMeasure.class);
+        GlobalParameters parametrosGlobais = new GlobalParameters();
         UnidadeMedidaProjection unidadeMedidaProjection = Mockito.mock(UnidadeMedidaProjection.class);
         CadastroEParametrosProjection cadastroEParametrosProjection = Mockito.mock(CadastroEParametrosProjection.class);
         SupplyPlanRepository supplyPlanRepository = Mockito.mock(SupplyPlanRepository.class);
@@ -362,7 +362,7 @@ public class UnidadeMedidaFacadeCommunityContractTest {
         Mockito.when(unidadeMedidaProjection.contemConversaoParaUnidadeDestino(
                 Mockito.eq(material),
                 Mockito.eq(unidadeMedidaPlano),
-                Mockito.any(UnidadeMedida.class))).thenReturn(false);
+                Mockito.any(UnitOfMeasure.class))).thenReturn(false);
 
         setField(unidadeMedidaFrontService, "supplyPlanRepository", supplyPlanRepository);
         setField(unidadeMedidaFrontService, "distributionPlanItemRepository", distributionPlanItemRepository);
@@ -416,7 +416,7 @@ public class UnidadeMedidaFacadeCommunityContractTest {
         setField(
                 unidadeMedidaProjection,
                 "parametrosGlobais",
-                new ParametrosGlobais());
+                new GlobalParameters());
         return unidadeMedidaProjection;
 
     }
@@ -427,7 +427,7 @@ public class UnidadeMedidaFacadeCommunityContractTest {
         setField(
                 cadastroEParametrosProjection,
                 "parametrosGlobais",
-                new ParametrosGlobais());
+                new GlobalParameters());
         return cadastroEParametrosProjection;
 
     }
@@ -492,7 +492,7 @@ public class UnidadeMedidaFacadeCommunityContractTest {
     }
 
     private static VersaoMalhaRepository getVersaoMalhaRepositoryStub(
-            Optional<VersaoMalha> versaoMalhaOptional) {
+            Optional<SupplyNetworkVersion> versaoMalhaOptional) {
 
         return (VersaoMalhaRepository) Proxy.newProxyInstance(
                 VersaoMalhaRepository.class.getClassLoader(),
@@ -530,7 +530,7 @@ public class UnidadeMedidaFacadeCommunityContractTest {
     }
 
     private static PerfilExecucaoSupplyPlanRepository getPerfilExecucaoSupplyPlanRepositoryStub(
-            Optional<PerfilExecucaoSupplyPlan> perfilExecucaoSupplyPlanOptional) {
+            Optional<SupplyPlanExecutionProfile> perfilExecucaoSupplyPlanOptional) {
 
         return (PerfilExecucaoSupplyPlanRepository) Proxy.newProxyInstance(
                 PerfilExecucaoSupplyPlanRepository.class.getClassLoader(),
@@ -556,10 +556,10 @@ public class UnidadeMedidaFacadeCommunityContractTest {
 
     }
 
-    private static PerfilExecucaoSupplyPlan getPerfilExecucaoSupplyPlanComId(
+    private static SupplyPlanExecutionProfile getPerfilExecucaoSupplyPlanComId(
             String perfilExecucaoSupplyPlanId) {
 
-        PerfilExecucaoSupplyPlan perfilExecucaoSupplyPlan = new PerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = new SupplyPlanExecutionProfile();
         perfilExecucaoSupplyPlan.setId(perfilExecucaoSupplyPlanId);
         return perfilExecucaoSupplyPlan;
 

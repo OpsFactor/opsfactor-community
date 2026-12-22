@@ -1,11 +1,11 @@
 package com.opsfactor.community.capability.demandplanning.demandplan.projection;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.demandplanning.configuration.domain.PerfilExecucaoDemandPlan;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.demandplanning.configuration.domain.DemandPlanningExecutionProfile;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlan;
-import com.opsfactor.community.capability.demandplanning.demandplan.domain.HistoricoDemandPlanItem;
+import com.opsfactor.community.capability.demandplanning.demandplan.domain.HistoricalDemandPlanItem;
 import com.opsfactor.community.capability.configuration.projection.cluster.ClusterizacaoProjection;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.demandplanning.configuration.projection.ParametrosDemandPlanProjection;
@@ -64,7 +64,7 @@ public class DemandPlanProjectionFactoryCommunityContractTest {
                 IllegalArgumentException.class,
                 () -> new FiltroDFUProjection(
                         (Set<Location>) null,
-                        Set.of(new Produto("MAT")),
+                        Set.of(new Material("MAT")),
                         getCadastroEParametrosProjectionComParametrosGlobais()));
 
         Assertions.assertEquals(
@@ -158,7 +158,7 @@ public class DemandPlanProjectionFactoryCommunityContractTest {
                 IllegalArgumentException.class,
                 () -> demandPlanProjectionFactory.populaDemandPlanningProjectionComHistoricoDemandPlanItems(
                         Mockito.mock(DemandPlanningProjection.class),
-                        List.of(new HistoricoDemandPlanItem())));
+                        List.of(new HistoricalDemandPlanItem())));
 
         Assertions.assertEquals(
                 "Demand Plan historical projection population received historical line without demand plan, location, material or reference date.",
@@ -172,14 +172,14 @@ public class DemandPlanProjectionFactoryCommunityContractTest {
         DemandPlanProjectionFactory demandPlanProjectionFactory = new DemandPlanProjectionFactory();
         DemandPlan demandPlan = getDemandPlanComPerfil();
         Location location = new Location("LOC");
-        Produto produto = new Produto("MAT");
+        Material produto = new Material("MAT");
         LocalDateTime dataReferencia = LocalDateTime.of(2026, 1, 10, 0, 0);
-        HistoricoDemandPlanItem primeiraLinhaHistorica = getHistoricoDemandPlanItem(
+        HistoricalDemandPlanItem primeiraLinhaHistorica = getHistoricoDemandPlanItem(
                 demandPlan,
                 location,
                 produto,
                 dataReferencia);
-        HistoricoDemandPlanItem segundaLinhaHistorica = getHistoricoDemandPlanItem(
+        HistoricalDemandPlanItem segundaLinhaHistorica = getHistoricoDemandPlanItem(
                 demandPlan,
                 location,
                 produto,
@@ -226,20 +226,20 @@ public class DemandPlanProjectionFactoryCommunityContractTest {
         demandPlan.setId(1L);
         demandPlan.setTamanhoBucket(Constantes.TamanhoBucket.DIARIO);
         demandPlan.setDataInicioPlano(LocalDateTime.of(2026, 1, 10, 0, 0));
-        demandPlan.setPerfilExecucaoDemandPlan(new PerfilExecucaoDemandPlan("DP_PROFILE"));
+        demandPlan.setPerfilExecucaoDemandPlan(new DemandPlanningExecutionProfile("DP_PROFILE"));
 
         return demandPlan;
 
     }
 
-    private HistoricoDemandPlanItem getHistoricoDemandPlanItem(
+    private HistoricalDemandPlanItem getHistoricoDemandPlanItem(
             DemandPlan demandPlan,
             Location location,
-            Produto produto,
+            Material produto,
             LocalDateTime dataReferencia) {
 
-        return new HistoricoDemandPlanItem(
-                new HistoricoDemandPlanItem.HistoricoDemandPlanItemKey(
+        return new HistoricalDemandPlanItem(
+                new HistoricalDemandPlanItem.HistoricoDemandPlanItemKey(
                         demandPlan,
                         location,
                         produto,
@@ -276,7 +276,7 @@ public class DemandPlanProjectionFactoryCommunityContractTest {
 
         return new FiltroDFUProjection(
                 Set.of(new Location("LOC")),
-                Set.of(new Produto("MAT")),
+                Set.of(new Material("MAT")),
                 getCadastroEParametrosProjectionComParametrosGlobais());
 
     }
@@ -286,7 +286,7 @@ public class DemandPlanProjectionFactoryCommunityContractTest {
         CadastroEParametrosProjection cadastroEParametrosProjection =
                 Mockito.mock(CadastroEParametrosProjection.class);
         Mockito.when(cadastroEParametrosProjection.getParametrosGlobais())
-                .thenReturn(new ParametrosGlobais());
+                .thenReturn(new GlobalParameters());
 
         return cadastroEParametrosProjection;
 
@@ -295,8 +295,8 @@ public class DemandPlanProjectionFactoryCommunityContractTest {
     private ParametrosDemandPlanProjection getParametrosDemandPlanProjection() {
 
         return ParametrosDemandPlanProjection.builder()
-                .perfilExecucaoDemandPlan(new PerfilExecucaoDemandPlan("DP_PROFILE"))
-                .parametrosGlobais(new ParametrosGlobais())
+                .perfilExecucaoDemandPlan(new DemandPlanningExecutionProfile("DP_PROFILE"))
+                .parametrosGlobais(new GlobalParameters())
                 .build();
 
     }
@@ -307,7 +307,7 @@ public class DemandPlanProjectionFactoryCommunityContractTest {
         setField(
                 unidadeMedidaProjection,
                 "parametrosGlobais",
-                new ParametrosGlobais());
+                new GlobalParameters());
 
         return unidadeMedidaProjection;
 
@@ -325,7 +325,7 @@ public class DemandPlanProjectionFactoryCommunityContractTest {
         Mockito.when(demandPlanningProjection.getFiltroDfuProjection())
                 .thenReturn(new FiltroDFUProjection(
                         Set.of(new Location("LOC")),
-                        Set.of(new Produto("MAT")),
+                        Set.of(new Material("MAT")),
                         null));
 
         return demandPlanningProjection;

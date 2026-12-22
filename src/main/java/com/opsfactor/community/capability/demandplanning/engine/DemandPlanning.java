@@ -1,13 +1,13 @@
 package com.opsfactor.community.capability.demandplanning.engine;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.demandplanning.configuration.domain.PerfilExecucaoDemandPlan;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.demandplanning.configuration.domain.DemandPlanningExecutionProfile;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlan;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlanItem;
-import com.opsfactor.community.capability.demandplanning.demandplan.domain.HistoricoDemandPlanItem;
+import com.opsfactor.community.capability.demandplanning.demandplan.domain.HistoricalDemandPlanItem;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.demandplanning.configuration.projection.ParametrosForecastProjection;
 import com.opsfactor.community.capability.demandplanning.configuration.projection.ParametrosGeraisDemandPlanningProjection;
@@ -215,7 +215,7 @@ public class DemandPlanning {
             CalendarioSimples calendario,
             LocationProjection locationProjection,
             MaterialProjection materialProjection,
-            UnidadeMedida unidadeMedidaPadraoDp,
+            UnitOfMeasure unidadeMedidaPadraoDp,
             boolean usaHistoricoDemandaInativos,
             SalesProjectionLocationMaterialData salesProjection,
             CadastroEParametrosProjection cadastroEParametrosProjection,
@@ -247,7 +247,7 @@ public class DemandPlanning {
 
         List<DemandPlanForecastProjectionMaterialLocation> demandPlanForecastProjectionMaterialLocationList = new ArrayList<>();
 
-        for (Produto material : salesProjection.getMateriaisComSales()) {
+        for (Material material : salesProjection.getMateriaisComSales()) {
             for (Location location : salesProjection.getLocationsComSales(material)) {
 
                 if (!materialProjection.getMaterialSet().contains(material)
@@ -314,7 +314,7 @@ public class DemandPlanning {
     private static void validaInputsGeracaoForecastMaterialLocationCommunity(
             LocationProjection locationProjection,
             MaterialProjection materialProjection,
-            UnidadeMedida unidadeMedidaPadraoDp,
+            UnitOfMeasure unidadeMedidaPadraoDp,
             CadastroEParametrosProjection cadastroEParametrosProjection) {
 
         if (locationProjection == null) {
@@ -352,7 +352,7 @@ public class DemandPlanning {
             ParametrosGeraisDemandPlanningProjection parametrosGeraisDemandPlanningProjection,
             boolean preencheHorizonteForecastComDemandaHistorica) {
 
-        UnidadeMedida unidadeMedidaPadraoDp = parametrosGeraisDemandPlanningProjection.getUnidadeMedidaDP();
+        UnitOfMeasure unidadeMedidaPadraoDp = parametrosGeraisDemandPlanningProjection.getUnidadeMedidaDP();
 
         List<? extends DemandPlanForecastProjection> demandPlanForecastProjectionsExecucao =
                 DemandPlanForecastProjectionFactory.getDemandPlanForecastProjectionsExecucao(
@@ -398,7 +398,7 @@ public class DemandPlanning {
                 for (DemandPlanForecastProjectionMaterialLocation demandPlanForecastProjectionDesagregado : demandPlanForecastProjectionExecucao.getDemandPlanForecastProjectionMaterialLocationList()) {
 
                     Location location = demandPlanForecastProjectionDesagregado.getLocation();
-                    Produto material = demandPlanForecastProjectionDesagregado.getMaterial();
+                    Material material = demandPlanForecastProjectionDesagregado.getMaterial();
 
                     boolean dfuAtiva = cadastroEParametrosProjection.isDfuAtiva(material, location);
                     boolean materialDescontinuadoNaLocation = cadastroEParametrosProjection.getStatusProduto(material, location, calendario.getPrimeiraDataHorarioPeriodo(i))
@@ -430,7 +430,7 @@ public class DemandPlanning {
                 for (DemandPlanForecastProjectionMaterialLocation demandPlanForecastProjectionDesagregado : demandPlanForecastProjectionExecucao.getDemandPlanForecastProjectionMaterialLocationList()) {
 
                     Location location = demandPlanForecastProjectionDesagregado.getLocation();
-                    Produto material = demandPlanForecastProjectionDesagregado.getMaterial();
+                    Material material = demandPlanForecastProjectionDesagregado.getMaterial();
 
                     boolean dfuAtiva = cadastroEParametrosProjection.isDfuAtiva(material, location);
                     boolean materialDescontinuadoNaLocation = cadastroEParametrosProjection.getStatusProduto(material, location, calendario.getPrimeiraDataHorarioPeriodo(i))
@@ -474,13 +474,13 @@ public class DemandPlanning {
             CadastroEParametrosProjection cadastroEParametrosProjection, 
             UnidadeMedidaProjection unidadeMedidaProjection) {
         
-        ParametrosGlobais parametrosGlobais = cadastroEParametrosProjection.getParametrosGlobais();
+        GlobalParameters parametrosGlobais = cadastroEParametrosProjection.getParametrosGlobais();
         
         for (DemandPlanItem demandPlanItem : demandPlanItems) {
             
-            Produto material = demandPlanItem.getProduto();
-            UnidadeMedida unidadeMedidaDemandPlanItem = demandPlanItem.getUnidadeMedida(parametrosGlobais);
-            UnidadeMedida unidadeMedidaVendas = material.getUnidadeMedidaVendas(parametrosGlobais);
+            Material material = demandPlanItem.getProduto();
+            UnitOfMeasure unidadeMedidaDemandPlanItem = demandPlanItem.getUnidadeMedida(parametrosGlobais);
+            UnitOfMeasure unidadeMedidaVendas = material.getUnidadeMedidaVendas(parametrosGlobais);
             
             double valorDemandPlanItem = getQuantidadeTotalCommunityDemandPlanItem(demandPlanItem, tipoPlano);
             
@@ -552,7 +552,7 @@ public class DemandPlanning {
     
     public static boolean verificaSeAjusteDentroHorizonteCongelado(
             LocalDate dataAjuste,
-            Collection<Location> locations, Collection<Produto> materiais, 
+            Collection<Location> locations, Collection<Material> materiais,
             CalendarioSimples calendarioDemandPlan,
             CadastroEParametrosProjection cadastroEParametrosProjection) {
         
@@ -588,7 +588,7 @@ public class DemandPlanning {
             // se a projection de execucao ja for material/location, retorna lista com ela propria
             for (DemandPlanForecastProjectionMaterialLocation demandPlanForecastProjectionMaterialLocationDesagregado : demandPlanForecastProjectionExecucao.getDemandPlanForecastProjectionMaterialLocationList()) {
                 Location location = demandPlanForecastProjectionMaterialLocationDesagregado.getLocation();
-                Produto material = demandPlanForecastProjectionMaterialLocationDesagregado.getMaterial();
+                Material material = demandPlanForecastProjectionMaterialLocationDesagregado.getMaterial();
 
                 // Community salva somente materiais ativos no nivel material/location.
                 if (cadastroEParametrosProjection.isDfuAtiva(material, location)) {
@@ -642,7 +642,7 @@ public class DemandPlanning {
         return demandPlanItemList;
     }
 
-    public static List<HistoricoDemandPlanItem> geraHistoricoDemandPlanItemListDeDemandPlanForecastProjectionsExecucao(
+    public static List<HistoricalDemandPlanItem> geraHistoricoDemandPlanItemListDeDemandPlanForecastProjectionsExecucao(
             DemandPlan demandPlan,
             List<? extends DemandPlanForecastProjection> demandPlanForecastProjectionsExecucao,
             CalendarioSimples calendario,
@@ -651,7 +651,7 @@ public class DemandPlanning {
 
         // Extrai demand plans do BD se existirem e os cria se não existirem
         // guarda tudo num mapa para reuso mais à frente
-        List<HistoricoDemandPlanItem> historicoDemandPlanItemList = new ArrayList<>();
+        List<HistoricalDemandPlanItem> historicoDemandPlanItemList = new ArrayList<>();
 
         for (DemandPlanForecastProjection demandPlanForecastProjectionExecucao : demandPlanForecastProjectionsExecucao) {
 
@@ -659,7 +659,7 @@ public class DemandPlanning {
             // se a projection de execucao ja for material/location, retorna lista com ela propria
             for (DemandPlanForecastProjectionMaterialLocation demandPlanForecastProjectionMaterialLocationDesagregado : demandPlanForecastProjectionExecucao.getDemandPlanForecastProjectionMaterialLocationList()) {
                 Location location = demandPlanForecastProjectionMaterialLocationDesagregado.getLocation();
-                Produto material = demandPlanForecastProjectionMaterialLocationDesagregado.getMaterial();
+                Material material = demandPlanForecastProjectionMaterialLocationDesagregado.getMaterial();
 
                 // Community salva historico somente para materiais ativos no nivel material/location.
                 if (cadastroEParametrosProjection.isDfuAtiva(material, location)) {
@@ -667,7 +667,7 @@ public class DemandPlanning {
                     for (int i = 0; i <= calendario.getPosicaoPeriodoFinalPassado(); i++) {
                         // adiciona dados da chave composta da linha
                         LocalDateTime dataReferencia = calendario.getUltimaDataHorarioPeriodo(i); // ex: ultima data semana ou mês
-                        HistoricoDemandPlanItem historicoDemandPlanItem = new HistoricoDemandPlanItem(new HistoricoDemandPlanItem.HistoricoDemandPlanItemKey(
+                        HistoricalDemandPlanItem historicoDemandPlanItem = new HistoricalDemandPlanItem(new HistoricalDemandPlanItem.HistoricoDemandPlanItemKey(
                                 demandPlan, location, material, dataReferencia));
 
                         historicoDemandPlanItem.setUnidadeMedida(demandPlanForecastProjectionExecucao.getUnidadeMedida());
@@ -703,7 +703,7 @@ public class DemandPlanning {
 
     public static CalendarioSimples getCalendarioDemandPlanComPeriodosPassadosEFuturos(
             ParametrosDemandPlanNivelClusterProjection parametrosDemandPlanNivelClusterProjection,
-            PerfilExecucaoDemandPlan perfilExecucaoDemandPlan,
+            DemandPlanningExecutionProfile perfilExecucaoDemandPlan,
             LocalDateTime dataHorarioPeriodoInicioHorizonteForecast) {
 
         int diasHistoricosForecastEstatistico = parametrosDemandPlanNivelClusterProjection

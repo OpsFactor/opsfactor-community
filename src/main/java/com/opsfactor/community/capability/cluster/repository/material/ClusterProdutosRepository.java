@@ -2,11 +2,11 @@ package com.opsfactor.community.capability.cluster.repository.material;
 
 import com.opsfactor.community.capability.cluster.repository.ClusterProfileRepository;
 import com.opsfactor.community.capability.cluster.repository.ClusterProfilePersistence;
-import com.opsfactor.community.capability.configuration.domain.cluster.PerfilClusterizacao;
+import com.opsfactor.community.capability.configuration.domain.cluster.ClusteringProfile;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.Query;
 
-import com.opsfactor.community.capability.cluster.domain.produto.ClusterProdutos;
+import com.opsfactor.community.capability.cluster.domain.produto.MaterialCluster;
 import java.util.List;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Repository;
@@ -15,7 +15,7 @@ import org.springframework.stereotype.Repository;
  * Repository JPA de ClusterProdutosRepository.
  */
 @Repository
-public interface ClusterProdutosRepository extends ClusterProfileRepository<ClusterProdutos>, ClusterProfilePersistence<ClusterProdutos> {
+public interface ClusterProdutosRepository extends ClusterProfileRepository<MaterialCluster>, ClusterProfilePersistence<MaterialCluster> {
 
     /**
      * Busca primeiro as raizes unicas e inicializa suas regras em lote na
@@ -24,9 +24,9 @@ public interface ClusterProdutosRepository extends ClusterProfileRepository<Clus
      */
     @Override
     @org.springframework.transaction.annotation.Transactional(readOnly = true)
-    default List<ClusterProdutos> findAllByPerfilClusterizacaoId(String perfilClusterizacaoId) {
+    default List<MaterialCluster> findAllByPerfilClusterizacaoId(String perfilClusterizacaoId) {
 
-        List<ClusterProdutos> clusters = findProfileRoots(perfilClusterizacaoId);
+        List<MaterialCluster> clusters = findProfileRoots(perfilClusterizacaoId);
         if (!clusters.isEmpty()) {
             loadProfileRules(perfilClusterizacaoId);
         }
@@ -34,19 +34,19 @@ public interface ClusterProdutosRepository extends ClusterProfileRepository<Clus
 
     }
 
-    @Query("SELECT c FROM ClusterProdutos c WHERE c.perfilClusterizacao.id = :perfilId ORDER BY c.prioridade, c.id")
-    List<ClusterProdutos> findProfileRoots(@org.springframework.data.repository.query.Param("perfilId") String perfilClusterizacaoId);
+    @Query("SELECT c FROM MaterialCluster c WHERE c.perfilClusterizacao.id = :perfilId ORDER BY c.prioridade, c.id")
+    List<MaterialCluster> findProfileRoots(@org.springframework.data.repository.query.Param("perfilId") String perfilClusterizacaoId);
 
-    @Query("SELECT DISTINCT c FROM ClusterProdutos c LEFT JOIN FETCH c.regrasAlocacaoClusterProdutos WHERE c.perfilClusterizacao.id = :perfilId ORDER BY c.prioridade, c.id")
-    List<ClusterProdutos> loadProfileRules(@org.springframework.data.repository.query.Param("perfilId") String perfilClusterizacaoId);
+    @Query("SELECT DISTINCT c FROM MaterialCluster c LEFT JOIN FETCH c.regrasAlocacaoClusterProdutos WHERE c.perfilClusterizacao.id = :perfilId ORDER BY c.prioridade, c.id")
+    List<MaterialCluster> loadProfileRules(@org.springframework.data.repository.query.Param("perfilId") String perfilClusterizacaoId);
 
-    ClusterProdutos findByPerfilClusterizacaoIdAndDescricao(String perfilClusterizacaoId, String descricao);
+    MaterialCluster findByPerfilClusterizacaoIdAndDescricao(String perfilClusterizacaoId, String descricao);
 
     /** Compatibilidade somente com o perfil LEGADO, nunca busca global por descrição. */
     @Deprecated
-    default ClusterProdutos findByDescricao(String descricao) {
+    default MaterialCluster findByDescricao(String descricao) {
 
-        return findByPerfilClusterizacaoIdAndDescricao(PerfilClusterizacao.ID_LEGADO, descricao);
+        return findByPerfilClusterizacaoIdAndDescricao(ClusteringProfile.ID_LEGADO, descricao);
 
     }
 
@@ -58,27 +58,27 @@ public interface ClusterProdutosRepository extends ClusterProfileRepository<Clus
      */
     @Override
     @CacheEvict(value = {"cadastroEParametrosProjection", "clusterizacaoProjection", "supplyNetworkProjection"}, allEntries = true)
-    public <S extends ClusterProdutos> S save(S entity);
+    public <S extends MaterialCluster> S save(S entity);
 
     /**
      * Salva clusters de materiais em lote e invalida snapshots de parametros/cluster e malha.
      */
     @Override
     @CacheEvict(value = {"cadastroEParametrosProjection", "clusterizacaoProjection", "supplyNetworkProjection"}, allEntries = true)
-    <S extends ClusterProdutos> List<S> saveAll(Iterable<S> entities);
+    <S extends MaterialCluster> List<S> saveAll(Iterable<S> entities);
 
     /**
      * Remove cluster de materiais e invalida snapshots de parametros/cluster e malha.
      */
     @Override
     @CacheEvict(value = {"cadastroEParametrosProjection", "clusterizacaoProjection", "supplyNetworkProjection"}, allEntries = true)
-    public void delete(ClusterProdutos entity);
+    public void delete(MaterialCluster entity);
 
     /**
      * Remove clusters de materiais em lote e invalida snapshots de parametros/cluster e malha.
      */
     @Override
     @CacheEvict(value = {"cadastroEParametrosProjection", "clusterizacaoProjection", "supplyNetworkProjection"}, allEntries = true)
-    void deleteAll(Iterable<? extends ClusterProdutos> entities);
+    void deleteAll(Iterable<? extends MaterialCluster> entities);
 
 }

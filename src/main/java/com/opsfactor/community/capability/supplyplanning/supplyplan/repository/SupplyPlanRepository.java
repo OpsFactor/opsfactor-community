@@ -77,7 +77,7 @@ public interface SupplyPlanRepository extends JpaRepository<SupplyPlan,Long> {
      * <p>Esse caminho evita chamar {@code save/merge} sobre um {@link SupplyPlan}
      * que ja foi carregado com referencias grandes de perfil/malha. O merge pode
      * atravessar colecoes lazy da malha e materializar volumes massivos de
-     * {@code LinhaTransporteProduto}, antes mesmo da etapa de otimizacao.</p>
+     * {@code TransportationLaneMaterial}, antes mesmo da etapa de otimizacao.</p>
      */
     @Transactional
     @Modifying(flushAutomatically = true, clearAutomatically = false)

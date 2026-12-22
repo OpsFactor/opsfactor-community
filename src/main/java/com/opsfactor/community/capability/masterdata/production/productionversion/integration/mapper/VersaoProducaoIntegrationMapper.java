@@ -2,7 +2,7 @@ package com.opsfactor.community.capability.masterdata.production.productionversi
 
 import com.opsfactor.community.capability.masterdata.production.productionversion.integration.dto.VersaoProducaoIntegrationDataDto;
 import com.opsfactor.community.platform.integration.mapper.IntegrationMapperInterface;
-import com.opsfactor.community.capability.masterdata.production.productionversion.domain.VersaoProducao;
+import com.opsfactor.community.capability.masterdata.production.productionversion.domain.ProductionVersion;
 import com.opsfactor.community.platform.exception.DataUploadException;
 import com.opsfactor.community.platform.utility.fileprocessing.ProcessedFileRow;
 import org.springframework.stereotype.Component;
@@ -20,7 +20,7 @@ import java.util.Map;
  * na camada de integração.</p>
  */
 @Component
-public class VersaoProducaoIntegrationMapper implements IntegrationMapperInterface<VersaoProducaoIntegrationDataDto, VersaoProducaoIntegrationDataDto.VersaoProducaoPrimaryKeyIntegrationDTO, VersaoProducao, VersaoProducaoIntegrationSupportData>{
+public class VersaoProducaoIntegrationMapper implements IntegrationMapperInterface<VersaoProducaoIntegrationDataDto, VersaoProducaoIntegrationDataDto.VersaoProducaoPrimaryKeyIntegrationDTO, ProductionVersion, VersaoProducaoIntegrationSupportData>{
 
     /**
      * Headers publicados para versão de produção.
@@ -59,7 +59,7 @@ public class VersaoProducaoIntegrationMapper implements IntegrationMapperInterfa
 
 
     @Override
-    public VersaoProducaoIntegrationDataDto getDtoWithoutPrimaryKeyFromEntity(VersaoProducao entity) {
+    public VersaoProducaoIntegrationDataDto getDtoWithoutPrimaryKeyFromEntity(ProductionVersion entity) {
         
         return VersaoProducaoIntegrationDataDto.builder()
                 .locationId(entity.getLocation().getId())
@@ -73,17 +73,17 @@ public class VersaoProducaoIntegrationMapper implements IntegrationMapperInterfa
     }
 
     @Override
-    public VersaoProducaoIntegrationDataDto.VersaoProducaoPrimaryKeyIntegrationDTO getPrimaryKeyDtoFromEntity(VersaoProducao versaoProducao) {
+    public VersaoProducaoIntegrationDataDto.VersaoProducaoPrimaryKeyIntegrationDTO getPrimaryKeyDtoFromEntity(ProductionVersion versaoProducao) {
         return new VersaoProducaoIntegrationDataDto.VersaoProducaoPrimaryKeyIntegrationDTO(
                 versaoProducao.getId());
     }
 
     @Override
-    public VersaoProducao createNewEntityWithPrimaryKeyFromPrimaryKeyDTO(
+    public ProductionVersion createNewEntityWithPrimaryKeyFromPrimaryKeyDTO(
             VersaoProducaoIntegrationDataDto.VersaoProducaoPrimaryKeyIntegrationDTO dto,
             VersaoProducaoIntegrationSupportData supportData) {
         
-        VersaoProducao versaoProducao = new VersaoProducao();
+        ProductionVersion versaoProducao = new ProductionVersion();
         versaoProducao.setId(dto.id);
         
         return versaoProducao;
@@ -92,7 +92,7 @@ public class VersaoProducaoIntegrationMapper implements IntegrationMapperInterfa
 
     @Override
     public void updateEntityNonPrimaryFieldsFromDTO(
-            VersaoProducao entity,
+            ProductionVersion entity,
             VersaoProducaoIntegrationDataDto dto,
             VersaoProducaoIntegrationSupportData supportData,
             @Nullable Map<String,MetodoAtualizacaoCampo> camposASobrecrever) {
@@ -130,7 +130,7 @@ public class VersaoProducaoIntegrationMapper implements IntegrationMapperInterfa
 
     @Override
     public ProcessedFileRow convertEntityToProcessedFileRow(
-            VersaoProducao entity,
+            ProductionVersion entity,
             VersaoProducaoIntegrationSupportData supportData) {
         
         ProcessedFileRow linhaArquivo = new ProcessedFileRow();

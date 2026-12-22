@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.masterdata.production.productionresource.repository;
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.production.productionresource.domain.RecursoProdutivo;
+import com.opsfactor.community.capability.masterdata.production.productionresource.domain.ProductionResource;
 import java.util.Collection;
 import org.springframework.stereotype.Repository;
 
@@ -15,8 +15,8 @@ import org.springframework.data.repository.query.Param;
  * Repository JPA de RecursoProdutivoRepository.
  */
 @Repository
-public interface RecursoProdutivoRepository extends JpaRepository<RecursoProdutivo,String> {
-    List<RecursoProdutivo> findAll();
+public interface RecursoProdutivoRepository extends JpaRepository<ProductionResource,String> {
+    List<ProductionResource> findAll();
 
     /**
      * Carrega a fotografia administrativa dos recursos produtivos com a
@@ -26,19 +26,19 @@ public interface RecursoProdutivoRepository extends JpaRepository<RecursoProduti
      * recurso. O fetch unico evita uma consulta lazy adicional por recurso na
      * listagem administrativa.</p>
      */
-    @Query("SELECT DISTINCT rp FROM RecursoProdutivo rp "
+    @Query("SELECT DISTINCT rp FROM ProductionResource rp "
             + "LEFT JOIN FETCH rp.location")
-    List<RecursoProdutivo> customFindAllWithLocation();
+    List<ProductionResource> customFindAllWithLocation();
 
     /**
      * Remove recursos produtivos associados as locations informadas.
      */
     void removeByLocationIn(Collection<Location> locations);
 
-    @Query("SELECT DISTINCT rp FROM RecursoProdutivo rp "
+    @Query("SELECT DISTINCT rp FROM ProductionResource rp "
             + "LEFT JOIN FETCH rp.disponibilidadesRecursoProdutivo cl "
             + "WHERE rp.location IN :locations")
-    public List<RecursoProdutivo> customFindByLocationIn(@Param("locations") Collection<Location> locations);
+    public List<ProductionResource> customFindByLocationIn(@Param("locations") Collection<Location> locations);
 
     // OVERRIDES SAVE E DELETE PARA @CACHEEVICT -------------------------------------------------------------------------------------------
     // limpa caches dependentes em chamadas de saveAll e deleteAll (cacheEvict nao funciona em metodos @Override dos serviços de integração)
@@ -47,27 +47,27 @@ public interface RecursoProdutivoRepository extends JpaRepository<RecursoProduti
      */
     @Override
     @CacheEvict(value = "supplyNetworkProjection", allEntries = true)
-    public <S extends RecursoProdutivo> S save(S entity);
+    public <S extends ProductionResource> S save(S entity);
 
     /**
      * Salva recursos produtivos em lote e invalida snapshot da malha de suprimentos.
      */
     @Override
     @CacheEvict(value = "supplyNetworkProjection", allEntries = true)
-    <S extends RecursoProdutivo> List<S> saveAll(Iterable<S> entities);
+    <S extends ProductionResource> List<S> saveAll(Iterable<S> entities);
 
     /**
      * Remove recurso produtivo e invalida snapshot da malha de suprimentos.
      */
     @Override
     @CacheEvict(value = "supplyNetworkProjection", allEntries = true)
-    public void delete(RecursoProdutivo entity);
+    public void delete(ProductionResource entity);
 
     /**
      * Remove recursos produtivos em lote e invalida snapshot da malha de suprimentos.
      */
     @Override
     @CacheEvict(value = "supplyNetworkProjection", allEntries = true)
-    void deleteAll(Iterable<? extends RecursoProdutivo> entities);
+    void deleteAll(Iterable<? extends ProductionResource> entities);
 
 }

@@ -3,10 +3,10 @@ package com.opsfactor.community.capability.masterdata.network.supplynetwork.inte
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.integration.dto.LinhaTransporteIntegrationDataDto;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.integration.dto.LinhaTransporteProdutoIntegrationDataDto;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.LinhaTransporte;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.LinhaTransporteProduto;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.VersaoMalha;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.TransportationLane;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.TransportationLaneMaterial;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.SupplyNetworkVersion;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.platform.exception.RequiresEnterpriseVersionException;
 import com.opsfactor.community.platform.utility.fileprocessing.ProcessedFileRow;
 import org.junit.jupiter.api.Assertions;
@@ -56,7 +56,7 @@ public class LinhaTransporteIntegrationMapperCommunityTest {
 
         LinhaTransporteIntegrationMapper linhaTransporteIntegrationMapper =
                 new LinhaTransporteIntegrationMapper();
-        LinhaTransporte linhaTransporte = getLinhaTransporte();
+        TransportationLane linhaTransporte = getLinhaTransporte();
         LinhaTransporteIntegrationDataDto linhaTransporteIntegrationDataDto =
                 LinhaTransporteIntegrationDataDto.builder()
                         .priority(1)
@@ -80,11 +80,11 @@ public class LinhaTransporteIntegrationMapperCommunityTest {
 
         LinhaTransporteProdutoIntegrationMapper linhaTransporteProdutoIntegrationMapper =
                 new LinhaTransporteProdutoIntegrationMapper();
-        LinhaTransporteProduto linhaTransporteProduto =
-                new LinhaTransporteProduto(
-                        new LinhaTransporteProduto.LinhaTransporteProdutoCompositeKey(
+        TransportationLaneMaterial linhaTransporteProduto =
+                new TransportationLaneMaterial(
+                        new TransportationLaneMaterial.LinhaTransporteProdutoCompositeKey(
                                 getLinhaTransporte(),
-                                new Produto("MAT_01")));
+                                new Material("MAT_01")));
         LinhaTransporteProdutoIntegrationDataDto linhaTransporteProdutoIntegrationDataDto =
                 LinhaTransporteProdutoIntegrationDataDto.builder()
                         .priority(1)
@@ -167,10 +167,10 @@ public class LinhaTransporteIntegrationMapperCommunityTest {
             Assertions.assertThrows(
                     RequiresEnterpriseVersionException.class,
                     () -> linhaTransporteProdutoIntegrationMapper.updateEntityNonPrimaryFieldsFromDTO(
-                            new LinhaTransporteProduto(
-                                    new LinhaTransporteProduto.LinhaTransporteProdutoCompositeKey(
+                            new TransportationLaneMaterial(
+                                    new TransportationLaneMaterial.LinhaTransporteProdutoCompositeKey(
                                             getLinhaTransporte(),
-                                            new Produto("MAT_01"))),
+                                            new Material("MAT_01"))),
                             linhaTransporteProdutoIntegrationDataDto,
                             null,
                             null));
@@ -183,7 +183,7 @@ public class LinhaTransporteIntegrationMapperCommunityTest {
 
         LinhaTransporteIntegrationMapper linhaTransporteIntegrationMapper =
                 new LinhaTransporteIntegrationMapper();
-        LinhaTransporte linhaTransporte = getLinhaTransporte();
+        TransportationLane linhaTransporte = getLinhaTransporte();
         linhaTransporte.setDistanciaKm(100d);
         linhaTransporte.setHabilitadoProdutosDescontinuados(true);
         linhaTransporte.setHabilitadoProdutosNaoLancados(false);
@@ -274,11 +274,11 @@ public class LinhaTransporteIntegrationMapperCommunityTest {
 
     }
 
-    private LinhaTransporte getLinhaTransporte() {
+    private TransportationLane getLinhaTransporte() {
 
-        return new LinhaTransporte(
-                new LinhaTransporte.LinhaTransporteCompositeKey(
-                        new VersaoMalha("SN_01"),
+        return new TransportationLane(
+                new TransportationLane.LinhaTransporteCompositeKey(
+                        new SupplyNetworkVersion("SN_01"),
                         new Location("ORIGEM"),
                         new Location("DESTINO")));
 

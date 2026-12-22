@@ -1,11 +1,11 @@
 package com.opsfactor.community.capability.demandplanning.configuration.projection.factory;
 
-import com.opsfactor.community.capability.configuration.domain.cluster.PerfilClusterizacao;
+import com.opsfactor.community.capability.configuration.domain.cluster.ClusteringProfile;
 import com.opsfactor.community.capability.cluster.domain.location.ClusterLocations;
-import com.opsfactor.community.capability.cluster.domain.produto.ClusterMateriais;
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.demandplanning.configuration.domain.ParametrosDemandPlanNivelCluster;
-import com.opsfactor.community.capability.demandplanning.configuration.domain.PerfilExecucaoDemandPlan;
+import com.opsfactor.community.capability.cluster.domain.produto.MaterialClusterDefinition;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.demandplanning.configuration.domain.DemandPlanClusterParameters;
+import com.opsfactor.community.capability.demandplanning.configuration.domain.DemandPlanningExecutionProfile;
 import com.opsfactor.community.capability.configuration.projection.cluster.ClusterizacaoProjection;
 import com.opsfactor.community.capability.configuration.projection.cluster.ClusterizacaoProjectionFactory;
 import com.opsfactor.community.capability.demandplanning.configuration.projection.ParametrosDemandPlanProjection;
@@ -69,7 +69,7 @@ public class ParametrosDemandPlanningProjectionFactory {
      * parâmetros históricos: mudanças de origem devem falhar antes do cálculo.
      */
     public ParametrosDemandPlanProjection getParametrosDemandPlanProjection(
-            PerfilExecucaoDemandPlan perfilExecucaoDemandPlan, PerfilClusterizacao perfilClusterizacaoOrigem) {
+            DemandPlanningExecutionProfile perfilExecucaoDemandPlan, ClusteringProfile perfilClusterizacaoOrigem) {
 
         Objects.requireNonNull(perfilClusterizacaoOrigem, "Saved plan requires a clustering origin.");
         ParametrosDemandPlanProjection parametros = getParametrosDemandPlanProjection(perfilExecucaoDemandPlan);
@@ -82,7 +82,7 @@ public class ParametrosDemandPlanningProjectionFactory {
 
     }
 
-    public ParametrosDemandPlanProjection getParametrosDemandPlanProjection(PerfilExecucaoDemandPlan perfilExecucaoDemandPlan) {
+    public ParametrosDemandPlanProjection getParametrosDemandPlanProjection(DemandPlanningExecutionProfile perfilExecucaoDemandPlan) {
 
         validaPerfilExecucaoDemandPlan(perfilExecucaoDemandPlan);
 
@@ -90,7 +90,7 @@ public class ParametrosDemandPlanningProjectionFactory {
         validaClusterizacaoProjection(clusterizacaoProjection);
 
         // id cluster locations -> id cluster materiais -> (se existir) parametrosDemandPlanNivelCluster
-        Map<Long, Map<Long, ParametrosDemandPlanNivelCluster>> mapaParametrosDemandPlanNivelCluster =
+        Map<Long, Map<Long, DemandPlanClusterParameters>> mapaParametrosDemandPlanNivelCluster =
                 getMapaParametrosDemandPlanNivelClusterValidado(perfilExecucaoDemandPlan, clusterizacaoProjection.getPerfilClusterizacaoId());
 
         ParametrosDemandPlanProjection parametrosDemandPlanProjection = ParametrosDemandPlanProjection.builder()
@@ -134,11 +134,11 @@ public class ParametrosDemandPlanningProjectionFactory {
      * @return projection efetiva a ser consumida pela execucao
      */
     /** Origem pública; o overlay privado resolve a herança antes da leitura de clusters. */
-    protected String getPerfilClusterizacaoIdEfetivo(PerfilExecucaoDemandPlan perfilExecucaoDemandPlan) {
+    protected String getPerfilClusterizacaoIdEfetivo(DemandPlanningExecutionProfile perfilExecucaoDemandPlan) {
 
         // O Community possui uma única definição operacional; a versão privada
         // substitui este hook para resolver sua seleção e a herança de modelos.
-        return PerfilClusterizacao.ID_LEGADO;
+        return ClusteringProfile.ID_LEGADO;
 
     }
 
@@ -157,7 +157,7 @@ public class ParametrosDemandPlanningProjectionFactory {
      * Falhar aqui com uma mensagem funcional evita NPE tardio em threads de
      * cluster quando a chamada chega sem o perfil ou sem a chave do perfil.</p>
      */
-    private void validaPerfilExecucaoDemandPlan(PerfilExecucaoDemandPlan perfilExecucaoDemandPlan) {
+    private void validaPerfilExecucaoDemandPlan(DemandPlanningExecutionProfile perfilExecucaoDemandPlan) {
 
         if (perfilExecucaoDemandPlan == null) {
             throw new IllegalArgumentException("Demand Planning execution profile is required.");
@@ -207,10 +207,10 @@ public class ParametrosDemandPlanningProjectionFactory {
      * evitando que a estrutura do repository esconda duplicidades antes do
      * mapa funcional.</p>
      */
-    private Map<Long, Map<Long, ParametrosDemandPlanNivelCluster>> getMapaParametrosDemandPlanNivelClusterValidado(
-            PerfilExecucaoDemandPlan perfilExecucaoDemandPlan, String perfilClusterizacaoId) {
+    private Map<Long, Map<Long, DemandPlanClusterParameters>> getMapaParametrosDemandPlanNivelClusterValidado(
+            DemandPlanningExecutionProfile perfilExecucaoDemandPlan, String perfilClusterizacaoId) {
 
-        List<ParametrosDemandPlanNivelCluster> parametrosDemandPlanNivelClusterList =
+        List<DemandPlanClusterParameters> parametrosDemandPlanNivelClusterList =
                 parametrosDemandPlanNivelClusterRepository.findByPerfilExecucaoDemandPlanId(
                         perfilExecucaoDemandPlan.getId(), perfilClusterizacaoId);
 
@@ -220,11 +220,11 @@ public class ParametrosDemandPlanningProjectionFactory {
                             + perfilExecucaoDemandPlan.getId() + ".");
         }
 
-        Map<Long, Map<Long, ParametrosDemandPlanNivelCluster>> mapaParametrosDemandPlanNivelCluster =
+        Map<Long, Map<Long, DemandPlanClusterParameters>> mapaParametrosDemandPlanNivelCluster =
                 new HashMap<>();
         Set<String> chavesClusterJaCarregadas = new HashSet<>();
         int indice = 0;
-        for (ParametrosDemandPlanNivelCluster parametrosDemandPlanNivelCluster : parametrosDemandPlanNivelClusterList) {
+        for (DemandPlanClusterParameters parametrosDemandPlanNivelCluster : parametrosDemandPlanNivelClusterList) {
             validaParametrosDemandPlanNivelCluster(
                     parametrosDemandPlanNivelCluster,
                     perfilExecucaoDemandPlan,
@@ -248,8 +248,8 @@ public class ParametrosDemandPlanningProjectionFactory {
      * Valida uma linha persistida de parametros por cluster antes de indexa-la.
      */
     private void validaParametrosDemandPlanNivelCluster(
-            ParametrosDemandPlanNivelCluster parametrosDemandPlanNivelCluster,
-            PerfilExecucaoDemandPlan perfilExecucaoDemandPlan,
+            DemandPlanClusterParameters parametrosDemandPlanNivelCluster,
+            DemandPlanningExecutionProfile perfilExecucaoDemandPlan,
             int indice,
             Set<String> chavesClusterJaCarregadas) {
 
@@ -329,7 +329,7 @@ public class ParametrosDemandPlanningProjectionFactory {
      * combinacoes possiveis de parametros de forecast.
      */
     private void validaClusterMateriaisDemandPlanningList(
-            List<ClusterMateriais> clusterMateriaisDemandPlanningList,
+            List<MaterialClusterDefinition> clusterMateriaisDemandPlanningList,
             String snapshotName) {
 
         if (clusterMateriaisDemandPlanningList == null) {
@@ -338,7 +338,7 @@ public class ParametrosDemandPlanningProjectionFactory {
 
         Set<Long> idsCarregados = new HashSet<>();
         for (int indice = 0; indice < clusterMateriaisDemandPlanningList.size(); indice++) {
-            ClusterMateriais clusterMateriaisDemandPlanning =
+            MaterialClusterDefinition clusterMateriaisDemandPlanning =
                     clusterMateriaisDemandPlanningList.get(indice);
             if (clusterMateriaisDemandPlanning == null) {
                 throw new IllegalStateException(snapshotName + " returned null item at index " + indice + ".");
@@ -358,7 +358,7 @@ public class ParametrosDemandPlanningProjectionFactory {
      * Resolve o perfil por id e materializa a projection de parametros.
      */
     public ParametrosDemandPlanProjection getParametrosDemandPlanProjection(String perfilExecucaoDemandPlanId) {
-        PerfilExecucaoDemandPlan perfilExecucaoDemandPlan = perfilExecucaoDemandPlanRepository
+        DemandPlanningExecutionProfile perfilExecucaoDemandPlan = perfilExecucaoDemandPlanRepository
                 .findById(perfilExecucaoDemandPlanId)
                 .orElseThrow(() -> new NoResultException("No execution profile found with id " + perfilExecucaoDemandPlanId));
         return getParametrosDemandPlanProjection(perfilExecucaoDemandPlan);
@@ -370,17 +370,17 @@ public class ParametrosDemandPlanningProjectionFactory {
      * persistido para o perfil.
      */
     public ParametrosDemandPlanNivelClusterProjection getParametrosDemandPlanNivelClusterProjection(
-            PerfilExecucaoDemandPlan perfilExecucaoDemandPlan,
+            DemandPlanningExecutionProfile perfilExecucaoDemandPlan,
             ClusterLocations clusterLocations,
-            ClusterMateriais clusterMateriaisDemandPlanning,
-            Map<Long, Map<Long, ParametrosDemandPlanNivelCluster>> mapaParametrosDemandPlanNivelCluster) {
+            MaterialClusterDefinition clusterMateriaisDemandPlanning,
+            Map<Long, Map<Long, DemandPlanClusterParameters>> mapaParametrosDemandPlanNivelCluster) {
 
-        ParametrosDemandPlanNivelCluster parametrosDemandPlanNivelCluster = FuncoesMap.getElementoDeNestedMap(
+        DemandPlanClusterParameters parametrosDemandPlanNivelCluster = FuncoesMap.getElementoDeNestedMap(
                 mapaParametrosDemandPlanNivelCluster,
-                ParametrosDemandPlanNivelCluster.class,
+                DemandPlanClusterParameters.class,
                 clusterLocations.getId(), clusterMateriaisDemandPlanning.getId())
-                .orElse(new ParametrosDemandPlanNivelCluster(
-                        new ParametrosDemandPlanNivelCluster.ParametrosDemandPlanNivelClusterCompositeKey(
+                .orElse(new DemandPlanClusterParameters(
+                        new DemandPlanClusterParameters.ParametrosDemandPlanNivelClusterCompositeKey(
                                 perfilExecucaoDemandPlan,
                                 clusterMateriaisDemandPlanning,
                                 clusterLocations)));
@@ -400,9 +400,9 @@ public class ParametrosDemandPlanningProjectionFactory {
      * pela rodada de forecast.
      */
     public ParametrosDemandPlanNivelClusterProjection getParametrosDemandPlanNivelClusterProjection(
-            ParametrosDemandPlanNivelCluster parametrosDemandPlanNivelCluster) {
+            DemandPlanClusterParameters parametrosDemandPlanNivelCluster) {
 
-        PerfilExecucaoDemandPlan perfilExecucaoDemandPlan = parametrosDemandPlanNivelCluster.getPerfilExecucaoDemandPlan();
+        DemandPlanningExecutionProfile perfilExecucaoDemandPlan = parametrosDemandPlanNivelCluster.getPerfilExecucaoDemandPlan();
         // A linha já pertence à origem efetiva resolvida em lote. Não consultar
         // novamente a seleção Enterprise para cada par em threads paralelas.
         String perfilClusterizacaoId = parametrosDemandPlanNivelCluster.getClusterLocations().getPerfilClusterizacao().getId();
@@ -413,10 +413,10 @@ public class ParametrosDemandPlanningProjectionFactory {
                 .getClusterizacaoProjectionDeCache(perfilClusterizacaoId);
 
         ClusterLocations clusterLocations = parametrosDemandPlanNivelCluster.getClusterLocations();
-        ClusterMateriais clusterMateriaisDemandPlanning =
+        MaterialClusterDefinition clusterMateriaisDemandPlanning =
                 parametrosDemandPlanNivelCluster.getClusterMateriaisDemandPlanning();
 
-        ParametrosGlobais parametrosGlobais = clusterizacaoProjection.getCadastroEParametrosProjection().getParametrosGlobais();
+        GlobalParameters parametrosGlobais = clusterizacaoProjection.getCadastroEParametrosProjection().getParametrosGlobais();
 
         /*
          * Community usa sempre parametros configurados manualmente no nivel

@@ -1,16 +1,16 @@
 package com.opsfactor.community.platform.bi.service;
 
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
 import com.opsfactor.community.capability.masterdata.network.location.domain.LocationAbstract;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjectionFactory;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.LocationProjection;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.MaterialProjection;
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaLocation;
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaProduto;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.LocationCharacteristic;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.MaterialCharacteristic;
 import com.opsfactor.community.capability.masterdata.classification.characteristic.facade.dto.FiltroMaterialLocationDeCombinacaoCaracteristicasDTO;
 import com.opsfactor.community.capability.masterdata.classification.characteristic.facade.mapper.FiltroLocationDeCombinacaoCaracteristicasMapper;
 import com.opsfactor.community.capability.masterdata.classification.characteristic.facade.mapper.FiltroMaterialDeCombinacaoCaracteristicasMapper;
@@ -80,11 +80,11 @@ public class CommunityInventoryOverviewProjectionLoader {
         }
         CadastroEParametrosProjection clusterAndParametersProjection = clusterAndParametersProjectionFactory
                 .getParametrosProjectionCompletoDeCache();
-        UnidadeMedida targetUnitOfMeasure = getRequiredUnitOfMeasure(
+        UnitOfMeasure targetUnitOfMeasure = getRequiredUnitOfMeasure(
                 unitOfMeasureProjectionFactory.getUnidadeMedidaProjectionCompletoDeCache(),
                 selectionDTO.unitOfMeasureId());
         SupplyPlan supplyPlan = supplyPlanService.getSupplyPlanDeId(selectionDTO.supplyPlanId());
-        PerfilExecucaoSupplyPlan supplyExecutionProfile = supplyPlan.getPerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile supplyExecutionProfile = supplyPlan.getPerfilExecucaoSupplyPlan();
         SupplyNetworkProjection supplyNetworkProjection = supplyNetworkProjectionFactory
                 .getSupplyNetworkProjectionCompletoDeCache();
         Calendario calendar = supplyPlan.getCalendarioDoSupplyPlan(
@@ -127,14 +127,14 @@ public class CommunityInventoryOverviewProjectionLoader {
     }
 
     /** Valida a unidade antes da carga das linhas para não construir um snapshot sem destino de conversão. */
-    private UnidadeMedida getRequiredUnitOfMeasure(
+    private UnitOfMeasure getRequiredUnitOfMeasure(
             UnidadeMedidaProjection unitOfMeasureProjection,
             String unitOfMeasureId) {
 
         if (unitOfMeasureId == null || unitOfMeasureId.isBlank()) {
             throw new IllegalArgumentException("unitOfMeasureId is required for Inventory Overview");
         }
-        UnidadeMedida targetUnitOfMeasure = unitOfMeasureProjection.getUnidadeMedidaFromId(unitOfMeasureId);
+        UnitOfMeasure targetUnitOfMeasure = unitOfMeasureProjection.getUnidadeMedidaFromId(unitOfMeasureId);
         if (targetUnitOfMeasure == null) {
             throw new IllegalArgumentException("Unknown Inventory Overview unit of measure: " + unitOfMeasureId);
         }
@@ -171,12 +171,12 @@ public class CommunityInventoryOverviewProjectionLoader {
     /** Projections imutáveis, descartadas ao fim da requisição. */
     public record CommunityInventoryOverviewProjectionContext(
             Calendario calendar,
-            UnidadeMedida targetUnitOfMeasure,
+            UnitOfMeasure targetUnitOfMeasure,
             MaterialProjection materialProjection,
             SupplyPlanningBiProjection supplyPlanningBiProjection,
             Collection<Location> eligibleLocations,
-            Map<String, CaracteristicaProduto> materialCharacteristics,
-            Map<String, CaracteristicaLocation> locationCharacteristics) {
+            Map<String, MaterialCharacteristic> materialCharacteristics,
+            Map<String, LocationCharacteristic> locationCharacteristics) {
     }
 
 }

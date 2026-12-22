@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.supplyplanning.supplyplan.domain;
 
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.optimizer.presetconstraint.RestricaoPredefinidaGrupo;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.optimizer.presetconstraint.PresetConstraintGroup;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
@@ -24,12 +24,12 @@ class SupplyPlanPresetConstraintCommunityContractTest {
         Field presetConstraintGroupField = SupplyPlan.class.getDeclaredField("presetConstraintGroup");
         ManyToOne manyToOne = presetConstraintGroupField.getAnnotation(ManyToOne.class);
 
-        Assertions.assertEquals(RestricaoPredefinidaGrupo.class, presetConstraintGroupField.getType());
+        Assertions.assertEquals(PresetConstraintGroup.class, presetConstraintGroupField.getType());
         Assertions.assertNotNull(manyToOne);
         Assertions.assertEquals(FetchType.LAZY, manyToOne.fetch());
         Assertions.assertNull(presetConstraintGroupField.getAnnotation(JoinColumn.class));
 
-        RestricaoPredefinidaGrupo presetConstraintGroup = new RestricaoPredefinidaGrupo();
+        PresetConstraintGroup presetConstraintGroup = new PresetConstraintGroup();
         presetConstraintGroup.setId("PRESET-GROUP");
         SupplyPlan supplyPlan = new SupplyPlan();
         supplyPlan.setPresetConstraintGroup(presetConstraintGroup);

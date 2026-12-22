@@ -3,9 +3,9 @@ package com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.integration.dto.ConversaoUnidadeProdutoIntegrationDataDto;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.integration.mapper.ConversaoUnidadeProdutoIntegrationMapper;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.integration.mapper.ConversaoUnidadeProdutoIntegrationSupportData;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.ConversaoUnidadeProduto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.MaterialUnitOfMeasureConversion;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.masterdata.product.material.repository.ProdutoRepository;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.repository.ConversaoUnidadeProdutoRepository;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.repository.UnidadeMedidaRepository;
@@ -35,7 +35,7 @@ import static com.opsfactor.community.platform.integration.service.IntegrationSu
  */
 @Component
 @Slf4j
-public class ConversaoUnidadeProdutoIntegrationService implements IntegrationServiceInterface<ConversaoUnidadeProdutoIntegrationDataDto, ConversaoUnidadeProdutoIntegrationDataDto.ConversaoUnidadeProdutoPrimaryKeyIntegrationDTO, ConversaoUnidadeProduto, ConversaoUnidadeProdutoIntegrationSupportData, ConversaoUnidadeProdutoIntegrationMapper,EmptyIntegrationDataFilter> {
+public class ConversaoUnidadeProdutoIntegrationService implements IntegrationServiceInterface<ConversaoUnidadeProdutoIntegrationDataDto, ConversaoUnidadeProdutoIntegrationDataDto.ConversaoUnidadeProdutoPrimaryKeyIntegrationDTO, MaterialUnitOfMeasureConversion, ConversaoUnidadeProdutoIntegrationSupportData, ConversaoUnidadeProdutoIntegrationMapper,EmptyIntegrationDataFilter> {
 
     /**
      * Repository das conversoes material-especificas persistidas.
@@ -79,7 +79,7 @@ public class ConversaoUnidadeProdutoIntegrationService implements IntegrationSer
      * de devolver controle para a infraestrutura de upload.
      */
     @Override
-    public List<ConversaoUnidadeProduto> saveEntityList(Collection<ConversaoUnidadeProduto> entityList) {
+    public List<MaterialUnitOfMeasureConversion> saveEntityList(Collection<MaterialUnitOfMeasureConversion> entityList) {
 
         if (!entityList.isEmpty()) {
             validaSavedEntityCollection(
@@ -95,7 +95,7 @@ public class ConversaoUnidadeProdutoIntegrationService implements IntegrationSer
      * Remove conversoes material-especificas em lote.
      */
     @Override
-    public void removeEntityList(Collection<ConversaoUnidadeProduto> entityList) {
+    public void removeEntityList(Collection<MaterialUnitOfMeasureConversion> entityList) {
 
         if (!entityList.isEmpty()) {
             conversaoUnidadeProdutoRepository.deleteAll(entityList);
@@ -118,11 +118,11 @@ public class ConversaoUnidadeProdutoIntegrationService implements IntegrationSer
                  */
                 .materialPorId(getMapaPorIdObrigatorio(
                         produtoRepository.findAll(),
-                        Produto::getId,
+                        Material::getId,
                         "Material snapshot"))
                 .uomPorId(getMapaPorIdObrigatorio(
                         unidadeMedidaRepository.findAll(),
-                        UnidadeMedida::getId,
+                        UnitOfMeasure::getId,
                         "Unit of Measure snapshot"))
                 .build();
 
@@ -143,7 +143,7 @@ public class ConversaoUnidadeProdutoIntegrationService implements IntegrationSer
      * chave primaria de integracao.
      */
     @Override
-    public Collection<ConversaoUnidadeProduto> getPersistedEntityCollectionFromPrimaryKeyDtoCollection(Collection<ConversaoUnidadeProdutoIntegrationDataDto.ConversaoUnidadeProdutoPrimaryKeyIntegrationDTO> dtoBatchList) {
+    public Collection<MaterialUnitOfMeasureConversion> getPersistedEntityCollectionFromPrimaryKeyDtoCollection(Collection<ConversaoUnidadeProdutoIntegrationDataDto.ConversaoUnidadeProdutoPrimaryKeyIntegrationDTO> dtoBatchList) {
 
         validaConversaoUnidadeProdutoPrimaryKeyCollection(dtoBatchList);
 
@@ -224,7 +224,7 @@ public class ConversaoUnidadeProdutoIntegrationService implements IntegrationSer
      * Exporta todo o cadastro de conversoes material-especificas.
      */
     @Override
-    public Collection<ConversaoUnidadeProduto> getAllPersistedEntities() {
+    public Collection<MaterialUnitOfMeasureConversion> getAllPersistedEntities() {
 
         return conversaoUnidadeProdutoRepository.findAll();
 

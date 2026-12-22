@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.masterdata.classification.characteristic.integration;
 
-import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.CaracteristicaLocation;
+import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.LocationCharacteristic;
 import com.opsfactor.community.capability.masterdata.classification.characteristic.repository.CaracteristicaLocationRepository;
 import com.opsfactor.community.capability.masterdata.classification.characteristic.repository.CaracteristicaMaterialRepository;
 import com.opsfactor.community.platform.integration.service.EmptyIntegrationDataFilter;
@@ -19,7 +19,7 @@ import java.util.Set;
 public class LocationCharacteristicIntegrationService implements IntegrationServiceInterface<
         LocationCharacteristicIntegrationDataDto,
         LocationCharacteristicIntegrationDataDto.LocationCharacteristicPrimaryKeyIntegrationDTO,
-        CaracteristicaLocation,
+        LocationCharacteristic,
         LocationCharacteristicIntegrationSupportData,
         LocationCharacteristicIntegrationMapper,
         EmptyIntegrationDataFilter> {
@@ -44,7 +44,7 @@ public class LocationCharacteristicIntegrationService implements IntegrationServ
     }
 
     @Override
-    public List<CaracteristicaLocation> saveEntityList(Collection<CaracteristicaLocation> entityList) {
+    public List<LocationCharacteristic> saveEntityList(Collection<LocationCharacteristic> entityList) {
 
         CharacteristicIntegrationValidation.validaCharacteristicCollection(entityList, "Location Characteristic entity collection");
         return entityList.isEmpty() ? new ArrayList<>() : caracteristicaLocationRepository.saveAll(entityList);
@@ -52,7 +52,7 @@ public class LocationCharacteristicIntegrationService implements IntegrationServ
     }
 
     @Override
-    public void removeEntityList(Collection<CaracteristicaLocation> entityList) {
+    public void removeEntityList(Collection<LocationCharacteristic> entityList) {
 
         CharacteristicIntegrationValidation.validaCharacteristicCollection(entityList, "Location Characteristic entity collection");
         if (!entityList.isEmpty()) {
@@ -88,7 +88,7 @@ public class LocationCharacteristicIntegrationService implements IntegrationServ
     }
 
     @Override
-    public Collection<CaracteristicaLocation> getPersistedEntityCollectionFromPrimaryKeyDtoCollection(
+    public Collection<LocationCharacteristic> getPersistedEntityCollectionFromPrimaryKeyDtoCollection(
             Collection<LocationCharacteristicIntegrationDataDto.LocationCharacteristicPrimaryKeyIntegrationDTO> dtoBatchList) {
 
         Collection<LocationCharacteristicIntegrationDataDto.LocationCharacteristicPrimaryKeyIntegrationDTO> primaryKeys =
@@ -107,10 +107,10 @@ public class LocationCharacteristicIntegrationService implements IntegrationServ
     }
 
     @Override
-    public Collection<CaracteristicaLocation> getAllPersistedEntities() {
+    public Collection<LocationCharacteristic> getAllPersistedEntities() {
 
         return caracteristicaLocationRepository.findAll().stream()
-                .sorted(Comparator.comparing(CaracteristicaLocation::getId))
+                .sorted(Comparator.comparing(LocationCharacteristic::getId))
                 .toList();
 
     }

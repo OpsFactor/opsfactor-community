@@ -1,7 +1,7 @@
 package com.opsfactor.community.capability.masterdata.production.routing.facade.mapper;
 
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.production.routing.domain.Roteiro;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.production.routing.domain.Routing;
 import com.opsfactor.community.capability.masterdata.production.routing.facade.dto.RoteiroDTO;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -18,8 +18,8 @@ class RoteiroAutoMapperCommunityTest {
     @Test
     void shouldExposeConfiguredValueWithoutApplyingEntityFallback() {
 
-        Roteiro roteiroSemConfiguracao = new Roteiro();
-        roteiroSemConfiguracao.setMaterialOutput(new Produto("MAT-1"));
+        Routing roteiroSemConfiguracao = new Routing();
+        roteiroSemConfiguracao.setMaterialOutput(new Material("MAT-1"));
         roteiroSemConfiguracao.setHabilitadoParaUsoSemVersaoProducao(null);
 
         RoteiroDTO dtoSemConfiguracao = roteiroAutoMapper.converte(roteiroSemConfiguracao);
@@ -27,8 +27,8 @@ class RoteiroAutoMapperCommunityTest {
         Assertions.assertNull(dtoSemConfiguracao.getCanBeUsedWithoutProductionVersion());
         Assertions.assertTrue(roteiroSemConfiguracao.getHabilitadoParaUsoSemVersaoProducao());
 
-        Roteiro roteiroBloqueado = new Roteiro();
-        roteiroBloqueado.setMaterialOutput(new Produto("MAT-2"));
+        Routing roteiroBloqueado = new Routing();
+        roteiroBloqueado.setMaterialOutput(new Material("MAT-2"));
         roteiroBloqueado.setHabilitadoParaUsoSemVersaoProducao(false);
 
         RoteiroDTO dtoBloqueado = roteiroAutoMapper.converte(roteiroBloqueado);

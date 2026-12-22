@@ -2,18 +2,18 @@ package com.opsfactor.community.capability.masterdata.production.productionversi
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
 import com.opsfactor.community.capability.masterdata.network.location.service.LocationService;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.ListaTecnica;
-import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.ListaTecnicaMultiplo;
-import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.ListaTecnicaMultiploOutput;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.BillOfMaterials;
+import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.MultiOutputBillOfMaterials;
+import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.BillOfMaterialsOutput;
 import com.opsfactor.community.capability.masterdata.production.billofmaterials.repository.ListaTecnicaRepository;
 import com.opsfactor.community.capability.masterdata.production.billofmaterials.repository.ListaTecnicaMultiploRepository;
-import com.opsfactor.community.capability.masterdata.production.routing.domain.Roteiro;
-import com.opsfactor.community.capability.masterdata.production.routing.domain.RoteiroMultiplo;
-import com.opsfactor.community.capability.masterdata.production.routing.domain.RoteiroMultiploMaterial;
+import com.opsfactor.community.capability.masterdata.production.routing.domain.Routing;
+import com.opsfactor.community.capability.masterdata.production.routing.domain.MultiMaterialRouting;
+import com.opsfactor.community.capability.masterdata.production.routing.domain.RoutingOutputMaterial;
 import com.opsfactor.community.capability.masterdata.production.routing.repository.RoteiroRepository;
 import com.opsfactor.community.capability.masterdata.production.routing.repository.RoteiroMultiploRepository;
-import com.opsfactor.community.capability.masterdata.production.productionversion.domain.VersaoProducao;
+import com.opsfactor.community.capability.masterdata.production.productionversion.domain.ProductionVersion;
 import com.opsfactor.community.capability.masterdata.production.productionversion.repository.VersaoProducaoRepository;
 import com.opsfactor.community.capability.masterdata.production.productionversion.integration.dto.VersaoProducaoIntegrationDataDto;
 import com.opsfactor.community.capability.masterdata.production.productionversion.integration.mapper.VersaoProducaoIntegrationMapper;
@@ -64,7 +64,7 @@ class ProductionVersionBatchJpaTest {
         VersaoProducaoIntegrationSupportData support = service.getSupportData();
         assertEquals(5, statistics.getPrepareStatementCount(), "fixed snapshots: versions, roots x2, subtypes x2");
         List<VersaoProducaoIntegrationDataDto> rows = rows(34);
-        Map<VersaoProducaoIntegrationDataDto.VersaoProducaoPrimaryKeyIntegrationDTO, VersaoProducao> existing = new HashMap<>();
+        Map<VersaoProducaoIntegrationDataDto.VersaoProducaoPrimaryKeyIntegrationDTO, ProductionVersion> existing = new HashMap<>();
         Thread owner = Thread.currentThread();
         long[] queriesBeforeSave = {-1};
         doAnswer(invocation -> {
@@ -106,14 +106,14 @@ class ProductionVersionBatchJpaTest {
 
         createSimpleMasters(2);
         Location location = entityManager.find(Location.class, "L");
-        RoteiroMultiplo routing = new RoteiroMultiplo();
+        MultiMaterialRouting routing = new MultiMaterialRouting();
         routing.setId("RM"); routing.setLocation(location);
-        ListaTecnicaMultiplo bom = new ListaTecnicaMultiplo();
+        MultiOutputBillOfMaterials bom = new MultiOutputBillOfMaterials();
         bom.setId("BM"); bom.setLocation(location);
         for (int index = 0; index < 2; index++) {
-            Produto material = entityManager.find(Produto.class, "M" + index);
-            routing.getRoteiroMultiploMaterialSet().add(new RoteiroMultiploMaterial(routing, material));
-            ListaTecnicaMultiploOutput output = new ListaTecnicaMultiploOutput(bom, material);
+            Material material = entityManager.find(Material.class, "M" + index);
+            routing.getRoteiroMultiploMaterialSet().add(new RoutingOutputMaterial(routing, material));
+            BillOfMaterialsOutput output = new BillOfMaterialsOutput(bom, material);
             output.setQuantidadeBase(1d);
             bom.getListaTecnicaMultiploOutputSet().add(output);
         }
@@ -123,10 +123,10 @@ class ProductionVersionBatchJpaTest {
         statistics().clear();
         VersaoProducaoIntegrationSupportData support = service.getSupportData();
         assertEquals(5, statistics().getPrepareStatementCount());
-        assertTrue(Hibernate.isInitialized(((RoteiroMultiplo) support.mapaRoteiroPorId.get("RM")).getRoteiroMultiploMaterialSet()));
-        assertTrue(Hibernate.isInitialized(((ListaTecnicaMultiplo) support.mapaListaTecnicaPorId.get("BM")).getListaTecnicaMultiploOutputSet()));
+        assertTrue(Hibernate.isInitialized(((MultiMaterialRouting) support.mapaRoteiroPorId.get("RM")).getRoteiroMultiploMaterialSet()));
+        assertTrue(Hibernate.isInitialized(((MultiOutputBillOfMaterials) support.mapaListaTecnicaPorId.get("BM")).getListaTecnicaMultiploOutputSet()));
         entityManager.clear();
-        VersaoProducao version = new VersaoProducao("VM", support.mapaLocationPorId.get("L"), 1,
+        ProductionVersion version = new ProductionVersion("VM", support.mapaLocationPorId.get("L"), 1,
                 support.mapaRoteiroPorId.get("RM"), support.mapaListaTecnicaPorId.get("BM"));
         assertEquals(2, version.getMateriaisOutput().size());
         assertEquals(5, statistics().getPrepareStatementCount(), "detached validation must perform no SQL");
@@ -162,11 +162,11 @@ class ProductionVersionBatchJpaTest {
         Location location = new Location("L", "Location");
         entityManager.persist(location);
         for (int index = 0; index < count; index++) {
-            Produto material = new Produto("M" + index);
+            Material material = new Material("M" + index);
             entityManager.persist(material);
-            Roteiro routing = new Roteiro();
+            Routing routing = new Routing();
             routing.setId("R" + index); routing.setLocation(location); routing.setMaterialOutput(material);
-            ListaTecnica bom = new ListaTecnica();
+            BillOfMaterials bom = new BillOfMaterials();
             bom.setId("B" + index); bom.setLocation(location); bom.setMaterialOutput(material);
             entityManager.persist(routing); entityManager.persist(bom);
         }

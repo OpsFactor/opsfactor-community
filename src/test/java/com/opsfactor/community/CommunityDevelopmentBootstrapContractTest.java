@@ -59,7 +59,7 @@ class CommunityDevelopmentBootstrapContractTest {
 
         assertTrue(communitySeed.contains("INSERT INTO user"));
         assertTrue(communitySeed.contains("INSERT INTO user_role"));
-        assertTrue(communitySeed.contains("INSERT INTO parametros_globais"));
+        assertTrue(communitySeed.contains("INSERT INTO global_parameters"));
         assertFalse(communitySeed.contains("cluster_locations_id"));
     }
 }

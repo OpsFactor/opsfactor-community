@@ -1,6 +1,6 @@
 package com.opsfactor.community.capability.transactionaldata.common.aggregation.projection;
 
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 
 /**
  * Interface base para queries de agregacao transacional. No Community ela
@@ -14,6 +14,6 @@ import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.d
 public interface AggregatedDataInterface {
     
     Double getTotalQuantity();
-    UnidadeMedida getUom();
+    UnitOfMeasure getUom();
         
 }

@@ -3,7 +3,7 @@ package com.opsfactor.community.capability.configuration.facade;
 import com.opsfactor.community.capability.configuration.user.domain.ConfiguredView;
 import com.opsfactor.community.capability.configuration.user.domain.ConfiguredView.TipoView;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjectionFactory;
 import com.opsfactor.community.capability.configuration.user.projection.ConfiguredViewProjection;
@@ -90,7 +90,7 @@ public class ConfiguredViewService {
             TamanhoBucket tamanhoBucket,
             SelectedPlanningBookCellDTO selectedPlanningBookCellDTO,
             CadastroEParametrosProjection cadastroEParametrosProjection,
-            @Nullable BiFunction<Produto,Location,Boolean> filtrosAdicionaisDfus) {
+            @Nullable BiFunction<Material,Location,Boolean> filtrosAdicionaisDfus) {
     
         return getConfiguredViewProjectionComDTOSelecaoCelulas(
                 userId, nomeView, tipoView, 
@@ -116,7 +116,7 @@ public class ConfiguredViewService {
             TamanhoBucket tamanhoBucket,
             Collection<SelectedPlanningBookCellDTO> selectedPlanningBookCellDTOCollection,
             CadastroEParametrosProjection cadastroEParametrosProjection,
-            @Nullable BiFunction<Produto,Location,Boolean> filtrosAdicionaisDfus) {
+            @Nullable BiFunction<Material,Location,Boolean> filtrosAdicionaisDfus) {
      
         if (selectedPlanningBookCellDTOCollection == null) {
             throw new IllegalArgumentException("Planning Book selected cell collection is required");
@@ -173,7 +173,7 @@ public class ConfiguredViewService {
 
         validaSelectedPlanningBookCellDTOCommunity(selectedPlanningBookCellDTO);
 
-        Produto materialSelecionado = cadastroEParametrosProjection.getMaterialPersistido(selectedPlanningBookCellDTO.getMaterialId());
+        Material materialSelecionado = cadastroEParametrosProjection.getMaterialPersistido(selectedPlanningBookCellDTO.getMaterialId());
         Location locationSelecionada = cadastroEParametrosProjection.getLocationPersistida(selectedPlanningBookCellDTO.getLocationId());
         validaDfuSelecionadoPertenceAViewCommunity(
                 configuredViewProjection,
@@ -234,7 +234,7 @@ public class ConfiguredViewService {
      */
     protected void validaDfuSelecionadoPertenceAViewCommunity(
             ConfiguredViewProjection configuredViewProjection,
-            Produto materialSelecionado,
+            Material materialSelecionado,
             Location locationSelecionada) {
 
         if (configuredViewProjection == null) {
@@ -267,7 +267,7 @@ public class ConfiguredViewService {
      * independente de como a projection foi construida em testes ou overlays.
      */
     private void validaMaterialSelecionadoPlanningBookCommunity(
-            Produto materialSelecionado) {
+            Material materialSelecionado) {
 
         if (materialSelecionado == null) {
             throw new IllegalArgumentException(
@@ -332,7 +332,7 @@ public class ConfiguredViewService {
      * snapshot quebrado; seguir adiante faria a falha aparecer como erro de
      * factory, lookup de material/location ou stream em paralelo.</p>
      */
-    public Map<Location,Set<Produto>> getDTOsNaoCobertosPorConfiguredViews(TipoView tipoView) {
+    public Map<Location,Set<Material>> getDTOsNaoCobertosPorConfiguredViews(TipoView tipoView) {
 
         if (tipoView == null) {
             throw new IllegalArgumentException(
@@ -344,7 +344,7 @@ public class ConfiguredViewService {
                 getConfiguredViewsCoberturaCommunity(
                         configuredViewRepository.customFindByConfiguredViewCompositeKeyTipoView(tipoView));
         
-        Map<Location,Set<Produto>> mapaDFUs = configuredViewsCobertura.parallelStream()
+        Map<Location,Set<Material>> mapaDFUs = configuredViewsCobertura.parallelStream()
                 .flatMap(configuredView -> {
                     ConfiguredViewProjection configuredViewProjection = configuredViewProjectionFactory.getConfiguredViewProjection(configuredView, cadastroEParametrosProjection);
                     
@@ -353,12 +353,12 @@ public class ConfiguredViewService {
                 .distinct()
                 .collect(Collectors.groupingBy(DFU::getLocation, Collectors.mapping(DFU::getProduto, Collectors.toSet())));
         
-        Map<Location,Set<Produto>> mapaDFUsNaoCobertos = new HashMap<>();
+        Map<Location,Set<Material>> mapaDFUsNaoCobertos = new HashMap<>();
         
         for (Location location : cadastroEParametrosProjection.getLocationsAtivas()) {
-            for (Produto material : cadastroEParametrosProjection.getMateriaisAtivosEmLocation(location)) {
+            for (Material material : cadastroEParametrosProjection.getMateriaisAtivosEmLocation(location)) {
                 
-                Set<Produto> materiaisEmViews = mapaDFUs.get(location);
+                Set<Material> materiaisEmViews = mapaDFUs.get(location);
                 
                 if (materiaisEmViews == null || !materiaisEmViews.contains(material)) {
                     mapaDFUsNaoCobertos

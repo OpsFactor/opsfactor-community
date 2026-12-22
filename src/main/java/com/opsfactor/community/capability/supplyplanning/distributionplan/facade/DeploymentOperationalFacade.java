@@ -1,10 +1,10 @@
 package com.opsfactor.community.capability.supplyplanning.distributionplan.facade;
 
-import com.opsfactor.community.capability.configuration.domain.ParametrosGlobais;
-import com.opsfactor.community.capability.supplyplanning.configuration.domain.PerfilExecucaoSupplyPlan;
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
+import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
-import com.opsfactor.community.capability.masterdata.product.material.domain.Produto;
-import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnidadeMedida;
+import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjectionFactory;
@@ -153,18 +153,18 @@ public class DeploymentOperationalFacade {
         validateReadIdentifiers(supplyPlanId, originLocationId, destinationLocationId, materialId);
 
         SupplyPlan supplyPlan = supplyPlanService.getSupplyPlanDeId(supplyPlanId);
-        PerfilExecucaoSupplyPlan executionProfile = supplyPlan.getPerfilExecucaoSupplyPlan();
+        SupplyPlanExecutionProfile executionProfile = supplyPlan.getPerfilExecucaoSupplyPlan();
         if (executionProfile == null) {
             throw new IllegalStateException(
                     "Supply Plan " + supplyPlanId + " has no execution profile for Community deployment.");
         }
         Location originLocation = locationService.getLocation(originLocationId);
         Location destinationLocation = locationService.getLocation(destinationLocationId);
-        Produto material = produtoRepository.findById(materialId)
+        Material material = produtoRepository.findById(materialId)
                 .orElseThrow(() -> new NoResultException("Product " + materialId + " not found"));
         CadastroEParametrosProjection clusterAndParametersProjection =
                 cadastroEParametrosProjectionFactory.getParametrosProjectionCompletoDeCache();
-        ParametrosGlobais globalParameters = clusterAndParametersProjection.getParametrosGlobais();
+        GlobalParameters globalParameters = clusterAndParametersProjection.getParametrosGlobais();
         if (globalParameters == null) {
             throw new IllegalStateException("Global parameters are required for Community deployment.");
         }
@@ -188,7 +188,7 @@ public class DeploymentOperationalFacade {
                 destinationLocation,
                 material);
 
-        UnidadeMedida unitOfMeasure = clusterAndParametersProjection
+        UnitOfMeasure unitOfMeasure = clusterAndParametersProjection
                 .getSNPUnidadeMedidaPadrao(material, destinationLocation);
         LocationProjection routeLocationProjection = LocationProjectionFactory
                 .getProjectionSetLocations(
@@ -311,7 +311,7 @@ public class DeploymentOperationalFacade {
             SupplyNetworkProjection supplyNetworkProjection,
             Location originLocation,
             Location destinationLocation,
-            Produto material) {
+            Material material) {
 
         if (!executionProfileLocationProjection.getLocationsAtivas().contains(originLocation)
                 || !executionProfileLocationProjection.getLocationsAtivas().contains(destinationLocation)) {
@@ -393,11 +393,11 @@ public class DeploymentOperationalFacade {
      */
     private record DeploymentOperationalContext(
             SupplyPlan supplyPlan,
-            PerfilExecucaoSupplyPlan executionProfile,
+            SupplyPlanExecutionProfile executionProfile,
             Location originLocation,
             Location destinationLocation,
-            Produto material,
-            UnidadeMedida unitOfMeasure,
+            Material material,
+            UnitOfMeasure unitOfMeasure,
             PoliticaEstoquesProjection inventoryPolicyProjection,
             SupplyNetworkProjection supplyNetworkProjection,
             CadastroEParametrosProjection clusterAndParametersProjection,
