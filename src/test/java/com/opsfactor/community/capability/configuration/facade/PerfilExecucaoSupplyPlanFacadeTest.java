@@ -770,6 +770,18 @@ public class PerfilExecucaoSupplyPlanFacadeTest {
     }
 
     @Test
+    public void shouldRejectEnterpriseMinimumDeliveryFrequency() throws Exception {
+
+        PerfilExecucaoSupplyPlanDTO dto = createCalendarConfiguredDto();
+        for (boolean value : new boolean[] {true, false}) {
+            dto.setEnforceMinimumDeliveryFrequency(value);
+            assertRequiresEnterpriseVersionException(createCalendarConfiguredFacade(),
+                    "validaFrotasEOtimizadorInteligenciaArtificialCommunity", dto);
+        }
+
+    }
+
+    @Test
     public void validaFrotasEOtimizadorInteligenciaArtificialCommunityShouldRejectFleetAllocation() throws Exception {
 
         PerfilExecucaoSupplyPlanFacade perfilExecucaoSupplyPlanFrontService = createCalendarConfiguredFacade();
@@ -1653,6 +1665,7 @@ public class PerfilExecucaoSupplyPlanFacadeTest {
             case "productiveCapacityType" -> SupplyPlanExecutionProfile.TipoCapacidadeProdutiva.QUANTIDADE_POR_UOM;
             case "logisticsCapacityLevel" -> SupplyPlanExecutionProfile.TipoCapacidadeLogistica.NIVEL_LOCATION_DATA;
             case "detailedPlanBucketSize" -> Constantes.TamanhoBucket.HORARIO;
+            case "tipoEstoqueInicial" -> SupplyPlanExecutionProfile.TipoEstoqueInicial.SEGMENTADO_POR_LOTES;
             default -> null;
         };
 

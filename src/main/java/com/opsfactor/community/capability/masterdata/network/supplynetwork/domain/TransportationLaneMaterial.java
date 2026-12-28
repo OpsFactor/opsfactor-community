@@ -1,5 +1,6 @@
 package com.opsfactor.community.capability.masterdata.network.supplynetwork.domain;
 
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.projection.SupplyNetworkCacheInvalidation.Versioned;
 import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
 import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
@@ -26,7 +27,7 @@ import java.util.OptionalDouble;
 @Entity 
 @NoArgsConstructor
 @RequiredArgsConstructor
-public class TransportationLaneMaterial implements Serializable {
+public class TransportationLaneMaterial implements Serializable, Versioned {
     
     @EmbeddedId    
     @NonNull // null check pelo lombok : também usado para definir campos obrigatórios no construtor lombok

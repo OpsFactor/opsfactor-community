@@ -1,6 +1,8 @@
 package com.opsfactor.community.capability.supplyplanning.configuration.facade.mapper;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.opsfactor.community.platform.utility.Constantes;
+import java.util.Set;
 import com.opsfactor.community.capability.masterdata.calendar.profile.domain.SimpleCalendarProfile;
 import com.opsfactor.community.capability.supplyplanning.configuration.facade.dto.PerfilExecucaoSupplyPlanDTO;
 import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
@@ -14,6 +16,27 @@ class PerfilExecucaoSupplyPlanAutoMapperTest {
 
     private final PerfilExecucaoSupplyPlanAutoMapper perfilExecucaoSupplyPlanAutoMapper =
             Mappers.getMapper(PerfilExecucaoSupplyPlanAutoMapper.class);
+
+    /** A configuração privada não é anunciada nem editável no perfil Community. */
+    @Test
+    void shouldOmitDeliveryFrequencyFromCommunityJsonAndIgnoreWrites() {
+
+        var profile = new SupplyPlanExecutionProfile();
+        profile.setFrotaIdsConsideradas(Set.of("FLEET"));
+        profile.setAlocaTransferenciasNasFrotas(true);
+        profile.setArredondaAlocacaoVeiculos(true);
+        profile.setEnforceMinimumDeliveryFrequency(true);
+        Assertions.assertTrue(profile.getEnforceMinimumDeliveryFrequency());
+
+        var dto = perfilExecucaoSupplyPlanAutoMapper.converte(profile);
+        Assertions.assertNull(dto.getEnforceMinimumDeliveryFrequency());
+        Assertions.assertFalse(new ObjectMapper().valueToTree(dto).has("enforceMinimumDeliveryFrequency"));
+
+        dto.setEnforceMinimumDeliveryFrequency(true);
+        var mapped = perfilExecucaoSupplyPlanAutoMapper.converte(dto);
+        Assertions.assertNull(ReflectionTestUtils.getField(mapped, "enforceMinimumDeliveryFrequency"));
+
+    }
 
     @Test
     void shouldMapProfitLossPreferencesInBothDirections() {

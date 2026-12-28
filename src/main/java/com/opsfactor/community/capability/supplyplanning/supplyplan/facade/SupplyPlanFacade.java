@@ -428,7 +428,6 @@ public class SupplyPlanFacade {
      * contexto da chamada e incluido na mensagem para facilitar diagnostico de
      * payloads manuais, links antigos ou estado stale da SPA.</p>
      */
-    
 
     /**
      * Valida a identidade do Supply Plan carregado para operacoes de front.
@@ -444,7 +443,6 @@ public class SupplyPlanFacade {
      * Se ela nao existir, a chamada falha como erro funcional de Supply
      * Planning, sem expor excecao checked do legado.</p>
      */
-    
 
     /**
      * Valida a identidade da Location carregada para o Planning Book Supply.
@@ -746,9 +744,12 @@ public class SupplyPlanFacade {
                 selectedPlanningBookCellDTOs);
         SelectedPlanningBookCellDTO selectedPlanningBookCellDTO = selectedPlanningBookCellDTOs.get(0);
 
-        CadastroEParametrosProjection cadastroEParametrosProjection = cadastroEParametrosProjectionFactory.getParametrosProjectionCompletoDeCache();
-
         SupplyPlan supplyPlan = supplyPlanRepository.findById(selectedPlanningBookCellDTO.planId).get();
+        SupplyNetworkProjection supplyNetworkProjection = supplyPlan.getVersaoMalha() == null
+                ? supplyNetworkProjectionFactory.getSupplyNetworkProjectionCompletoDeCache()
+                : supplyNetworkProjectionFactory.getSupplyNetworkProjection(supplyPlan.getVersaoMalha().getId());
+        CadastroEParametrosProjection cadastroEParametrosProjection = supplyNetworkProjection.getCadastroEParametrosProjection();
+
         SupplyNetworkVersion versaoMalha = supplyPlan.getVersaoMalha();
 
         // gera view projection, incluindo todas as locations possíveis para a view
@@ -819,8 +820,6 @@ public class SupplyPlanFacade {
         UnidadeMedidaProjection conversaoUnidadeMedidaProjection = conversaoUnidadeMedidaProjectionFactory.getUnidadeMedidaProjectionComConversoes();
 
         GlobalParameters parametrosGlobais = cadastroEParametrosProjection.getParametrosGlobais();
-
-        SupplyNetworkProjection supplyNetworkProjection = supplyNetworkProjectionFactory.getSupplyNetworkProjectionCompletoDeCache();
 
         // evita que materiais sem possibilidade de ressuprimento sejam modificados
 
@@ -900,7 +899,6 @@ public class SupplyPlanFacade {
         KeyFigureStandardEnum keyFigureStandardEnum =
                 resolveKeyFigureStandardEnumDetalheSupplyPlanningBookCommunity(
                         selectedPlanningBookCellDTO.keyFigure);
-        
 
         if (usesPersistedSupplyDetailSnapshot(keyFigureStandardEnum)) {
             return getDetalhesFotografiaSupplyPlanningBook(selectedPlanningBookCellDTO, userId, keyFigureStandardEnum);
@@ -936,13 +934,14 @@ public class SupplyPlanFacade {
         if (!keyFigureStandardSupplyPlanning.getKeyFigureStandardEnum().equals(KeyFigureStandardEnum.DEMANDA_INDIRETA_TOTAL)) {
             throw getUnsupportedIndirectDemandDetailsKeyFigureException(keyFigureStandardSupplyPlanning);
         }
-        
 
         Constantes.TipoPlano tipoPlano = keyFigureStandardSupplyPlanning.getTipoPlano();
 
-        CadastroEParametrosProjection cadastroEParametrosProjection = cadastroEParametrosProjectionFactory.getParametrosProjectionCompletoDeCache();
-
         SupplyPlan supplyPlan = supplyPlanRepository.findById(selectedPlanningBookCellDTO.planId).get();
+        SupplyNetworkProjection supplyNetworkProjection = supplyPlan.getVersaoMalha() == null
+                ? supplyNetworkProjectionFactory.getSupplyNetworkProjectionCompletoDeCache()
+                : supplyNetworkProjectionFactory.getSupplyNetworkProjection(supplyPlan.getVersaoMalha().getId());
+        CadastroEParametrosProjection cadastroEParametrosProjection = supplyNetworkProjection.getCadastroEParametrosProjection();
 
         // gera view projection, incluindo todas as locations possíveis para a view
         // ao se gerar o planning book DTO se deverão filtrar somente dados da location selecionada
@@ -973,8 +972,6 @@ public class SupplyPlanFacade {
 
         UnitOfMeasure unidadeMedidaView = configuredViewProjectionComAgrupamentosAAtualizar.getUnidadeMedidaView(parametrosGlobais);
         UnidadeMedidaProjection unidadeMedidaProjection = conversaoUnidadeMedidaProjectionFactory.getUnidadeMedidaProjectionComConversoes();
-
-        SupplyNetworkProjection supplyNetworkProjection = supplyNetworkProjectionFactory.getSupplyNetworkProjectionCompletoDeCache();
 
         SupplyPlanningProjection supplyPlanningProjection = supplyPlanProjectionFactory.getSupplyPlanningProjectionVazio(
                 supplyPlan,
@@ -1059,11 +1056,12 @@ public class SupplyPlanFacade {
      */
     public CellDetailsDTO getDetalhesCelulaSupplyPlanningBook(SelectedPlanningBookCellDTO selectedPlanningBookCellDTO, String userId) throws UnitOfMeasureConversionException {
 
-        
-
-        CadastroEParametrosProjection cadastroEParametrosProjection = cadastroEParametrosProjectionFactory.getParametrosProjectionCompletoDeCache();
-
         SupplyPlan supplyPlan = supplyPlanRepository.findById(selectedPlanningBookCellDTO.planId).get();
+        SupplyNetworkProjection supplyNetworkProjection = supplyPlan.getVersaoMalha() == null
+                ? supplyNetworkProjectionFactory.getSupplyNetworkProjectionCompletoDeCache()
+                : supplyNetworkProjectionFactory.getSupplyNetworkProjection(supplyPlan.getVersaoMalha().getId());
+        CadastroEParametrosProjection cadastroEParametrosProjection = supplyNetworkProjection.getCadastroEParametrosProjection();
+
         SupplyNetworkVersion versaoMalha = supplyPlan.getVersaoMalha();
 
         // gera view projection, incluindo todas as locations possíveis para a view
@@ -1103,8 +1101,6 @@ public class SupplyPlanFacade {
         UnidadeMedidaProjection conversaoUnidadeMedidaProjection = conversaoUnidadeMedidaProjectionFactory.getUnidadeMedidaProjectionComConversoes();
 
         GlobalParameters parametrosGlobais = cadastroEParametrosProjection.getParametrosGlobais();
-
-        SupplyNetworkProjection supplyNetworkProjection = supplyNetworkProjectionFactory.getSupplyNetworkProjectionCompletoDeCache();
 
         UnitOfMeasure unidadeMedidaView = configuredViewProjectionComAgrupamentosAAtualizar.getUnidadeMedidaView(parametrosGlobais);
 
@@ -1299,7 +1295,6 @@ public class SupplyPlanFacade {
      * dedicado do Supply Book e por isso e normalizada para o mapa antes da
      * mesma validacao material/location usada nos updates.</p>
      */
-    
 
     /**
      * Método invocado ao se editar quantidades detalhadas no planning book de supply
@@ -1332,7 +1327,11 @@ public class SupplyPlanFacade {
         String materialId = cellDetailsDTO.materialId;
         Location location = locationRepository.findById(locationId).get();
 
-        CadastroEParametrosProjection cadastroEParametrosProjection = cadastroEParametrosProjectionFactory.getParametrosProjectionCompletoDeCache();
+        SupplyPlan supplyPlan = supplyPlanRepository.findById(cellDetailsDTO.planId).get();
+        SupplyNetworkProjection supplyNetworkProjection = supplyPlan.getVersaoMalha() == null
+                ? supplyNetworkProjectionFactory.getSupplyNetworkProjectionCompletoDeCache()
+                : supplyNetworkProjectionFactory.getSupplyNetworkProjection(supplyPlan.getVersaoMalha().getId());
+        CadastroEParametrosProjection cadastroEParametrosProjection = supplyNetworkProjection.getCadastroEParametrosProjection();
 
         // gera view projection, incluindo todas as locations possíveis para a view
         // ao se gerar o planning book DTO se deverão filtrar somente dados da location selecionada
@@ -1360,7 +1359,6 @@ public class SupplyPlanFacade {
                         materiaisView,
                         cadastroEParametrosProjection));
 
-        SupplyPlan supplyPlan = supplyPlanRepository.findById(cellDetailsDTO.planId).get();
         SupplyNetworkVersion versaoMalha = supplyPlan.getVersaoMalha();
         // Usa o perfil de execucao raiz do Supply Plan Community.
         SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = supplyPlan.getPerfilExecucaoSupplyPlan();
@@ -1377,8 +1375,6 @@ public class SupplyPlanFacade {
         UnidadeMedidaProjection conversaoUnidadeMedidaProjection = conversaoUnidadeMedidaProjectionFactory.getUnidadeMedidaProjectionCompletoDeCache();
 
         GlobalParameters parametrosGlobais = cadastroEParametrosProjection.getParametrosGlobais();
-
-        SupplyNetworkProjection supplyNetworkProjection = supplyNetworkProjectionFactory.getSupplyNetworkProjectionCompletoDeCache();
 
         UnitOfMeasure unidadeMedidaView = configuredViewProjectionFiltrado.getUnidadeMedidaView(parametrosGlobais);
 
@@ -1574,7 +1570,6 @@ public class SupplyPlanFacade {
     /**
      * Resolve a location origem de uma linha de detalhe inbound.
      */
-    
 
     /**
      * Resolve o lead time usado para exibir viabilidade de uma linha inbound.

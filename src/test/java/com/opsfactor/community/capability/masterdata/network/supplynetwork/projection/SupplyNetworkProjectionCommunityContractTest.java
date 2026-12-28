@@ -631,6 +631,48 @@ class SupplyNetworkProjectionCommunityContractTest {
     }
 
     @Test
+    void disabledProductionVersionCannotReturnAsAnAnonymousRoutingBillPair() throws Exception {
+
+        Location plant = new Location("PLANT");
+        Material output = new Material("ITEM");
+        Routing routing = getRoteiro("R", plant, output);
+        BillOfMaterials bill = getListaTecnica("B", plant, output);
+        ProductionVersion version = new ProductionVersion("V", plant, 1, routing, bill);
+        version.setAtivo(false);
+
+        SupplyNetworkProjectionFactory factory = getSupplyNetworkProjectionFactoryComDadosMestresProducao(
+                List.of(), List.of(bill), List.of(routing));
+        VersaoProducaoRepository repository = Mockito.mock(VersaoProducaoRepository.class);
+        Mockito.when(repository.customFindAllByLocationIn(Mockito.anyCollection())).thenReturn(List.of(version));
+        setPrivateField(factory, "versaoProducaoRepository", repository);
+        SupplyNetworkProjection network = getSupplyNetworkProjectionComCluster(plant, output);
+        factory.populaSupplyNetworkProjectionComDadosMestresProducao(network);
+
+        Assertions.assertTrue(network.verificaSeRoteiroEViavel(routing));
+        Assertions.assertTrue(network.verificaSeListaTecnicaEViavel(bill));
+        Assertions.assertEquals(Set.of(version), network.getTodasVersoesProducao(plant, output, true, null));
+        Assertions.assertTrue(network.getVersoesProducaoViaveis(plant, true).isEmpty());
+
+        // A second view can make the same raw version available without mutating it.
+        SupplyNetworkProjection alternate = new SupplyNetworkProjection() {
+            @Override
+            public boolean isVersaoProducaoAtiva(ProductionVersion candidate) {
+
+                return candidate == version;
+
+            }
+        };
+        alternate.cadastroEParametrosProjection = network.cadastroEParametrosProjection;
+        alternate.productionMasterDataProjection = network.getProductionMasterDataProjection();
+        factory.populaSupplyNetworkProjectionComDadosMestresProducao(alternate);
+        Assertions.assertEquals(Set.of(version), alternate.getVersoesProducaoViaveis(plant, true));
+        Assertions.assertSame(network.getProductionMasterDataProjection(), alternate.getProductionMasterDataProjection());
+        Assertions.assertFalse(version.getAtivo());
+        Mockito.verify(repository, Mockito.times(1)).customFindAllByLocationIn(Mockito.anyCollection());
+
+    }
+
+    @Test
     void getCompleteCachedProjectionShouldRejectNetworkVersionWithoutIdBeforeIndexing() throws Exception {
 
         SupplyNetworkProjectionFactory supplyNetworkProjectionFactory =

@@ -24,28 +24,38 @@ public interface UnidadeMedidaRepository extends JpaRepository<UnitOfMeasure,Str
      * Salva unidade de medida e invalida snapshots de unidade e malha.
      */
     @Override
-    @CacheEvict(value = {"unidadeMedidaProjection", "supplyNetworkProjection"}, allEntries = true)
+    @CacheEvict(value = {"unidadeMedidaProjection", "supplyNetworkProjection", "productionMasterDataProjection"}, allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
     public <S extends UnitOfMeasure> S save(S entity);
 
     /**
      * Salva unidades de medida em lote e invalida snapshots de unidade e malha.
      */
     @Override
-    @CacheEvict(value = {"unidadeMedidaProjection", "supplyNetworkProjection"}, allEntries = true)
+    @CacheEvict(value = {"unidadeMedidaProjection", "supplyNetworkProjection", "productionMasterDataProjection"}, allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
     <S extends UnitOfMeasure> List<S> saveAll(Iterable<S> entities);
 
     /**
      * Remove unidade de medida e invalida snapshots de unidade e malha.
      */
     @Override
-    @CacheEvict(value = {"unidadeMedidaProjection", "supplyNetworkProjection"}, allEntries = true)
+    @CacheEvict(value = {"unidadeMedidaProjection", "supplyNetworkProjection", "productionMasterDataProjection"}, allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
     public void delete(UnitOfMeasure entity);
 
     /**
      * Remove unidades de medida em lote e invalida snapshots de unidade e malha.
      */
     @Override
-    @CacheEvict(value = {"unidadeMedidaProjection", "supplyNetworkProjection"}, allEntries = true)
+    @CacheEvict(value = {"unidadeMedidaProjection", "supplyNetworkProjection", "productionMasterDataProjection"}, allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
     void deleteAll(Iterable<? extends UnitOfMeasure> entities);
+
+
+    @Override
+    @CacheEvict(value = {"unidadeMedidaProjection", "supplyNetworkProjection", "productionMasterDataProjection"}, allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
+    void deleteAllInBatch(Iterable<UnitOfMeasure> entities);
+
+
+    @Override
+    @CacheEvict(value = {"unidadeMedidaProjection", "supplyNetworkProjection", "productionMasterDataProjection"}, allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
+    void deleteInBatch(Iterable<UnitOfMeasure> entities);
 
 }

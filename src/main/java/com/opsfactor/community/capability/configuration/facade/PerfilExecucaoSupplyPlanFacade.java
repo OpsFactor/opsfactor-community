@@ -168,6 +168,8 @@ public class PerfilExecucaoSupplyPlanFacade {
                 .ifPresent(perfilPersistido -> {
                     perfilExecucaoSupplyPlan.setEnforceSingleOriginPerEconomicGroupPeriod(
                             perfilPersistido.getEnforceSingleOriginPerEconomicGroupPeriod());
+                    perfilExecucaoSupplyPlan.setEnforceMinimumDeliveryFrequency(
+                            perfilPersistido.getEnforceMinimumDeliveryFrequency());
                     if (perfilExecucaoSupplyPlanDTO.getProfitLossPriceSource() == null) {
                         perfilExecucaoSupplyPlan.setProfitLossPriceSource(perfilPersistido.getProfitLossPriceSource());
                     }
@@ -483,6 +485,9 @@ public class PerfilExecucaoSupplyPlanFacade {
                 && !SupplyPlanExecutionProfile.OtimizadorInteligenciaArtificial.DESABILITADO
                 .equals(perfilExecucaoSupplyPlanDTO.getAiOptimizer())) {
             throw new RequiresEnterpriseVersionException("AI optimizer");
+        }
+        if (perfilExecucaoSupplyPlanDTO.getEnforceMinimumDeliveryFrequency() != null) {
+            throw new RequiresEnterpriseVersionException("Minimum delivery frequency");
         }
         if ((perfilExecucaoSupplyPlanDTO.getFleetIdSet() != null
                 && !perfilExecucaoSupplyPlanDTO.getFleetIdSet().isEmpty())

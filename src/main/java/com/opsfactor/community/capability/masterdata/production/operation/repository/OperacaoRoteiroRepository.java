@@ -47,28 +47,38 @@ public interface OperacaoRoteiroRepository extends JpaRepository<RoutingOperatio
      * Salva operacao de roteiro e invalida snapshot da malha de suprimentos.
      */
     @Override
-    @CacheEvict(value = "supplyNetworkProjection", allEntries = true)
+    @CacheEvict(value = {"supplyNetworkProjection", "productionMasterDataProjection"}, allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
     public <S extends RoutingOperation> S save(S entity);
 
     /**
      * Salva operacoes de roteiro em lote e invalida snapshot da malha de suprimentos.
      */
     @Override
-    @CacheEvict(value = "supplyNetworkProjection", allEntries = true)
+    @CacheEvict(value = {"supplyNetworkProjection", "productionMasterDataProjection"}, allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
     <S extends RoutingOperation> List<S> saveAll(Iterable<S> entities);
 
     /**
      * Remove operacao de roteiro e invalida snapshot da malha de suprimentos.
      */
     @Override
-    @CacheEvict(value = "supplyNetworkProjection", allEntries = true)
+    @CacheEvict(value = {"supplyNetworkProjection", "productionMasterDataProjection"}, allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
     public void delete(RoutingOperation entity);
 
     /**
      * Remove operacoes de roteiro em lote e invalida snapshot da malha de suprimentos.
      */
     @Override
-    @CacheEvict(value = "supplyNetworkProjection", allEntries = true)
+    @CacheEvict(value = {"supplyNetworkProjection", "productionMasterDataProjection"}, allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
     void deleteAll(Iterable<? extends RoutingOperation> entities);
+
+
+    @Override
+    @CacheEvict(value = {"supplyNetworkProjection", "productionMasterDataProjection"}, allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
+    void deleteAllInBatch(Iterable<RoutingOperation> entities);
+
+
+    @Override
+    @CacheEvict(value = {"supplyNetworkProjection", "productionMasterDataProjection"}, allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
+    void deleteInBatch(Iterable<RoutingOperation> entities);
 
 }

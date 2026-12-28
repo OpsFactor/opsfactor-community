@@ -90,28 +90,38 @@ public interface RoteiroRepository extends JpaRepository<Routing,String> {
      * Salva roteiro e invalida snapshot da malha de suprimentos.
      */
     @Override
-    @CacheEvict(value = "supplyNetworkProjection", allEntries = true)
+    @CacheEvict(value = {"supplyNetworkProjection", "productionMasterDataProjection"}, allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
     public <S extends Routing> S save(S entity);
 
     /**
      * Salva roteiros em lote e invalida snapshot da malha de suprimentos.
      */
     @Override
-    @CacheEvict(value = "supplyNetworkProjection", allEntries = true)
+    @CacheEvict(value = {"supplyNetworkProjection", "productionMasterDataProjection"}, allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
     <S extends Routing> List<S> saveAll(Iterable<S> entities);
 
     /**
      * Remove roteiro e invalida snapshot da malha de suprimentos.
      */
     @Override
-    @CacheEvict(value = "supplyNetworkProjection", allEntries = true)
+    @CacheEvict(value = {"supplyNetworkProjection", "productionMasterDataProjection"}, allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
     public void delete(Routing entity);
 
     /**
      * Remove roteiros em lote e invalida snapshot da malha de suprimentos.
      */
     @Override
-    @CacheEvict(value = "supplyNetworkProjection", allEntries = true)
+    @CacheEvict(value = {"supplyNetworkProjection", "productionMasterDataProjection"}, allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
     void deleteAll(Iterable<? extends Routing> entities);
+
+
+    @Override
+    @CacheEvict(value = {"supplyNetworkProjection", "productionMasterDataProjection"}, allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
+    void deleteAllInBatch(Iterable<Routing> entities);
+
+
+    @Override
+    @CacheEvict(value = {"supplyNetworkProjection", "productionMasterDataProjection"}, allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
+    void deleteInBatch(Iterable<Routing> entities);
 
 }

@@ -421,6 +421,7 @@ public class IntegrationOpenApiConfigurationCommunityTest {
                                         .addProperty("maximumOptimizerExecutionTime", new StringSchema())
                                         .addProperty("saveOptimizerVariablesAndConstraints", new StringSchema())
                                         .addProperty("saveConstraintBacktracking", new StringSchema())
+                                        .addProperty("enforceMinimumDeliveryFrequency", new StringSchema())
                                         .addProperty("customerDemandPrioritizationModelId", new StringSchema())
                                         .addProperty("safetyStockPrioritizationModelId", new StringSchema())
                                         .addProperty("ignoreLeadTimeConstraintsForUnconstrainedPlan", new StringSchema())
@@ -508,6 +509,8 @@ public class IntegrationOpenApiConfigurationCommunityTest {
                 openApi.getComponents().getSchemas().get("PerfilExecucaoSupplyPlanDTO").getProperties().containsKey("saveOptimizerVariablesAndConstraints"));
         Assertions.assertFalse(
                 openApi.getComponents().getSchemas().get("PerfilExecucaoSupplyPlanDTO").getProperties().containsKey("saveConstraintBacktracking"));
+        Assertions.assertFalse(
+                openApi.getComponents().getSchemas().get("PerfilExecucaoSupplyPlanDTO").getProperties().containsKey("enforceMinimumDeliveryFrequency"));
         Assertions.assertFalse(
                 openApi.getComponents().getSchemas().get("PerfilExecucaoSupplyPlanDTO").getProperties().containsKey("customerDemandPrioritizationModelId"));
         Assertions.assertFalse(

@@ -2,6 +2,7 @@
 
 package com.opsfactor.community.capability.masterdata.network.supplynetwork.domain;
 
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.projection.SupplyNetworkCacheInvalidation.Versioned;
 import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.TransportationLaneMaterial.LinhaTransporteProdutoCompositeKey;
@@ -27,7 +28,7 @@ import static java.util.stream.Collectors.groupingBy;
 @RequiredArgsConstructor
 @EqualsAndHashCode(of="linhaTransporteCompositeKey")
 @Entity
-public class TransportationLane implements Serializable {
+public class TransportationLane implements Serializable, Versioned {
 
     @EmbeddedId
     @NonNull // null check pelo lombok : também usado para definir campos obrigatórios no construtor lombok

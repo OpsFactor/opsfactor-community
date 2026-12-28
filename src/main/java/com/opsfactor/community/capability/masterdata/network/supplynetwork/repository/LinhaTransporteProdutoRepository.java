@@ -93,28 +93,38 @@ public interface LinhaTransporteProdutoRepository extends JpaRepository<Transpor
      * Salva relacao material-linha de transporte e invalida snapshot da malha de suprimentos.
      */
     @Override
-    @CacheEvict(value = "supplyNetworkProjection", allEntries = true)
+    @CacheEvict(value = "supplyNetworkProjection", allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
     public <S extends TransportationLaneMaterial> S save(S entity);
 
     /**
      * Salva relacoes material-linha de transporte em lote e invalida snapshot da malha de suprimentos.
      */
     @Override
-    @CacheEvict(value = "supplyNetworkProjection", allEntries = true)
+    @CacheEvict(value = "supplyNetworkProjection", allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
     <S extends TransportationLaneMaterial> List<S> saveAll(Iterable<S> entities);
 
     /**
      * Remove relacao material-linha de transporte e invalida snapshot da malha de suprimentos.
      */
     @Override
-    @CacheEvict(value = "supplyNetworkProjection", allEntries = true)
+    @CacheEvict(value = "supplyNetworkProjection", allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
     public void delete(TransportationLaneMaterial entity);
 
     /**
      * Remove relacoes material-linha de transporte em lote e invalida snapshot da malha de suprimentos.
      */
     @Override
-    @CacheEvict(value = "supplyNetworkProjection", allEntries = true)
+    @CacheEvict(value = "supplyNetworkProjection", allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
     void deleteAll(Iterable<? extends TransportationLaneMaterial> entities);
+
+
+    @Override
+    @CacheEvict(value = "supplyNetworkProjection", allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
+    void deleteAllInBatch(Iterable<TransportationLaneMaterial> entities);
+
+
+    @Override
+    @CacheEvict(value = "supplyNetworkProjection", allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
+    void deleteInBatch(Iterable<TransportationLaneMaterial> entities);
 
 }

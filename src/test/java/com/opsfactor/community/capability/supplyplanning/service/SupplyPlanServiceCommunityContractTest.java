@@ -247,7 +247,6 @@ public class SupplyPlanServiceCommunityContractTest {
                 "distributionPlanItemRepository",
                 "supplyPlanService",
                 "supplyPlanProjectionFactory",
-                "parametrosProjectionFactory",
                 "supplyNetworkProjectionFactory",
                 "inventoryPlanLinhaRepository",
                 "demandaDiretaConsideradaLinhaRepository",

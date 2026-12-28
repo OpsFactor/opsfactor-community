@@ -48,28 +48,38 @@ public interface ParametrosProdutoLocationRepository extends JpaRepository<Mater
      * Salva parametros material-location e invalida snapshots de parametros/cluster e malha.
      */
     @Override
-    @CacheEvict(value = {"cadastroEParametrosProjection", "clusterizacaoProjection", "supplyNetworkProjection"}, allEntries = true)
+    @CacheEvict(value = {"cadastroEParametrosProjection", "clusterizacaoProjection", "supplyNetworkProjection"}, allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
     public <S extends MaterialLocationParameters> S save(S entity);
 
     /**
      * Salva parametros material-location em lote e invalida snapshots de parametros/cluster e malha.
      */
     @Override
-    @CacheEvict(value = {"cadastroEParametrosProjection", "clusterizacaoProjection", "supplyNetworkProjection"}, allEntries = true)
+    @CacheEvict(value = {"cadastroEParametrosProjection", "clusterizacaoProjection", "supplyNetworkProjection"}, allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
     <S extends MaterialLocationParameters> List<S> saveAll(Iterable<S> entities);
 
     /**
      * Remove parametros material-location e invalida snapshots de parametros/cluster e malha.
      */
     @Override
-    @CacheEvict(value = {"cadastroEParametrosProjection", "clusterizacaoProjection", "supplyNetworkProjection"}, allEntries = true)
+    @CacheEvict(value = {"cadastroEParametrosProjection", "clusterizacaoProjection", "supplyNetworkProjection"}, allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
     public void delete(MaterialLocationParameters entity);
 
     /**
      * Remove parametros material-location em lote e invalida snapshots de parametros/cluster e malha.
      */
     @Override
-    @CacheEvict(value = {"cadastroEParametrosProjection", "clusterizacaoProjection", "supplyNetworkProjection"}, allEntries = true)
+    @CacheEvict(value = {"cadastroEParametrosProjection", "clusterizacaoProjection", "supplyNetworkProjection"}, allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
     void deleteAll(Iterable<? extends MaterialLocationParameters> entities);
+
+
+    @Override
+    @CacheEvict(value = {"cadastroEParametrosProjection", "clusterizacaoProjection", "supplyNetworkProjection"}, allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
+    void deleteAllInBatch(Iterable<MaterialLocationParameters> entities);
+
+
+    @Override
+    @CacheEvict(value = {"cadastroEParametrosProjection", "clusterizacaoProjection", "supplyNetworkProjection"}, allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
+    void deleteInBatch(Iterable<MaterialLocationParameters> entities);
 
 }

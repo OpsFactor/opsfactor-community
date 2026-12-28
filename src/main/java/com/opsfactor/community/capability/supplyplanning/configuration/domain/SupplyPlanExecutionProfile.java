@@ -1,6 +1,7 @@
 package com.opsfactor.community.capability.supplyplanning.configuration.domain;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
 import com.opsfactor.community.capability.masterdata.calendar.profile.domain.CalendarProfile;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
@@ -408,6 +409,20 @@ public class SupplyPlanExecutionProfile implements Serializable, Cloneable {
     /** Arredonda viagens inteiras; independente da seleção de frota e da alocação por tipo. */
     @Getter(AccessLevel.NONE)
     private Boolean arredondaAlocacaoVeiculos;
+
+    /** SLA opcional do destino. A ausência em perfis anteriores não abre restrições. */
+    @Getter(AccessLevel.NONE)
+    private Boolean enforceMinimumDeliveryFrequency;
+
+    /** Sem contagem inteira por tipo de veículo, o nível de serviço não é mensurável. */
+    @JsonIgnore
+    public boolean getEnforceMinimumDeliveryFrequency() {
+
+        return Boolean.TRUE.equals(enforceMinimumDeliveryFrequency)
+                && getArredondaAlocacaoVeiculos() && getAlocaTransferenciasNasFrotas()
+                && !getFrotaIdsConsideradas().isEmpty();
+
+    }
 
     public Set<String> getFrotaIdsConsideradas() {
 

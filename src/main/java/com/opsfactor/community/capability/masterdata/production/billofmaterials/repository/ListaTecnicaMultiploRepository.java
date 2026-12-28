@@ -1,5 +1,6 @@
 package com.opsfactor.community.capability.masterdata.production.billofmaterials.repository;
 
+import org.springframework.cache.annotation.CacheEvict;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
 import com.opsfactor.community.capability.masterdata.production.billofmaterials.domain.MultiOutputBillOfMaterials;
 import java.util.Collection;
@@ -21,4 +22,34 @@ public interface ListaTecnicaMultiploRepository extends JpaRepository<MultiOutpu
             + "WHERE lt.location IN :locations")
     List<MultiOutputBillOfMaterials> customFindAllByLocationInFetchOutputs(
             @Param("locations") Collection<Location> locations);
+
+    @Override
+    @CacheEvict(value = {"supplyNetworkProjection", "productionMasterDataProjection"}, allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
+    <S extends MultiOutputBillOfMaterials> S save(S entity);
+
+
+    @Override
+    @CacheEvict(value = {"supplyNetworkProjection", "productionMasterDataProjection"}, allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
+    <S extends MultiOutputBillOfMaterials> List<S> saveAll(Iterable<S> entities);
+
+
+    @Override
+    @CacheEvict(value = {"supplyNetworkProjection", "productionMasterDataProjection"}, allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
+    void delete(MultiOutputBillOfMaterials entity);
+
+
+    @Override
+    @CacheEvict(value = {"supplyNetworkProjection", "productionMasterDataProjection"}, allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
+    void deleteAll(Iterable<? extends MultiOutputBillOfMaterials> entities);
+
+
+    @Override
+    @CacheEvict(value = {"supplyNetworkProjection", "productionMasterDataProjection"}, allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
+    void deleteAllInBatch(Iterable<MultiOutputBillOfMaterials> entities);
+
+
+    @Override
+    @CacheEvict(value = {"supplyNetworkProjection", "productionMasterDataProjection"}, allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
+    void deleteInBatch(Iterable<MultiOutputBillOfMaterials> entities);
+
 }

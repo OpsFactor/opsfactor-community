@@ -14,7 +14,6 @@ import com.opsfactor.community.capability.masterdata.production.productionresour
 import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
-import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjectionFactory;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.LocationProjection;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.LocationProjectionFactory;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.MaterialProjection;
@@ -96,13 +95,6 @@ public class ConstrainedPlanService {
      */
     @Autowired
     private SupplyPlanProjectionFactory supplyPlanProjectionFactory;
-
-    /**
-     * Factory de parametros globais, materiais e locations ativos usados para
-     * montar projections sem N+1 durante o loop de low level code.
-     */
-    @Autowired
-    private CadastroEParametrosProjectionFactory parametrosProjectionFactory;
 
     /**
      * Factory da malha em memoria, usada para linhas inbound, BOM, roteiros e
@@ -251,8 +243,11 @@ public class ConstrainedPlanService {
         
         SupplyNetworkVersion versaoMalha = supplyPlan.getVersaoMalha();
 
+        // Apply network settings before building any restricted location/material scope.
+        SupplyNetworkProjection supplyNetworkProjection =
+                supplyNetworkProjectionFactory.getSupplyNetworkProjection(supplyPlan.getVersaoMalha().getId());
         CadastroEParametrosProjection cadastroEParametrosProjection =
-                parametrosProjectionFactory.getParametrosProjectionCompletoDeCache();
+                supplyNetworkProjection.getCadastroEParametrosProjection();
                
         GlobalParameters parametrosGlobais =
                 cadastroEParametrosProjection.getParametrosGlobais();
@@ -274,9 +269,6 @@ public class ConstrainedPlanService {
                 LocationProjectionFactory.getLocationProjectionDePerfilExecucaoSupplyPlan(
                                 perfilExecucaoSupplyPlan, cadastroEParametrosProjection);
         
-        SupplyNetworkProjection supplyNetworkProjection =
-                supplyNetworkProjectionFactory.getSupplyNetworkProjectionCompletoDeCache();
-
         Calendario calendario = supplyPlan.getCalendarioDoSupplyPlan(parametrosGlobais);
         
         BIProjectionCapacidadeProdutiva biProjectionCapacidadeProdutiva =

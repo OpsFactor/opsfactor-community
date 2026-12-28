@@ -11,7 +11,6 @@ import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.d
 import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanItem;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
-import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjectionFactory;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.LocationProjectionFactory;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.MaterialProjection;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.MaterialProjectionFactory;
@@ -45,10 +44,6 @@ import java.util.stream.Collectors;
  */
 @Service
 public class CommunityProductionOverviewResourceDetailService {
-
-    /** Carrega parâmetros globais necessários para resolver o calendário do plano. */
-    @Autowired
-    private CadastroEParametrosProjectionFactory clusterAndParametersProjectionFactory;
 
     /** Resolve recursos e estrutura produtiva da malha Community em memória. */
     @Autowired
@@ -87,11 +82,12 @@ public class CommunityProductionOverviewResourceDetailService {
             Integer periodIndex,
             CommunityProductionOverviewResourceDetailSelectionDTO selectionDTO) {
 
-        CadastroEParametrosProjection clusterAndParametersProjection =
-                clusterAndParametersProjectionFactory.getParametrosProjectionCompletoDeCache();
-        SupplyNetworkProjection supplyNetworkProjection =
-                supplyNetworkProjectionFactory.getSupplyNetworkProjectionCompletoDeCache();
         SupplyPlan supplyPlan = supplyPlanService.getSupplyPlanDeId(supplyPlanId);
+        SupplyNetworkProjection supplyNetworkProjection = supplyPlan.getVersaoMalha() == null
+                ? supplyNetworkProjectionFactory.getSupplyNetworkProjectionCompletoDeCache()
+                : supplyNetworkProjectionFactory.getSupplyNetworkProjection(supplyPlan.getVersaoMalha().getId());
+        CadastroEParametrosProjection clusterAndParametersProjection = supplyNetworkProjection.getCadastroEParametrosProjection();
+
         SupplyPlanExecutionProfile supplyExecutionProfile = supplyPlan.getPerfilExecucaoSupplyPlan();
         SupplyPlanExecutionProfile.TipoCapacidadeProdutiva productionCapacityType =
                 supplyExecutionProfile.getTipoCapacidadeProdutiva();

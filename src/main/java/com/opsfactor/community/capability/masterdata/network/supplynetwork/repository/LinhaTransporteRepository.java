@@ -102,21 +102,25 @@ public interface LinhaTransporteRepository extends JpaRepository<TransportationL
     /**
      * Remove linhas de transporte da versao de malha com origem nas locations informadas.
      */
+    @CacheEvict(value = "supplyNetworkProjection", allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
     void removeByLinhaTransporteCompositeKeyVersaoMalhaAndLinhaTransporteCompositeKeyLocationOrigemIn(SupplyNetworkVersion versaoMalha, Collection<Location> locations);
 
     /**
      * Remove linhas de transporte da versao de malha com destino nas locations informadas.
      */
+    @CacheEvict(value = "supplyNetworkProjection", allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
     void removeByLinhaTransporteCompositeKeyVersaoMalhaAndLinhaTransporteCompositeKeyLocationDestinoIn(SupplyNetworkVersion versaoMalha, Collection<Location> locations);
 
     /**
      * Remove linhas de transporte que usam as locations informadas como origem.
      */
+    @CacheEvict(value = "supplyNetworkProjection", allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
     void removeByLinhaTransporteCompositeKeyLocationOrigemIn(Collection<Location> locations);
 
     /**
      * Remove linhas de transporte que usam as locations informadas como destino.
      */
+    @CacheEvict(value = "supplyNetworkProjection", allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
     void removeByLinhaTransporteCompositeKeyLocationDestinoIn(Collection<Location> locations);
 
     // OVERRIDES SAVE E DELETE PARA @CACHEEVICT -------------------------------------------------------------------------------------------
@@ -125,28 +129,38 @@ public interface LinhaTransporteRepository extends JpaRepository<TransportationL
      * Salva linha de transporte e invalida snapshot da malha de suprimentos.
      */
     @Override
-    @CacheEvict(value = "supplyNetworkProjection", allEntries = true)
+    @CacheEvict(value = "supplyNetworkProjection", allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
     public <S extends TransportationLane> S save(S entity);
 
     /**
      * Salva linhas de transporte em lote e invalida snapshot da malha de suprimentos.
      */
     @Override
-    @CacheEvict(value = "supplyNetworkProjection", allEntries = true)
+    @CacheEvict(value = "supplyNetworkProjection", allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
     <S extends TransportationLane> List<S> saveAll(Iterable<S> entities);
 
     /**
      * Remove linha de transporte e invalida snapshot da malha de suprimentos.
      */
     @Override
-    @CacheEvict(value = "supplyNetworkProjection", allEntries = true)
+    @CacheEvict(value = "supplyNetworkProjection", allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
     public void delete(TransportationLane entity);
 
     /**
      * Remove linhas de transporte em lote e invalida snapshot da malha de suprimentos.
      */
     @Override
-    @CacheEvict(value = "supplyNetworkProjection", allEntries = true)
+    @CacheEvict(value = "supplyNetworkProjection", allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
     void deleteAll(Iterable<? extends TransportationLane> entities);
+
+
+    @Override
+    @CacheEvict(value = "supplyNetworkProjection", allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
+    void deleteAllInBatch(Iterable<TransportationLane> entities);
+
+
+    @Override
+    @CacheEvict(value = "supplyNetworkProjection", allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
+    void deleteInBatch(Iterable<TransportationLane> entities);
 
 }

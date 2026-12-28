@@ -9,7 +9,6 @@ import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.d
 import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanItem;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
-import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjectionFactory;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.LocationProjectionFactory;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.MaterialProjectionFactory;
 import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.projection.PoliticaEstoquesProjection;
@@ -76,10 +75,6 @@ public class ProductionPlanningBookFacade {
     /** Aplica ajustes manuais pelo serviço central de modificações. */
     @Autowired
     private SupplyPlanningModificacoesService supplyPlanningModificacoesService;
-
-    /** Carrega parâmetros globais necessários ao calendário e à malha. */
-    @Autowired
-    private CadastroEParametrosProjectionFactory cadastroEParametrosProjectionFactory;
 
     /** Resolve a política de estoque que compõe a projection do livro. */
     @Autowired
@@ -171,8 +166,10 @@ public class ProductionPlanningBookFacade {
                     "Supply Plan " + supplyPlan.getId() + " has no execution profile for Community Production Planning Book.");
         }
 
-        CadastroEParametrosProjection clusterAndParametersProjection =
-                cadastroEParametrosProjectionFactory.getParametrosProjectionCompletoDeCache();
+        SupplyNetworkProjection supplyNetworkProjection = supplyPlan.getVersaoMalha() == null
+                ? supplyNetworkProjectionFactory.getSupplyNetworkProjectionCompletoDeCache()
+                : supplyNetworkProjectionFactory.getSupplyNetworkProjection(supplyPlan.getVersaoMalha().getId());
+        CadastroEParametrosProjection clusterAndParametersProjection = supplyNetworkProjection.getCadastroEParametrosProjection();
         GlobalParameters globalParameters = clusterAndParametersProjection.getParametrosGlobais();
         if (globalParameters == null) {
             throw new IllegalStateException(
@@ -184,8 +181,6 @@ public class ProductionPlanningBookFacade {
                         supplyPlan.getCalendarioDoSupplyPlan(globalParameters),
                         clusterAndParametersProjection,
                         executionProfile);
-        SupplyNetworkProjection supplyNetworkProjection =
-                supplyNetworkProjectionFactory.getSupplyNetworkProjectionCompletoDeCache();
 
         Set<Material> producedMaterials = getProducedMaterials(
                 supplyPlan,
@@ -241,8 +236,10 @@ public class ProductionPlanningBookFacade {
                     "Supply Plan " + supplyPlan.getId() + " has no execution profile for Community Production Planning Book update.");
         }
 
-        CadastroEParametrosProjection clusterAndParametersProjection =
-                cadastroEParametrosProjectionFactory.getParametrosProjectionCompletoDeCache();
+        SupplyNetworkProjection supplyNetworkProjection = supplyPlan.getVersaoMalha() == null
+                ? supplyNetworkProjectionFactory.getSupplyNetworkProjectionCompletoDeCache()
+                : supplyNetworkProjectionFactory.getSupplyNetworkProjection(supplyPlan.getVersaoMalha().getId());
+        CadastroEParametrosProjection clusterAndParametersProjection = supplyNetworkProjection.getCadastroEParametrosProjection();
         GlobalParameters globalParameters = clusterAndParametersProjection.getParametrosGlobais();
         if (globalParameters == null) {
             throw new IllegalStateException(
@@ -254,8 +251,7 @@ public class ProductionPlanningBookFacade {
                         supplyPlan.getCalendarioDoSupplyPlan(globalParameters),
                         clusterAndParametersProjection,
                         executionProfile);
-        SupplyNetworkProjection supplyNetworkProjection =
-                supplyNetworkProjectionFactory.getSupplyNetworkProjectionCompletoDeCache();
+
         ProductionResource productionResource = getRequiredProductionResource(
                 supplyNetworkProjection,
                 location,

@@ -44,7 +44,9 @@ public class MaterialProjection {
     
     public Set<Material> getMateriaisAtivos() {
         if (setMateriaisAtivos == null) {
-            setMateriaisAtivos = Material.filtraMaterialSetAtivos(setMateriais);
+            setMateriaisAtivos = cadastroEParametrosProjection != null && cadastroEParametrosProjection.requiresExplicitScope()
+                    ? setMateriais.stream().filter(cadastroEParametrosProjection::isMaterialAtivo).collect(Collectors.toSet())
+                    : Material.filtraMaterialSetAtivos(setMateriais);
             setMateriaisAtivos = Collections.unmodifiableSet(setMateriaisAtivos);
         }
         return setMateriaisAtivos;
@@ -58,7 +60,8 @@ public class MaterialProjection {
      * configuravel pelo usuario no Community.</p>
      */
     public Set<Material> getMateriaisAtivosOuNuloSeMaterialProjectionCompleto() {
-        if (this instanceof MaterialProjectionCompleto) return null;
+        if (this instanceof MaterialProjectionCompleto && (cadastroEParametrosProjection == null
+                || !cadastroEParametrosProjection.requiresExplicitScope())) return null;
         return getMateriaisAtivos();
     }
     

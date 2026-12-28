@@ -43,7 +43,9 @@ public class BIProjectionCapacidadeProdutivaFactory {
     public BIProjectionCapacidadeProdutiva getBIProjectionCapacidadeProdutiva(
             SupplyPlan supplyPlan, Calendario calendario) {
 
-        SupplyNetworkProjection supplyNetworkProjection = supplyNetworkProjectionFactory.getSupplyNetworkProjectionCompletoDeCache();
+        SupplyNetworkProjection supplyNetworkProjection = supplyPlan.getVersaoMalha() == null
+                ? supplyNetworkProjectionFactory.getSupplyNetworkProjectionCompletoDeCache()
+                : supplyNetworkProjectionFactory.getSupplyNetworkProjection(supplyPlan.getVersaoMalha().getId());
 
         BIProjectionCapacidadeProdutiva biProjectionCapacidadeProdutiva =
                 new BIProjectionCapacidadeProdutiva(
@@ -74,7 +76,9 @@ public class BIProjectionCapacidadeProdutivaFactory {
     public BIProjectionCapacidadeProdutiva getBIProjectionCapacidadeProdutivaDeSupplyPlan(
             SupplyPlan supplyPlan, Calendario calendario) {
 
-        SupplyNetworkProjection supplyNetworkProjection = supplyNetworkProjectionFactory.getSupplyNetworkProjectionCompletoDeCache();
+        SupplyNetworkProjection supplyNetworkProjection = supplyPlan.getVersaoMalha() == null
+                ? supplyNetworkProjectionFactory.getSupplyNetworkProjectionCompletoDeCache()
+                : supplyNetworkProjectionFactory.getSupplyNetworkProjection(supplyPlan.getVersaoMalha().getId());
 
         BIProjectionCapacidadeProdutiva biProjectionCapacidadeProdutiva =
                 new BIProjectionCapacidadeProdutiva(

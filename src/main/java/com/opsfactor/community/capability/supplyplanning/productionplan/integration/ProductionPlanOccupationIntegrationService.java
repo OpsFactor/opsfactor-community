@@ -338,7 +338,9 @@ public class ProductionPlanOccupationIntegrationService implements IntegrationSe
 
         GlobalParameters parametrosGlobais = parametrosGlobaisService.getParametrosGlobais();
         SupplyNetworkProjection supplyNetworkProjection =
-                supplyNetworkProjectionFactory.getSupplyNetworkProjectionCompletoDeCache();
+                supplyPlan.getVersaoMalha() == null
+                ? supplyNetworkProjectionFactory.getSupplyNetworkProjectionCompletoDeCache()
+                : supplyNetworkProjectionFactory.getSupplyNetworkProjection(supplyPlan.getVersaoMalha().getId());
         UnidadeMedidaProjection unidadeMedidaProjection =
                 unidadeMedidaProjectionFactory.getUnidadeMedidaProjectionComConversoes();
         Calendario calendarioSupplyPlan =

@@ -111,6 +111,7 @@ public class IntegrationOpenApiConfiguration {
             "saveOptimizerVariablesAndConstraints",
             "saveConstraintBacktracking",
             "enforceSingleOriginPerEconomicGroupPeriod",
+            "enforceMinimumDeliveryFrequency",
             "executeSupplyPlanForAllLocations",
             "ignoreStorageConstraintsForUnconstrainedPlan",
             "ignoreOutboundConstraintsForUnconstrainedPlan",

@@ -787,8 +787,11 @@ public class SupplyPlanService {
 
         UnidadeMedidaProjection unidadeMedidaProjection = conversaoUnidadeMedidaProjectionFactory.getUnidadeMedidaProjectionComConversoes();
 
+        // Apply network settings before building any restricted location/material scope.
+        SupplyNetworkProjection supplyNetworkProjection =
+                supplyNetworkProjectionFactory.getSupplyNetworkProjection(supplyPlan.getVersaoMalha().getId());
         CadastroEParametrosProjection cadastroEParametrosProjection =
-                cadastroEParametrosProjectionFactory.getParametrosProjectionCompletoDeCache();
+                supplyNetworkProjection.getCadastroEParametrosProjection();
 
         GlobalParameters parametrosGlobais =
                 cadastroEParametrosProjection.getParametrosGlobais();
@@ -825,8 +828,6 @@ public class SupplyPlanService {
                                         perfilExecucaoSupplyPlan,
                                         cadastroEParametrosProjection));
 
-        SupplyNetworkProjection supplyNetworkProjection =
-                supplyNetworkProjectionFactory.getSupplyNetworkProjectionCompletoDeCache();
         Calendario calendarioSupply = supplyPlan.getCalendarioDoSupplyPlan(parametrosGlobais);
 
         if (novoSupplyPlan) {

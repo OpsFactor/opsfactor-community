@@ -46,23 +46,27 @@ public class LocationProjection {
      * configuravel no Community.</p>
      */
     public Set<Location> getLocationsAtivasOuNuloSeLocationProjectionCompleto() {
-        if (this instanceof LocationProjectionCompleto) return null;
+        if (this instanceof LocationProjectionCompleto && (cadastroEParametrosProjection == null
+                || !cadastroEParametrosProjection.requiresExplicitScope())) return null;
         return getLocationsAtivas();
     }
     
     public Set<Location> getLocationsAtivas() {
         if (setLocationsAtivas == null) {
-            setLocationsAtivas = Location.filtraLocationsAtivasSet(setLocations);
+            setLocationsAtivas = cadastroEParametrosProjection != null && cadastroEParametrosProjection.requiresExplicitScope()
+                    ? setLocations.stream().filter(cadastroEParametrosProjection::isLocationAtiva).collect(Collectors.toSet())
+                    : Location.filtraLocationsAtivasSet(setLocations);
             setLocationsAtivas = Collections.unmodifiableSet(setLocationsAtivas);
         }
         return setLocationsAtivas;
     }    
     
     public Set<Location> getLocationsAtivasSetComTipoLocation(Location.TipoLocation tipoLocation) {
-        return Location.filtraLocationsAtivasSetComTipoLocation(setLocations, tipoLocation);
+        return getLocationsAtivasSetComTiposLocation(tipoLocation);
     }
     public Set<Location> getLocationsAtivasSetComTiposLocation(Location.TipoLocation... tiposLocation) {
-        return Location.filtraLocationsAtivasSetComTiposLocation(setLocations, tiposLocation);
+        return getLocationsAtivas().stream().filter(x -> Arrays.asList(tiposLocation).contains(x.getTipoLocation()))
+                .collect(Collectors.toSet());
     }
 
     public LocationProjection getLocationProjectionComFiltroAdicionalTipoLocation(Location.TipoLocation tipoLocation) {

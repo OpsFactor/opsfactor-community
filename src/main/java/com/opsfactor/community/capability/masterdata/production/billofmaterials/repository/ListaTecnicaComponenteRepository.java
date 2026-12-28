@@ -43,28 +43,38 @@ public interface ListaTecnicaComponenteRepository extends JpaRepository<BillOfMa
      * Salva componente de lista tecnica e invalida snapshot da malha de suprimentos.
      */
     @Override
-    @CacheEvict(value = "supplyNetworkProjection", allEntries = true)
+    @CacheEvict(value = {"supplyNetworkProjection", "productionMasterDataProjection"}, allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
     public <S extends BillOfMaterialsComponent> S save(S entity);
 
     /**
      * Salva componentes de lista tecnica em lote e invalida snapshot da malha de suprimentos.
      */
     @Override
-    @CacheEvict(value = "supplyNetworkProjection", allEntries = true)
+    @CacheEvict(value = {"supplyNetworkProjection", "productionMasterDataProjection"}, allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
     <S extends BillOfMaterialsComponent> List<S> saveAll(Iterable<S> entities);
 
     /**
      * Remove componente de lista tecnica e invalida snapshot da malha de suprimentos.
      */
     @Override
-    @CacheEvict(value = "supplyNetworkProjection", allEntries = true)
+    @CacheEvict(value = {"supplyNetworkProjection", "productionMasterDataProjection"}, allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
     public void delete(BillOfMaterialsComponent entity);
 
     /**
      * Remove componentes de lista tecnica em lote e invalida snapshot da malha de suprimentos.
      */
     @Override
-    @CacheEvict(value = "supplyNetworkProjection", allEntries = true)
+    @CacheEvict(value = {"supplyNetworkProjection", "productionMasterDataProjection"}, allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
     void deleteAll(Iterable<? extends BillOfMaterialsComponent> entities);
+
+
+    @Override
+    @CacheEvict(value = {"supplyNetworkProjection", "productionMasterDataProjection"}, allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
+    void deleteAllInBatch(Iterable<BillOfMaterialsComponent> entities);
+
+
+    @Override
+    @CacheEvict(value = {"supplyNetworkProjection", "productionMasterDataProjection"}, allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
+    void deleteInBatch(Iterable<BillOfMaterialsComponent> entities);
 
 }

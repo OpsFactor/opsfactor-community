@@ -33,6 +33,7 @@ public interface RecursoProdutivoRepository extends JpaRepository<ProductionReso
     /**
      * Remove recursos produtivos associados as locations informadas.
      */
+    @CacheEvict(value = {"supplyNetworkProjection", "productionMasterDataProjection"}, allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
     void removeByLocationIn(Collection<Location> locations);
 
     @Query("SELECT DISTINCT rp FROM ProductionResource rp "
@@ -46,28 +47,38 @@ public interface RecursoProdutivoRepository extends JpaRepository<ProductionReso
      * Salva recurso produtivo e invalida snapshot da malha de suprimentos.
      */
     @Override
-    @CacheEvict(value = "supplyNetworkProjection", allEntries = true)
+    @CacheEvict(value = {"supplyNetworkProjection", "productionMasterDataProjection"}, allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
     public <S extends ProductionResource> S save(S entity);
 
     /**
      * Salva recursos produtivos em lote e invalida snapshot da malha de suprimentos.
      */
     @Override
-    @CacheEvict(value = "supplyNetworkProjection", allEntries = true)
+    @CacheEvict(value = {"supplyNetworkProjection", "productionMasterDataProjection"}, allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
     <S extends ProductionResource> List<S> saveAll(Iterable<S> entities);
 
     /**
      * Remove recurso produtivo e invalida snapshot da malha de suprimentos.
      */
     @Override
-    @CacheEvict(value = "supplyNetworkProjection", allEntries = true)
+    @CacheEvict(value = {"supplyNetworkProjection", "productionMasterDataProjection"}, allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
     public void delete(ProductionResource entity);
 
     /**
      * Remove recursos produtivos em lote e invalida snapshot da malha de suprimentos.
      */
     @Override
-    @CacheEvict(value = "supplyNetworkProjection", allEntries = true)
+    @CacheEvict(value = {"supplyNetworkProjection", "productionMasterDataProjection"}, allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
     void deleteAll(Iterable<? extends ProductionResource> entities);
+
+
+    @Override
+    @CacheEvict(value = {"supplyNetworkProjection", "productionMasterDataProjection"}, allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
+    void deleteAllInBatch(Iterable<ProductionResource> entities);
+
+
+    @Override
+    @CacheEvict(value = {"supplyNetworkProjection", "productionMasterDataProjection"}, allEntries = true, cacheResolver = "supplyNetworkCacheInvalidation")
+    void deleteInBatch(Iterable<ProductionResource> entities);
 
 }

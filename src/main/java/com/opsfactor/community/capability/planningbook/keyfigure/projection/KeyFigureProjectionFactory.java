@@ -134,7 +134,14 @@ public class KeyFigureProjectionFactory {
             ConfiguredViewProjection configuredViewProjection) {
 
 
-        SupplyNetworkProjection supplyNetworkProjection = supplyNetworkProjectionFactory.getSupplyNetworkProjectionCompletoDeCache();
+        return getKeyFigureProjectionBase(calendario, configuredViewProjection,
+                supplyNetworkProjectionFactory.getSupplyNetworkProjectionCompletoDeCache());
+
+    }
+
+    private KeyFigureProjection getKeyFigureProjectionBase(Calendario calendario,
+            ConfiguredViewProjection configuredViewProjection, SupplyNetworkProjection supplyNetworkProjection) {
+
         UnidadeMedidaProjection unidadeMedidaProjection = unidadeMedidaProjectionFactory.getUnidadeMedidaProjectionCompletoDeCache();
 
         KeyFigureProjection keyFigureProjection = new KeyFigureProjection();
@@ -316,7 +323,9 @@ public class KeyFigureProjectionFactory {
         Calendario calendario = supplyPlan.getCalendarioDoSupplyPlanParaLocationComPeriodoPassadoParaEstoqueInicial(
                 cadastroEParametrosProjection,
                 location);
-        KeyFigureProjection keyFigureProjection = getKeyFigureProjectionBase(calendario, configuredViewProjection);
+        KeyFigureProjection keyFigureProjection = getKeyFigureProjectionBase(calendario, configuredViewProjection,
+                supplyPlan.getVersaoMalha() == null ? supplyNetworkProjectionFactory.getSupplyNetworkProjectionCompletoDeCache()
+                        : supplyNetworkProjectionFactory.getSupplyNetworkProjection(supplyPlan.getVersaoMalha().getId()));
 
         keyFigureProjection.supplyPlan = supplyPlan;
         keyFigureProjection.demandPlan = supplyPlan.getDemandPlan();

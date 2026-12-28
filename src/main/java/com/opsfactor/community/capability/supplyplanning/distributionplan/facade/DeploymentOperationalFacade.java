@@ -7,7 +7,6 @@ import com.opsfactor.community.capability.masterdata.product.material.domain.Mat
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
-import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjectionFactory;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.LocationProjection;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.LocationProjectionFactory;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.MaterialProjectionFactory;
@@ -55,10 +54,6 @@ public class DeploymentOperationalFacade {
     /** Obtém o Supply Plan de trabalho usado pela operação. */
     @Autowired
     private SupplyPlanService supplyPlanService;
-
-    /** Fornece parâmetros globais para montar o calendário do plano. */
-    @Autowired
-    private CadastroEParametrosProjectionFactory cadastroEParametrosProjectionFactory;
 
     /** Carrega políticas de estoque que qualificam a projection operacional. */
     @Autowired
@@ -162,8 +157,10 @@ public class DeploymentOperationalFacade {
         Location destinationLocation = locationService.getLocation(destinationLocationId);
         Material material = produtoRepository.findById(materialId)
                 .orElseThrow(() -> new NoResultException("Product " + materialId + " not found"));
-        CadastroEParametrosProjection clusterAndParametersProjection =
-                cadastroEParametrosProjectionFactory.getParametrosProjectionCompletoDeCache();
+        SupplyNetworkProjection supplyNetworkProjection = supplyPlan.getVersaoMalha() == null
+                ? supplyNetworkProjectionFactory.getSupplyNetworkProjectionCompletoDeCache()
+                : supplyNetworkProjectionFactory.getSupplyNetworkProjection(supplyPlan.getVersaoMalha().getId());
+        CadastroEParametrosProjection clusterAndParametersProjection = supplyNetworkProjection.getCadastroEParametrosProjection();
         GlobalParameters globalParameters = clusterAndParametersProjection.getParametrosGlobais();
         if (globalParameters == null) {
             throw new IllegalStateException("Global parameters are required for Community deployment.");
@@ -173,8 +170,7 @@ public class DeploymentOperationalFacade {
                         supplyPlan.getCalendarioDoSupplyPlan(globalParameters),
                         clusterAndParametersProjection,
                         executionProfile);
-        SupplyNetworkProjection supplyNetworkProjection =
-                supplyNetworkProjectionFactory.getSupplyNetworkProjectionCompletoDeCache();
+
         LocationProjection executionProfileLocationProjection =
                 LocationProjectionFactory.getLocationProjectionDePerfilExecucaoSupplyPlan(
                         executionProfile,

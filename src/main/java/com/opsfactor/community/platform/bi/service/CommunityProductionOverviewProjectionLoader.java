@@ -6,7 +6,6 @@ import com.opsfactor.community.capability.masterdata.network.location.domain.Loc
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
-import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjectionFactory;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.LocationProjection;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.LocationProjectionFactory;
 import com.opsfactor.community.capability.masterdata.demand.dfu.projection.MaterialProjection;
@@ -47,9 +46,6 @@ public class CommunityProductionOverviewProjectionLoader {
     /** Recupera o plano e o perfil de execução que delimitam a leitura. */
     @Autowired
     private SupplyPlanService supplyPlanService;
-    /** Carrega parâmetros globais e escopos ativos em cache. */
-    @Autowired
-    private CadastroEParametrosProjectionFactory clusterAndParametersProjectionFactory;
     /** Fornece conversões de unidade para a seleção quantitativa. */
     @Autowired
     private UnidadeMedidaProjectionFactory unitOfMeasureProjectionFactory;
@@ -96,11 +92,12 @@ public class CommunityProductionOverviewProjectionLoader {
                 .getUnidadeMedidaProjectionCompletoDeCache();
         UnitOfMeasure targetUnitOfMeasure = CommunitySupplyOverviewBaseFactory.SUM_OF_BASE_UOMS.equals(selectionDTO.uomId)
                 ? null : getRequiredQuantityUnitOfMeasure(unitOfMeasureProjection, selectionDTO.uomId);
-        CadastroEParametrosProjection clusterAndParametersProjection = clusterAndParametersProjectionFactory
-                .getParametrosProjectionCompletoDeCache();
-        SupplyNetworkProjection supplyNetworkProjection = supplyNetworkProjectionFactory
-                .getSupplyNetworkProjectionCompletoDeCache();
         SupplyPlan supplyPlan = supplyPlanService.getSupplyPlanDeId(selectionDTO.supplyPlanId);
+        SupplyNetworkProjection supplyNetworkProjection = supplyPlan.getVersaoMalha() == null
+                ? supplyNetworkProjectionFactory.getSupplyNetworkProjectionCompletoDeCache()
+                : supplyNetworkProjectionFactory.getSupplyNetworkProjection(supplyPlan.getVersaoMalha().getId());
+        CadastroEParametrosProjection clusterAndParametersProjection = supplyNetworkProjection.getCadastroEParametrosProjection();
+
         SupplyPlanExecutionProfile supplyExecutionProfile = supplyPlan.getPerfilExecucaoSupplyPlan();
         Calendario supplyPlanCalendar = supplyPlan.getCalendarioDoSupplyPlan(
                 clusterAndParametersProjection.getParametrosGlobais());

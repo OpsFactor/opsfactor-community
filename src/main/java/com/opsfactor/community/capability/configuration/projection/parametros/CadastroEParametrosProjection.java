@@ -504,11 +504,49 @@ public class CadastroEParametrosProjection {
         return caracteristica.getValorCaracteristicaDeLocation(location);
     }
 
+    public CadastroEParametrosProjection() {
+
+    }
+
+    /** Read-only derived views share the master indices and compute their own active sets. */
+    protected CadastroEParametrosProjection(CadastroEParametrosProjection master) {
+
+        locationMap = master.locationMap;
+        locationSet = master.locationSet;
+        materialMap = master.materialMap;
+        materialSet = master.materialSet;
+        caracteristicaProdutoMap = master.caracteristicaProdutoMap;
+        caracteristicaLocationMap = master.caracteristicaLocationMap;
+        parametrosGlobais = master.parametrosGlobais;
+        locationForProductLocationParametersMap = master.locationForProductLocationParametersMap;
+        mapaParametrosProdutoLocation = master.mapaParametrosProdutoLocation;
+
+    }
+
+    /** A complete master can use unfiltered reads. A filtered view must supply explicit ids. */
+    public boolean requiresExplicitScope() {
+
+        return false;
+
+    }
+
+    public boolean isLocationAtiva(Location location) {
+
+        return location.getAtivo();
+
+    }
+
+    public boolean isMaterialAtivo(Material material) {
+
+        return material.getAtivo();
+
+    }
+
     public boolean isDfuAtiva(Material material, Location location) {
         
-        if (!location.getAtivo()) return false;
-        if (!material.getAtivo()) return false;
-        if (location == null) return material.getAtivo();
+        if (location == null) return isMaterialAtivo(material);
+        if (!isLocationAtiva(location)) return false;
+        if (!isMaterialAtivo(material)) return false;
         
         Location locationBuscada = getLocationForProductLocationParameters(location);
         
@@ -518,7 +556,7 @@ public class CadastroEParametrosProjection {
         if (optionalParametrosProdutoLocation.isEmpty() && parametrosGlobais.getModeloCadastroProdutoLocation().equals(ModeloCadastroProdutoLocation.INATIVO_SE_AUSENTE)) return false;
         return optionalParametrosProdutoLocation
                 .map(MaterialLocationParameters::getAtivoCadastrado)
-                .orElseGet(material::getAtivo);
+                .orElse(true);
         
     }
     
@@ -534,7 +572,7 @@ public class CadastroEParametrosProjection {
                 : getMaterialSet();
     }
     public Set<Material> getMateriaisAtivos() {
-        return Material.filtraMaterialSetAtivos(getMaterialSet());
+        return getMaterialSet().stream().filter(this::isMaterialAtivo).collect(Collectors.toSet());
     }
 
     public Set<Location> getLocations(boolean apenasLocationsAtivas) {
@@ -544,7 +582,7 @@ public class CadastroEParametrosProjection {
     }
     public Set<Location> getLocationsAtivas() {
         if (locationAtivaSet != null) return locationAtivaSet;
-        locationAtivaSet = Collections.unmodifiableSet(Location.filtraLocationsAtivasSet(getLocationSet()));
+        locationAtivaSet = Collections.unmodifiableSet(getLocationSet().stream().filter(this::isLocationAtiva).collect(Collectors.toSet()));
         return locationAtivaSet;
     }    
 
@@ -608,10 +646,11 @@ public class CadastroEParametrosProjection {
     }
 
     public Set<Location> getLocationsAtivasComTipoLocation(Location.TipoLocation tipoLocation) {
-        return Location.filtraLocationsAtivasSetComTipoLocation(locationSet, tipoLocation);
+        return getLocationsAtivasComTiposLocation(tipoLocation);
     }
     public Set<Location> getLocationsAtivasComTiposLocation(Location.TipoLocation... tiposLocation) {
-        return Location.filtraLocationsAtivasSetComTiposLocation(locationSet, tiposLocation);
+        return getLocationsAtivas().stream().filter(x -> Arrays.asList(tiposLocation).contains(x.getTipoLocation()))
+                .collect(Collectors.toSet());
     }
 
 }

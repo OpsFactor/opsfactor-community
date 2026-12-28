@@ -43,6 +43,55 @@ import java.util.stream.Collectors;
  */
 public class SupplyNetworkProjection {
 
+    /** Selected before filtering locations, materials or production alternatives. */
+    @Getter
+    protected SupplyNetworkVersion supplyNetworkVersion;
+
+    @Getter
+    protected ProductionMasterDataProjection productionMasterDataProjection;
+
+    public boolean isLocationAtiva(Location location) {
+
+        return cadastroEParametrosProjection.isLocationAtiva(location);
+
+    }
+
+    public boolean isMaterialAtivo(Material material) {
+
+        return cadastroEParametrosProjection.isMaterialAtivo(material);
+
+    }
+
+    public boolean isDfuAtiva(Material material, Location location) {
+
+        return cadastroEParametrosProjection.isDfuAtiva(material, location);
+
+    }
+
+    public boolean isRecursoProdutivoAtivo(ProductionResource resource) {
+
+        return resource.getAtivo();
+
+    }
+
+    public boolean isRoteiroAtivo(Routing routing) {
+
+        return routing.getAtivo();
+
+    }
+
+    public boolean isListaTecnicaAtiva(BillOfMaterials bill) {
+
+        return bill.getAtivo();
+
+    }
+
+    public boolean isVersaoProducaoAtiva(ProductionVersion version) {
+
+        return version.getAtivo();
+
+    }
+
     /**
      * Projection de UOM usada para converter lotes, multiplos e quantidades de
      * producao/transporte sem consultar banco durante calculos.
@@ -563,8 +612,8 @@ public class SupplyNetworkProjection {
     public boolean verificaSeMaterialPodeSerTransferidoNaLinhaTransporte(
             Material material, TransportationLane linhaTransporte, LocalDateTime dataReferenciaParaStatusProduto) {
         
-        if (!cadastroEParametrosProjection.isDfuAtiva(material, linhaTransporte.getLocationOrigem())) return false;
-        if (!cadastroEParametrosProjection.isDfuAtiva(material, linhaTransporte.getLocationDestino())) return false;
+        if (!isDfuAtiva(material, linhaTransporte.getLocationOrigem())) return false;
+        if (!isDfuAtiva(material, linhaTransporte.getLocationDestino())) return false;
         
         Optional<TransportationLaneMaterial> optionalLinhaTransporteProduto = Optional.ofNullable(mapaLinhaTransporteProdutoPorLinhaTransporteEProduto
                 .getOrDefault(linhaTransporte.getVersaoMalha(), new HashMap<>())
@@ -2209,4 +2258,130 @@ public class SupplyNetworkProjection {
                 versaoMalha, linhaTransporte, material);
     }
     
+
+    /**
+     * Build the available alternatives for this network. A persisted routing/BOM
+     * pair owns the combination even when the version is disabled, preventing
+     * accidental reactivation through an anonymous production alternative.
+     */
+    void indexProductionVersions(Set<Location> eligibleLocations) {
+
+        Set<ProductionVersion> versaoProducaoAbstractSet = new LinkedHashSet<>(productionMasterDataProjection.versions);
+        record Combination(Location location, Routing routing, BillOfMaterials bill) {}
+        Set<Combination> persisted = new HashSet<>();
+        for (ProductionVersion version : versaoProducaoAbstractSet) {
+            persisted.add(new Combination(version.getLocation(), version.getRoteiro(), version.getListaTecnica()));
+        }
+
+        mapaVersaoProducaoViavelSetPorLocationMaterial = new HashMap<>();
+        mapaVersaoProducaoSetPorLocationMaterial = new HashMap<>();
+        mapaVersaoProducaoViavelPrioritariaPorLocationProduto = new HashMap<>();
+        mapaVersaoProducaoViavelSetPorRecursoProdutivo = new HashMap<>();
+
+        // VERSOES PRODUCAO TEMPORARIAS (COMBINACOES ROTEIRO/LT VALIDAS MAS SEM VERSAO DEFINIDA. 1 ROTEIRO + 1 LT) -------------------
+        Set<ProductionVersion> versaoProducaoTemporariaSet = new HashSet<>();
+        for (Location location : eligibleLocations) {
+            // Traverse existing routing outputs instead of the entire location x material product.
+            for (Material material : mapaRoteiroViavelSetPorLocationMaterial.getOrDefault(location, Map.of()).keySet()) {
+                Set<Routing> roteiros = mapaRoteiroViavelSetPorLocationMaterial.get(location).get(material);
+                Set<BillOfMaterials> listasTecnicas = mapaListaTecnicaViavelSetPorLocationMaterial
+                        .getOrDefault(location, Map.of()).getOrDefault(material, Set.of());
+                for (Routing roteiro : roteiros) {
+                    if (!roteiro.getHabilitadoParaUsoSemVersaoProducao()) continue;
+                    for (BillOfMaterials listaTecnica : listasTecnicas) {
+                        if (!listaTecnica.getHabilitadoParaUsoSemVersaoProducao()) continue;
+                        // somente se adiciona um roteiro temporário se não houver uma versão de produção com a combinação roteiro / LT
+                        if (!persisted.contains(new Combination(location, roteiro, listaTecnica))) {
+                            ProductionVersion versaoProducaoTemporaria = new ProductionVersion(
+                                    null, location,
+                                    Math.max(roteiro.getPrioridade(), listaTecnica.getPrioridade()), // prioridade
+                                    roteiro, listaTecnica);
+
+                            versaoProducaoTemporariaSet.add(versaoProducaoTemporaria);
+                        }
+                    }
+                }
+            }
+        }
+        versaoProducaoAbstractSet.addAll(versaoProducaoTemporariaSet);
+
+        // MAPAS COM VERSOES PRODUCAO PRODUCAO VIAVEIS
+        for (ProductionVersion versaoProducaoAbstract : versaoProducaoAbstractSet) {
+
+            Location location = versaoProducaoAbstract.getLocation();
+
+            // sempre adiciona versoes de producao ao mapaVersaoProducaoSetPorLocationMaterial,
+            // mesmo que inativas ou inviáveis
+            Set<Material> materiaisOutput = getMateriaisOutput(versaoProducaoAbstract);
+            for (Material materialOutput : materiaisOutput) {
+                FuncoesMap.getOrAddElementoDeNestedMap(
+                        mapaVersaoProducaoSetPorLocationMaterial,
+                        Set.class,
+                        () -> new HashSet<>(),
+                        location, materialOutput)
+                        .add(versaoProducaoAbstract);
+            }
+
+            // insere as versões de produção viáveis nos respectivos mapas
+            if (!eligibleLocations.contains(location) || !isVersaoProducaoAtiva(versaoProducaoAbstract)) continue;
+
+            /*
+             * O Community valida seus mestres simples pelas referências
+             * canônicas. Especializações de múltiplos outputs pertencem ao
+             * Enterprise e não alteram este contrato base.
+             */
+            Routing roteiro = getRoteiroProjetado(
+                    versaoProducaoAbstract);
+            BillOfMaterials listaTecnica = getListaTecnicaProjetada(
+                    versaoProducaoAbstract);
+            boolean possuiRoteiroInviavel =
+                    !verificaSeRoteiroEViavel(roteiro);
+            boolean possuiListaTecnicaInviavel =
+                    !verificaSeListaTecnicaEViavel(listaTecnica);
+
+            if (possuiRoteiroInviavel || possuiListaTecnicaInviavel) continue;
+
+            for (Material materialOutput : materiaisOutput) {
+                FuncoesMap.getOrAddElementoDeNestedMap(
+                        mapaVersaoProducaoViavelSetPorLocationMaterial,
+                        Set.class,
+                        () -> new HashSet<>(),
+                        location, materialOutput)
+                        .add(versaoProducaoAbstract);
+            }
+
+            for (ProductionResource recursoProdutivo :
+                    getRecursosProdutivos(roteiro)) {
+                mapaVersaoProducaoViavelSetPorRecursoProdutivo
+                        .computeIfAbsent(recursoProdutivo, x -> new HashSet<>())
+                        .add(versaoProducaoAbstract);
+            }
+
+        }
+
+        // MAPA COM VERSAO PRODUCAO MAIS PRIORITARIA
+        FuncoesMap.flattenMapToKeyListAndValueStream(mapaVersaoProducaoViavelSetPorLocationMaterial)
+                .forEach(x -> {
+                    Location location = (Location) x.getValue0().get(0);
+                    Material produto = (Material) x.getValue0().get(1);
+
+                    Set<ProductionVersion> versaoProducaoAbstractSetMaterialLocation = (Set<ProductionVersion>) x.getValue1();
+
+                    ProductionVersion versaoProducaoAbstractPrioritario = versaoProducaoAbstractSetMaterialLocation.stream()
+                            .sorted(Comparator.comparing(y -> y.getPrioridade()))
+                            .findFirst()
+                            .orElseThrow(() -> new IllegalStateException(
+                                    "Nenhuma versão de produção viável encontrada para "
+                                            + location
+                                            + " / "
+                                            + produto));
+
+                    FuncoesMap.adicionaElementoAoNestedMap(
+                            versaoProducaoAbstractPrioritario,
+                            mapaVersaoProducaoViavelPrioritariaPorLocationProduto,
+                            location, produto);
+                });
+
+    }
+
 }

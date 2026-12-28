@@ -127,6 +127,9 @@ public class PerfilExecucaoSupplyPlanDTO {
     /** Arredondamento inteiro de viagens; não habilita/desabilita alocação de frota. */
     private Boolean roundVehicleAllocation;
 
+    /** Enterprise. Exige viagens inteiras por tipo de veículo e uma frequência no destino. */
+    private Boolean enforceMinimumDeliveryFrequency;
+
     /** se true, o plano de produção será arredondado para cima p/ atender ao lote mínimo e múltiplo de produção */
     private Boolean roundProductionByMoqAndLotSize;
     /** se true, o arredondamento de produção em múltiplos vale para todos os períodos do horizonte */
