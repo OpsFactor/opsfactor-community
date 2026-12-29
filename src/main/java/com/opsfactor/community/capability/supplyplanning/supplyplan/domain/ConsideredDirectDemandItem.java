@@ -958,6 +958,20 @@ public class ConsideredDirectDemandItem {
             UnitOfMeasure unidadeMedidaTarget,
             UnidadeMedidaProjection unidadeMedidaProjection) {
 
+        // Somar as parcelas originais antes da conversão evita aplicar o fator a cada nível de TOTAL.
+        double quantidade = quantidadeOriginalNaUnidadeDaLinha(tipoDemandaDireta, propagacaoDemandaDireta);
+        GlobalParameters parametrosGlobais = unidadeMedidaProjection.getParametrosGlobais();
+        return quantidade * unidadeMedidaProjection.getConversaoParaUnidadeDestino(
+                getMaterial(),
+                getUnidadeMedida(parametrosGlobais),
+                unidadeMedidaTarget);
+
+    }
+
+    /** Soma canais e propagação na unidade em que as quantidades estão gravadas. */
+    private double quantidadeOriginalNaUnidadeDaLinha(
+            TipoDemandaDireta tipoDemandaDireta, PropagacaoDemandaDireta propagacaoDemandaDireta) {
+
         double quantidade = 0;
         switch (tipoDemandaDireta) {
             case PLANO_DEMANDA:
@@ -969,8 +983,8 @@ public class ConsideredDirectDemandItem {
                         quantidade = getQuantidadePlanoDemandaOriginalPropagadaLocationInterna();
                         break;
                     case TOTAL:
-                        quantidade = getQuantidadeOriginal(tipoDemandaDireta, PropagacaoDemandaDireta.NAO_PROPAGADA, unidadeMedidaTarget, unidadeMedidaProjection)
-                                + getQuantidadeOriginal(tipoDemandaDireta, PropagacaoDemandaDireta.PROPAGADA, unidadeMedidaTarget, unidadeMedidaProjection);
+                        quantidade = quantidadeOriginalNaUnidadeDaLinha(tipoDemandaDireta, PropagacaoDemandaDireta.NAO_PROPAGADA)
+                                + quantidadeOriginalNaUnidadeDaLinha(tipoDemandaDireta, PropagacaoDemandaDireta.PROPAGADA);
                         break;
                     default:
                         throw unsupportedCombination("getValorOriginal", tipoDemandaDireta, propagacaoDemandaDireta);
@@ -985,26 +999,22 @@ public class ConsideredDirectDemandItem {
                         quantidade = getQuantidadeCarteiraOriginalPropagadaLocationInterna();
                         break;
                     case TOTAL:
-                        quantidade = getQuantidadeOriginal(tipoDemandaDireta, PropagacaoDemandaDireta.NAO_PROPAGADA, unidadeMedidaTarget, unidadeMedidaProjection)
-                                + getQuantidadeOriginal(tipoDemandaDireta, PropagacaoDemandaDireta.PROPAGADA, unidadeMedidaTarget, unidadeMedidaProjection);
+                        quantidade = quantidadeOriginalNaUnidadeDaLinha(tipoDemandaDireta, PropagacaoDemandaDireta.NAO_PROPAGADA)
+                                + quantidadeOriginalNaUnidadeDaLinha(tipoDemandaDireta, PropagacaoDemandaDireta.PROPAGADA);
                         break;
                     default:
                         throw unsupportedCombination("getValorOriginal", tipoDemandaDireta, propagacaoDemandaDireta);
                 }
                 break;
             case TOTAL:
-                quantidade = getQuantidadeOriginal(TipoDemandaDireta.PLANO_DEMANDA, propagacaoDemandaDireta, unidadeMedidaTarget, unidadeMedidaProjection)
-                        + getQuantidadeOriginal(TipoDemandaDireta.CARTEIRA, propagacaoDemandaDireta, unidadeMedidaTarget, unidadeMedidaProjection);
+                quantidade = quantidadeOriginalNaUnidadeDaLinha(TipoDemandaDireta.PLANO_DEMANDA, propagacaoDemandaDireta)
+                        + quantidadeOriginalNaUnidadeDaLinha(TipoDemandaDireta.CARTEIRA, propagacaoDemandaDireta);
                 break;
             default:
                 throw unsupportedCombination("getQuantidadeOriginal", tipoDemandaDireta, propagacaoDemandaDireta);
         }
 
-        GlobalParameters parametrosGlobais = unidadeMedidaProjection.getParametrosGlobais();
-        return quantidade * unidadeMedidaProjection.getConversaoParaUnidadeDestino(
-                getMaterial(),
-                getUnidadeMedida(parametrosGlobais),
-                unidadeMedidaTarget);
+        return quantidade;
 
     }
 

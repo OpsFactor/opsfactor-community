@@ -2,7 +2,6 @@ package com.opsfactor.community.capability.supplyplanning.engine;
 
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
-import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.ConsideredDirectDemandItem;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.projection.SupplyPlanningProjection;
 import com.opsfactor.community.platform.calendar.Calendario;
 import com.opsfactor.community.platform.utility.Constantes;
@@ -58,27 +57,16 @@ public final class CoberturaFimHorizonte {
     }
 
     /**
-     * Usa somente o canal original do Demand Plan incorporado ao Supply. Lê as
-     * parcelas separadamente para converter cada quantidade uma única vez.
+     * Os destinos e os produtos finais são planejados antes de suas origens e insumos.
+     * Essa primeira estimativa das saídas já incorpora a malha, os lotes e os prazos.
+     * Calcula a média antes da reposição local, sem realimentá-la com a própria meta.
      */
     public static CoberturaFimHorizonte calcular(
-            SupplyPlanningProjection projection, Material material, UnitOfMeasure unidade) {
+            SupplyPlanningProjection projection, Material material, UnitOfMeasure unidade,
+            Constantes.TipoPlano tipoPlano) {
 
-        var location = projection.getLocation();
-        var demanda = projection.getDemandaDiretaConsideradaProjection();
-        var perfil = projection.getPerfilExecucaoSupplyPlanConsiderado();
-        return new CoberturaFimHorizonte(projection.getCalendario(), periodo -> {
-            if (!perfil.getConsideraForecastParaMto() && projection.getPoliticaEstoquesProjection()
-                    .getSNPModeloOperacional(periodo, material, location) == Constantes.SNPModeloOperacional.MTO) {
-                return 0;
-            }
-            return demanda.getQuantidadeOriginal(location, material, periodo,
-                    ConsideredDirectDemandItem.TipoDemandaDireta.PLANO_DEMANDA,
-                    ConsideredDirectDemandItem.PropagacaoDemandaDireta.NAO_PROPAGADA, unidade)
-                    + demanda.getQuantidadeOriginal(location, material, periodo,
-                    ConsideredDirectDemandItem.TipoDemandaDireta.PLANO_DEMANDA,
-                    ConsideredDirectDemandItem.PropagacaoDemandaDireta.PROPAGADA, unidade);
-        });
+        return new CoberturaFimHorizonte(projection.getCalendario(), periodo ->
+                SupplyPlanning.consumoParaCobertura(projection, periodo, material, tipoPlano, unidade));
 
     }
 }

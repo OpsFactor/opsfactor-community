@@ -1793,7 +1793,7 @@ public class SupplyPlanning {
                     break;
                 case DAYS:
                     if (usarMedia && referencia == null) {
-                        referencia = CoberturaFimHorizonte.calcular(supplyPlanningProjection, material, unidadeMedidaPadrao);
+                        referencia = CoberturaFimHorizonte.calcular(supplyPlanningProjection, material, unidadeMedidaPadrao, tipoPlano);
                     }
                     double estoqueSegurancaBaseline = getQuantidadeRelativaACoberturaEstoqueEmDias(
                             i,
@@ -1860,7 +1860,7 @@ public class SupplyPlanning {
 
         CoberturaFimHorizonte referencia = supplyPlanningProjection.getPerfilExecucaoSupplyPlanConsiderado()
                 .getUseDemandPlanAverageBeyondHorizon()
-                ? CoberturaFimHorizonte.calcular(supplyPlanningProjection, material, unidadeMedida)
+                ? CoberturaFimHorizonte.calcular(supplyPlanningProjection, material, unidadeMedida, tipoPlano)
                 : null;
         return getQuantidadeRelativaACoberturaEstoqueEmDias(posicaoPeriodo, coberturaEstoqueEmDias,
                 location, material, tipoPlano, unidadeMedida, supplyPlanningProjection, referencia);
@@ -1880,8 +1880,6 @@ public class SupplyPlanning {
         int i = posicaoPeriodo;
         
         Calendario calendario = supplyPlanningProjection.getCalendario();
-        CadastroEParametrosProjection cadastroEParametrosProjection = supplyPlanningProjection.getCadastroEParametrosProjection();
-        GlobalParameters parametrosGlobais = cadastroEParametrosProjection.getParametrosGlobais();
 
         // Se a janela alcança o fim, todos os períodos restantes entram por inteiro.
         // No último fechamento não existe uma posição i+1 para consultar.
@@ -1901,17 +1899,8 @@ public class SupplyPlanning {
                 : coberturaSegurancaPeriodos - Math.floor(coberturaSegurancaPeriodos);
         
         for (int periodoCobertura = primeiroPeriodoCobertura; periodoCobertura <= ultimoPeriodoCobertura && periodoCobertura <= calendario.getPosicaoPeriodoFinalFuturo(); periodoCobertura++) {
-            // Community considera apenas fluxos planejados ja materializados no plano. Pedidos,
-            // sell-in e ordens firmes sao Enterprise e nao entram na cobertura de safety stock.
-            double requisicoesTipoDemandaOutboundDemandaIndireta = supplyPlanningProjection.getQuantidadeDistributionPlanOutboundParaLocationsInternas(ReferenciaPeriodo.CONSUMO_CAPACIDADE, periodoCobertura, material, FirmePlanejado.PLANEJADO, tipoPlano, unidadeMedida);
-            double demandaTotalTipoDemanda =
-                    getDemandaDiretaConsideradaParaEstoqueSeguranca(
-                            supplyPlanningProjection,
-                            periodoCobertura, material, tipoPlano, unidadeMedida)
-                    + ((location.getIncluiDemandaIndiretaNoSafetyStock(parametrosGlobais)) ? 
-                            requisicoesTipoDemandaOutboundDemandaIndireta
-                            : 0)
-                    + supplyPlanningProjection.getQuantidadeMaterialInputConsumidoNoProductionPlan(periodoCobertura, material, FirmePlanejado.PLANEJADO, tipoPlano, unidadeMedida);
+            double demandaTotalTipoDemanda = consumoParaCobertura(
+                    supplyPlanningProjection, periodoCobertura, material, tipoPlano, unidadeMedida);
 
             // adiciona forecast completo para o safety stock
             if (periodoCobertura != ultimoPeriodoCobertura) {
@@ -1929,6 +1918,28 @@ public class SupplyPlanning {
 
     }
     
+    /**
+     * Mesma composição para os dias conhecidos e para a média dos dias faltantes.
+     * A opção da location afeta somente transferências internas. O consumo de
+     * insumos continua independente da opção e a demanda direta inclui clientes.
+     */
+    static double consumoParaCobertura(
+            SupplyPlanningProjection projection, int periodo, Material material,
+            Constantes.TipoPlano tipoPlano, UnitOfMeasure unidade) {
+
+        var parametros = projection.getCadastroEParametrosProjection().getParametrosGlobais();
+        double transferencias = 0;
+        if (projection.getLocation().getIncluiDemandaIndiretaNoSafetyStock(parametros)) {
+            transferencias = projection.getQuantidadeDistributionPlanOutboundParaLocationsInternas(
+                    ReferenciaPeriodo.CONSUMO_CAPACIDADE, periodo, material, FirmePlanejado.PLANEJADO, tipoPlano, unidade);
+        }
+        return getDemandaDiretaConsideradaParaEstoqueSeguranca(projection, periodo, material, tipoPlano, unidade)
+                + transferencias
+                + projection.getQuantidadeMaterialInputConsumidoNoProductionPlan(
+                        periodo, material, FirmePlanejado.PLANEJADO, tipoPlano, unidade);
+
+    }
+
     public static boolean contemDemandaDiretaParaCalculoEstoqueProjetado(
             SupplyPlanningProjection supplyPlanningProjection,
             Material material,

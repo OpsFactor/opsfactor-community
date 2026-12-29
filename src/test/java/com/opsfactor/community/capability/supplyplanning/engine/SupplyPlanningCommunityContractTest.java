@@ -29,6 +29,8 @@ import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.Optional;
 
+import static org.mockito.Mockito.CALLS_REAL_METHODS;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.verify;
@@ -114,6 +116,69 @@ class SupplyPlanningCommunityContractTest {
     }
 
     /** A carteira permanece na janela real, enquanto só a previsão média completa a cobertura. */
+    /** Uma regional atendida por transferência pode deixar o CD sem previsão própria. */
+    @Test
+    void mediaDoCdUsaSaidasDoPlanoRespeitandoAConfiguracaoLocal() {
+
+        var material = new Material("A4");
+        var local = new Location("CD");
+        var unidade = new UnitOfMeasure("TON");
+        var plano = Constantes.TipoPlano.PLANO_IRRESTRITO;
+        var inicio = LocalDateTime.of(2027, 1, 1, 0, 0);
+        var calendario = CalendarioSimples.criaCalendarioDeDatas(
+                Constantes.TamanhoBucket.MENSAL, inicio, inicio, inicio.plusMonths(11));
+        var projection = mock(SupplyPlanningProjection.class);
+        var parametros = mock(CadastroEParametrosProjection.class);
+        var globais = mock(GlobalParameters.class);
+        when(projection.getLocation()).thenReturn(local);
+        when(projection.getCalendario()).thenReturn(calendario);
+        when(projection.getCadastroEParametrosProjection()).thenReturn(parametros);
+        when(parametros.getParametrosGlobais()).thenReturn(globais);
+        when(globais.getIncluiDemandaIndiretaNoSafetyStock()).thenReturn(true);
+        when(projection.getDemandaDiretaConsideradaProjection()).thenReturn(mock(DemandaDiretaConsideradaProjection.class));
+        when(projection.getQuantidadeDistributionPlanOutboundParaLocationsInternas(
+                Constantes.ReferenciaPeriodo.CONSUMO_CAPACIDADE, 0, material,
+                Constantes.FirmePlanejado.PLANEJADO, plano, unidade)).thenReturn(365.0);
+        when(projection.getQuantidadeDistributionPlanOutboundParaClientes(
+                Constantes.ReferenciaPeriodo.CONSUMO_CAPACIDADE, 3, material,
+                Constantes.FirmePlanejado.PLANEJADO, plano, unidade)).thenReturn(730.0);
+        when(projection.getQuantidadeMaterialInputConsumidoNoProductionPlan(
+                5, material, Constantes.FirmePlanejado.PLANEJADO, plano, unidade)).thenReturn(365.0);
+
+        var referencia = CoberturaFimHorizonte.calcular(projection, material, unidade, plano);
+        Assertions.assertEquals(20, referencia.complemento(11, 5), 1e-9);
+        Assertions.assertEquals(72, referencia.complemento(11, 18), 1e-9);
+        local.setIncluiDemandaIndiretaNoSafetyStock(false);
+        var semInternas = CoberturaFimHorizonte.calcular(projection, material, unidade, plano);
+        Assertions.assertEquals(15, semInternas.complemento(11, 5), 1e-9);
+
+    }
+
+    /** A soma TOTAL/TOTAL recebe uma conversão, ainda que as parcelas estejam propagadas. */
+    @Test
+    void converteDemandaOriginalUmaVezPorMaterialEPeriodo() {
+
+        var linha = mock(ConsideredDirectDemandItem.class, CALLS_REAL_METHODS);
+        var material = new Material("A4");
+        var origem = new UnitOfMeasure("KG");
+        var destino = new UnitOfMeasure("TON");
+        var conversao = mock(UnidadeMedidaProjection.class);
+        var globais = mock(GlobalParameters.class);
+        when(conversao.getParametrosGlobais()).thenReturn(globais);
+        doReturn(material).when(linha).getMaterial();
+        doReturn(origem).when(linha).getUnidadeMedida(globais);
+        doReturn(400.0).when(linha).getQuantidadePlanoDemandaOriginal();
+        doReturn(300.0).when(linha).getQuantidadePlanoDemandaOriginalPropagadaLocationInterna();
+        doReturn(200.0).when(linha).getQuantidadeCarteiraOriginal();
+        doReturn(100.0).when(linha).getQuantidadeCarteiraOriginalPropagadaLocationInterna();
+        when(conversao.getConversaoParaUnidadeDestino(material, origem, destino)).thenReturn(0.001);
+
+        Assertions.assertEquals(1, linha.getQuantidadeOriginal(ConsideredDirectDemandItem.TipoDemandaDireta.TOTAL,
+                ConsideredDirectDemandItem.PropagacaoDemandaDireta.TOTAL, destino, conversao), 1e-9);
+        verify(conversao).getConversaoParaUnidadeDestino(material, origem, destino);
+
+    }
+
     @Test
     void safetyStockShouldCompleteMissingDaysAndClearLastTargetWhenDisabled() {
 
@@ -143,20 +208,20 @@ class SupplyPlanningCommunityContractTest {
         when(politica.getSNPEstoqueSegurancaDrpOuTargetKanban(anyInt(), eq(material), eq(local))).thenReturn(2.0);
         when(politica.getSNPEstoqueMaximoDrp(anyInt(), eq(material), eq(local))).thenReturn(3.0);
 
-        // Média de (24 + 6) / 3 = 10. O último dia tem consumo total 40, incluindo carteira.
-        var forecast = ConsideredDirectDemandItem.TipoDemandaDireta.PLANO_DEMANDA;
-        when(demanda.getQuantidadeOriginal(local, material, 2, forecast,
-                ConsideredDirectDemandItem.PropagacaoDemandaDireta.NAO_PROPAGADA, unidade)).thenReturn(24.0);
-        when(demanda.getQuantidadeOriginal(local, material, 2, forecast,
-                ConsideredDirectDemandItem.PropagacaoDemandaDireta.PROPAGADA, unidade)).thenReturn(6.0);
+        // Último dia com 40. No primeiro, a reposição dos destinos gera mais 20.
+        // A média de 60/3 completa a janela sem substituir os dias já conhecidos.
+        local.setIncluiDemandaIndiretaNoSafetyStock(true);
         when(demanda.getQuantidadeOriginal(local, material, 2, ConsideredDirectDemandItem.TipoDemandaDireta.TOTAL,
                 ConsideredDirectDemandItem.PropagacaoDemandaDireta.TOTAL, unidade)).thenReturn(40.0);
+        when(projection.getQuantidadeDistributionPlanOutboundParaLocationsInternas(
+                Constantes.ReferenciaPeriodo.CONSUMO_CAPACIDADE, 0, material,
+                Constantes.FirmePlanejado.PLANEJADO, plano, unidade)).thenReturn(20.0);
         perfil.setUseDemandPlanAverageBeyondHorizon(true);
         SupplyPlanning.atualizaEstoqueSeguranca(projection, material, plano);
         verify(projection).setQuantidadeEstoqueSeguranca(0, material, 40, unidade, plano);
-        verify(projection).setQuantidadeEstoqueSeguranca(1, material, 50, unidade, plano);
-        verify(projection).setQuantidadeEstoqueSeguranca(2, material, 20, unidade, plano);
-        verify(projection).setQuantidadeEstoqueMaximo(2, material, 30, unidade, plano);
+        verify(projection).setQuantidadeEstoqueSeguranca(1, material, 60, unidade, plano);
+        verify(projection).setQuantidadeEstoqueSeguranca(2, material, 40, unidade, plano);
+        verify(projection).setQuantidadeEstoqueMaximo(2, material, 60, unidade, plano);
 
         clearInvocations(projection);
         perfil.setUseDemandPlanAverageBeyondHorizon(false);
