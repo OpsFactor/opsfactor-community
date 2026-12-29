@@ -1717,7 +1717,23 @@ public class SupplyPlanning {
         UnitOfMeasure unidadeMedidaPadrao = parametrosProjection.getSNPUnidadeMedidaPadrao(
                 material, location);
 
-        for (int i = calendario.getPosicaoPeriodoPresente() - 1; i< calendario.getPosicaoPeriodoFinalFuturo(); i++) {
+        // Só a política em dias com extrapolação precisa de um alvo no último fechamento.
+        boolean usarMedia = perfilExecucaoSupplyPlan.getUseDemandPlanAverageBeyondHorizon();
+        int fim = calendario.getPosicaoPeriodoFinalFuturo();
+        CoberturaFimHorizonte referencia = null;
+        for (int i = calendario.getPosicaoPeriodoPresente() - 1; i <= fim; i++) {
+            if (i == fim) {
+                if (politicaEstoquesProjection.getSNPModeloCalculoSafetyStock(
+                        i, material, location) != Constantes.SNPCalculoSafetyStock.DAYS) {
+                    break;
+                }
+                // Limpa também uma referência anterior ao recalcular o plano com a opção desligada.
+                if (!usarMedia) {
+                    supplyPlanningProjection.setQuantidadeEstoqueSeguranca(i, material, 0, unidadeMedidaPadrao, tipoPlano);
+                    supplyPlanningProjection.setQuantidadeEstoqueMaximo(i, material, 0, unidadeMedidaPadrao, tipoPlano);
+                    break;
+                }
+            }
 
             SNPModeloReabastecimento modeloReabastecimento = politicaEstoquesProjection.getSNPModeloReabastecimento(i, material, location);
             boolean modeloDrp = supplyPlanningProjection.getPerfilExecucaoSupplyPlanConsiderado().getTrataPoliticaEstoqueComoDrp(location)
@@ -1776,20 +1792,22 @@ public class SupplyPlanning {
                             unidadeMedidaPadrao, tipoPlano);
                     break;
                 case DAYS:
-                    // atualiza o estoque de segurança
+                    if (usarMedia && referencia == null) {
+                        referencia = CoberturaFimHorizonte.calcular(supplyPlanningProjection, material, unidadeMedidaPadrao);
+                    }
                     double estoqueSegurancaBaseline = getQuantidadeRelativaACoberturaEstoqueEmDias(
                             i,
                             estoqueSegurancaParametroConsiderado, // em dias
                             location, material, 
                             tipoPlano, unidadeMedidaPadrao,
-                            supplyPlanningProjection);
+                            supplyPlanningProjection, referencia);
                     double estoqueMaximoBaseline = (modeloDrp && (estoqueMaximoParametroConsiderado > estoqueSegurancaParametroConsiderado)) ? // se modelo não for DRP (e.g. Kanban), estoque max = estoque segurança. se estoque seguranca em dias for igual ao de segurança, simplesmente igualar os dois sem recalcular o equivalente em dias do estoque
                             getQuantidadeRelativaACoberturaEstoqueEmDias(
                                     i,
                                     estoqueMaximoParametroConsiderado, // em dias
                                     location, material,
                                     tipoPlano, unidadeMedidaPadrao,
-                                    supplyPlanningProjection)
+                                    supplyPlanningProjection, referencia)
                             : estoqueSegurancaBaseline;
                     supplyPlanningProjection.setQuantidadeEstoqueSeguranca(
                             i, material,
@@ -1839,7 +1857,25 @@ public class SupplyPlanning {
             Constantes.TipoPlano tipoPlano,
             UnitOfMeasure unidadeMedida,
             SupplyPlanningProjection supplyPlanningProjection) {
-        
+
+        CoberturaFimHorizonte referencia = supplyPlanningProjection.getPerfilExecucaoSupplyPlanConsiderado()
+                .getUseDemandPlanAverageBeyondHorizon()
+                ? CoberturaFimHorizonte.calcular(supplyPlanningProjection, material, unidadeMedida)
+                : null;
+        return getQuantidadeRelativaACoberturaEstoqueEmDias(posicaoPeriodo, coberturaEstoqueEmDias,
+                location, material, tipoPlano, unidadeMedida, supplyPlanningProjection, referencia);
+
+    }
+
+    /** Preserva o consumo observado e completa exclusivamente os dias fora do plano. */
+    private static double getQuantidadeRelativaACoberturaEstoqueEmDias(
+            int posicaoPeriodo, double coberturaEstoqueEmDias,
+            Location location, Material material,
+            Constantes.TipoPlano tipoPlano,
+            UnitOfMeasure unidadeMedida,
+            SupplyPlanningProjection supplyPlanningProjection,
+            CoberturaFimHorizonte referencia) {
+
         // para simplificar leitura
         int i = posicaoPeriodo;
         
@@ -1847,7 +1883,12 @@ public class SupplyPlanning {
         CadastroEParametrosProjection cadastroEParametrosProjection = supplyPlanningProjection.getCadastroEParametrosProjection();
         GlobalParameters parametrosGlobais = cadastroEParametrosProjection.getParametrosGlobais();
 
-        double coberturaSegurancaPeriodos = calendario.converteDiasParaPeriodosCalendario(coberturaEstoqueEmDias, i + 1);
+        // Se a janela alcança o fim, todos os períodos restantes entram por inteiro.
+        // No último fechamento não existe uma posição i+1 para consultar.
+        boolean cobreAteOFim = referencia != null && coberturaEstoqueEmDias >= referencia.diasApos(i);
+        double coberturaSegurancaPeriodos = cobreAteOFim
+                ? calendario.getPosicaoPeriodoFinalFuturo() - i
+                : calendario.converteDiasParaPeriodosCalendario(coberturaEstoqueEmDias, i + 1);
 
         double estoqueSeguranca = 0;
         
@@ -1881,6 +1922,9 @@ public class SupplyPlanning {
             }
         }
         
+        if (referencia != null) {
+            estoqueSeguranca += referencia.complemento(i, coberturaEstoqueEmDias);
+        }
         return estoqueSeguranca;
 
     }

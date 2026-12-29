@@ -1,5 +1,6 @@
 package com.opsfactor.community.capability.supplyplanning.engine;
 
+import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
 import com.opsfactor.community.capability.supplyplanning.configuration.domain.SupplyPlanExecutionProfile;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
 import com.opsfactor.community.capability.masterdata.production.productionversion.domain.ProductionVersion;
@@ -30,6 +31,10 @@ import java.util.Optional;
 
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.clearInvocations;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
 
 /**
  * Contratos Community das rotinas heuristicas de Supply Planning.
@@ -105,6 +110,60 @@ class SupplyPlanningCommunityContractTest {
         Assertions.assertTrue(illegalStateException.getMessage().contains("calculation model=null"));
         Assertions.assertTrue(illegalStateException.getMessage().contains("material=MAT-02"));
         Assertions.assertTrue(illegalStateException.getMessage().contains("location=LOC-02"));
+
+    }
+
+    /** A carteira permanece na janela real, enquanto só a previsão média completa a cobertura. */
+    @Test
+    void safetyStockShouldCompleteMissingDaysAndClearLastTargetWhenDisabled() {
+
+        var perfil = new SupplyPlanExecutionProfile();
+        Assertions.assertFalse(perfil.getUseDemandPlanAverageBeyondHorizon());
+        var material = new Material("MAT");
+        var local = new Location("LOC");
+        var unidade = new UnitOfMeasure("UN");
+        var plano = Constantes.TipoPlano.PLANO_IRRESTRITO;
+        var hoje = LocalDateTime.of(2026, 1, 1, 0, 0);
+        var calendario = CalendarioSimples.criaCalendarioDeDatas(
+                Constantes.TamanhoBucket.DIARIO, hoje, hoje, hoje.plusDays(2));
+        var projection = mock(SupplyPlanningProjection.class);
+        var demanda = mock(DemandaDiretaConsideradaProjection.class);
+        var parametros = mock(CadastroEParametrosProjection.class);
+        var politica = mock(PoliticaEstoquesProjection.class);
+        when(projection.getCalendario()).thenReturn(calendario);
+        when(projection.getLocation()).thenReturn(local);
+        when(projection.getPerfilExecucaoSupplyPlanConsiderado()).thenReturn(perfil);
+        when(projection.getDemandaDiretaConsideradaProjection()).thenReturn(demanda);
+        when(projection.getPoliticaEstoquesProjection()).thenReturn(politica);
+        when(projection.getCadastroEParametrosProjection()).thenReturn(parametros);
+        when(parametros.getParametrosGlobais()).thenReturn(mock(GlobalParameters.class));
+        when(parametros.getSNPUnidadeMedidaPadrao(material, local)).thenReturn(unidade);
+        when(politica.getSNPModeloCalculoSafetyStock(anyInt(), eq(material), eq(local)))
+                .thenReturn(Constantes.SNPCalculoSafetyStock.DAYS);
+        when(politica.getSNPEstoqueSegurancaDrpOuTargetKanban(anyInt(), eq(material), eq(local))).thenReturn(2.0);
+        when(politica.getSNPEstoqueMaximoDrp(anyInt(), eq(material), eq(local))).thenReturn(3.0);
+
+        // Média de (24 + 6) / 3 = 10. O último dia tem consumo total 40, incluindo carteira.
+        var forecast = ConsideredDirectDemandItem.TipoDemandaDireta.PLANO_DEMANDA;
+        when(demanda.getQuantidadeOriginal(local, material, 2, forecast,
+                ConsideredDirectDemandItem.PropagacaoDemandaDireta.NAO_PROPAGADA, unidade)).thenReturn(24.0);
+        when(demanda.getQuantidadeOriginal(local, material, 2, forecast,
+                ConsideredDirectDemandItem.PropagacaoDemandaDireta.PROPAGADA, unidade)).thenReturn(6.0);
+        when(demanda.getQuantidadeOriginal(local, material, 2, ConsideredDirectDemandItem.TipoDemandaDireta.TOTAL,
+                ConsideredDirectDemandItem.PropagacaoDemandaDireta.TOTAL, unidade)).thenReturn(40.0);
+        perfil.setUseDemandPlanAverageBeyondHorizon(true);
+        SupplyPlanning.atualizaEstoqueSeguranca(projection, material, plano);
+        verify(projection).setQuantidadeEstoqueSeguranca(0, material, 40, unidade, plano);
+        verify(projection).setQuantidadeEstoqueSeguranca(1, material, 50, unidade, plano);
+        verify(projection).setQuantidadeEstoqueSeguranca(2, material, 20, unidade, plano);
+        verify(projection).setQuantidadeEstoqueMaximo(2, material, 30, unidade, plano);
+
+        clearInvocations(projection);
+        perfil.setUseDemandPlanAverageBeyondHorizon(false);
+        SupplyPlanning.atualizaEstoqueSeguranca(projection, material, plano);
+        verify(projection).setQuantidadeEstoqueSeguranca(1, material, 40, unidade, plano);
+        verify(projection).setQuantidadeEstoqueSeguranca(2, material, 0, unidade, plano);
+        verify(projection).setQuantidadeEstoqueMaximo(2, material, 0, unidade, plano);
 
     }
 

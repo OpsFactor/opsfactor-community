@@ -181,6 +181,9 @@ public class PerfilExecucaoSupplyPlanDTO {
     private Boolean executeSupplyPlanForAllLocations;
     
     private ModeloEstoqueTarget targetStockModel;
+
+    /** Se omitido, preserva a opção salva de cobertura após o horizonte. */
+    private Boolean useDemandPlanAverageBeyondHorizon;
     
     /*
      * Campos transicionais do plano irrestrito heuristico. Lead time/margem do

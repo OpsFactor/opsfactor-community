@@ -351,6 +351,16 @@ public class SupplyPlanExecutionProfile implements Serializable, Cloneable {
         
     /** MIN_MAX ou ESTOQUE_MEDIO */
     private ModeloEstoqueTarget modeloEstoqueTarget;
+
+    /** Completa apenas a parte da cobertura em dias que ultrapassa o horizonte de Supply. */
+    private Boolean useDemandPlanAverageBeyondHorizon;
+
+    /** Perfis anteriores à opção preservam a demanda zero após o horizonte. */
+    public boolean getUseDemandPlanAverageBeyondHorizon() {
+
+        return Boolean.TRUE.equals(useDemandPlanAverageBeyondHorizon);
+
+    }
     
     // PARÂMETROS DO PLANO IRRESTRITO COMMUNITY ------------------------------------------------------------------------------------
 

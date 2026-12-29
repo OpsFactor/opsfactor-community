@@ -170,6 +170,10 @@ public class PerfilExecucaoSupplyPlanFacade {
                             perfilPersistido.getEnforceSingleOriginPerEconomicGroupPeriod());
                     perfilExecucaoSupplyPlan.setEnforceMinimumDeliveryFrequency(
                             perfilPersistido.getEnforceMinimumDeliveryFrequency());
+                    if (perfilExecucaoSupplyPlanDTO.getUseDemandPlanAverageBeyondHorizon() == null) {
+                        perfilExecucaoSupplyPlan.setUseDemandPlanAverageBeyondHorizon(
+                                perfilPersistido.getUseDemandPlanAverageBeyondHorizon());
+                    }
                     if (perfilExecucaoSupplyPlanDTO.getProfitLossPriceSource() == null) {
                         perfilExecucaoSupplyPlan.setProfitLossPriceSource(perfilPersistido.getProfitLossPriceSource());
                     }
