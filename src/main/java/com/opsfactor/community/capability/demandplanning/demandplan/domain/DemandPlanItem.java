@@ -78,6 +78,28 @@ public class DemandPlanItem {
     private Double quantidadeUplift;
     private Double quantidadeItensNovos;
     private Double quantidadeAjusteDemanda;
+
+    /** Delta automático assinado. Nulo identifica uma linha sem colaboração por sell-out. */
+    private Double quantidadeAjusteSellout;
+
+    /** Fotografia da versão atendida, preenchida somente no reset do plano restrito. */
+    private Double quantidadeAjusteSelloutAtendida;
+
+    public double getQuantidadeAjusteSelloutAtendida() {
+
+        return quantidadeAjusteSelloutAtendida == null ? 0.0 : quantidadeAjusteSelloutAtendida;
+
+    }
+
+    public double getQuantidadeAjusteSellout() {
+
+        if (quantidadeAjusteSellout == null) return 0.0;
+        if (!Double.isFinite(quantidadeAjusteSellout)) {
+            throw new IllegalStateException("Invalid sell-out adjustment for " + getDataReferencia());
+        }
+        return quantidadeAjusteSellout;
+
+    }
     
     // Demand plan - quantidades efetivamente atendidas (calculado após execução do DRP + restrição do plano)
     @Deprecated private Double quantidadeBaselineAtendida;
@@ -157,7 +179,7 @@ public class DemandPlanItem {
     
     public double getQuantidadeTotalAtendida() {
         return getQuantidadeBaselineAtendida() + getQuantidadeItensNovosAtendida()
-                + getQuantidadeUpliftAtendida() + getQuantidadeAjusteDemandaAtendida();
+                + getQuantidadeUpliftAtendida() + getQuantidadeAjusteDemandaAtendida() + getQuantidadeAjusteSelloutAtendida();
     }
     
     public double getQuantidadeBaseline() {
@@ -255,12 +277,12 @@ public class DemandPlanItem {
     }
 
     public double getQuantidadeTotal() {
-        return getQuantidadeBaseline() + getQuantidadeUplift() + getQuantidadeItensNovos() + getQuantidadeAjusteDemanda();
+        return getQuantidadeBaseline() + getQuantidadeUplift() + getQuantidadeItensNovos() + getQuantidadeAjusteDemanda() + getQuantidadeAjusteSellout();
     }
     
     public double getQuantidadeAtendidaTotal() {
         return getQuantidadeBaselineAtendida() + getQuantidadeUpliftAtendida() 
-                + getQuantidadeItensNovosAtendida() + getQuantidadeAjusteDemandaAtendida();
+                + getQuantidadeItensNovosAtendida() + getQuantidadeAjusteDemandaAtendida() + getQuantidadeAjusteSelloutAtendida();
     }
     
     /**
@@ -289,6 +311,13 @@ public class DemandPlanItem {
                 throw unsupportedTipoPlano("setQuantidadeTotal", tipoPlano);
         }
         
+        // O baseline e o delta da rodada são independentes de edição comercial do total.
+        if (tipoPlano == Constantes.TipoPlano.PLANO_IRRESTRITO && quantidadeAjusteSellout != null
+                && modificacaoAgregadaPlano == Constantes.ModificacaoAgregadaPlano.PROPORCIONAL_OU_BASELINE) {
+            setQuantidadeAjusteDemanda(Math.max(0, valor) - (quantidadeTotalAtual - quantidadeAjusteDemanda));
+            return;
+        }
+
         switch (modificacaoAgregadaPlano) {
             case LINHA_AJUSTE:
                 setQuantidade(Math.max(0, valor) - (quantidadeTotalAtual - quantidadeAjusteDemanda), TipoDemanda.AJUSTE_DEMANDA, tipoPlano);
@@ -370,6 +399,8 @@ public class DemandPlanItem {
                         return getQuantidadeItensNovos();
                     case UPLIFT:
                         return getQuantidadeUplift();
+                    case AJUSTE_SELLOUT:
+                        return getQuantidadeAjusteSellout();
                     case AJUSTE_DEMANDA:
                         return getQuantidadeAjusteDemanda();
                     case TOTAL:
@@ -385,6 +416,8 @@ public class DemandPlanItem {
                         return getQuantidadeItensNovosAtendida();
                     case UPLIFT:
                         return getQuantidadeUpliftAtendida();
+                    case AJUSTE_SELLOUT:
+                        return getQuantidadeAjusteSelloutAtendida();
                     case AJUSTE_DEMANDA:
                         return getQuantidadeAjusteDemandaAtendida();
                     case TOTAL:
@@ -405,6 +438,8 @@ public class DemandPlanItem {
                 return getQuantidadeItensNovos();
             case UPLIFT:
                 return getQuantidadeUplift();
+            case AJUSTE_SELLOUT:
+                return getQuantidadeAjusteSellout();
             case AJUSTE_DEMANDA:
                 return getQuantidadeAjusteDemanda();
             case TOTAL:
@@ -425,6 +460,8 @@ public class DemandPlanItem {
                         return getQuantidadeItensNovos();
                     case UPLIFT:
                         return getQuantidadeUplift();
+                    case AJUSTE_SELLOUT:
+                        return getQuantidadeAjusteSellout();
                     case AJUSTE_DEMANDA:
                         return getQuantidadeAjusteDemanda();
                     default:
@@ -438,6 +475,8 @@ public class DemandPlanItem {
                         return getQuantidadeItensNovosAtendida();
                     case UPLIFT:
                         return getQuantidadeUpliftAtendida();
+                    case AJUSTE_SELLOUT:
+                        return getQuantidadeAjusteSelloutAtendida();
                     case AJUSTE_DEMANDA:
                         return getQuantidadeAjusteDemandaAtendida();
                     default:
@@ -456,6 +495,8 @@ public class DemandPlanItem {
                 return getQuantidadeItensNovos();
             case UPLIFT:
                 return getQuantidadeUplift();
+            case AJUSTE_SELLOUT:
+                return getQuantidadeAjusteSellout();
             case AJUSTE_DEMANDA:
                 return getQuantidadeAjusteDemanda();
             default:
@@ -544,8 +585,8 @@ public class DemandPlanItem {
     private double getQuantidadeTotalCommunity(Constantes.TipoPlano tipoPlano) {
 
         return switch (tipoPlano) {
-            case PLANO_IRRESTRITO -> getQuantidadeBaseline() + getQuantidadeAjusteDemanda();
-            case PLANO_RESTRITO -> getQuantidadeBaselineAtendida() + getQuantidadeAjusteDemandaAtendida();
+            case PLANO_IRRESTRITO -> getQuantidadeBaseline() + getQuantidadeAjusteDemanda() + getQuantidadeAjusteSellout();
+            case PLANO_RESTRITO -> getQuantidadeBaselineAtendida() + getQuantidadeAjusteDemandaAtendida() + getQuantidadeAjusteSelloutAtendida();
             default -> throw unsupportedTipoPlano("getQuantidadeTotalCommunity", tipoPlano);
         };
 

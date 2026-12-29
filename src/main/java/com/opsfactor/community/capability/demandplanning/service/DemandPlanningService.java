@@ -50,6 +50,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import jakarta.persistence.NoResultException;
+import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
+import com.opsfactor.community.capability.supplyplanning.service.SelloutSupplyService;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -131,6 +133,9 @@ public class DemandPlanningService {
      */
     @Autowired
     private SalesProjectionFactory salesProjectionFactory;
+
+    @Autowired
+    private SelloutSupplyService selloutSupplyService;
 
     /**
      * Factory de projection de Demand Plan usada para salvar linhas geradas ou
@@ -412,6 +417,13 @@ public class DemandPlanningService {
      * Reference Plan roda antes da consulta ao perfil para falhar cedo em
      * payloads Enterprise enviados ao Community.</p>
      */
+    /** A edição que oferece colaboração habilita a execução além da fonte única Community. */
+    protected boolean suportaColaboracaoSellout() {
+
+        return false;
+
+    }
+
     public Long executaDemandPlanning(
             String perfilExecucaoDemandPlanId,
             String dataReferenciaComoString,
@@ -534,6 +546,10 @@ public class DemandPlanningService {
              */
             atualizaSnapshotPrecoDemandPlanAposSalvarHeader(demandPlan);
 
+            ColaboracaoSellout colaboracao = new ColaboracaoSellout(perfilExecucaoDemandPlan);
+            if (!colaboracao.clientes().isEmpty() && !suportaColaboracaoSellout()) {
+                throw new IllegalArgumentException("Sell-out collaboration requires Enterprise.");
+            }
             DemandPlan demandPlanParaLambda = demandPlan;
 
             /*
@@ -583,7 +599,7 @@ public class DemandPlanningService {
                                                 clusterizacaoProjection.getCadastroEParametrosProjection()));
 
                         // ARREDONDA PARA UNIDADE DE VENDA
-                        if (demandPlansLinhaClusterLocations.size() > 0) {
+                        if (!demandPlansLinhaClusterLocations.isEmpty()) {
                             if (parametrosGeraisDemandPlanningProjection.isArredondaParaUnidadeVenda()) {
                                 log.info("Arredondando plano para unidades de vendas");
                                 DemandPlanning.arredondaDemandPlanItemsParaUnidadeVenda(
@@ -593,6 +609,29 @@ public class DemandPlanningService {
                                         clusterizacaoProjection.getCadastroEParametrosProjection(),
                                         unidadeMedidaProjection);
                             }
+                        }
+
+                        // Em cluster misto, recalcular todas as participações, mas aplicar somente as folhas selecionadas.
+                        if (!colaboracao.clientes().isEmpty() && clusterizacaoProjection.getLocationsDeClusterLocations(clusterLocations, true)
+                                .stream().anyMatch(location -> colaboracao.clientes().contains(location.getId()))) {
+                            var forecastConsumo = perfilExecucaoDemandPlan.getTipoDocumentoVenda(parametrosGlobais) == Constantes.TipoDocumentoVenda.SELLOUT
+                                    ? demandPlanForecastProjectionsExecucao
+                                    : geraDemandPlanForecastProjectionsExecucaoComForecast(
+                                            calendario, parametrosDemandPlanNivelClusterProjection, false, colaboracao.clientes());
+                            List<DemandPlanItem> consumo = DemandPlanning.geraDemandPlanItemListDeDemandPlanForecastProjectionsExecucao(
+                                    demandPlanParaLambda, forecastConsumo, calendario, parametrosGeraisDemandPlanningProjection,
+                                    clusterizacaoProjection.getCadastroEParametrosProjection(), colaboracao.clientes());
+                            if (!consumo.isEmpty() && parametrosGeraisDemandPlanningProjection.isArredondaParaUnidadeVenda()) {
+                                DemandPlanning.arredondaDemandPlanItemsParaUnidadeVenda(consumo,
+                                        Constantes.ModificacaoAgregadaPlano.PROPORCIONAL_OU_BASELINE,
+                                        Constantes.TipoPlano.PLANO_IRRESTRITO, clusterizacaoProjection.getCadastroEParametrosProjection(), unidadeMedidaProjection);
+                            }
+                            colaboracao.conciliar(demandPlansLinhaClusterLocations, consumo, parametrosGlobais);
+                            // A reposição aguarda o fechamento dos clusters e será gravada uma vez, já com o ajuste.
+                            demandPlansLinhaClusterLocations.removeIf(colaboracao::aguardaReposicao);
+                        }
+
+                        if (!demandPlansLinhaClusterLocations.isEmpty()) {
                             log.info("Salvando demand plan e demand plan linha para Cluster Materiais " + clusterMateriaisDemandPlanning.getDescricao() +
                                     " e Cluster Locations " + clusterLocations.getDescricao());
                             /*
@@ -614,6 +653,11 @@ public class DemandPlanningService {
                     });
                 }
             });
+            // Salvar em lote apenas as folhas cujo sell-in depende da posição de estoque.
+            List<DemandPlanItem> reposicoes = colaboracao.projetar(demandPlan, selloutSupplyService);
+            if (!reposicoes.isEmpty()) {
+                demandPlanItemRepository.saveAll(reposicoes);
+            }
             demandPlanItemRepository.flush();
             historicoDemandPlanItemRepository.flush();
 
@@ -655,6 +699,11 @@ public class DemandPlanningService {
         } catch (RuntimeException | StackOverflowError e) {
             log.error("Erro ao gerar Demand Plan Community {}", demandPlan.getId(), e);
             try {
+                if (Boolean.TRUE.equals(perfilExecucaoDemandPlan.getProjetarSellinComEstoque())
+                        && Boolean.TRUE.equals(perfilExecucaoDemandPlan.getGerarColaboracaoSellout())
+                        && Boolean.TRUE.equals(perfilExecucaoDemandPlan.getExecutarPlanejamentoColaborativo())) {
+                    selloutSupplyService.excluirSuporte(demandPlan);
+                }
                 demandPlanRepository.flush();
                 Long generatedDemandPlanId = demandPlan.getId();
                 transactionTemplate.executeWithoutResult(
@@ -823,6 +872,15 @@ public class DemandPlanningService {
         List<SupplyPlan> supplyPlansAssociadosAoDemandPlan =
                 getSupplyPlansAssociadosAoDemandPlanParaExclusaoCommunity(
                         supplyPlanRepository.findByDemandPlanId(demandPlanId));
+        // O suporte é derivado exclusivamente desta rodada. Planos operacionais mantêm a desvinculação normal.
+        var suporte = supplyPlansAssociadosAoDemandPlan.stream()
+                .filter(plano -> Boolean.TRUE.equals(plano.getSelloutSupport())).findFirst();
+        if (suporte.isPresent()) {
+            selloutSupplyService.excluirSuporte(suporte.get().getDemandPlan());
+            supplyPlansAssociadosAoDemandPlan = supplyPlansAssociadosAoDemandPlan.stream()
+                    .filter(plano -> !Boolean.TRUE.equals(plano.getSelloutSupport())).toList();
+        }
+
         for (SupplyPlan supplyPlanAssociadoAoDemandPlan : supplyPlansAssociadosAoDemandPlan) {
             supplyPlanAssociadoAoDemandPlan.setDemandPlan(null);
         }
@@ -1047,6 +1105,18 @@ public class DemandPlanningService {
             ParametrosDemandPlanNivelClusterProjection parametrosDemandPlanNivelClusterProjection,
             boolean preencheHorizonteForecastComDemandaHistorica) {
 
+        return geraDemandPlanForecastProjectionsExecucaoComForecast(calendario, parametrosDemandPlanNivelClusterProjection,
+                preencheHorizonteForecastComDemandaHistorica, Set.of());
+
+    }
+
+    /** Calcula o cenário alternativo no mesmo pipeline, com substituição seletiva antes de limpar ou agregar. */
+    private List<? extends DemandPlanForecastProjection> geraDemandPlanForecastProjectionsExecucaoComForecast(
+            CalendarioSimples calendario,
+            ParametrosDemandPlanNivelClusterProjection parametrosDemandPlanNivelClusterProjection,
+            boolean preencheHorizonteForecastComDemandaHistorica,
+            Set<String> clientesSellout) {
+
         ParametrosGeraisDemandPlanningProjection parametrosGeraisDemandPlanningProjection =
                 parametrosDemandPlanNivelClusterProjection.getParametrosGeraisDemandPlanningProjection();
 
@@ -1079,14 +1149,35 @@ public class DemandPlanningService {
         UnidadeMedidaProjection unidadeMedidaProjection =
                 unidadeMedidaProjectionFactory.getUnidadeMedidaProjectionCompletoDeCache();
 
+        Set<Location> locationsRegulares = new HashSet<>(clusterizacaoProjection.getLocationsDeClusterLocations(clusterLocations, !consideraDfusInativos));
+        Set<Location> locationsParticipantes = locationsRegulares.stream()
+                .filter(location -> clientesSellout.contains(location.getId()))
+                .collect(Collectors.toSet());
+        locationsRegulares.removeAll(locationsParticipantes);
+
+        // Evita consulta com IN vazio quando todo o cluster usa sell-out.
+        boolean apenasSellout = locationsRegulares.isEmpty() && !locationsParticipantes.isEmpty();
+
         SalesProjectionLocationMaterialData salesProjection = salesProjectionFactory.getSalesProjectionLocationMaterialData(
-                perfilExecucaoDemandPlan.getTipoDocumentoVenda(parametrosGlobais),
+                apenasSellout ? Constantes.TipoDocumentoVenda.SELLOUT : perfilExecucaoDemandPlan.getTipoDocumentoVenda(parametrosGlobais),
                 calendario,
-                clusterizacaoProjection.getLocationsDeClusterLocations(clusterLocations, !consideraDfusInativos),
+                apenasSellout ? locationsParticipantes : locationsRegulares,
                 clusterizacaoProjection.getMateriaisDeClusterMateriaisDemandPlanning(clusterMateriaisDemandPlanning, !consideraDfusInativos),
                 unidadeMedidaProjection,
                 clusterizacaoProjection.getCadastroEParametrosProjection(),
                 unidadeMedidaPadraoDp);
+        if (!apenasSellout && !locationsParticipantes.isEmpty()) {
+            SalesProjectionLocationMaterialData historicoClientes = salesProjectionFactory.getSalesProjectionLocationMaterialData(
+                    Constantes.TipoDocumentoVenda.SELLOUT,
+                    calendario,
+                    locationsParticipantes,
+                    clusterizacaoProjection.getMateriaisDeClusterMateriaisDemandPlanning(clusterMateriaisDemandPlanning, !consideraDfusInativos),
+                    unidadeMedidaProjection,
+                    clusterizacaoProjection.getCadastroEParametrosProjection(),
+                    unidadeMedidaPadraoDp);
+            locationsRegulares.addAll(locationsParticipantes);
+            historicoClientes.getSetSalesConsolidado().forEach(salesProjection::addSalesAgregado);
+        }
 
         LocationProjection locationProjection = LocationProjectionFactory
                 .getProjectionClusterLocations(clusterLocations, clusterizacaoProjection, !consideraDfusInativos);
@@ -1576,6 +1667,7 @@ public class DemandPlanningService {
                 + "quantidade_uplift = 0,"
                 + "quantidade_itens_novos_atendida = 0,"
                 + "quantidade_uplift_atendida = 0,"
+                + "quantidade_ajuste_sellout_atendida = quantidade_ajuste_sellout,"
                 + "quantidade_ajuste_demanda_atendida = quantidade_ajuste_demanda "
                 + "where demand_plan_id = ?",  demandPlanId);
 
@@ -1603,6 +1695,7 @@ public class DemandPlanningService {
                 .filter(x -> Math.abs(x.getQuantidadeBaselineAtendida()) > 0.000001 ||
                         Math.abs(x.getQuantidadeAjusteDemandaAtendida()) > 0.000001 ||
                         Math.abs(x.getQuantidadeBaseline()) > 0.00001 ||
+                        Math.abs(x.getQuantidadeAjusteSellout()) > 0.00001 ||
                         Math.abs(x.getQuantidadeAjusteDemanda()) > 0.00001)
                 .toList();
         validaDemandPlanItemsParaPersistenciaCommunity(demandPlanItems);
@@ -1636,6 +1729,7 @@ public class DemandPlanningService {
                 .filter(x -> Math.abs(x.getQuantidadeBaselineAtendida()) > 0.00001 ||
                         Math.abs(x.getQuantidadeAjusteDemandaAtendida()) > 0.00001 ||
                         Math.abs(x.getQuantidadeBaseline()) > 0.00001 ||
+                        Math.abs(x.getQuantidadeAjusteSellout()) > 0.00001 ||
                         Math.abs(x.getQuantidadeAjusteDemanda()) > 0.00001)
                 .toList();
         validaDemandPlanItemsParaPersistenciaCommunity(demandPlanItems);

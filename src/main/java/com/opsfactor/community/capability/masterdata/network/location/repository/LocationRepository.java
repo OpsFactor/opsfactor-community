@@ -21,6 +21,10 @@ public interface LocationRepository extends JpaRepository<Location,String> {
 
     List<Location> findAll();
 
+    /** Valida o conjunto de participantes em um único acesso, sem materializar a malha. */
+    @Query("select l.id from Location l where l.id in ?1 and l.tipoLocation = ?2")
+    List<String> findIdsByIdInAndTipoLocation(Collection<String> ids, LocationAbstract.TipoLocation tipo);
+
     List<Location> findByTipoLocationIn(Collection<LocationAbstract.TipoLocation> tiposLocation);
 
     /**

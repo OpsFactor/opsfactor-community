@@ -24,6 +24,7 @@ import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -42,6 +43,18 @@ public class PerfilExecucaoDemandPlanFacadeTest {
             "bucketSize",
             "planningHorizonInPeriods",
             "defaultDemandPlanningUomId");
+
+    @Test
+    void selloutCollaborationRequiresEnterprise() {
+
+        PerfilExecucaoDemandPlanFacade service = createCalendarConfiguredFacade();
+        PerfilExecucaoDemandPlanDTO dto = createCalendarConfiguredDto();
+        dto.id = "COLLAB";
+        dto.enableSelloutCollaboration = true;
+        Assertions.assertThrows(RequiresEnterpriseVersionException.class,
+                () -> service.savePerfilExecucaoDemandPlanDTO(dto));
+
+    }
 
     @Test
     public void getPerfilExecucaoDemandPlanDTOSetShouldRejectBrokenMapperSnapshotBeforeReturning() {
@@ -633,6 +646,12 @@ public class PerfilExecucaoDemandPlanFacadeTest {
         }
         if (Double.class.equals(fieldType)) {
             return 1.0d;
+        }
+        if (Constantes.DPModeloUplift.class.equals(fieldType)) {
+            return Constantes.DPModeloUplift.CENARIOS_MODELO;
+        }
+        if (Map.class.equals(fieldType)) {
+            return Map.of("CLIENT", true);
         }
         if (Constantes.TipoDocumentoVenda.class.equals(fieldType)) {
             return Constantes.TipoDocumentoVenda.PEDIDO;

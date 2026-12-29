@@ -339,6 +339,11 @@ public class PerfilExecucaoDemandPlanFacade {
 
         validaParametroEnterpriseCommunity(perfilExecucaoDemandPlanDTO.defaultEventUpliftModel,
                 "Demand Planning event uplift policy");
+        validaParametroEnterpriseCommunity(perfilExecucaoDemandPlanDTO.enableCollaborativePlanning, "Sell-out collaboration");
+        validaParametroEnterpriseCommunity(perfilExecucaoDemandPlanDTO.enableSelloutCollaboration, "Sell-out collaboration");
+        validaParametroEnterpriseCommunity(perfilExecucaoDemandPlanDTO.projectSellinWithStock, "Sell-out collaboration");
+        validaParametroEnterpriseCommunity(perfilExecucaoDemandPlanDTO.selloutLocations, "Sell-out collaboration");
+        validaParametroEnterpriseCommunity(perfilExecucaoDemandPlanDTO.selloutNetworkVersionId, "Sell-out collaboration");
         validaParametroEnterpriseCommunity(perfilExecucaoDemandPlanDTO.ignoreCircularProductSuccessions,
                 "Demand Planning circular product succession policy");
         if (Boolean.TRUE.equals(perfilExecucaoDemandPlanDTO.constrainPlanEditPeriods)) {

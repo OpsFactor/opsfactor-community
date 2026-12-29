@@ -14,6 +14,9 @@ import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.Map;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 @Data
 // lombok: @ToString, @EqualsAndHashCode, @Getter on all fields @Setter on all non-final fields, and @RequiredArgsConstructor
@@ -37,6 +40,27 @@ public class DemandPlanningExecutionProfile {
     private String id;
 
     private String descricao;
+
+    /** Perfis anteriores à colaboração permanecem inativos até adesão explícita. */
+    private Boolean executarPlanejamentoColaborativo;
+    private Boolean gerarColaboracaoSellout;
+    private Boolean projetarSellinComEstoque;
+    private String versaoMalhaSelloutId;
+
+    /**
+     * Escopo da colaboração. Cada chave identifica um cliente final. Apenas valores
+     * true usam o saldo inicial quando a conversão está ativa. A coluna JSON guarda
+     * a seleção junto ao perfil, sem lazy loading durante jobs ou consultas em lote.
+     */
+    @JdbcTypeCode(SqlTypes.JSON)
+    private Map<String, Boolean> locationsColaboracaoSellout;
+
+    /** Uma configuração antiga sem seleção equivale a nenhum participante. */
+    public Map<String, Boolean> getLocationsColaboracaoSellout() {
+
+        return locationsColaboracaoSellout == null ? Map.of() : locationsColaboracaoSellout;
+
+    }
 
     /** Política Enterprise de eventos. Valores ausentes preservam o comportamento dos perfis anteriores. */
     @Enumerated(EnumType.STRING)

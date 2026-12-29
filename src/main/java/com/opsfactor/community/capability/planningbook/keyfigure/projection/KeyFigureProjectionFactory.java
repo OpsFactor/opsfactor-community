@@ -611,6 +611,7 @@ public class KeyFigureProjectionFactory {
             }
             case DEMANDA_DIRETA_TOTAL_DP_POR_DIA_UTIL,
                     ITENS_NOVOS,
+                    AJUSTE_SELLOUT,
                     UPLIFT,
                     CARTEIRA,
                     VENDAS_GROSS,
@@ -1093,7 +1094,7 @@ public class KeyFigureProjectionFactory {
 
         switch(keyFigureStandard.getKeyFigureStandardEnum()) {
             case BASELINE -> atualizaKeyFigureProjectionDPComDemandPlanItem(keyFigureProjection, keyFigureStandard, demandPlanItem -> demandPlanItem.getQuantidadeBaseline());
-            case ITENS_NOVOS, UPLIFT, VENDAS_GROSS, VENDAS_NET, CARTEIRA ->
+            case ITENS_NOVOS, AJUSTE_SELLOUT, UPLIFT, VENDAS_GROSS, VENDAS_NET, CARTEIRA ->
                     materializaKeyFigureDemandPlanningForaDoCatalogoCommunity(
                             keyFigureProjection,
                             keyFigureStandard);
@@ -1137,7 +1138,7 @@ public class KeyFigureProjectionFactory {
             case DEMANDA_DIRETA_TOTAL_DP -> {
                 // Totalizadores sao calculados depois dos componentes.
             }
-            case ITENS_NOVOS, UPLIFT, CARTEIRA, VENDAS_GROSS, VENDAS_NET,
+            case ITENS_NOVOS, AJUSTE_SELLOUT, UPLIFT, CARTEIRA, VENDAS_GROSS, VENDAS_NET,
                     DEMANDA_DIRETA_TOTAL_DP_POR_DIA_UTIL ->
                     materializaKeyFigureDemandPlanningForaDoCatalogoCommunity(
                             keyFigureProjection,

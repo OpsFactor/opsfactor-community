@@ -423,7 +423,8 @@ public class Constantes {
         @JsonProperty("Uplift") UPLIFT("Uplift"), 
         @JsonProperty("Demand Adjustment") AJUSTE_DEMANDA("Demand Adjustment"), 
         @JsonProperty("Supply Adjustment") AJUSTE_SUPPLY("Supply Adjustment"), 
-        @JsonProperty("Total") TOTAL("Total");
+        @JsonProperty("Total") TOTAL("Total"),
+        @JsonProperty("Sell-out Adjustment") AJUSTE_SELLOUT("Sell-out Adjustment");
         
         private String nomeExibicao;
         

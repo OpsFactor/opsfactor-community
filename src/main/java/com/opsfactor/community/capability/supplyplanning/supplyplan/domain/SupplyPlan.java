@@ -55,6 +55,10 @@ public class SupplyPlan implements Comparable<SupplyPlan> {
     @Column(name = "imported_from_files")
     private Boolean importedFromFiles;
 
+    /** Identifica o cálculo auxiliar de reposição. Planos operacionais anteriores continuam com null. */
+    @Column(name = "sellout_support")
+    private Boolean selloutSupport;
+
     public boolean isImportedFromFiles() {
         return Boolean.TRUE.equals(importedFromFiles);
     }
@@ -213,7 +217,7 @@ public class SupplyPlan implements Comparable<SupplyPlan> {
      */
     public Calendario getCalendarioDoSupplyPlanParaLocation(CadastroEParametrosProjection cadastroEParametrosProjection, Location location) {
 
-        if (isImportedFromFiles()) {
+        if (isImportedFromFiles() || Boolean.TRUE.equals(selloutSupport)) {
             return getCalendarioDoSupplyPlan(cadastroEParametrosProjection.getParametrosGlobais());
         }
 

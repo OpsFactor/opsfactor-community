@@ -1091,7 +1091,12 @@ public class DemandPlanProjectionFactory {
                             double ajusteDemanda = demandPlanningProjectionOriginal.getValorDemandPlanItem(
                                     i, location, material,
                                     Constantes.TipoDemanda.AJUSTE_DEMANDA, Constantes.TipoPlano.PLANO_IRRESTRITO,
-                                    unidadeMedidaPadraoDp);
+                                    unidadeMedidaPadraoDp)
+                                    // A visão consolidada de suprimentos soma os deltas na origem transitória.
+                                    + demandPlanningProjectionOriginal.getValorDemandPlanItem(
+                                            i, location, material,
+                                            Constantes.TipoDemanda.AJUSTE_SELLOUT, Constantes.TipoPlano.PLANO_IRRESTRITO,
+                                            unidadeMedidaPadraoDp);
 
                             demandPlanningProjectionOriginalConsolidado.modificaValorDemandPlanItem(
                                     i, locationOrigem, material,

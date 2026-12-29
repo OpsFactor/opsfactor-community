@@ -8,6 +8,7 @@ import com.opsfactor.community.capability.masterdata.network.location.domain.Loc
 import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.supplyplanning.configuration.repository.PerfilExecucaoPoliticaEstoquesRepository;
+import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.repository.PoliticaEstoquesRepository;
 import com.opsfactor.community.platform.calendar.Calendario;
 import com.opsfactor.community.platform.utility.FuncoesMap;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,13 +32,24 @@ public class PoliticaEstoquesProjectionFactory {
     /**
      * Repositório de associação entre perfil de execução Supply Plan e políticas de estoque.
      *
-     * <p>Na edição Community essa factory existe para materializar os parâmetros operacionais de
-     * safety stock usados pelo DRP heurístico. A otimização de política de estoques permanece fora
-     * deste módulo; por isso a factory sempre parte do perfil de Supply Plan em execução e não
-     * possui caminho público para carregar todas as políticas indiscriminadamente.</p>
+     * O DRP regular usa a seleção do próprio perfil. A reposição de suporte não possui
+     * perfil operacional e usa as políticas vigentes, em ordem de prioridade.
      */
     @Autowired
     private PerfilExecucaoPoliticaEstoquesRepository perfilExecucaoPoliticaEstoquesRepository;
+    @Autowired
+    private PoliticaEstoquesRepository politicaEstoquesRepository;
+
+    /** Mesma resolução temporal e de prioridade usada no DRP, para cálculos sem perfil próprio. */
+    public PoliticaEstoquesProjection getPoliticaEstoquesProjection(
+            Calendario calendario, CadastroEParametrosProjection parametros) {
+
+        return getPoliticaEstoquesProjection(calendario, parametros,
+                politicaEstoquesRepository.customFindAllWithMaterialLocation().stream()
+                        .sorted(Comparator.comparing(InventoryPolicy::getPrioridade))
+                        .toList());
+
+    }
     
     public PoliticaEstoquesProjection getPoliticaEstoquesProjection(
             Calendario calendario,

@@ -470,9 +470,9 @@ public class DemandPlanningProjection {
 
         return switch (tipoPlano) {
             case PLANO_IRRESTRITO -> demandPlanItem.getQuantidadeBaseline()
-                    + demandPlanItem.getQuantidadeAjusteDemanda();
+                    + demandPlanItem.getQuantidadeAjusteDemanda() + demandPlanItem.getQuantidadeAjusteSellout();
             case PLANO_RESTRITO -> demandPlanItem.getQuantidadeBaselineAtendida()
-                    + demandPlanItem.getQuantidadeAjusteDemandaAtendida();
+                    + demandPlanItem.getQuantidadeAjusteDemandaAtendida() + demandPlanItem.getQuantidadeAjusteSelloutAtendida();
             default -> throw getUnsupportedTipoPlanoLeituraTotalException(tipoPlano);
         };
 
@@ -954,6 +954,7 @@ public class DemandPlanningProjection {
             case BASELINE -> getValorDemandPlanItem(posicaoPeriodo, location, material, TipoDemanda.BASELINE, com.opsfactor.community.platform.utility.Constantes.TipoPlano.PLANO_IRRESTRITO, unidadeMedidaTarget);
             case ITENS_NOVOS -> getValorDemandPlanItem(posicaoPeriodo, location, material, TipoDemanda.ITENS_NOVOS, com.opsfactor.community.platform.utility.Constantes.TipoPlano.PLANO_IRRESTRITO, unidadeMedidaTarget);
             case UPLIFT -> getValorDemandPlanItem(posicaoPeriodo, location, material, TipoDemanda.UPLIFT, com.opsfactor.community.platform.utility.Constantes.TipoPlano.PLANO_IRRESTRITO, unidadeMedidaTarget);
+            case AJUSTE_SELLOUT -> getValorDemandPlanItem(posicaoPeriodo, location, material, TipoDemanda.AJUSTE_SELLOUT, com.opsfactor.community.platform.utility.Constantes.TipoPlano.PLANO_IRRESTRITO, unidadeMedidaTarget);
             case AJUSTE_DEMANDA -> getValorDemandPlanItem(posicaoPeriodo, location, material, TipoDemanda.AJUSTE_DEMANDA, com.opsfactor.community.platform.utility.Constantes.TipoPlano.PLANO_IRRESTRITO, unidadeMedidaTarget);
             default -> throw getUnsupportedDemandPlanningPhysicalKeyFigureException(keyFigureStandard);
         };
@@ -971,6 +972,7 @@ public class DemandPlanningProjection {
             case BASELINE -> getValorDemandPlanItem(demandPlanItem, TipoDemanda.BASELINE, com.opsfactor.community.platform.utility.Constantes.TipoPlano.PLANO_IRRESTRITO, unidadeMedidaTarget);
             case ITENS_NOVOS -> getValorDemandPlanItem(demandPlanItem, TipoDemanda.ITENS_NOVOS, com.opsfactor.community.platform.utility.Constantes.TipoPlano.PLANO_IRRESTRITO, unidadeMedidaTarget);
             case UPLIFT -> getValorDemandPlanItem(demandPlanItem, TipoDemanda.UPLIFT, com.opsfactor.community.platform.utility.Constantes.TipoPlano.PLANO_IRRESTRITO, unidadeMedidaTarget);
+            case AJUSTE_SELLOUT -> getValorDemandPlanItem(demandPlanItem, TipoDemanda.AJUSTE_SELLOUT, com.opsfactor.community.platform.utility.Constantes.TipoPlano.PLANO_IRRESTRITO, unidadeMedidaTarget);
             case AJUSTE_DEMANDA -> getValorDemandPlanItem(demandPlanItem, TipoDemanda.AJUSTE_DEMANDA, com.opsfactor.community.platform.utility.Constantes.TipoPlano.PLANO_IRRESTRITO, unidadeMedidaTarget);
             default -> throw getUnsupportedDemandPlanningPhysicalKeyFigureException(keyFigureStandard);
         };
@@ -1080,7 +1082,7 @@ public class DemandPlanningProjection {
                  * essa KF na fachada de Planning Book antes de chegar aqui.
                  */
             }
-            case UPLIFT ->
+            case UPLIFT, AJUSTE_SELLOUT ->
                     throw new RequiresEnterpriseVersionException("Demand Planning " + keyFigureStandardEnum + " key figure");
             case CARTEIRA ->
                     throw new RequiresEnterpriseVersionException("Demand Planning client orders key figure");

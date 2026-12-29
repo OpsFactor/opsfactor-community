@@ -45,4 +45,7 @@ public class SupplyPlanDTO {
     /** Demand Plan usado como fonte de demanda futura no Community. */
     public DemandPlanDTO demandPlanDTO;
 
+    /** Sinaliza uma versão de reposição regenerada junto com o Demand Plan. */
+    public Boolean selloutSupport;
+
 }

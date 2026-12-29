@@ -82,6 +82,11 @@ public class PerfilExecucaoDemandPlanAutoMapperCommunityTest {
     private static void assertEnterpriseFieldsHidden(PerfilExecucaoDemandPlanDTO perfilExecucaoDemandPlanDTO) {
 
         Assertions.assertNull(perfilExecucaoDemandPlanDTO.ignoreCircularProductSuccessions);
+        Assertions.assertNull(perfilExecucaoDemandPlanDTO.enableCollaborativePlanning);
+        Assertions.assertNull(perfilExecucaoDemandPlanDTO.enableSelloutCollaboration);
+        Assertions.assertNull(perfilExecucaoDemandPlanDTO.projectSellinWithStock);
+        Assertions.assertNull(perfilExecucaoDemandPlanDTO.selloutLocations);
+        Assertions.assertNull(perfilExecucaoDemandPlanDTO.selloutNetworkVersionId);
 
         Assertions.assertNull(perfilExecucaoDemandPlanDTO.mapeMaterialAggregationLevelId);
         Assertions.assertNull(perfilExecucaoDemandPlanDTO.mapeLocationAggregationLevelId);

@@ -6,6 +6,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.opsfactor.community.platform.utility.Constantes;
 
 import jakarta.annotation.Nullable;
+import java.util.Map;
 
 /**
  * Contrato REST do perfil de execucao de Demand Planning.
@@ -67,6 +68,15 @@ public class PerfilExecucaoDemandPlanDTO {
      * a configuração existente. Capability de sucessão disponível no legado/Enterprise.
      */
     public Boolean ignoreCircularProductSuccessions;
+
+    /** Omitir os campos preserva a colaboração em edições feitas por consumidores antigos. */
+    public Boolean enableCollaborativePlanning;
+    public Boolean enableSelloutCollaboration;
+    public Boolean projectSellinWithStock;
+    /** Chave = ID de cliente final. Valor = considerar posição de estoque desse cliente. */
+    public Map<String, Boolean> selloutLocations;
+    /** Vazio resolve a versão única da malha ao executar o cálculo com estoque. */
+    public String selloutNetworkVersionId;
 
     /**
      * Primeiro periodo relativo editavel quando a janela de edicao esta ativa.

@@ -67,6 +67,9 @@ public class VersaoSupplyPlanDTO implements Serializable {
     /** Indicates a result imported from files, without a runnable engine input. */
     Boolean importedFromFiles;
 
+    /** Plano auxiliar regenerado somente junto com o Demand Plan. */
+    Boolean selloutSupport;
+
     /**
      * Monta o DTO a partir da entidade persistida.
      *
@@ -77,6 +80,7 @@ public class VersaoSupplyPlanDTO implements Serializable {
     public VersaoSupplyPlanDTO(SupplyPlan supplyPlan) {
 
         supplyPlanId = supplyPlan.getId();
+        selloutSupport = supplyPlan.getSelloutSupport();
         supplyPlanIdForStartingStockProjection = supplyPlan.getSupplyPlanIdParaProjecaoEstoqueInicial();
         executionProfileId = supplyPlan.getPerfilExecucaoSupplyPlan().getId();
         demandPlanId = supplyPlan.getDemandPlan() == null ? null : supplyPlan.getDemandPlan().getId();

@@ -71,7 +71,8 @@ public enum KeyFigureStandardEnum {
     @JsonProperty("Blocked Stock Release") LIBERACAO_ESTOQUE_BLOQUEADO,
     @JsonProperty("Production Orders") PRODUCAO_FIRME,
     // KFs de fluxo planejado
-    @JsonProperty("Planned Outbound") OUTBOUND_PLANEJADO;
+    @JsonProperty("Planned Outbound") OUTBOUND_PLANEJADO,
+    @JsonProperty("Sell-out Adjustment") AJUSTE_SELLOUT;
 
     public enum TipoPlanoKeyFigure {
         DEMAND_PLAN, SUPPLY_PLAN
@@ -96,6 +97,7 @@ public enum KeyFigureStandardEnum {
             case BASELINE : return TipoPlanoKeyFigure.DEMAND_PLAN;
             case ITENS_NOVOS : return TipoPlanoKeyFigure.DEMAND_PLAN;
             case UPLIFT : return TipoPlanoKeyFigure.DEMAND_PLAN;
+            case AJUSTE_SELLOUT : return TipoPlanoKeyFigure.DEMAND_PLAN;
             case AJUSTE_DEMANDA : return TipoPlanoKeyFigure.DEMAND_PLAN;
             case DEMANDA_DIRETA_TOTAL_DP : return TipoPlanoKeyFigure.DEMAND_PLAN;
             case DEMANDA_DIRETA_TOTAL_DP_POR_DIA_UTIL : return TipoPlanoKeyFigure.DEMAND_PLAN;
@@ -140,6 +142,7 @@ public enum KeyFigureStandardEnum {
             case BASELINE : return TipoDemanda.BASELINE;
             case ITENS_NOVOS : return TipoDemanda.ITENS_NOVOS;
             case UPLIFT : return TipoDemanda.UPLIFT;
+            case AJUSTE_SELLOUT : return TipoDemanda.AJUSTE_SELLOUT;
             case AJUSTE_DEMANDA : return TipoDemanda.AJUSTE_DEMANDA;
             default : throw new EnumConstantNotPresentException(TipoDemanda.class, this + " não possui equivalente em TipoDemanda");
         }
@@ -157,6 +160,7 @@ public enum KeyFigureStandardEnum {
             case BASELINE : return EditMode.NOEDIT; // DP
             case ITENS_NOVOS : return EditMode.CELLEDIT; // DP Enterprise; bloqueado antes da UI/API Community
             case UPLIFT : return EditMode.CELLEDIT; // DP Enterprise; bloqueado antes da UI/API Community
+            case AJUSTE_SELLOUT : return EditMode.NOEDIT;
             case AJUSTE_DEMANDA : return EditMode.CELLEDIT; // DP
             case CARTEIRA : return EditMode.NOEDIT; // DP Enterprise; bloqueado antes da UI/API Community
             case DEMANDA_DIRETA_TOTAL_DP_POR_DIA_UTIL : return EditMode.CELLEDIT;

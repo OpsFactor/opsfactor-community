@@ -153,7 +153,8 @@ class SupplyPlanFacadeCommunityContractTest {
                         "timeOfExecution",
                         "beginsOn",
                         "generatedBy",
-                        "demandPlanDTO"));
+                        "demandPlanDTO",
+                        "selloutSupport"));
         assertDeclaredFieldNames(
                 SupplyPlanPeriodDTO.class,
                 List.of(
@@ -189,7 +190,8 @@ class SupplyPlanFacadeCommunityContractTest {
                         "horarioGeracao",
                         "periodoReferencia",
                         "dataInicioPlano",
-                        "importedFromFiles"));
+                        "importedFromFiles",
+                        "selloutSupport"));
 
     }
 
@@ -575,6 +577,24 @@ class SupplyPlanFacadeCommunityContractTest {
         Assertions.assertEquals(1, result.supplyPlanDTOList.size());
         Assertions.assertEquals(Boolean.TRUE, result.supplyPlanDTOList.get(0).getImportedFromFiles());
         Assertions.assertNull(result.supplyPlanDTOList.get(0).getDemandPlanId());
+    }
+
+    @Test
+    void selectorPreservesSelloutSupportWithoutExecutionProfile() throws Exception {
+
+        SupplyPlanFacade service = criaSupplyPlanFrontServiceComLocationsValidas();
+        SupplyPlan plan = criaSupplyPlanSeletor(1L, 10L, null, "MALHA-1");
+        plan.setSelloutSupport(true);
+        plan.getDemandPlan().setDataInicioPlano(LocalDateTime.of(2027, 1, 1, 0, 0));
+        plan.getDemandPlan().setTamanhoBucket(Constantes.TamanhoBucket.MENSAL);
+        setPrivateField(service, "supplyPlanRepository",
+                getSupplyPlanRepositoryComCustomFindAllForSelector(List.of(plan)));
+
+        var version = service.getSupplyPlanningSelectDTO().supplyPlanDTOList.getFirst();
+        Assertions.assertEquals(Boolean.TRUE, version.getSelloutSupport());
+        Assertions.assertEquals(10L, version.getDemandPlanId());
+        Assertions.assertNull(version.getExecutionProfileId());
+
     }
 
     @Test

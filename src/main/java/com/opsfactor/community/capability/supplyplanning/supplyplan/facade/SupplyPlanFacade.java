@@ -306,9 +306,11 @@ public class SupplyPlanFacade {
                                 + index
                                 + " for Supply Planning selector.");
             }
-            if (supplyPlan.getPerfilExecucaoSupplyPlan() == null
+            // O suporte usa a receita do Demand Plan e não requer perfil operacional de Supply.
+            if (!Boolean.TRUE.equals(supplyPlan.getSelloutSupport())
+                    && (supplyPlan.getPerfilExecucaoSupplyPlan() == null
                     || supplyPlan.getPerfilExecucaoSupplyPlan().getId() == null
-                    || supplyPlan.getPerfilExecucaoSupplyPlan().getId().isBlank()) {
+                    || supplyPlan.getPerfilExecucaoSupplyPlan().getId().isBlank())) {
                 throw new IllegalStateException(
                         "Supply Plan repository returned item without execution profile id at index "
                                 + index

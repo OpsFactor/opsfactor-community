@@ -424,6 +424,10 @@ public class SupplyPlanService {
         SupplyPlan supplyPlanExistente = supplyPlanExistenteOptional.orElse(null);
 
         if (supplyPlanExistente != null) {
+            // O suporte usa consumo em memória e não pode ser recalculado com o sell-in final.
+            if (Boolean.TRUE.equals(supplyPlanExistente.getSelloutSupport())) {
+                throw new IllegalArgumentException("Recalculate sell-out replenishment through its Demand Plan.");
+            }
             dataInicioPlano = supplyPlanExistente.getDataInicioPlano();
         }
 

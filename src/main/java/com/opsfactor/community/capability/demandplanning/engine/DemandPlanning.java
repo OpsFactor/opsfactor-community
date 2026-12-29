@@ -578,6 +578,20 @@ public class DemandPlanning {
             ParametrosGeraisDemandPlanningProjection parametrosGeraisDemandPlanningProjection,
             CadastroEParametrosProjection cadastroEParametrosProjection) {
 
+        return geraDemandPlanItemListDeDemandPlanForecastProjectionsExecucao(demandPlan, demandPlanForecastProjectionsExecucao,
+                calendario, parametrosGeraisDemandPlanningProjection, cadastroEParametrosProjection, Set.of());
+
+    }
+
+    /** Inclui períodos sem movimento para dar continuidade ao saldo da colaboração. */
+    public static List<DemandPlanItem> geraDemandPlanItemListDeDemandPlanForecastProjectionsExecucao(
+            DemandPlan demandPlan,
+            List<? extends DemandPlanForecastProjection> demandPlanForecastProjectionsExecucao,
+            CalendarioSimples calendario,
+            ParametrosGeraisDemandPlanningProjection parametrosGeraisDemandPlanningProjection,
+            CadastroEParametrosProjection cadastroEParametrosProjection,
+            Set<String> clientesComSerieCompleta) {
+
         // Extrai demand plans do BD se existirem e os cria se não existirem
         // guarda tudo num mapa para reuso mais à frente
         List<DemandPlanItem> demandPlanItemList = new ArrayList<>();
@@ -630,7 +644,8 @@ public class DemandPlanning {
                         // valor e copiado da projection aqui para que overlays
                         // Enterprise possam preservar a KF calculada sem
                         // duplicar toda a conversao projection -> entidade.
-                        if ((demandPlanItem.getQuantidadeAjusteDemanda() != 0)
+                        if (clientesComSerieCompleta.contains(location.getId())
+                                || (demandPlanItem.getQuantidadeAjusteDemanda() != 0)
                                 || (demandPlanItem.getQuantidadeUplift() > 0)
                                 || (demandPlanItem.getQuantidadeBaseline() > 0)) {
                             demandPlanItemList.add(demandPlanItem);
