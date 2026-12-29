@@ -355,10 +355,10 @@ public class SupplyPlanExecutionProfile implements Serializable, Cloneable {
     /** Completa apenas a parte da cobertura em dias que ultrapassa o horizonte de Supply. */
     private Boolean useDemandPlanAverageBeyondHorizon;
 
-    /** Perfis anteriores à opção preservam a demanda zero após o horizonte. */
+    /** Perfis novos e anteriores sem escolha explícita usam a média do horizonte. */
     public boolean getUseDemandPlanAverageBeyondHorizon() {
 
-        return Boolean.TRUE.equals(useDemandPlanAverageBeyondHorizon);
+        return !Boolean.FALSE.equals(useDemandPlanAverageBeyondHorizon);
 
     }
     

@@ -183,7 +183,11 @@ class SupplyPlanningCommunityContractTest {
     void safetyStockShouldCompleteMissingDaysAndClearLastTargetWhenDisabled() {
 
         var perfil = new SupplyPlanExecutionProfile();
+        Assertions.assertTrue(perfil.getUseDemandPlanAverageBeyondHorizon());
+        perfil.setUseDemandPlanAverageBeyondHorizon(false);
         Assertions.assertFalse(perfil.getUseDemandPlanAverageBeyondHorizon());
+        perfil.setUseDemandPlanAverageBeyondHorizon(null);
+        Assertions.assertTrue(perfil.getUseDemandPlanAverageBeyondHorizon());
         var material = new Material("MAT");
         var local = new Location("LOC");
         var unidade = new UnitOfMeasure("UN");
@@ -216,7 +220,6 @@ class SupplyPlanningCommunityContractTest {
         when(projection.getQuantidadeDistributionPlanOutboundParaLocationsInternas(
                 Constantes.ReferenciaPeriodo.CONSUMO_CAPACIDADE, 0, material,
                 Constantes.FirmePlanejado.PLANEJADO, plano, unidade)).thenReturn(20.0);
-        perfil.setUseDemandPlanAverageBeyondHorizon(true);
         SupplyPlanning.atualizaEstoqueSeguranca(projection, material, plano);
         verify(projection).setQuantidadeEstoqueSeguranca(0, material, 40, unidade, plano);
         verify(projection).setQuantidadeEstoqueSeguranca(1, material, 60, unidade, plano);
