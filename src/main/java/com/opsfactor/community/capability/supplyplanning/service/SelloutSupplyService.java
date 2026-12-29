@@ -1,5 +1,10 @@
 package com.opsfactor.community.capability.supplyplanning.service;
 
+import com.opsfactor.community.capability.supplyplanning.supplyplan.projection.DemandaDiretaConsideradaProjection;
+import com.opsfactor.community.capability.demandplanning.demandplan.projection.DemandPlanningProjection;
+import com.opsfactor.community.capability.supplyplanning.distributionplan.repository.DistributionPlanItemRepository;
+import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.projection.UnidadeMedidaProjection;
+import com.opsfactor.community.platform.calendar.Calendario;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlan;
 import com.opsfactor.community.capability.masterdata.inventory.inventorypolicy.projection.PoliticaEstoquesProjectionFactory;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
@@ -27,7 +32,7 @@ import java.time.LocalDateTime;
 import java.util.*;
 
 /**
- * Reposição do canal com entrega imediata e oferta ilimitada na origem interna.
+ * Reposição do canal com oferta ilimitada ou execução restrita por perfil.
  * O único insumo de consumo é o forecast alternativo. O Demand Plan vinculado
  * conserva o baseline regular e, por isso, não pode ser relido como sell-out.
  */
@@ -42,6 +47,7 @@ public class SelloutSupplyService {
     private final EntityManager entityManager;
     private final ObjectProvider<SupplyPlanService> supplyPlanService;
     private final ObjectProvider<FonteRecebimentos> recebimentos;
+    private final DistributionPlanItemRepository distribuicao;
 
     /** Uma folha do forecast na unidade de demanda. O horizonte inclui períodos sem movimento. */
     public record Consumo(Location cliente, Material material, LocalDateTime periodo,
@@ -76,6 +82,164 @@ public class SelloutSupplyService {
                                              Set<Material> materiais, Map<Par, UnitOfMeasure> unidades);
 
     }
+
+    /**
+     * Confere o resultado do split nativo já convertido para a unidade de Supply.
+     * Compara cada período de origem, pois um total global correto poderia esconder
+     * deslocamentos entre meses. A leitura usa o índice em memória do motor.
+     */
+    static void validarConsumoDistribuido(DemandPlanningProjection demanda, DemandaDiretaConsideradaProjection supply,
+            Location cliente, Material material, UnitOfMeasure unidade) {
+
+        var calendario = demanda.getCalendario();
+        int inicio = calendario.getPosicaoPeriodoPresente();
+        int fim = calendario.getPosicaoPeriodoFinalFuturo();
+        double[] recebido = new double[fim - inicio + 1];
+        for (var linha : supply.getDemandaDiretaConsideradaLinha(cliente, material)) {
+            int periodo = calendario.getPosicaoPeriodo(linha.getDataReferencia());
+            double quantidade = linha.getQuantidadePlanoDemandaOriginal();
+            if (periodo < inicio || periodo > fim || !Double.isFinite(quantidade) || quantidade < 0) {
+                throw new IllegalArgumentException("Invalid sell-out allocation for " + cliente.getId()
+                        + "/" + material.getId() + " at " + linha.getDataReferencia());
+            }
+            recebido[periodo - inicio] += quantidade;
+        }
+        for (int periodo = inicio; periodo <= fim; periodo++) {
+            double consumo = demanda.getValorDemandPlanItem(periodo, cliente, material,
+                    Constantes.TipoDemanda.BASELINE, Constantes.TipoPlano.PLANO_IRRESTRITO, unidade);
+            double soma = recebido[periodo - inicio];
+            if (!Double.isFinite(consumo) || Math.abs(soma - consumo) > 1e-7 * Math.max(1.0, Math.abs(consumo))) {
+                throw new IllegalArgumentException("Sell-out split changed the forecast for " + cliente.getId()
+                        + "/" + material.getId() + " at " + calendario.getPrimeiraDataHorarioPeriodo(periodo)
+                        + " from " + consumo + " to " + soma + ".");
+            }
+        }
+
+    }
+
+    /**
+     * Executa o motor normal uma única vez para todas as combinações com estoque.
+     * A execução tem transações próprias. O chamador remove o suporte e a rodada de
+     * demanda se houver erro na execução, na reconciliação ou no pós-processamento.
+     */
+    public Map<Consumo, Double> projetarRestrito(DemandPlan plano, List<Consumo> consumos,
+            String perfilId, DemandPlanningProjection demanda) {
+
+        Objects.requireNonNull(plano.getId(), "Persist the Demand Plan before calculating replenishment.");
+        var versao = resolverVersao(plano.getPerfilExecucaoDemandPlan().getVersaoMalhaSelloutId());
+        var malha = malhas.getSupplyNetworkProjection(versao.getId());
+        var parametros = malha.getCadastroEParametrosProjection();
+        var conversao = malha.getConversaoUnidadeMedidaProjection();
+        var calendario = plano.getCalendarioDoDemandPlanSemHistorico(parametros);
+        Map<Par, List<Consumo>> series = new LinkedHashMap<>();
+        Set<Location> clientes = new HashSet<>();
+        Set<Material> materiais = new HashSet<>();
+        for (Consumo consumo : consumos) {
+            series.computeIfAbsent(new Par(consumo.cliente(), consumo.material()), chave -> new ArrayList<>()).add(consumo);
+            clientes.add(consumo.cliente());
+            materiais.add(consumo.material());
+        }
+
+        // Um destino não planejado ou sem posição de abertura não significa expedição zero.
+        var estoque = estoques.getEstoqueProjectionLocationProduto(plano.getDataInicioPlano(), clientes,
+                materiais, conversao, parametros, parametros.getParametrosGlobais().getUnidadeMedidaPadraoSNP());
+        for (var entrada : series.entrySet()) {
+            Par par = entrada.getKey();
+            List<Consumo> serie = entrada.getValue();
+            serie.sort(Comparator.comparing(Consumo::periodo));
+            validarHorizonte(serie, calendario);
+            if (estoque.getEstoques(par.cliente(), par.material()).isEmpty()) {
+                throw new IllegalArgumentException("Missing opening stock for sell-out " + par.cliente().getId()
+                        + "/" + par.material().getId() + " on " + plano.getDataInicioPlano());
+            }
+            for (Consumo consumo : serie) {
+                if (!consumo.unidade().equals(serie.getFirst().unidade())) {
+                    throw new IllegalArgumentException("Inconsistent sell-out units for " + par);
+                }
+            }
+        }
+
+        excluirSuporte(plano);
+        SupplyPlan suporte;
+        try {
+            suporte = supplyPlanService.getObject().executarSuporteSellout(plano, versao.getId(), perfilId, demanda);
+        } catch (RuntimeException erro) {
+            throw erro;
+        } catch (Exception erro) {
+            throw new IllegalStateException("Sell-out Supply profile " + perfilId + " failed: " + erro.getMessage(), erro);
+        }
+
+        // Consulta em lote com origem, destino, material e unidade já carregados.
+        var movimentos = distribuicao.customFindBySupplyPlanELocationsOrigemDestinoDeListaEMateriaisDeLista(
+                suporte, clientes, materiais);
+        return reconciliarExpedicoes(series, calendario, movimentos, conversao);
+
+    }
+
+    /**
+     * O split nativo pode abrir o consumo, mas a distribuição grava o início do bucket
+     * de expedição. Sem um dia exato, dividir um bucket entre meses inventaria vendas.
+     * Percorrer os dois calendários em ordem também detecta lacunas e início parcial.
+     */
+    public static void validarCalendarios(Calendario demanda, Calendario supply) {
+
+        int posicaoSupply = supply.getPosicaoPeriodoPresente();
+        for (int periodo = demanda.getPosicaoPeriodoPresente(); periodo <= demanda.getPosicaoPeriodoFinalFuturo(); periodo++) {
+            LocalDateTime proximo = demanda.getPrimeiraDataHorarioPeriodo(periodo);
+            LocalDateTime fim = demanda.getUltimoSegundoPeriodo(periodo);
+            while (!proximo.isAfter(fim)) {
+                if (posicaoSupply > supply.getPosicaoPeriodoFinalFuturo()
+                        || !supply.getPrimeiraDataHorarioPeriodo(posicaoSupply).equals(proximo)) {
+                    throw new IllegalArgumentException("Sell-out Supply must cover the complete demand horizon "
+                            + "starting at the same date. Missing or misaligned period at " + proximo);
+                }
+                LocalDateTime fimSupply = supply.getUltimoSegundoPeriodo(posicaoSupply);
+                if (fimSupply.isBefore(proximo) || fimSupply.isAfter(fim)) {
+                    throw new IllegalArgumentException("Sell-out Supply period " + proximo + " to " + fimSupply
+                            + " crosses demand boundary " + fim + ". Use aligned or finer Supply periods.");
+                }
+                proximo = fimSupply.plusSeconds(1);
+                posicaoSupply++;
+            }
+        }
+
+    }
+
+    /**
+     * Soma o último trecho, pela expedição. A parcela em trânsito já saiu da origem.
+     * Separação atendida integra a ordem firme e não deve ser somada novamente.
+     */
+    static Map<Consumo, Double> reconciliarExpedicoes(Map<Par, List<Consumo>> series, CalendarioSimples calendario,
+            Collection<DistributionPlanItem> movimentos, UnidadeMedidaProjection conversao) {
+
+        Map<Consumo, Double> resultado = new HashMap<>();
+        // Somente depois de validar o escopo e o calendário a ausência de movimento vale zero.
+        series.values().forEach(serie -> serie.forEach(consumo -> resultado.put(consumo, 0.0)));
+        for (var movimento : movimentos) {
+            List<Consumo> serie = series.get(new Par(movimento.getLocationDestino(), movimento.getProduto()));
+            if (serie == null || movimento.getLocationOrigem().getTipoLocation() != Location.TipoLocation.INTERNA) {
+                continue;
+            }
+            LocalDateTime expedicao = Objects.requireNonNull(movimento.getDataExpedicao(), "Missing shipment date");
+            if (expedicao.isBefore(calendario.getDataHorarioInicialFutura())
+                    || expedicao.isAfter(calendario.getDataHorarioFinalFutura())) {
+                continue;
+            }
+            Consumo consumo = serie.get(calendario.getPosicaoPeriodo(expedicao));
+            double firme = movimento.getQuantidadeOrdemFirmeRestrita();
+            double planejada = movimento.getQuantidadeOrdemPlanejadaRestrita();
+            double fator = conversao.getConversaoParaUnidadeDestino(consumo.material(),
+                    movimento.getUnidadeMedida(conversao.getParametrosGlobais()), consumo.unidade());
+            double total = resultado.get(consumo) + (firme + planejada) * fator;
+            if (firme < 0 || planejada < 0 || fator <= 0 || !Double.isFinite(total)) {
+                throw new IllegalStateException("Invalid constrained sell-in for " + consumo);
+            }
+            resultado.put(consumo, total);
+        }
+        return resultado;
+
+    }
+
 
     /**
      * O saldo usa o recebimento. A colaboração usa a expedição futura total,

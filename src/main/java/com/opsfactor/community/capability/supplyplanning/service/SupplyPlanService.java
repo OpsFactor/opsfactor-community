@@ -399,6 +399,153 @@ public class SupplyPlanService {
             String descricao,
             String userId) {
 
+        executarPlano(demandPlanId, supplyPlanId, supplyPlanIdParaProjecaoEstoqueInicial,
+                perfilExecucaoSupplyPlanId, versaoMalhaId, restricaoPredefinidaGrupoId,
+                dataInicioPlano, descricao, userId, null);
+
+    }
+
+    /**
+     * Confere o escopo real de cada etapa após aplicar os filtros do motor.
+     * Uma combinação excluída ou um horizonte truncado não são expedição zero.
+     */
+    static void validarEscopoSellout(SupplyPlan suporte, SupplyPlanExecutionProfile perfil,
+                                     CadastroEParametrosProjection parametros, Calendario calendario,
+                                     LocationProjection locais, MaterialProjection materiais,
+                                     SupplyNetworkProjection malha) {
+
+        DemandPlanningProjection demanda = suporte.getDemandaSellout();
+        if (demanda == null) {
+            throw new IllegalArgumentException("Recalculate sell-out replenishment through its Demand Plan.");
+        }
+        if (!perfil.getSalvaInventoryPlan()) {
+            throw new IllegalArgumentException("Enable inventory plan persistence for sell-out support.");
+        }
+        if (!perfil.getConsideraEstoqueInicial()) {
+            throw new IllegalArgumentException("Enable opening inventory in the Supply profile for sell-out replenishment.");
+        }
+        if (perfil.getLocationsClienteApenasPropagamDemanda()) {
+            throw new IllegalArgumentException("Sell-out support must plan customer inventory instead of propagating demand.");
+        }
+        if (perfil.getEnableDemandCatchUpFromPastSellout()) {
+            throw new IllegalArgumentException("Disable demand catch-up when using a sell-out forecast as supply input.");
+        }
+
+        var participantes = suporte.getDemandPlan().getPerfilExecucaoDemandPlan().getLocationsColaboracaoSellout();
+        var locaisAtivos = locais.getLocationsAtivas();
+        var materiaisAtivos = materiais.getMateriaisAtivos();
+        var fimDemanda = demanda.getCalendario().getUltimoSegundoPeriodo(demanda.getCalendario().getPosicaoPeriodoFinalFuturo());
+        for (var participante : participantes.entrySet()) {
+            if (!Boolean.TRUE.equals(participante.getValue())) continue;
+            Location cliente = parametros.getLocationPersistida(participante.getKey());
+            if (cliente == null || !locaisAtivos.contains(cliente)) {
+                throw new IllegalArgumentException("Sell-out customer outside supply scope: " + participante.getKey());
+            }
+            int ultimoPeriodo = perfil.getUltimoPeriodoFuturoHorizonteAPartirPeriodoPresente(
+                    cliente, calendario, parametros);
+            if (calendario.getUltimoSegundoPeriodo(ultimoPeriodo).isBefore(fimDemanda)) {
+                throw new IllegalArgumentException("Supply horizon too short for sell-out customer " + cliente.getId());
+            }
+            for (var material : demanda.getMateriaisComPlanoNaLocation(cliente)) {
+                if (!materiaisAtivos.contains(material) || !parametros.isDfuAtiva(material, cliente)) {
+                    throw new IllegalArgumentException("Sell-out material outside supply scope: "
+                            + cliente.getId() + "/" + material.getId());
+                }
+                // O cliente pode não receber nada mesmo com uma rota válida.
+                // Antes de aceitar esse zero, exigir origem interna dentro do perfil.
+                for (int periodo = calendario.getPosicaoPeriodoPresente(); periodo <= ultimoPeriodo; periodo++) {
+                    LocalDateTime inicio = calendario.getPrimeiraDataHorarioPeriodo(periodo);
+                    if (inicio.isAfter(fimDemanda)) break;
+                    if (malha.getLocationOrigemPrioritaria(Location.TipoLocation.INTERNA, suporte.getVersaoMalha(),
+                            cliente, material, inicio, locaisAtivos).isEmpty()) {
+                        throw new IllegalArgumentException("No internal route in Supply profile for sell-out "
+                                + cliente.getId() + "/" + material.getId() + " at " + inicio);
+                    }
+                }
+            }
+        }
+
+    }
+
+    /** Aplicar a validação somente nos períodos do cliente em que o split encontrou consumo. */
+    static void validarUsoConsumo(SupplyPlanExecutionProfile perfil, PoliticaEstoquesProjection politica,
+                                Calendario calendario, Location cliente, Material material, int periodo) {
+
+        var modelo = perfil.getModeloMajoracaoDemandaDiretaProjecaoEstoque(cliente);
+        boolean carteiraExclusiva = modelo == SupplyPlanExecutionProfile.ModeloMajoracaoDemandaDireta.SOMENTE_PEDIDOS_CLIENTES;
+        if (modelo == SupplyPlanExecutionProfile.ModeloMajoracaoDemandaDireta.CARTEIRA_EM_HORIZONTE_FIXO) {
+            int dias = perfil.getHorizonteCarteiraComoForecastDias(cliente);
+            carteiraExclusiva = dias > 0 && periodo <= calendario.getPosicaoPeriodoAposOffsetDoInicioPeriodoReferencia(
+                    calendario.getPosicaoPeriodoPresente(), dias - 1, Constantes.TamanhoBucket.DIARIO);
+        }
+        boolean mtoSemPrevisao = !perfil.getConsideraForecastParaMto() && (perfil.getForcaModeloMakeToOrder()
+                || politica.getSNPModeloOperacional(periodo, material, cliente) == Constantes.SNPModeloOperacional.MTO);
+        if (carteiraExclusiva || mtoSemPrevisao) {
+            throw new IllegalArgumentException("Supply profile ignores the sell-out forecast for "
+                    + cliente.getId() + "/" + material.getId() + " at " + calendario.getPrimeiraDataHorarioPeriodo(periodo));
+        }
+
+    }
+
+    /**
+     * Cria uma rodada nova pelo mesmo motor do perfil operacional. A projeção contém
+     * a demanda concorrente e o consumo substituído antes do ajuste por sell-out.
+     * A referência fica apenas neste plano e é liberada mesmo se uma etapa falhar.
+     */
+    public SupplyPlan executarSuporteSellout(DemandPlan plano, String versaoMalhaId, String perfilSupplyId,
+                                              DemandPlanningProjection demanda) {
+
+        if (plano == null || plano.getId() == null || demanda == null || demanda.getDemandPlan() == null
+                || !plano.getId().equals(demanda.getDemandPlan().getId())) {
+            throw new IllegalArgumentException("Sell-out projection must belong to the persisted Demand Plan.");
+        }
+        if (versaoMalhaId == null || versaoMalhaId.isBlank() || perfilSupplyId == null || perfilSupplyId.isBlank()) {
+            throw new IllegalArgumentException("Select a supply network and a Supply Planning execution profile.");
+        }
+
+        SupplyPlan suporte = new SupplyPlan();
+        suporte.setSelloutSupport(true);
+        suporte.setDemandPlan(plano);
+        suporte.setDemandaSellout(demanda);
+        String sufixo = " - Sell-out Collaboration";
+        String nome = Objects.toString(plano.getDescricao(), "Demand Plan " + plano.getId());
+        String descricao = nome.substring(0, Math.min(nome.length(), 255 - sufixo.length())) + sufixo;
+        try {
+            executarPlano(plano.getId(), null, null, perfilSupplyId, versaoMalhaId, null,
+                    plano.getDataInicioPlano(), descricao, plano.getUsuarioGeradorPlano(), suporte);
+            if (suporte.getId() == null) {
+                throw new IllegalStateException("Sell-out support execution did not persist a Supply Plan.");
+            }
+            return suporte;
+        } catch (RuntimeException erro) {
+            // Uma cadeia interrompida pode ter gravado etapas ou diagnósticos do otimizador.
+            try {
+                if (suporte.getId() != null && supplyPlanRepository.existsById(suporte.getId())) {
+                    deleteSupplyPlan(suporte.getId());
+                }
+            } catch (RuntimeException limpeza) {
+                erro.addSuppressed(limpeza);
+            }
+            throw erro;
+        } finally {
+            suporte.setDemandaSellout(null);
+        }
+
+    }
+
+    /** Entrada compartilhada. Somente uma rodada nova pode receber demanda alternativa. */
+    private void executarPlano(
+            Long demandPlanId,
+            Long supplyPlanId,
+            Long supplyPlanIdParaProjecaoEstoqueInicial,
+            String perfilExecucaoSupplyPlanId,
+            String versaoMalhaId,
+            String restricaoPredefinidaGrupoId,
+            LocalDateTime dataInicioPlano,
+            String descricao,
+            String userId,
+            SupplyPlan suporte) {
+
         /*
          * A entrada REST legada usa id nulo para novo plano. Internamente
          * reaproveitamos o mesmo fluxo de busca e por isso substituimos por um
@@ -414,7 +561,7 @@ public class SupplyPlanService {
          * deve falhar antes de escolher entre fluxo novo/reexecucao.
          */
         Optional<SupplyPlan> supplyPlanExistenteOptional =
-                supplyPlanRepository.customFindById(supplyPlanId);
+                suporte == null ? supplyPlanRepository.customFindById(supplyPlanId) : Optional.empty();
         if (supplyPlanExistenteOptional == null) {
             throw new IllegalStateException(
                     "Supply Plan repository returned null Optional while checking existing Supply Plan id "
@@ -465,7 +612,7 @@ public class SupplyPlanService {
 
             novoSupplyPlan = false;
         } else {
-            supplyPlan = new SupplyPlan();
+            supplyPlan = suporte == null ? new SupplyPlan() : suporte;
             supplyPlan.setSupplyPlanIdParaProjecaoEstoqueInicial(supplyPlanIdParaProjecaoEstoqueInicial);
             SupplyPlanExecutionProfile perfilExecucaoSupplyPlanNovo =
                     getPerfilExecucaoSupplyPlanObrigatorio(perfilExecucaoSupplyPlanId);
@@ -479,7 +626,7 @@ public class SupplyPlanService {
             supplyPlanParaProjecaoEstoqueInicial = (supplyPlanIdParaProjecaoEstoqueInicial != null) ?
                     getSupplyPlanParaProjecaoEstoqueInicialObrigatorio(supplyPlanIdParaProjecaoEstoqueInicial)
                     : null;
-            DemandPlan demandPlan = getDemandPlanObrigatorio(demandPlanId);
+            DemandPlan demandPlan = suporte == null ? getDemandPlanObrigatorio(demandPlanId) : suporte.getDemandPlan();
             supplyPlan.setVersaoMalha(getVersaoMalhaObrigatoria(versaoMalhaId));
             supplyPlan.setPerfilExecucaoSupplyPlan(perfilExecucaoSupplyPlanNovo);
             supplyPlan.setPresetConstraintGroup(
@@ -506,6 +653,9 @@ public class SupplyPlanService {
             Calendario calendarioSupplyPlan = supplyPlan.getCalendarioDoSupplyPlan(parametrosGlobais);
             supplyPlan.setDataInicioPlano(calendarioSupplyPlan.getDataHorarioInicial());
             supplyPlan.setDataFimPlano(calendarioSupplyPlan.getDataHorarioFinal());
+            if (suporte != null) {
+                SelloutSupplyService.validarCalendarios(suporte.getDemandaSellout().getCalendario(), calendarioSupplyPlan);
+            }
             supplyPlan.setDemandPlan(demandPlan);
         }
 
@@ -834,6 +984,13 @@ public class SupplyPlanService {
 
         Calendario calendarioSupply = supplyPlan.getCalendarioDoSupplyPlan(parametrosGlobais);
 
+        // Conservar a referência da etapa mesmo se o save fizer merge do cabeçalho.
+        DemandPlanningProjection demandaSellout = supplyPlan.getDemandaSellout();
+        if (Boolean.TRUE.equals(supplyPlan.getSelloutSupport())) {
+            validarEscopoSellout(supplyPlan, perfilExecucaoSupplyPlan, cadastroEParametrosProjection,
+                    calendarioSupply, locationProjection, materialProjection, supplyNetworkProjection);
+        }
+
         if (novoSupplyPlan) {
             supplyPlan = salvaCabecalhoSupplyPlanNovo(supplyPlan);
         } else {
@@ -901,7 +1058,8 @@ public class SupplyPlanService {
                 SplitTemporalProjectionPorDfu splitTemporalProjectionPorDfu = splitTemporalProjectionFactory.geraSplitTemporalProjectionPorDfu(
                         supplyPlan.getDemandPlan(), supplyPlan);
 
-                DemandPlanningProjection demandPlanningProjection = supplyPlanDemandCatchUpProjectionSpi
+                DemandPlanningProjection demandPlanningProjection = demandaSellout != null ? demandaSellout
+                        : supplyPlanDemandCatchUpProjectionSpi
                         .getDemandPlanningProjectionParaDemandaDireta(
                         perfilExecucaoSupplyPlan,
                         supplyPlan.getDemandPlan(),
@@ -3303,7 +3461,14 @@ public class SupplyPlanService {
         // execucao. A lista abaixo mantem todas as locations relevantes para
         // demanda direta antes da consolidacao/propagacao global do perfil.
         LocationProjection locationProjectionPerfilExecucao = LocationProjectionFactory.getLocationProjectionDePerfilExecucaoSupplyPlan(perfilExecucaoSupplyPlan, cadastroEParametrosProjection);
-        Set<Location> locationsClientesFinaisSemExclusaoNoPerfilExecucao = cadastroEParametrosProjection.getLocationsAtivas()
+        // A projeção de suporte não vem pré-filtrada do banco. Respeitar o escopo
+        // efetivo da etapa para não somar demanda concorrente fora do perfil.
+        boolean suporteSellout = Boolean.TRUE.equals(supplyPlan.getSelloutSupport());
+        Set<Location> locaisDemanda = suporteSellout
+                ? getLocationProjectionComEscopoEnterprise(perfilExecucaoSupplyPlan,
+                        cadastroEParametrosProjection, locationProjectionPerfilExecucao).getLocationsAtivas()
+                : cadastroEParametrosProjection.getLocationsAtivas();
+        Set<Location> locationsClientesFinaisSemExclusaoNoPerfilExecucao = locaisDemanda
                 .stream()
                 // locations clientes no caso de propagacao para regioes comerciais ou locations clientes/regioes no caso de propagacao para locations internas
                 .filter(location ->
@@ -3407,7 +3572,15 @@ public class SupplyPlanService {
                             locationComPlanoDemanda,
                             material,
                             unidadeMedidaPadrao);
-                    if (Math.abs(quantidadeDemandPlanNoBucketSupply) < 0.0001) continue;
+                    boolean consumoSellout = suporteSellout && Boolean.TRUE.equals(supplyPlan.getDemandPlan()
+                            .getPerfilExecucaoDemandPlan().getLocationsColaboracaoSellout().get(locationComPlanoDemanda.getId()));
+                    // Uma pequena fração diária pode representar parte relevante do total mensal.
+                    if (consumoSellout ? quantidadeDemandPlanNoBucketSupply == 0.0
+                            : Math.abs(quantidadeDemandPlanNoBucketSupply) < 0.0001) continue;
+                    if (consumoSellout) {
+                        SupplyPlanService.validarUsoConsumo(perfilExecucaoSupplyPlan, politicaEstoquesProjection,
+                                calendarioSupplyPlan, locationComPlanoDemanda, material, i);
+                    }
 
                     // gera novo demanda direta considerada ou obtém objeto já preexistente
                     // (por ex. se 2 locations cliente enviam demanda para a mesma location origem)
@@ -3432,6 +3605,19 @@ public class SupplyPlanService {
                 }
             }
         });
+
+        // Conferir o split antes da carteira, de restrições e de gravações do motor.
+        if (suporteSellout) {
+            var selecao = supplyPlan.getDemandPlan().getPerfilExecucaoDemandPlan().getLocationsColaboracaoSellout();
+            for (Location cliente : locaisDemanda) {
+                if (!Boolean.TRUE.equals(selecao.get(cliente.getId()))) continue;
+                for (var material : demandPlanningProjection.getMateriaisComPlanoNaLocation(cliente)) {
+                    SelloutSupplyService.validarConsumoDistribuido(demandPlanningProjection, demandaDiretaConsideradaProjection,
+                            cliente, material, cadastroEParametrosProjection.getSNPUnidadeMedidaPadrao(material, cliente));
+                }
+            }
+        }
+
         // FIM PROCESSA PLANO DE DEMANDA ----------------------------------------------------------------------------------------------
 
         // ATUALIZA A DEMANDA DIRETA CONSIDERADA (APENAS DEMAND PLAN) PARA A PROJEÇÃO DE ESTOQUES E PARA O CÁLCULO DO SAFETY STOCK

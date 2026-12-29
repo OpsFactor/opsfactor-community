@@ -1,4 +1,6 @@
 package com.opsfactor.community.capability.demandplanning.service;
+import com.opsfactor.community.capability.demandplanning.demandplan.projection.DemandPlanningProjection;
+import org.mockito.ArgumentCaptor;
 import com.opsfactor.community.capability.demandplanning.configuration.domain.DemandPlanningExecutionProfile;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlan;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlanItem;
@@ -53,6 +55,37 @@ class ColaboracaoSelloutTest {
 
     }
 
+
+    @Test
+    void perfilRecebeConsumoEConcorrenciaSemAlterarBaselineNemReaplicarAjuste() {
+
+        var configuracao = perfil(true);
+        configuracao.setPerfilSupplySelloutId("SP");
+        var colaboracao = new ColaboracaoSellout(configuracao);
+        var original = linha(cliente, 100);
+        var concorrente = linha(cliente("OUTRO"), 60);
+        concorrente.setQuantidadeAjusteDemanda(5.0);
+        concorrente.setQuantidadeAjusteSellout(200.0);
+        var linhas = List.of(original, concorrente);
+        colaboracao.conciliar(linhas, List.of(linha(cliente, 120)), null);
+        var demanda = mock(DemandPlanningProjection.class);
+        colaboracao.capturarDemanda(demanda, linhas, null);
+        var entradas = ArgumentCaptor.forClass(DemandPlanItem.class);
+        verify(demanda, times(2)).addDemandPlanItem(entradas.capture());
+        assertEquals(120, entradas.getAllValues().getFirst().getQuantidadeTotal());
+        assertEquals(65, entradas.getAllValues().getLast().getQuantidadeTotal());
+        var consumo = new Consumo(cliente, produto, original.getDataReferencia(), unidade, 120);
+        when(supply.projetarRestrito(plano, List.of(consumo), "SP", demanda)).thenReturn(Map.of(consumo, 75.0));
+        for (int i = 0; i < 2; i++) {
+            assertEquals(List.of(original), colaboracao.projetar(plano, supply, demanda));
+            assertEquals(100, original.getQuantidadeBaseline());
+            assertEquals(-25, original.getQuantidadeAjusteSellout());
+        }
+        assertEquals(200, concorrente.getQuantidadeAjusteSellout());
+        verify(supply, never()).projetar(any(), anyList());
+
+    }
+
     @Test
     void substituiSomenteFolhaSelecionadaSemAcumularOuPerderAjustesManuais() {
 
@@ -68,7 +101,7 @@ class ColaboracaoSelloutTest {
         assertEquals(-20, original.getQuantidadeAjusteSellout());
         assertEquals(91, original.getQuantidadeTotal());
         assertEquals(35, externo.getQuantidadeTotal());
-        assertTrue(colaboracao.projetar(plano, supply).isEmpty());
+        assertTrue(colaboracao.projetar(plano, supply, null).isEmpty());
         verifyNoInteractions(supply);
 
     }
@@ -83,7 +116,7 @@ class ColaboracaoSelloutTest {
         colaboracao.conciliar(List.of(original, outra), List.of(linha(cliente, 120), linha(direto, 40)), null);
         Consumo consumo = new Consumo(cliente, produto, original.getDataReferencia(), unidade, 120);
         when(supply.projetar(plano, List.of(consumo))).thenReturn(Map.of(consumo, 90.0));
-        assertEquals(List.of(original), colaboracao.projetar(plano, supply));
+        assertEquals(List.of(original), colaboracao.projetar(plano, supply, null));
         assertEquals(-10, original.getQuantidadeAjusteSellout());
         assertEquals(90, original.getQuantidadeTotal());
         assertEquals(15, outra.getQuantidadeAjusteSellout());

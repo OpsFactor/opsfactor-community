@@ -26,6 +26,7 @@ public interface PerfilExecucaoDemandPlanAutoMapper {
     @Mapping(target = "projectSellinWithStock", ignore = true)
     @Mapping(target = "selloutLocations", ignore = true)
     @Mapping(target = "selloutNetworkVersionId", ignore = true)
+    @Mapping(target = "selloutSupplyProfileId", ignore = true)
     @Mapping(source = "perfilExecucaoDemandPlan.id", target = "id")
     @Mapping(source = "perfilExecucaoDemandPlan.descricao", target = "description")
     @Mapping(expression = "java(com.opsfactor.community.platform.utility.Constantes.TipoDocumentoVenda.SELLOUT)", target = "historicalSalesDocumentType")

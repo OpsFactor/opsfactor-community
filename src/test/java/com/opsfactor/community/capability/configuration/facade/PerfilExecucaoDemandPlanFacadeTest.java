@@ -53,6 +53,10 @@ public class PerfilExecucaoDemandPlanFacadeTest {
         dto.enableSelloutCollaboration = true;
         Assertions.assertThrows(RequiresEnterpriseVersionException.class,
                 () -> service.savePerfilExecucaoDemandPlanDTO(dto));
+        dto.enableSelloutCollaboration = null;
+        dto.selloutSupplyProfileId = "SP";
+        Assertions.assertThrows(RequiresEnterpriseVersionException.class,
+                () -> service.savePerfilExecucaoDemandPlanDTO(dto));
 
     }
 

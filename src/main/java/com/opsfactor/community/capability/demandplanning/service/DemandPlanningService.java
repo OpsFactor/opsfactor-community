@@ -1,5 +1,6 @@
 package com.opsfactor.community.capability.demandplanning.service;
 
+import com.opsfactor.community.capability.masterdata.demand.dfu.projection.FiltroDFUProjection;
 import com.opsfactor.community.platform.scheduler.services.TaskExecutionTime;
 import com.opsfactor.community.capability.cluster.domain.location.ClusterLocations;
 import com.opsfactor.community.capability.cluster.domain.produto.MaterialClusterDefinition;
@@ -551,6 +552,12 @@ public class DemandPlanningService {
                 throw new IllegalArgumentException("Sell-out collaboration requires Enterprise.");
             }
             DemandPlan demandPlanParaLambda = demandPlan;
+            // Criar a entrada do motor de Supply apenas na modalidade com perfil selecionado.
+            DemandPlanningProjection demandaSuporte = colaboracao.usaPerfilSupply()
+                    ? demandPlanProjectionFactory.getDemandPlanningProjectionVazio(demandPlan,
+                            new FiltroDFUProjection(true, clusterizacaoProjection.getCadastroEParametrosProjection()), unidadeMedidaProjection,
+                            clusterizacaoProjection, parametrosDemandPlanProjection, false)
+                    : null;
 
             /*
              * Cada combinacao de clusters termina em uma transacao `saveAll` do
@@ -628,6 +635,11 @@ public class DemandPlanningService {
                             }
                             colaboracao.conciliar(demandPlansLinhaClusterLocations, consumo, parametrosGlobais);
                             // A reposição aguarda o fechamento dos clusters e será gravada uma vez, já com o ajuste.
+                        }
+                        if (demandaSuporte != null) {
+                            colaboracao.capturarDemanda(demandaSuporte, demandPlansLinhaClusterLocations, parametrosGlobais);
+                        }
+                        if (!colaboracao.clientes().isEmpty()) {
                             demandPlansLinhaClusterLocations.removeIf(colaboracao::aguardaReposicao);
                         }
 
@@ -654,7 +666,7 @@ public class DemandPlanningService {
                 }
             });
             // Salvar em lote apenas as folhas cujo sell-in depende da posição de estoque.
-            List<DemandPlanItem> reposicoes = colaboracao.projetar(demandPlan, selloutSupplyService);
+            List<DemandPlanItem> reposicoes = colaboracao.projetar(demandPlan, selloutSupplyService, demandaSuporte);
             if (!reposicoes.isEmpty()) {
                 demandPlanItemRepository.saveAll(reposicoes);
             }

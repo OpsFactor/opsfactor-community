@@ -77,6 +77,8 @@ public class PerfilExecucaoDemandPlanDTO {
     public Map<String, Boolean> selloutLocations;
     /** Vazio resolve a versão única da malha ao executar o cálculo com estoque. */
     public String selloutNetworkVersionId;
+    /** ID do perfil de Supply. Omitir preserva o valor e informar "" restaura a reposição simples. */
+    public String selloutSupplyProfileId;
 
     /**
      * Primeiro periodo relativo editavel quando a janela de edicao esta ativa.

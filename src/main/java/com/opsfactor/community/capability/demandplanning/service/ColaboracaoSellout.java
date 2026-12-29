@@ -1,5 +1,6 @@
 package com.opsfactor.community.capability.demandplanning.service;
 
+import com.opsfactor.community.capability.demandplanning.demandplan.projection.DemandPlanningProjection;
 import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
 import com.opsfactor.community.capability.demandplanning.configuration.domain.DemandPlanningExecutionProfile;
 import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlan;
@@ -18,6 +19,7 @@ final class ColaboracaoSellout {
 
     private final Map<String, Boolean> participantes;
     private final boolean projetarEstoque;
+    private final String perfilSupplyId;
     private final Map<DemandPlanItem, Consumo> pendentes = new ConcurrentHashMap<>();
 
     ColaboracaoSellout(DemandPlanningExecutionProfile perfil) {
@@ -26,6 +28,7 @@ final class ColaboracaoSellout {
                 && Boolean.TRUE.equals(perfil.getGerarColaboracaoSellout());
         participantes = ativa ? Map.copyOf(perfil.getLocationsColaboracaoSellout()) : Map.of();
         projetarEstoque = ativa && Boolean.TRUE.equals(perfil.getProjetarSellinComEstoque());
+        perfilSupplyId = projetarEstoque && participantes.containsValue(true) ? perfil.getPerfilSupplySelloutId() : null;
         if (ativa && participantes.isEmpty()) {
             throw new IllegalArgumentException("Select at least one customer for sell-out collaboration.");
         }
@@ -36,6 +39,39 @@ final class ColaboracaoSellout {
     Set<String> clientes() {
 
         return participantes.keySet();
+
+    }
+
+
+    /** A rodada simples e a colaboração direta dispensam a segunda projeção de toda a rede. */
+    boolean usaPerfilSupply() {
+
+        return perfilSupplyId != null && !perfilSupplyId.isBlank();
+
+    }
+
+    /**
+     * Monta a fotografia anterior ao ajuste enquanto o cluster ainda está em memória.
+     * A projeção tem seu próprio índice concorrente e linhas transitórias. Assim o motor
+     * não grava o consumo como baseline nem realimenta o próprio ajuste de sell-out.
+     */
+    void capturarDemanda(DemandPlanningProjection destino, List<DemandPlanItem> linhas, GlobalParameters parametros) {
+
+        for (DemandPlanItem original : linhas) {
+            DemandPlanItem copia = new DemandPlanItem(original.getKey());
+            copia.setUnidadeMedida(original.getUnidadeMedida(parametros));
+            Consumo consumo = pendentes.get(original);
+            if (consumo == null) {
+                // Preservar os componentes regulares dos demais clientes que disputam oferta.
+                copia.setQuantidadeBaseline(original.getQuantidadeBaseline());
+                copia.setQuantidadeItensNovos(original.getQuantidadeItensNovos());
+                copia.setQuantidadeUplift(original.getQuantidadeUplift());
+                copia.setQuantidadeAjusteDemanda(original.getQuantidadeAjusteDemanda());
+            } else {
+                copia.setQuantidadeBaseline(consumo.quantidade());
+            }
+            destino.addDemandPlanItem(copia);
+        }
 
     }
 
@@ -98,10 +134,14 @@ final class ColaboracaoSellout {
     }
 
     /** Uma única execução para todos os clusters, antes do pós-processamento do plano. */
-    List<DemandPlanItem> projetar(DemandPlan plano, SelloutSupplyService supply) {
+    List<DemandPlanItem> projetar(DemandPlan plano, SelloutSupplyService supply,
+            DemandPlanningProjection demandaSuporte) {
 
         if (pendentes.isEmpty()) return List.of();
-        Map<Consumo, Double> reposicoes = supply.projetar(plano, List.copyOf(pendentes.values()));
+        List<Consumo> consumos = List.copyOf(pendentes.values());
+        Map<Consumo, Double> reposicoes = usaPerfilSupply()
+                ? supply.projetarRestrito(plano, consumos, perfilSupplyId, Objects.requireNonNull(demandaSuporte))
+                : supply.projetar(plano, consumos);
         pendentes.forEach((linha, consumo) -> {
             Double reposicao = reposicoes.get(consumo);
             if (reposicao == null || !Double.isFinite(reposicao) || reposicao < 0) {

@@ -47,6 +47,9 @@ public class DemandPlanningExecutionProfile {
     private Boolean projetarSellinComEstoque;
     private String versaoMalhaSelloutId;
 
+    /** Sem perfil, a reposição usa oferta ilimitada. Com perfil, a colaboração usa expedições restritas. */
+    private String perfilSupplySelloutId;
+
     /**
      * Escopo da colaboração. Cada chave identifica um cliente final. Apenas valores
      * true usam o saldo inicial quando a conversão está ativa. A coluna JSON guarda

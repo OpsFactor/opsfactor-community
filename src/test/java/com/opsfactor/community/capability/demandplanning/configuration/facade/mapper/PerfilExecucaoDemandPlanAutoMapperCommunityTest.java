@@ -87,6 +87,7 @@ public class PerfilExecucaoDemandPlanAutoMapperCommunityTest {
         Assertions.assertNull(perfilExecucaoDemandPlanDTO.projectSellinWithStock);
         Assertions.assertNull(perfilExecucaoDemandPlanDTO.selloutLocations);
         Assertions.assertNull(perfilExecucaoDemandPlanDTO.selloutNetworkVersionId);
+        Assertions.assertNull(perfilExecucaoDemandPlanDTO.selloutSupplyProfileId);
 
         Assertions.assertNull(perfilExecucaoDemandPlanDTO.mapeMaterialAggregationLevelId);
         Assertions.assertNull(perfilExecucaoDemandPlanDTO.mapeLocationAggregationLevelId);

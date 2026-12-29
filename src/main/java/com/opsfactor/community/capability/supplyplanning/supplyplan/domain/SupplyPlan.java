@@ -14,6 +14,8 @@ import com.opsfactor.community.capability.configuration.projection.parametros.Ca
 import com.opsfactor.community.platform.calendar.CalendarioSimples;
 import com.opsfactor.community.platform.calendar.Calendario;
 import com.opsfactor.community.platform.utility.Constantes;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.opsfactor.community.capability.demandplanning.demandplan.projection.DemandPlanningProjection;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
@@ -58,6 +60,14 @@ public class SupplyPlan implements Comparable<SupplyPlan> {
     /** Identifica o cálculo auxiliar de reposição. Planos operacionais anteriores continuam com null. */
     @Column(name = "sellout_support")
     private Boolean selloutSupport;
+
+    /**
+     * Entrada exclusiva da rodada em curso, compartilhada entre as etapas da cadeia.
+     * A fotografia persistida é a demanda direta considerada, nunca esta referência.
+     */
+    @Transient
+    @JsonIgnore
+    private transient DemandPlanningProjection demandaSellout;
 
     public boolean isImportedFromFiles() {
         return Boolean.TRUE.equals(importedFromFiles);
@@ -217,7 +227,7 @@ public class SupplyPlan implements Comparable<SupplyPlan> {
      */
     public Calendario getCalendarioDoSupplyPlanParaLocation(CadastroEParametrosProjection cadastroEParametrosProjection, Location location) {
 
-        if (isImportedFromFiles() || Boolean.TRUE.equals(selloutSupport)) {
+        if (isImportedFromFiles() || (Boolean.TRUE.equals(selloutSupport) && perfilExecucaoSupplyPlan == null)) {
             return getCalendarioDoSupplyPlan(cadastroEParametrosProjection.getParametrosGlobais());
         }
 
