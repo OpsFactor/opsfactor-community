@@ -333,19 +333,13 @@ public interface ProductionPlanLinhaRepository extends JpaRepository<ProductionP
             + "WHERE ppl.productionPlanLinhaCompositeKey.supplyPlan.id = :supplyPlanId")
     public void atualizaOrdensPlanejadasPlanoTrabalhoComPlanoRestrito(Long supplyPlanId);
 
-    /**
-     * Neutraliza ordens firmes de producao no plano de trabalho ao sincronizar com o plano restrito Community.
-     *
-     * <p>Community nao carrega ordens firmes de producao transacionais. O metodo conserva o nome legado porque ainda
-     * e chamado por fluxos comuns de atualizacao do plano de trabalho, mas neutraliza a coluna em vez de copiar
-     * valores possivelmente vindos de base Enterprise/transicional.</p>
-     */
+    /** Mantém as ordens firmes da versão restrita quando a extensão transacional está ativa. */
     @Transactional
-    @Modifying(clearAutomatically = true, flushAutomatically = true) // https://www.baeldung.com/spring-data-jpa-modifying-annotation
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("UPDATE ProductionPlanItem ppl "
-            + "SET ppl.quantidadeOrdemFirmeProducaoTrabalho = 0 "
+            + "SET ppl.quantidadeOrdemFirmeProducaoTrabalho = COALESCE(ppl.quantidadeOrdemFirmeProducaoRestrita, 0) "
             + "WHERE ppl.productionPlanLinhaCompositeKey.supplyPlan.id = :supplyPlanId")
-    public void atualizaOrdensFirmesPlanoTrabalhoComPlanoRestrito(Long supplyPlanId);
+    void atualizaOrdensFirmesPlanoTrabalhoComPlanoRestrito(Long supplyPlanId);
 
     /**
      * Copia ordens planejadas irrestritas de producao para o plano de trabalho.
@@ -357,18 +351,19 @@ public interface ProductionPlanLinhaRepository extends JpaRepository<ProductionP
             + "WHERE ppl.productionPlanLinhaCompositeKey.supplyPlan.id = :supplyPlanId")
     public void atualizaOrdensPlanejadasPlanoTrabalhoComPlanoIrrestrito(Long supplyPlanId);
 
-    /**
-     * Neutraliza ordens firmes de producao no plano de trabalho ao sincronizar com o plano irrestrito Community.
-     *
-     * <p>Community nao carrega ordens firmes de producao transacionais. O metodo conserva o nome legado porque ainda
-     * e chamado por fluxos comuns de atualizacao do plano de trabalho, mas neutraliza a coluna em vez de copiar
-     * valores possivelmente vindos de base Enterprise/transicional.</p>
-     */
+    /** Mantém as ordens firmes da versão irrestrita quando a extensão transacional está ativa. */
     @Transactional
-    @Modifying(clearAutomatically = true, flushAutomatically = true) // https://www.baeldung.com/spring-data-jpa-modifying-annotation
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("UPDATE ProductionPlanItem ppl "
-            + "SET ppl.quantidadeOrdemFirmeProducaoTrabalho = 0 "
+            + "SET ppl.quantidadeOrdemFirmeProducaoTrabalho = COALESCE(ppl.quantidadeOrdemFirmeProducaoIrrestrita, 0) "
             + "WHERE ppl.productionPlanLinhaCompositeKey.supplyPlan.id = :supplyPlanId")
-    public void atualizaOrdensFirmesPlanoTrabalhoComPlanoIrrestrito(Long supplyPlanId);
+    void atualizaOrdensFirmesPlanoTrabalhoComPlanoIrrestrito(Long supplyPlanId);
+
+    /** Em Community sem a extensão, não reintroduzir ordens de bases transicionais. */
+    @Transactional
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("UPDATE ProductionPlanItem ppl SET ppl.quantidadeOrdemFirmeProducaoTrabalho = 0 "
+            + "WHERE ppl.productionPlanLinhaCompositeKey.supplyPlan.id = :supplyPlanId")
+    void neutralizaOrdensFirmesPlanoTrabalho(Long supplyPlanId);
 
 }

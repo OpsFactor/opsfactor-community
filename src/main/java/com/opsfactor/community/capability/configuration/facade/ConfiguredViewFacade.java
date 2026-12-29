@@ -348,6 +348,11 @@ public class ConfiguredViewFacade {
             String keyFigureId,
             Boolean requestedAllowChanges) {
 
+        if (ConfiguredView.TipoView.SUPPLYPLANNINGBOOK.equals(tipoView)) {
+            return new KeyFigureStandardSupplyPlanning(keyFigureId).getPadraoPermiteEdicao()
+                    && !Boolean.FALSE.equals(requestedAllowChanges);
+        }
+
         if (ConfiguredView.TipoView.DEMANDPLANNINGBOOK.equals(tipoView)
                 && ("Baseline".equals(keyFigureId)
                 || KeyFigureStandardEnum.BASELINE.name().equals(keyFigureId))) {

@@ -39,7 +39,6 @@ public final class SupplyPlanningPlanningBookCatalog {
             List.copyOf(KEY_FIGURES_VISIVEIS_SUPPLY_PLANNING_BOOK_COMMUNITY);
 
     private static final List<String> KEY_FIGURES_EDITAVEIS_SUPPLY_PLANNING_BOOK_COMMUNITY = List.of(
-            "Stock" + SUFIXO_PLANO_TRABALHO,
             "Planned Production" + SUFIXO_PLANO_TRABALHO,
             "Planned Inbound" + SUFIXO_PLANO_TRABALHO);
 

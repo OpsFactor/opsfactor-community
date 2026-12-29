@@ -509,7 +509,7 @@ public class ProductionPlanItem {
             case PLANO_RESTRITO:
                 return getQuantidadeOrdemFirmeProducaoRestrita();
             case PLANO_TRABALHO:
-                return getQuantidadeOrdemFirmeProducaoTrabalho(); // retorna o irrestrito
+                return getQuantidadeOrdemFirmeProducaoTrabalho();
             default:
                 throw unsupportedTipoPlano("getQuantidadeOrdemFirmeProducao", tipoPlano);
         }

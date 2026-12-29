@@ -938,6 +938,7 @@ public class SupplyPlanFacade {
         }
 
         Constantes.TipoPlano tipoPlano = keyFigureStandardSupplyPlanning.getTipoPlano();
+        validaPlanoConsulta(tipoPlano);
 
         SupplyPlan supplyPlan = supplyPlanRepository.findById(selectedPlanningBookCellDTO.planId).get();
         SupplyNetworkProjection supplyNetworkProjection = supplyPlan.getVersaoMalha() == null
@@ -1125,6 +1126,7 @@ public class SupplyPlanFacade {
         validaKeyFigureDetalheSupplyPlanningBookCommunity(keyFigureStandardEnum);
         Constantes.TipoPlano tipoPlano = resolveTipoPlanoDetalheSupplyPlanningBookCommunity(
                 selectedPlanningBookCellDTO.keyFigure);
+        validaPlanoConsulta(tipoPlano);
 
         CellDetailsDTO cellDetailsDTO = new CellDetailsDTO();
         cellDetailsDTO.locationId = location.getId();
@@ -1154,12 +1156,12 @@ public class SupplyPlanFacade {
                     "headerName", "Quantity",
                     "field", "Quantity",
                     "width", 80,
-                    "editable", !producaoFirmeSomenteLeitura));
+                    "editable", tipoPlano == Constantes.TipoPlano.PLANO_TRABALHO && !producaoFirmeSomenteLeitura));
             cellDetailsDTO.columnDefs.add(ImmutableMap.of(
                     "headerName", "UOM",
                     "field", "UOM",
                     "width", 80,
-                    "editable", !producaoFirmeSomenteLeitura));
+                    "editable", tipoPlano == Constantes.TipoPlano.PLANO_TRABALHO && !producaoFirmeSomenteLeitura));
 
             int maximoRecursosProdutivosEmRoteiro = 0;
 
@@ -1230,7 +1232,7 @@ public class SupplyPlanFacade {
                     "headerName", "Quantity",
                     "field", "Quantity",
                     "width", 100,
-                    "editable", !inboundFirmeSomenteLeitura));
+                    "editable", tipoPlano == Constantes.TipoPlano.PLANO_TRABALHO && !inboundFirmeSomenteLeitura));
 
             for (TransportationLane linhaTransporteInbound : supplyNetworkProjection
                     .getLinhaTransporteInboundViavelSetParaLocationMaterial(
@@ -1324,6 +1326,12 @@ public class SupplyPlanFacade {
          * view, supply network ou projections.
          */
         validaKeyFigureModificacaoSupplyPlanningBookCommunity(cellDetailsDTO.keyFigure);
+        // Um pedido direto de gravação também deve respeitar o plano e o tipo da ordem.
+        if ((cellDetailsDTO.tipoPlano != null && cellDetailsDTO.tipoPlano != Constantes.TipoPlano.PLANO_TRABALHO)
+                || (cellDetailsDTO.keyFigure != KeyFigureStandardEnum.PRODUCAO_PLANEJADA
+                && cellDetailsDTO.keyFigure != KeyFigureStandardEnum.INBOUND_PLANEJADO)) {
+            throw new IllegalArgumentException("Only planned production and inbound in Working Plan can be edited.");
+        }
 
         String locationId = cellDetailsDTO.locationId;
         String materialId = cellDetailsDTO.materialId;
@@ -1869,7 +1877,7 @@ public class SupplyPlanFacade {
         detalhe.planId = supplyPlan.getId();
         detalhe.viewName = selecao.viewName;
         detalhe.keyFigure = keyFigure;
-        detalhe.tipoPlano = Constantes.TipoPlano.PLANO_TRABALHO;
+        detalhe.tipoPlano = resolveTipoPlanoDetalheSupplyPlanningBookCommunity(selecao.keyFigure);
         detalhe.period = selecao.period;
         detalhe.materialId = selecao.getMaterialId();
 
@@ -1929,6 +1937,21 @@ public class SupplyPlanFacade {
                 .ifPresent(this::validaKeyFigureSupplyPlanningBookCommunity);
 
         return new KeyFigureStandardSupplyPlanning(keyFigureId);
+
+    }
+
+    /** A leitura direta segue a mesma disponibilidade de cenários da seleção de indicadores. */
+    private void validaPlanoConsulta(Constantes.TipoPlano plano) {
+
+        if (plano != Constantes.TipoPlano.PLANO_TRABALHO && !supportsSupplyPlanVariants()) {
+            throw new RequiresEnterpriseVersionException("Supply Planning non-working plan key figure selection");
+        }
+
+    }
+
+    protected boolean supportsSupplyPlanVariants() {
+
+        return false;
 
     }
 

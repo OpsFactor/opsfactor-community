@@ -169,7 +169,6 @@ class RuntimeInfoDTOTest {
                                 "Planned Production-Working Plan",
                                 "Planned Inbound-Working Plan"),
                         List.of(
-                                "Stock-Working Plan",
                                 "Planned Production-Working Plan",
                                 "Planned Inbound-Working Plan")));
 
@@ -421,7 +420,6 @@ class RuntimeInfoDTOTest {
                         "Planned Production-Working Plan",
                         "Planned Inbound-Working Plan"),
                 List.of(
-                        "Stock-Working Plan",
                         "Planned Production-Working Plan",
                         "Planned Inbound-Working Plan"));
 

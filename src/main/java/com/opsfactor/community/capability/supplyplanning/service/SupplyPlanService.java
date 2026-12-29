@@ -1932,6 +1932,8 @@ public class SupplyPlanService {
         List<ProductionPlanItem> productionPlanLinhas = productionPlanLinhaCollection.stream()
                 .filter(x -> salvaZeros ||
                         Math.abs(x.getQuantidadeOrdemFirmeProducaoIrrestrita()) > 0.000001 ||
+                        Math.abs(x.getQuantidadeOrdemFirmeProducaoRestrita()) > 0.000001 ||
+                        Math.abs(x.getQuantidadeOrdemFirmeProducaoTrabalho()) > 0.000001 ||
                         Math.abs(x.getQuantidadeOrdemPlanejadaProducaoIrrestrita()) > 0.000001 ||
                         Math.abs(x.getQuantidadeOrdemPlanejadaProducaoRestrita()) > 0.000001 ||
                         Math.abs(x.getQuantidadeOrdemPlanejadaProducaoTrabalho()) > 0.000001)
@@ -1973,6 +1975,8 @@ public class SupplyPlanService {
         List<ProductionPlanItem> productionPlanLinhasZerados = productionPlanLinhaCollection.stream()
                 .filter(x ->
                         Math.abs(x.getQuantidadeOrdemFirmeProducaoIrrestrita()) <= 0.000001 &&
+                        Math.abs(x.getQuantidadeOrdemFirmeProducaoRestrita()) <= 0.000001 &&
+                        Math.abs(x.getQuantidadeOrdemFirmeProducaoTrabalho()) <= 0.000001 &&
                         Math.abs(x.getQuantidadeOrdemPlanejadaProducaoIrrestrita()) <= 0.000001 &&
                         Math.abs(x.getQuantidadeOrdemPlanejadaProducaoRestrita()) <= 0.000001 &&
                         Math.abs(x.getQuantidadeOrdemPlanejadaProducaoTrabalho()) <= 0.000001)
@@ -2031,6 +2035,7 @@ public class SupplyPlanService {
                         x.getQuantidadeRemessaEmTransito() > 0.0 ||
                         Math.abs(x.getQuantidadeOrdemFirmeIrrestrita()) > 0.00001 ||
                         Math.abs(x.getQuantidadeOrdemFirmeRestrita()) > 0.00001 ||
+                        Math.abs(x.getQuantidadeOrdemFirmeTrabalho()) > 0.00001 ||
                         Math.abs(x.getQuantidadeOrdemPlanejadaTrabalho()) > 0.00001 ||
                         Math.abs(x.getQuantidadeOrdemPlanejadaIrrestrita()) > 0.00001 ||
                         Math.abs(x.getQuantidadeOrdemPlanejadaRestrita()) > 0.00001)
@@ -2063,6 +2068,7 @@ public class SupplyPlanService {
                         x.getQuantidadeRemessaEmTransito() == 0.0 &&
                         Math.abs(x.getQuantidadeOrdemFirmeIrrestrita()) <= 0.00001 &&
                         Math.abs(x.getQuantidadeOrdemFirmeRestrita()) <= 0.00001 &&
+                        Math.abs(x.getQuantidadeOrdemFirmeTrabalho()) <= 0.00001 &&
                         Math.abs(x.getQuantidadeOrdemPlanejadaTrabalho()) <= 0.00001 &&
                         Math.abs(x.getQuantidadeOrdemPlanejadaIrrestrita()) <= 0.00001 &&
                         Math.abs(x.getQuantidadeOrdemPlanejadaRestrita()) <= 0.00001)
@@ -3535,28 +3541,55 @@ public class SupplyPlanService {
 
     }
 
+    /**
+     * Ordena a cópia pelos componentes da versão de origem. A ausência de um SPI
+     * neutraliza somente a respectiva família de ordens firmes no Community.
+     */
+    @Transactional
     public void atualizaPlanoTrabalhoComRestritoOuIrrestrito(SupplyPlan supplyPlan) {
-        SupplyPlanExecutionProfile perfilExecucaoSupplyPlan = supplyPlan.getPerfilExecucaoSupplyPlan();
-        Constantes.TipoPlano tipoPlanoTrabalho = perfilExecucaoSupplyPlan.getTipoPlanoTrabalho();
-            log.info("Updating working version = " + tipoPlanoTrabalho.toString() + " for supply plan " + supplyPlan.getId());
-            switch(tipoPlanoTrabalho) {
+
+        Constantes.TipoPlano tipoPlanoTrabalho = supplyPlan.getPerfilExecucaoSupplyPlan().getTipoPlanoTrabalho();
+        log.info("Updating working version = {} for supply plan {}", tipoPlanoTrabalho, supplyPlan.getId());
+        switch (tipoPlanoTrabalho) {
             case PLANO_IRRESTRITO:
                 distributionPlanItemRepository.atualizaOrdensPlanejadasPlanoTrabalhoComPlanoIrrestrito(supplyPlan.getId());
-                distributionPlanItemRepository.atualizaOrdensFirmesPlanoTrabalhoComPlanoIrrestrito(supplyPlan.getId());
                 productionPlanLinhaRepository.atualizaOrdensPlanejadasPlanoTrabalhoComPlanoIrrestrito(supplyPlan.getId());
-                productionPlanLinhaRepository.atualizaOrdensFirmesPlanoTrabalhoComPlanoIrrestrito(supplyPlan.getId());
                 inventoryPlanLinhaRepository.atualizaInventoryPlanTrabalhoComPlanoIrrestrito(supplyPlan.getId());
                 break;
             case PLANO_RESTRITO:
                 distributionPlanItemRepository.atualizaOrdensPlanejadasPlanoTrabalhoComPlanoRestrito(supplyPlan.getId());
-                distributionPlanItemRepository.atualizaOrdensFirmesPlanoTrabalhoComPlanoRestrito(supplyPlan.getId());
                 productionPlanLinhaRepository.atualizaOrdensPlanejadasPlanoTrabalhoComPlanoRestrito(supplyPlan.getId());
-                productionPlanLinhaRepository.atualizaOrdensFirmesPlanoTrabalhoComPlanoRestrito(supplyPlan.getId());
                 inventoryPlanLinhaRepository.atualizaInventoryPlanTrabalhoComPlanoRestrito(supplyPlan.getId());
                 break;
             default:
-                throw new IllegalArgumentException("Does not apply to " + tipoPlanoTrabalho.toString());
+                throw new IllegalArgumentException("Does not apply to " + tipoPlanoTrabalho);
         }
+        sincronizaOrdensFirmesTrabalho(supplyPlan.getId(), tipoPlanoTrabalho);
+
+    }
+
+    /** A mesma fronteira de edição do save serve para a cópia em lote e a reconciliação do restrito. */
+    @Transactional
+    public void sincronizaOrdensFirmesTrabalho(Long supplyPlanId, Constantes.TipoPlano origem) {
+
+        if (origem != Constantes.TipoPlano.PLANO_RESTRITO && origem != Constantes.TipoPlano.PLANO_IRRESTRITO) {
+            throw new IllegalArgumentException("Invalid source plan for working orders: " + origem);
+        }
+        if (deveNeutralizarOrdensFirmesDistribuicaoCommunity()) {
+            distributionPlanItemRepository.neutralizaOrdensFirmesPlanoTrabalho(supplyPlanId);
+        } else if (origem == Constantes.TipoPlano.PLANO_RESTRITO) {
+            distributionPlanItemRepository.atualizaOrdensFirmesPlanoTrabalhoComPlanoRestrito(supplyPlanId);
+        } else {
+            distributionPlanItemRepository.atualizaOrdensFirmesPlanoTrabalhoComPlanoIrrestrito(supplyPlanId);
+        }
+        if (deveNeutralizarOrdensFirmesProducaoCommunity()) {
+            productionPlanLinhaRepository.neutralizaOrdensFirmesPlanoTrabalho(supplyPlanId);
+        } else if (origem == Constantes.TipoPlano.PLANO_RESTRITO) {
+            productionPlanLinhaRepository.atualizaOrdensFirmesPlanoTrabalhoComPlanoRestrito(supplyPlanId);
+        } else {
+            productionPlanLinhaRepository.atualizaOrdensFirmesPlanoTrabalhoComPlanoIrrestrito(supplyPlanId);
+        }
+
     }
 
 

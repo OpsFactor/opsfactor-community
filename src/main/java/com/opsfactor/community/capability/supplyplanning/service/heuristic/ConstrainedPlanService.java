@@ -633,14 +633,12 @@ public class ConstrainedPlanService {
                     false);
         }
         
-        // caso especificado no perfil execução, copia o supply plan restrito no supply plan irrestrito
-        // como ajustes na linha de supply adjustment. O demand plan não é modificado
+        // A reconciliação atualiza somente o Working Plan quando a origem escolhida é o restrito.
         if (perfilExecucaoSupplyPlan.getTipoPlanoTrabalho().equals(Constantes.TipoPlano.PLANO_RESTRITO)) {
             log.info("Copiando valores do plano restrito de supply no plano de trabalho como ajuste supply");
             distributionPlanItemRepository.atualizaOrdensPlanejadasPlanoTrabalhoComPlanoRestrito(supplyPlan.getId());
-            distributionPlanItemRepository.atualizaOrdensFirmesPlanoTrabalhoComPlanoRestrito(supplyPlan.getId());
             productionPlanLinhaRepository.atualizaOrdensPlanejadasPlanoTrabalhoComPlanoRestrito(supplyPlan.getId());
-            productionPlanLinhaRepository.atualizaOrdensFirmesPlanoTrabalhoComPlanoRestrito(supplyPlan.getId());
+            supplyPlanService.sincronizaOrdensFirmesTrabalho(supplyPlan.getId(), Constantes.TipoPlano.PLANO_RESTRITO);
             if (perfilExecucaoSupplyPlan.getSalvaInventoryPlan()) {
                 inventoryPlanLinhaRepository.atualizaInventoryPlanTrabalhoComPlanoRestrito(supplyPlan.getId());
             }

@@ -831,19 +831,26 @@ public class KeyFigureProjectionFactory {
 
             // se perfil execução indicar que inventory plan não é salvo, os estoques projetados deverão ser recalculados antes de se extrair
             // KFs de estoque projetado e estoque de segurança
-            if (!perfilExecucaoSupplyPlan.getSalvaInventoryPlan()) { // estoques não salvos : precisam ser recalculados
+            if (!Boolean.TRUE.equals(keyFigureProjection.supplyPlan.getSelloutSupport())
+                    && !keyFigureProjection.supplyPlan.isImportedFromFiles()
+                    && !perfilExecucaoSupplyPlan.getSalvaInventoryPlan()) {
 
                 atualizaCacheKeyFigureProjectionComDemandPlanningProjection(keyFigureProjection);
 
-                SupplyPlanning.atualizaEstoqueSeguranca(
-                        keyFigureProjection.supplyPlanningProjectionCache,
-                        Constantes.TipoPlano.PLANO_TRABALHO);
-                SupplyPlanning.atualizaEstoqueProjetadoSemLimitarAZero(
-                        keyFigureProjection.supplyPlanningProjectionCache,
-                        Constantes.TipoPlano.PLANO_TRABALHO);
-
-                if (!perfilExecucaoSupplyPlan.getPermiteBacklogDemanda()) {
-                    SupplyPlanning.limitaEstoquesNegativosAZero(Constantes.TipoPlano.PLANO_TRABALHO, keyFigureProjection.supplyPlanningProjectionCache);
+                // A projeção é compartilhada por todas as séries da visão. Quando os saldos
+                // não foram gravados, calcular uma vez cada plano solicitado no mesmo cache.
+                Set<Constantes.TipoPlano> planos = EnumSet.of(Constantes.TipoPlano.PLANO_TRABALHO);
+                for (KeyFigureInterface figura : keyFigureProjection.keyFiguresApresentadosEOrdenados) {
+                    if (figura instanceof KeyFigureStandardSupplyPlanning porPlano) {
+                        planos.add(porPlano.getTipoPlano());
+                    }
+                }
+                for (Constantes.TipoPlano plano : planos) {
+                    SupplyPlanning.atualizaEstoqueSeguranca(keyFigureProjection.supplyPlanningProjectionCache, plano);
+                    SupplyPlanning.atualizaEstoqueProjetadoSemLimitarAZero(keyFigureProjection.supplyPlanningProjectionCache, plano);
+                    if (!perfilExecucaoSupplyPlan.getPermiteBacklogDemanda()) {
+                        SupplyPlanning.limitaEstoquesNegativosAZero(plano, keyFigureProjection.supplyPlanningProjectionCache);
+                    }
                 }
             }
         }

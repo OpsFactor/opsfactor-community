@@ -29,7 +29,6 @@ class SupplyPlanningPlanningBookCatalogTest {
 
         Assertions.assertEquals(
                 List.of(
-                        "Stock-Working Plan",
                         "Planned Production-Working Plan",
                         "Planned Inbound-Working Plan"),
                 SupplyPlanningPlanningBookCatalog.getKeyFiguresEditaveisSupplyPlanningBookCommunity());

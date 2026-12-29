@@ -56,12 +56,22 @@ public class KeyFigureStandardSupplyPlanning extends KeyFigureStandard {
     public KeyFigureStandardSupplyPlanning(
             KeyFigureStandardEnum keyFigureStandardEnum,
             Constantes.TipoPlano tipoPlano) {
+        this(keyFigureStandardEnum, tipoPlano, Set.of());
+    }
+
+    /** Permite que a edição que implementa outros cálculos declare seu conjunto adicional. */
+    protected KeyFigureStandardSupplyPlanning(
+            KeyFigureStandardEnum keyFigureStandardEnum,
+            Constantes.TipoPlano tipoPlano,
+            Set<KeyFigureStandardEnum> adicionais) {
+
         super(keyFigureStandardEnum);
 
         if (!TIPOS_PLANO_PERMITIDOS_SUPPLY_PLANNING_BOOK.contains(tipoPlano)) {
             throw new IllegalArgumentException("Tipo plano " + tipoPlano + " não permitido para key figure do supply planning book");
         }
-        if (!KEY_FIGURES_PERMITIDAS_SUPPLY_PLANNING_BOOK.contains(keyFigureStandardEnum)) {
+        if (!KEY_FIGURES_PERMITIDAS_SUPPLY_PLANNING_BOOK.contains(keyFigureStandardEnum)
+                && !adicionais.contains(keyFigureStandardEnum)) {
             throw new IllegalArgumentException("Key Figure " + keyFigureStandardEnum + " não aceita tipo plano no supply planning book");
         }
 

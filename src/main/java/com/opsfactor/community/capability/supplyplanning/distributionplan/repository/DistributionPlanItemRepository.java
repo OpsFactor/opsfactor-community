@@ -272,19 +272,13 @@ public interface DistributionPlanItemRepository extends JpaRepository<Distributi
             + "WHERE dpl.key.supplyPlan.id = :supplyPlanId")
     public void atualizaOrdensPlanejadasPlanoTrabalhoComPlanoRestrito(Long supplyPlanId);
 
-    /**
-     * Neutraliza ordens firmes no plano de trabalho de distribuicao ao sincronizar com o plano restrito Community.
-     *
-     * <p>Community nao possui transferencias firmes transacionais. O metodo conserva o nome legado porque ainda e
-     * chamado por fluxos comuns de atualizacao do plano de trabalho, mas o update zera a coluna para impedir que
-     * residuos Enterprise voltem a aparecer no Planning Book/calculo.</p>
-     */
+    /** Mantém as ordens firmes da versão restrita quando a extensão transacional está ativa. */
     @Transactional
-    @Modifying(clearAutomatically = true, flushAutomatically = true) // https://www.baeldung.com/spring-data-jpa-modifying-annotation
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("UPDATE DistributionPlanItem dpl "
-            + "SET dpl.quantidadeOrdemFirmeTrabalho = 0 "
+            + "SET dpl.quantidadeOrdemFirmeTrabalho = COALESCE(dpl.quantidadeOrdemFirmeRestrita, 0) "
             + "WHERE dpl.key.supplyPlan.id = :supplyPlanId")
-    public void atualizaOrdensFirmesPlanoTrabalhoComPlanoRestrito(Long supplyPlanId);
+    void atualizaOrdensFirmesPlanoTrabalhoComPlanoRestrito(Long supplyPlanId);
 
     /**
      * Copia ordens planejadas irrestritas para o plano de trabalho de distribuicao.
@@ -296,19 +290,20 @@ public interface DistributionPlanItemRepository extends JpaRepository<Distributi
             + "WHERE dpl.key.supplyPlan.id = :supplyPlanId")
     public void atualizaOrdensPlanejadasPlanoTrabalhoComPlanoIrrestrito(Long supplyPlanId);
 
-    /**
-     * Neutraliza ordens firmes no plano de trabalho de distribuicao ao sincronizar com o plano irrestrito Community.
-     *
-     * <p>Community nao possui transferencias firmes transacionais. O metodo conserva o nome legado porque ainda e
-     * chamado por fluxos comuns de atualizacao do plano de trabalho, mas o update zera a coluna para impedir que
-     * residuos Enterprise voltem a aparecer no Planning Book/calculo.</p>
-     */
+    /** Mantém as ordens firmes da versão irrestrita quando a extensão transacional está ativa. */
     @Transactional
-    @Modifying(clearAutomatically = true, flushAutomatically = true) // https://www.baeldung.com/spring-data-jpa-modifying-annotation
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("UPDATE DistributionPlanItem dpl "
-            + "SET dpl.quantidadeOrdemFirmeTrabalho = 0 "
+            + "SET dpl.quantidadeOrdemFirmeTrabalho = COALESCE(dpl.quantidadeOrdemFirmeIrrestrita, 0) "
             + "WHERE dpl.key.supplyPlan.id = :supplyPlanId")
-    public void atualizaOrdensFirmesPlanoTrabalhoComPlanoIrrestrito(Long supplyPlanId);
+    void atualizaOrdensFirmesPlanoTrabalhoComPlanoIrrestrito(Long supplyPlanId);
+
+    /** Em Community sem a extensão, não reintroduzir ordens de bases transicionais. */
+    @Transactional
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("UPDATE DistributionPlanItem dpl SET dpl.quantidadeOrdemFirmeTrabalho = 0 "
+            + "WHERE dpl.key.supplyPlan.id = :supplyPlanId")
+    void neutralizaOrdensFirmesPlanoTrabalho(Long supplyPlanId);
 
     /** Carrega as linhas de distribuição da célula selecionada em uma única consulta. */
     @Query("select line from DistributionPlanItem line "

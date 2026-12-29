@@ -580,7 +580,9 @@ public class DistributionPlanItem {
             FirmePlanejado firmePlanejado, TipoPlano tipoPlano,
             UnitOfMeasure unidadeMedidaTarget, UnidadeMedidaProjection unidadeMedidaProjection) {
         
-        return unidadeMedidaProjection.getConversaoParaUnidadeDestino(getProduto(), unidadeMedidaTarget, unidadeMedidaTarget) 
+        // A parcela atendida está na unidade da linha de distribuição, como a quantidade total.
+        return unidadeMedidaProjection.getConversaoParaUnidadeDestino(
+                getProduto(), getUnidadeMedida(unidadeMedidaProjection.getParametrosGlobais()), unidadeMedidaTarget)
                 * getParcelaParaAtendimentoIndiretoDemandaDireta(firmePlanejado, tipoPlano);
         
     }
@@ -613,7 +615,8 @@ public class DistributionPlanItem {
             case PLANO_RESTRITO:
                 return getQuantidadeOrdemFirmeRestrita();
             case PLANO_TRABALHO:
-                return getQuantidadeOrdemFirmeIrrestrita();
+                // Zero de trabalho é uma decisão válida, inclusive quando há ordens no irrestrito.
+                return getQuantidadeOrdemFirmeTrabalho();
             default:
                 throw unsupportedTipoPlano("getQuantidadeOrdemFirme", tipoPlano);
         }
