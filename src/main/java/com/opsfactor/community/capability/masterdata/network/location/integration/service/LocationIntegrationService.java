@@ -1,5 +1,6 @@
 package com.opsfactor.community.capability.masterdata.network.location.integration.service;
 
+import com.opsfactor.community.capability.masterdata.network.location.repository.LocationRoleValidator;
 import com.opsfactor.community.capability.masterdata.network.location.integration.dto.LocationIntegrationDataDto;
 import com.opsfactor.community.capability.masterdata.network.location.integration.dto.LocationIntegrationFiltroDto;
 import com.opsfactor.community.capability.masterdata.network.location.integration.mapper.LocationIntegrationMapper;
@@ -40,6 +41,9 @@ public class LocationIntegrationService implements IntegrationServiceInterface<L
      */
     @Autowired
     private LocationRepository locationRepository;
+
+    @Autowired(required = false)
+    private List<LocationRoleValidator> roleValidators = List.of();
 
     /**
      * Repository de unidade de medida usado para resolver UOMs padrão de
@@ -88,6 +92,7 @@ public class LocationIntegrationService implements IntegrationServiceInterface<L
     public List<Location> saveEntityList(Collection<Location> entityList) {
         if (!entityList.isEmpty()) {
             locationRepository.validateTransportRoles(entityList);
+            roleValidators.forEach(validator -> validator.validateTransportRoles(entityList));
             validaSavedEntityCollection(
                     locationRepository.saveAll(entityList),
                     "Location saved collection",

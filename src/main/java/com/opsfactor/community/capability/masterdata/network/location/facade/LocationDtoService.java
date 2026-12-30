@@ -1,5 +1,6 @@
 package com.opsfactor.community.capability.masterdata.network.location.facade;
 
+import com.opsfactor.community.capability.masterdata.network.location.repository.LocationRoleValidator;
 import com.opsfactor.community.capability.configuration.domain.cluster.ClusteringProfile;
 
 import com.opsfactor.community.capability.masterdata.network.location.facade.dto.LocationDTO;
@@ -43,6 +44,9 @@ public class LocationDtoService {
      */
     @Autowired
     private LocationRepository locationRepository;
+
+    @Autowired(required = false)
+    private List<LocationRoleValidator> roleValidators = List.of();
 
     /**
      * Mapper Community que remove caracteristicas Enterprise da resposta.
@@ -171,6 +175,7 @@ public class LocationDtoService {
                 locationDTO.locationType == null ? location.getTipoLocationCadastrada() : locationDTO.locationType,
                 locationDTO.facilityType);
         locationRepository.validateTransportRoles(List.of(location));
+        roleValidators.forEach(validator -> validator.validateTransportRoles(List.of(location)));
         location.setDescricao(locationDTO.description);
         location.setAtivo(locationDTO.active);
         location.setConsideraRestricaoLinhaInbound(locationDTO.applyInboundConstraints);

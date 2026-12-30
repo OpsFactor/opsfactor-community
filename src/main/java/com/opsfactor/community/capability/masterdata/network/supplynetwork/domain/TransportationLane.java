@@ -1,7 +1,6 @@
-
-
 package com.opsfactor.community.capability.masterdata.network.supplynetwork.domain;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.projection.SupplyNetworkCacheInvalidation.Versioned;
 import com.opsfactor.community.capability.configuration.domain.GlobalParameters;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
@@ -70,67 +69,15 @@ public class TransportationLane implements Serializable, Versioned {
         if (getLocationOrigem().getTipoLocation() == Location.TipoLocation.PONTO_TRANSBORDO
                 || getLocationDestino().getTipoLocation() == Location.TipoLocation.PONTO_TRANSBORDO) {
             throw new IllegalArgumentException("Transportation Lane " + getLocationOrigem().getId() + " -> "
-                    + getLocationDestino().getId() + " cannot start or end at a Transshipment Point. Use a Transportation Leg.");
+                    + getLocationDestino().getId() + " cannot start or end at a Transshipment Point.");
         }
 
     }
 
     /** Runtime view of the shared lane. Never persist a derived cost, availability or duration. */
     @Transient
-    @Getter(AccessLevel.NONE)
-    private TransportIndex.Plan transportPlan;
-
-    public boolean temRotaAtiva() {
-
-        return transportPlan != null && transportPlan.active() && !transportPlan.routes().isEmpty();
-
-    }
-
-    public Set<String> getGlobalFleetIds() {
-
-        return transportPlan == null ? Set.of() : transportPlan.fleets();
-
-    }
-
-    /** A plain lane retains the original fleet eligibility. */
-    public boolean aceitaModal(ModalTransporte modal) {
-
-        return getAtivo() && (!temRotaAtiva() || transportPlan.routes().stream().anyMatch(route -> route.primaryMode() == modal));
-
-    }
-
-    /** Resolve a full trip, preserving an explicit free trip and rejecting partial prices. */
-    public OptionalDouble custoAlternativa(ModalTransporte modal, String vehicleTypeId) {
-
-        if (getActiveRoutes().size() != 1) return OptionalDouble.empty();
-        return custoAlternativa(getActiveRoutes().getFirst().alternativeNumber(), modal, vehicleTypeId);
-
-    }
-
-    /** Each service is an independent supply decision, including equal-duration alternatives. */
-    public List<TransportNetwork.Quote> getActiveRoutes() {
-
-        return transportPlan == null ? List.of() : transportPlan.routes();
-
-    }
-
-    public OptionalDouble custoAlternativa(Integer routeNumber, ModalTransporte modal, String vehicleTypeId) {
-
-        TransportNetwork.Quote base = getActiveRoutes().stream()
-                .filter(route -> route.alternativeNumber().equals(routeNumber)).findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Unknown or inactive route " + routeNumber));
-        if (modal != null && base.primaryMode() != modal) {
-            throw new IllegalArgumentException("Vehicle mode does not match selected Transportation Lane Route.");
-        }
-        TransportNetwork.Quote quote = vehicleTypeId == null ? base
-                : transportPlan.byVehicle().get(routeNumber).getOrDefault(vehicleTypeId, base);
-        if ("INCOMPLETE".equals(quote.costSource())) {
-            throw new IllegalStateException(getLocationOrigem().getId() + " -> " + getLocationDestino().getId()
-                    + " #" + quote.alternativeNumber() + " " + quote.warning());
-        }
-        return quote.tripCost() == null ? OptionalDouble.empty() : OptionalDouble.of(quote.tripCost());
-
-    }
+    @JsonIgnore
+    private LaneIndex.Settings transportPlan;
 
     /** An explicit material denial takes precedence over all implicit allow lists. */
     public boolean aceitaMaterial(String material, Boolean registered) {
@@ -143,7 +90,7 @@ public class TransportationLane implements Serializable, Versioned {
 
     public boolean temPoliticaMaterial() {
 
-        return transportPlan != null && transportPlan.policy() != null;
+        return transportPlan != null && transportPlan.hasMaterialPolicy();
 
     }
 
@@ -259,13 +206,9 @@ public class TransportationLane implements Serializable, Versioned {
     
     public Integer getLeadTimeDiasInteiro() {
 
-        if (transportPlan != null && (temRotaAtiva() || leadTimeDias == null)
-                && transportPlan.standard().leadTimeDays() != null) {
-            return (int) Math.ceil(transportPlan.standard().leadTimeDays());
-        }
-
+        Double days = transportPlan == null ? leadTimeDias : transportPlan.leadTime(leadTimeDias);
         return (int) Math.ceil(getValorLogisticoNaoNegativoOuZero(
-                leadTimeDias,
+                days,
                 "lead time days"));
 
     }

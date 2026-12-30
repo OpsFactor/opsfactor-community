@@ -33,20 +33,4 @@ class LocationTransportRoleTest {
 
     }
 
-    @Test
-    void lastTerminalCannotDisappearButCanMoveInTheSameBatch() {
-
-        Location origin = new Location("O");
-        origin.setTipoLocation(TipoLocation.PONTO_TRANSBORDO);
-        origin.updateClassification(TipoLocation.INTERNA, null);
-        Location destination = new Location("D");
-        when(repository.findTransportLegEndpoints(Set.of("O"))).thenReturn(
-                List.<Object[]>of(new Object[]{"LEG-1", "O", "D", TipoLocation.PONTO_TRANSBORDO, null}));
-        var failure = assertThrows(IllegalArgumentException.class, () -> repository.validateTransportRoles(List.of(origin)));
-        assertTrue(failure.getMessage().contains("LEG-1"));
-        destination.updateClassification(TipoLocation.PONTO_TRANSBORDO, null);
-        repository.validateTransportRoles(List.of(origin, destination));
-        verify(repository, times(2)).findTransportLegEndpoints(Set.of("O"));
-
-    }
 }

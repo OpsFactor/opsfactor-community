@@ -1229,7 +1229,6 @@ public class SupplyPlanService {
          * header do plano referenciado.
          */
         supplyPlanRepository.clearSupplyPlanReferenceByReferencedSupplyPlanId(supplyPlanId);
-        distributionPlanItemRepository.deleteRouteAllocations(supplyPlanId);
         distributionPlanItemRepository.removeByKeySupplyPlanId(supplyPlanId);
         productionPlanLinhaRepository.removeByProductionPlanLinhaCompositeKeySupplyPlanId(supplyPlanId);
         inventoryPlanLinhaRepository.removeByInventoryPlanLinhaCompositeKeySupplyPlanId(supplyPlanId);
@@ -1900,8 +1899,6 @@ public class SupplyPlanService {
     @Transactional
     public void resetPlanoDistribuicaoIrrestritoBySupplyPlanId(Long supplyPlanId) {
 
-        // A execução heurística substitui a distribuição sem materializar alternativas de rota.
-        distributionPlanItemRepository.deleteRouteAllocations(supplyPlanId);
         resetQuantidadesRecalculadasBySupplyPlanId(
                 "distribution_plan_item",
                 supplyPlanId,

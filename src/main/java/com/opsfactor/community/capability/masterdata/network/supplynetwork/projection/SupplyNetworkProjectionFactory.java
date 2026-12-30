@@ -16,7 +16,7 @@ import com.opsfactor.community.capability.masterdata.production.routing.domain.M
 import com.opsfactor.community.capability.masterdata.production.routing.repository.RoteiroMultiploRepository;
 import com.opsfactor.community.capability.masterdata.production.routing.repository.RoteiroRepository;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.TransportationLane;
-import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.TransportStore;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.LaneRegister;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.TransportationLaneMaterial;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.SupplyNetworkVersion;
 import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
@@ -51,7 +51,7 @@ import java.util.stream.Collectors;
 public class SupplyNetworkProjectionFactory {
 
     @Autowired
-    private TransportStore transportStore;
+    private LaneRegister transportStore;
 
     /**
      * Factory da projection central de parametros e master data basico.
