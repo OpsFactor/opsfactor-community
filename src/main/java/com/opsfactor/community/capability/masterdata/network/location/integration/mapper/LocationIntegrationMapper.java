@@ -198,6 +198,9 @@ public class LocationIntegrationMapper implements IntegrationMapperInterface<Loc
          * administra a associação: payload preenchido deve falhar em vez de
          * virar configuração sem comportamento público correspondente.
          */
+        if (dto.taxEntityId != null && !dto.taxEntityId.isBlank()) {
+            throw new RequiresEnterpriseVersionException("Location tax entity");
+        }
         if (isUpdateableField("economicGroupId", camposASobrecrever)
                 && dto.economicGroupId != null
                 && !dto.economicGroupId.isBlank()) {

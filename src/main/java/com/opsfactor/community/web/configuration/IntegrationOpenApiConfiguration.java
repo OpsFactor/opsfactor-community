@@ -126,6 +126,9 @@ public class IntegrationOpenApiConfiguration {
             "associateSalesToInputMaterialsInRetroaction",
             "salesMeasure",
             "taxApportionmentModel",
+            "vatEnabled",
+            "vatPriceBase",
+            "vatDefaultCountry",
             "optimizationUom",
             "unitValueByOptimizationUom",
             "allowStockAtClients",
@@ -264,6 +267,7 @@ public class IntegrationOpenApiConfiguration {
                     List.of(
                             "valueByCharacteristic",
                             "unitCogs",
+                            "fiscalCode",
                             "unitCogsUnitOfMeasureId")),
             Map.entry(
                     "LocationIntegrationDataDto",
@@ -272,6 +276,7 @@ public class IntegrationOpenApiConfiguration {
                             "longitude",
                             "expeditionUomId",
                             "economicGroupId",
+                            "taxEntityId",
                             "orderFulfillmentTimeDays",
                             "valueByCharacteristic")),
             Map.entry(

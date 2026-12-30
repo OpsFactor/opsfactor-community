@@ -5,6 +5,7 @@ import com.opsfactor.community.capability.masterdata.organization.economicgroup.
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
 import java.util.Map;
+import java.util.Set;
 import java.util.List;
 import lombok.Builder;
 
@@ -26,6 +27,15 @@ public class LocationIntegrationSupportData {
      * linha durante o Data Upload.
      */
     Map<String, EconomicGroup> economicGroupMap;
+
+    /** Snapshot of private taxpayer IDs loaded once for the entire import. */
+    Set<String> taxEntityIds;
+
+    public boolean hasTaxEntity(String id) {
+
+        return taxEntityIds != null && taxEntityIds.contains(id);
+
+    }
 
     /**
      * Fotografia batch das locations disponiveis para resolver a referencia

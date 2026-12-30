@@ -39,6 +39,8 @@ public class ProdutoIntegrationDataDto extends IntegrationDataDtoAbstract<Produt
 
     @IntegrationFileColumn(1)
     public String description;
+    /** Fiscal classification as text, preserving leading zeroes. */
+    public String fiscalCode;
     public Boolean active;
     @IntegrationFileColumn(3)
     public Constantes.StatusProduto lifecycleStage;

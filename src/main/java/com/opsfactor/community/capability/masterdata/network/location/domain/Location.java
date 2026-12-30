@@ -161,10 +161,17 @@ public class Location extends LocationAbstract implements Serializable, Comparab
      *
      * <p>A associação é unidirecional e lazy: o Community preserva a chave
      * estrangeira sem carregar nem publicar as capacidades Enterprise de
-     * consolidação fiscal que usam esse agrupamento.</p>
+     * atendimento conjunto que usam esse agrupamento.</p>
      */
     @ManyToOne(fetch = FetchType.LAZY)
     private EconomicGroup economicGroup;
+
+    /**
+     * Titular fiscal independente do grupo comercial. Ausência identifica o
+     * titular implícito somente nas unidades internas, nunca em contrapartes.
+     * Usado pelos modelos de apuração privados e validado no upload em lote.
+     */
+    private String taxEntityId;
 
     /**
      * Location de referencia para parametrizacao de material/location.

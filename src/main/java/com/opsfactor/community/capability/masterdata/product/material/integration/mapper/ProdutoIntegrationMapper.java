@@ -176,6 +176,9 @@ public class ProdutoIntegrationMapper implements IntegrationMapperInterface<Prod
          * borda Community produza erro funcional, em vez de ignorar um
          * payload Enterprise de COGS por material.
          */
+        if (dto.fiscalCode != null && !dto.fiscalCode.isBlank()) {
+            throw new RequiresEnterpriseVersionException("Material fiscal code");
+        }
         if (dto.unitCogs != null || dto.unitCogsUnitOfMeasureId != null) {
             throw new RequiresEnterpriseVersionException("Material unit COGS");
         }

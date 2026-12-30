@@ -477,6 +477,38 @@ public class SupplyPlanExecutionProfile implements Serializable, Cloneable {
     @Enumerated(EnumType.ORDINAL)
     private ModoApuracaoImpostos modoApuracaoImpostos;
 
+    /** IVA planejado é opcional e independente do ICMS durante a transição. */
+    private Boolean vatEnabled;
+
+    /** NET aplica os tributos sobre o preço líquido, GROSS extrai a base do preço final. */
+    private String vatPriceBase;
+
+    /** Usado somente na ausência de país na localização. */
+    private String vatDefaultCountry;
+
+    /** Perfis anteriores à configuração do IVA continuam sem o tema ativo. */
+    public Boolean getVatEnabled() {
+
+        return Boolean.TRUE.equals(vatEnabled);
+
+    }
+
+    public String getVatPriceBase() {
+
+        return vatPriceBase == null ? "NET" : vatPriceBase;
+
+    }
+
+    /** Impede que um erro de digitação mude a valorização sem aviso. */
+    public void setVatPriceBase(String value) {
+
+        if (value != null && !"NET".equals(value) && !"GROSS".equals(value)) {
+            throw new IllegalArgumentException("VAT price base must be NET or GROSS");
+        }
+        vatPriceBase = value;
+
+    }
+
     /**
      * Habilita a geracao de Profit/Loss pelo lifecycle Enterprise futuro.
      *

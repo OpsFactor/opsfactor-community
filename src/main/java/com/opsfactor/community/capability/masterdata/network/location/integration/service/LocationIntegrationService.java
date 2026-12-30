@@ -67,6 +67,17 @@ public class LocationIntegrationService implements IntegrationServiceInterface<L
     @Autowired
     private LocationIntegrationMapper locationIntegrationMapper;
 
+    /** Optional private catalog. Community never publishes tax configuration. */
+    @FunctionalInterface
+    public interface TaxEntityCatalog {
+
+        Set<String> taxEntityIds();
+
+    }
+
+    @Autowired(required = false)
+    private TaxEntityCatalog taxEntityCatalog;
+
 
     @Override
     public LocationIntegrationMapper getMapper() {
@@ -100,6 +111,7 @@ public class LocationIntegrationService implements IntegrationServiceInterface<L
     @Override
     public LocationIntegrationSupportData getSupportData() {
         return LocationIntegrationSupportData.builder()
+                .taxEntityIds(taxEntityCatalog == null ? Set.of() : taxEntityCatalog.taxEntityIds())
                 /*
                  * UOMs sao support data para capacidades/operacoes basicas da
                  * location. Snapshot quebrado falha aqui, antes de o mapper

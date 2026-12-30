@@ -227,6 +227,13 @@ public class PerfilExecucaoSupplyPlanDTO {
     /** Campo Enterprise: base quantitativa/valor para modelos otimizados e econômicos. */
     private TipoQuantidadeValor salesMeasure;
     private SupplyPlanExecutionProfile.ModoApuracaoImpostos taxApportionmentModel;
+
+    /** Independent VAT calculation for optimized supply plans. */
+    private Boolean vatEnabled;
+    /** NET (default) or GROSS, independent of the fleet freight quotation. */
+    private String vatPriceBase;
+    /** Optional fallback for locations with no country. */
+    private String vatDefaultCountry;
     
     /** Campos Enterprise: unidade/valor de referencia usados pelo modelo otimizado. */
     private String optimizationUom;

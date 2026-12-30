@@ -2,11 +2,9 @@ package com.opsfactor.community.capability.masterdata.network.location.repositor
 
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
 import com.opsfactor.community.capability.masterdata.network.location.domain.LocationAbstract;
-import com.opsfactor.community.capability.masterdata.organization.economicgroup.domain.EconomicGroup;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.Collection;
@@ -26,20 +24,6 @@ public interface LocationRepository extends JpaRepository<Location,String> {
     List<String> findIdsByIdInAndTipoLocation(Collection<String> ids, LocationAbstract.TipoLocation tipo);
 
     List<Location> findByTipoLocationIn(Collection<LocationAbstract.TipoLocation> tiposLocation);
-
-    /**
-     * Carrega em uma única consulta as locations pertencentes aos grupos
-     * econômicos recebidos.
-     *
-     * <p>O uso fiscal Enterprise precisa materializar saldos consolidados por
-     * grupo sem navegar a coleção inversa inexistente e sem disparar uma
-     * consulta por eixo/período de saldo.</p>
-     */
-    @Query("SELECT location FROM Location location "
-            + "WHERE location.economicGroup IN :economicGroups "
-            + "ORDER BY location.economicGroup.id, location.id")
-    List<Location> findByEconomicGroupInOrderByEconomicGroupIdAscIdAsc(
-            @Param("economicGroups") Collection<EconomicGroup> economicGroups);
 
     /**
      * Realiza join fetch do parametrosLocation, clusterLocations e parametrosClusterLocations

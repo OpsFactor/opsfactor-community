@@ -701,6 +701,9 @@ public class PerfilExecucaoSupplyPlanFacade {
         validaBooleanEnterprise(perfilExecucaoSupplyPlanDTO.getAssociateSalesToInputMaterialsInRetroaction(), "Supply Planning P&L and Cost-to-Serve");
         validaTextoEnterprisePreenchido(perfilExecucaoSupplyPlanDTO.getOptimizationUom(), "Supply Planning optimizer unit of measure");
         validaCampoEnterprisePreenchido(perfilExecucaoSupplyPlanDTO.getSalesMeasure(), "Supply Planning sales measure optimization");
+        validaBooleanEnterprise(perfilExecucaoSupplyPlanDTO.getVatEnabled(), "Supply Planning VAT");
+        validaCampoEnterprisePreenchido(perfilExecucaoSupplyPlanDTO.getVatPriceBase(), "Supply Planning VAT price base");
+        validaCampoEnterprisePreenchido(perfilExecucaoSupplyPlanDTO.getVatDefaultCountry(), "Supply Planning VAT country");
         validaCampoEnterprisePreenchido(perfilExecucaoSupplyPlanDTO.getTaxApportionmentModel(), "Supply Planning tax apportionment");
         validaNumeroEnterprise(perfilExecucaoSupplyPlanDTO.getUnitValueByOptimizationUom(), "Supply Planning optimizer unit value");
         validaBooleanEnterprise(perfilExecucaoSupplyPlanDTO.getConsiderLocationFixedCost(), "Supply Planning cost model");

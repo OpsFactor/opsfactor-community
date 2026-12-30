@@ -65,6 +65,8 @@ public class LocationIntegrationDataDto extends IntegrationDataDtoAbstract<Locat
      * fluxos que administram essa associação são uma capability Enterprise.</p>
      */
     public String economicGroupId;
+    /** Taxpayer ID for planned taxes. Blank selects the internal default on internal locations only. */
+    public String taxEntityId;
     /**
      * Identificador da location usada como referencia para os parametros de
      * material/location desta location.

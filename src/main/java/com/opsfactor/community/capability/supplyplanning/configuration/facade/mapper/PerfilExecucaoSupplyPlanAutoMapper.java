@@ -89,6 +89,9 @@ public interface PerfilExecucaoSupplyPlanAutoMapper {
     @Mapping(source = "allowSalesProfitLossBomRetroaction", target = "allowSalesProfitLossBomRetroaction")
     @Mapping(target = "optimizationUom", expression = "java(null)")
     @Mapping(target = "salesMeasure", expression = "java(null)")
+    @Mapping(target = "vatEnabled", ignore = true)
+    @Mapping(target = "vatPriceBase", ignore = true)
+    @Mapping(target = "vatDefaultCountry", ignore = true)
     @Mapping(target = "taxApportionmentModel", expression = "java(null)")
     @Mapping(target = "unitValueByOptimizationUom", expression = "java(null)")
     @Mapping(target = "considerLocationFixedCost", expression = "java(false)")
@@ -162,6 +165,9 @@ public interface PerfilExecucaoSupplyPlanAutoMapper {
     public PerfilExecucaoSupplyPlanDTO converte(SupplyPlanExecutionProfile perfilExecucaoSupplyPlan);
 
     @Mapping(source = "description", target = "descricao")
+    @Mapping(target = "vatEnabled", ignore = true)
+    @Mapping(target = "vatPriceBase", ignore = true)
+    @Mapping(target = "vatDefaultCountry", ignore = true)
     @Mapping(target = "frotaIdsConsideradas", expression = "java(new java.util.HashSet<>())")
     @Mapping(target = "arredondaAlocacaoVeiculos", expression = "java(false)")
     @Mapping(target = "enforceMinimumDeliveryFrequency", ignore = true)
