@@ -9,6 +9,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.opsfactor.community.platform.integration.dto.IntegrationDataDtoAbstract;
 import com.opsfactor.community.platform.integration.dto.IntegrationPrimaryKeyDTOAbstract;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
+import com.opsfactor.community.capability.masterdata.network.location.domain.LocationAbstract.FacilityType;
 import com.opsfactor.community.capability.masterdata.network.location.domain.LocationAbstract.TipoLocation;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -40,6 +41,8 @@ public class LocationIntegrationDataDto extends IntegrationDataDtoAbstract<Locat
     public Boolean active;
     @IntegrationFileColumn(3)
     public TipoLocation locationType;
+    @IntegrationFileColumn(13)
+    public FacilityType facilityType;
     @IntegrationFileColumn(4)
     public String country;
     @IntegrationFileColumn(5)

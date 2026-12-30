@@ -620,11 +620,8 @@ public class SupplyNetworkProjection {
                 .getOrDefault(linhaTransporte, new HashMap<>())
                 .getOrDefault(material, null));
         
-        boolean materialAtivoNaLinhaTransporteProduto =
-                optionalLinhaTransporteProduto.map(TransportationLaneMaterial::getAtivo).orElse(false);
-
-        if ((linhaTransporte.getHabilitadoProdutosNaoCadastradosLinhaTransporte() && !optionalLinhaTransporteProduto.isPresent()) ||
-                materialAtivoNaLinhaTransporteProduto) {
+        if (linhaTransporte.aceitaMaterial(material.getId(),
+                optionalLinhaTransporteProduto.map(TransportationLaneMaterial::getAtivo).orElse(null))) {
             
             if (linhaTransporte.getHabilitadoProdutosDescontinuados() && linhaTransporte.getHabilitadoProdutosNaoLancados()) {
                 return true;
@@ -696,6 +693,14 @@ public class SupplyNetworkProjection {
                 .map(linhaTransporteProduto -> linhaTransporteProduto.getProduto())
                 .collect(Collectors.toSet());
         
+        // Reuse the single-material test to avoid divergent permissions between planning algorithms.
+        if (linhaTransporte.temPoliticaMaterial()) {
+            Collection<Material> candidates = possiveisMateriais == null
+                    ? cadastroEParametrosProjection.getMaterialSet() : possiveisMateriais;
+            return candidates.stream().filter(candidate -> verificaSeMaterialPodeSerTransferidoNaLinhaTransporte(
+                    candidate, linhaTransporte, dataReferenciaParaStatusProduto)).collect(Collectors.toSet());
+        }
+
         Set<Material> conjuntoBaseProdutos = (linhaTransporte.getHabilitadoProdutosNaoCadastradosLinhaTransporte()) ?
                 new HashSet((possiveisMateriais == null) ?
                         cadastroEParametrosProjection.getMaterialSet()

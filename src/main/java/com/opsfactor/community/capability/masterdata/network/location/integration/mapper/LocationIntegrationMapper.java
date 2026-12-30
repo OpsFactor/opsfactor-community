@@ -5,6 +5,7 @@ import com.opsfactor.community.capability.masterdata.classification.characterist
 import com.opsfactor.community.capability.masterdata.classification.characteristic.domain.LocationCharacteristicValue;
 import com.opsfactor.community.platform.integration.mapper.IntegrationMapperInterface;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
+import com.opsfactor.community.capability.masterdata.network.location.domain.LocationAbstract.FacilityType;
 import com.opsfactor.community.capability.masterdata.network.location.domain.LocationAbstract.TipoLocation;
 import com.opsfactor.community.platform.exception.MissingDependencyDataUploadException;
 import com.opsfactor.community.platform.exception.RequiresEnterpriseVersionException;
@@ -41,7 +42,7 @@ public class LocationIntegrationMapper implements IntegrationMapperInterface<Loc
         "Location Id",
         "Description",
         "Active (True/False or 1/0) : Default = True if empty",
-        "Location Type : 'Internal', 'End Client', 'Supplier', 'Commercial Region' or 'Transshipment Point'. Default = 'Internal'",
+        "Location Type : 'Internal', 'End Client', 'Distributor', 'Supplier', 'Commercial Region' or 'Transshipment Point'. Default = 'Internal'",
         "Country",
         "State",
         "City",
@@ -50,7 +51,8 @@ public class LocationIntegrationMapper implements IntegrationMapperInterface<Loc
         "Available in Supply Planning Book : true/false or 0/1",
         "Finite production capacity (for constrained plan. default = true) : true/false or 0/1",
         "Default UOM for supply planning (SNP)",
-        "Safety Stocks considers indirect demand (default = true) : true/false or 0/1"
+        "Safety Stocks considers indirect demand (default = true) : true/false or 0/1",
+        "Facility Type"
     );
 
     /**
@@ -64,13 +66,13 @@ public class LocationIntegrationMapper implements IntegrationMapperInterface<Loc
             case "en" -> processedFileHeaders;
             case "pt-BR" -> List.of("Código da localidade", "Descrição",
                     "Ativa (True/False ou 1/0): padrão True quando vazio",
-                    "Tipo de localidade: 'Internal', 'End Client', 'Supplier', 'Commercial Region' ou 'Transshipment Point'. Padrão 'Internal'",
+                    "Tipo de localidade: 'Internal', 'End Client', 'Distributor', 'Supplier', 'Commercial Region' ou 'Transshipment Point'. Padrão 'Internal'",
                     "País", "Estado", "Cidade", "Localidade de referência para parâmetros de material-localidade",
                     "Disponível no painel de produção: true/false ou 0/1",
                     "Disponível no painel de suprimentos: true/false ou 0/1",
                     "Capacidade de produção finita (plano restrito, padrão true): true/false ou 0/1",
                     "Unidade de medida padrão do planejamento de suprimentos (SNP)",
-                    "Estoque de segurança considera demanda indireta (padrão true): true/false ou 0/1");
+                    "Estoque de segurança considera demanda indireta (padrão true): true/false ou 0/1", "Tipo de instalação");
             default -> throw new IllegalArgumentException("Unsupported interface locale: " + locale);
         };
 
@@ -84,6 +86,7 @@ public class LocationIntegrationMapper implements IntegrationMapperInterface<Loc
                 .description(location.getDescricao())
                 .active(location.getAtivoCadastrado())
                 .locationType(location.getTipoLocationCadastrada())
+                .facilityType(location.getFacilityType())
                 .country(location.getPais())
                 .state(location.getEstado())
                 .city(location.getCidade())
@@ -131,15 +134,18 @@ public class LocationIntegrationMapper implements IntegrationMapperInterface<Loc
             LocationIntegrationSupportData supportData,
             @Nullable Map<String,MetodoAtualizacaoCampo> camposASobrecrever) {
         
-        // seta campos simples
+        // Resolva o par antes de alterar qualquer campo. Um campo ignorado mantém seu valor cadastrado.
+        location.updateClassification(
+                isUpdateableField("locationType", camposASobrecrever)
+                        ? dto.locationType : location.getTipoLocationCadastrada(),
+                isUpdateableField("facilityType", camposASobrecrever)
+                        ? dto.facilityType : location.getFacilityType());
+
         if (isUpdateableField("description", camposASobrecrever)) {
             location.setDescricao(dto.description);
         }
         if (isUpdateableField("active", camposASobrecrever)) {
             location.setAtivo(dto.active);
-        }
-        if (isUpdateableField("locationType", camposASobrecrever)) {
-            location.setTipoLocation(dto.locationType);
         }
         if (isUpdateableField("country", camposASobrecrever)) {
             location.setPais(dto.country);
@@ -274,6 +280,7 @@ public class LocationIntegrationMapper implements IntegrationMapperInterface<Loc
         linhaArquivo.addContent(entity.getConsideraRestricaoProducaoCadastrado());
         linhaArquivo.addContent((entity.getUnidadeMedidaSnpCadastrado() == null) ? null : entity.getUnidadeMedidaSnpCadastrado().getId());
         linhaArquivo.addContent(entity.getIncluiDemandaIndiretaNoSafetyStockCadastrado());
+        linhaArquivo.addContent(entity.getFacilityType());
 
         for (LocationCharacteristic caracteristicaLocation : supportData.getCaracteristicaLocationList()) {
             LocationCharacteristicValue valorCaracteristicaLocation =
@@ -334,6 +341,7 @@ public class LocationIntegrationMapper implements IntegrationMapperInterface<Loc
                 .description(processedFileRow.getColumnValueAsString(1))
                 .active(processedFileRow.getColumnValueAsBoolean(2))
                 .locationType(MetodosUtilidade.getValorEnumDeJsonProperty(TipoLocation.class, processedFileRow.getColumnValueAsString(3)))
+                .facilityType(MetodosUtilidade.getValorEnumDeJsonProperty(FacilityType.class, processedFileRow.getColumnValueAsString(13)))
                 .country(processedFileRow.getColumnValueAsString(4))
                 .state(processedFileRow.getColumnValueAsString(5))
                 .city(processedFileRow.getColumnValueAsString(6))

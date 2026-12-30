@@ -16,6 +16,7 @@ import com.opsfactor.community.capability.masterdata.production.routing.domain.M
 import com.opsfactor.community.capability.masterdata.production.routing.repository.RoteiroMultiploRepository;
 import com.opsfactor.community.capability.masterdata.production.routing.repository.RoteiroRepository;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.TransportationLane;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.TransportStore;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.TransportationLaneMaterial;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.SupplyNetworkVersion;
 import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
@@ -48,6 +49,9 @@ import java.util.stream.Collectors;
  */
 @Component
 public class SupplyNetworkProjectionFactory {
+
+    @Autowired
+    private TransportStore transportStore;
 
     /**
      * Factory da projection central de parametros e master data basico.
@@ -198,6 +202,10 @@ public class SupplyNetworkProjectionFactory {
                                 versaoMalha,
                                 locationsOrigemFiltradasCopia,
                                 locationsDestinoFiltradasCopia);
+        if (transportStore != null) {
+            linhaTransporteList = transportStore.effective(versaoMalha, linhaTransporteList,
+                    locationsOrigemFiltradasCopia, locationsDestinoFiltradasCopia);
+        }
         validaLinhasTransporte(linhaTransporteList);
 
         List<TransportationLaneMaterial> linhaTransporteProdutoSet =

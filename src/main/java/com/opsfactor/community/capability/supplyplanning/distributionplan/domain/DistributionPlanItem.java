@@ -15,6 +15,11 @@ import com.opsfactor.community.platform.utility.Constantes;
 import com.opsfactor.community.platform.utility.Constantes.FirmePlanejado;
 import com.opsfactor.community.platform.utility.Constantes.ReferenciaPeriodo;
 import com.opsfactor.community.platform.utility.Constantes.TipoPlano;
+import com.opsfactor.community.capability.masterdata.network.supplynetwork.domain.ModalTransporte;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import lombok.*;
 import org.javatuples.Pair;
 
@@ -46,6 +51,75 @@ import java.util.function.ToDoubleFunction;
         indexes = @Index(columnList = "supply_plan_id, data_expedicao, data_recebimento, location_destino_id, location_origem_id, "
                 + "produto_id", unique = true))
 public class DistributionPlanItem {
+
+    /** Apenas as linhas com alocação em rota reservam o mapa de trabalho. */
+    @Getter(AccessLevel.NONE)
+    @Setter(AccessLevel.NONE)
+    private transient Map<Integer, DistributionRouteAllocation> routeAllocations;
+
+    /** Uma nova solução restrita substitui a fotografia anterior, inclusive em reexecuções. */
+    public void resetRouteAllocations() {
+
+        routeAllocations = null;
+
+    }
+
+    /** Soma as parcelas positivas na unidade da linha, sem materializar opções não usadas. */
+    public void allocateRoute(Integer number, ModalTransporte mode, String uomId, Double unitCost,
+                              double quantity, boolean unconstrained, boolean constrained) {
+
+        if (!Double.isFinite(quantity) || quantity < 0 || number == null || number < 1
+                || (unitCost != null && !Double.isFinite(unitCost))) {
+            throw new IllegalArgumentException("Invalid route allocation for route " + number);
+        }
+        if (quantity == 0 || (!unconstrained && !constrained)) return;
+        if (routeAllocations == null) routeAllocations = new LinkedHashMap<>();
+        DistributionRouteAllocation allocation = routeAllocations.computeIfAbsent(number, route ->
+                new DistributionRouteAllocation(new DistributionRouteAllocation.Key(
+                        getSupplyPlan().getId(), getLocationOrigem().getId(), getLocationDestino().getId(),
+                        route, getProduto().getId(), getDataExpedicao(), getDataRecebimento()), mode, uomId, unitCost));
+        allocation.accumulate(quantity, unconstrained, constrained, mode, uomId, unitCost);
+
+    }
+
+    /** Recompõe o total uma vez por linha, sem sobrescrever a coluna da outra rodada. */
+    public void publishRouteTotals(boolean unconstrained, boolean constrained) {
+
+        if (routeAllocations == null) return;
+        if (constrained) {
+            setQuantidadeOrdemPlanejadaRestrita(routeAllocations.values().stream()
+                    .mapToDouble(DistributionRouteAllocation::getConstrainedQuantity).sum());
+        }
+        if (unconstrained) {
+            setQuantidadeOrdemPlanejadaIrrestrita(routeAllocations.values().stream()
+                    .mapToDouble(DistributionRouteAllocation::getUnconstrainedQuantity).sum());
+        }
+
+    }
+
+    /** Mesmo volumes positivos abaixo do corte genérico de exibição preservam seu agregado. */
+    public boolean hasRouteAllocations() {
+
+        return routeAllocations != null && !routeAllocations.isEmpty();
+
+    }
+
+    /** Impede publicar um arredondamento posterior ao solver sem cobertura pela rota alocada. */
+    public Collection<DistributionRouteAllocation> checkedRouteAllocations() {
+
+        if (!hasRouteAllocations()) return List.of();
+        double constrained = routeAllocations.values().stream()
+                .mapToDouble(DistributionRouteAllocation::getConstrainedQuantity).sum();
+        double unconstrained = routeAllocations.values().stream()
+                .mapToDouble(DistributionRouteAllocation::getUnconstrainedQuantity).sum();
+        if (Math.abs(constrained - getQuantidadeOrdemPlanejadaRestrita()) > 1e-8
+                || Math.abs(unconstrained - getQuantidadeOrdemPlanejadaIrrestrita()) > 1e-8) {
+            throw new IllegalStateException("Planned distribution differs from route allocations for "
+                    + routeAllocations.values().iterator().next().getKey());
+        }
+        return routeAllocations.values();
+
+    }
 
     /**
      * Chave composta de ReplenishmentPlan

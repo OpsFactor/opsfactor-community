@@ -87,6 +87,7 @@ public class LocationIntegrationService implements IntegrationServiceInterface<L
     @Override
     public List<Location> saveEntityList(Collection<Location> entityList) {
         if (!entityList.isEmpty()) {
+            locationRepository.validateTransportRoles(entityList);
             validaSavedEntityCollection(
                     locationRepository.saveAll(entityList),
                     "Location saved collection",

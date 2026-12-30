@@ -20,6 +20,7 @@ public abstract class LocationMapper {
         locationDTO.setId(location.getId());
         locationDTO.setDescription(location.getDescricao());
         locationDTO.setLocationType(location.getTipoLocation());
+        locationDTO.setFacilityType(location.getFacilityType());
         /*
          * O contrato REST publica o valor efetivo para que cadastros legados
          * sem coluna configurada continuem aparecendo como ativos.
@@ -74,7 +75,7 @@ public abstract class LocationMapper {
         Location location = new Location();
         location.setId(locationDTO.getId());
         location.setDescricao(locationDTO.getDescription());
-        location.setTipoLocation(locationDTO.getLocationType());
+        location.updateClassification(locationDTO.getLocationType(), locationDTO.getFacilityType());
         location.setAtivo(locationDTO.getActive());
         location.setConsideraRestricaoLinhaInbound(locationDTO.getApplyInboundConstraints());
         location.setIncluiDemandaIndiretaNoSafetyStock(

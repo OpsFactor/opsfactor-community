@@ -24,6 +24,12 @@ import java.util.List;
  */
 @Repository
 public interface DistributionPlanItemRepository extends JpaRepository<DistributionPlanItem,DistributionPlanItemKey> {
+    /** Limpa o detalhe da mesma fotografia antes de substituir ou excluir o plano de distribuição. */
+    @Transactional
+    @Modifying
+    @Query("delete from DistributionRouteAllocation a where a.key.supplyPlanId = :planId")
+    void deleteRouteAllocations(@Param("planId") Long planId);
+
 
     Boolean existsByKeySupplyPlanIdAndKeyLocationDestino(
             Long supplyPlanId, Location locationDestino);

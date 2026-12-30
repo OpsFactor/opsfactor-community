@@ -51,6 +51,38 @@ public class Location extends LocationAbstract implements Serializable, Comparab
     @Column(length = 100)
     private String id;
 
+    /** Registra a transição funcional antes de o contexto JPA sincronizar o lote com o banco. */
+    @Transient
+    @Getter(AccessLevel.NONE)
+    @Setter(AccessLevel.NONE)
+    private boolean changedTransshipmentRole;
+
+    public boolean changedTransshipmentRole() {
+
+        return changedTransshipmentRole;
+
+    }
+
+    /** Muda os dois tipos em conjunto, sem validar uma combinação intermediária da atualização. */
+    public void updateClassification(TipoLocation locationType, FacilityType facilityType) {
+
+        FacilityType.validate(id, locationType, facilityType);
+        changedTransshipmentRole |= (getTipoLocation() == TipoLocation.PONTO_TRANSBORDO)
+                != (locationType == TipoLocation.PONTO_TRANSBORDO);
+        this.tipoLocation = locationType;
+        this.facilityType = facilityType;
+
+    }
+
+    /** Também protege gravações JPA que não percorrem os mappers de integração. */
+    @PrePersist
+    @PreUpdate
+    void validateClassification() {
+
+        FacilityType.validate(id, tipoLocation, facilityType);
+
+    }
+
     public Boolean ativo;
 
     private LocalDate dataIntroducao;

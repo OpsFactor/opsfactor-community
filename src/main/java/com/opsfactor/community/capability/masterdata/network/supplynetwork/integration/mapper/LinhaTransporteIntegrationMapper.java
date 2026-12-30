@@ -127,6 +127,7 @@ public class LinhaTransporteIntegrationMapper implements IntegrationMapperInterf
         LinhaTransporteCompositeKey linhaTransporteCompositeKey = new TransportationLane.LinhaTransporteCompositeKey(versaoMalha, locationOrigem, locationDestino);
         TransportationLane linhaTransporte = new TransportationLane(linhaTransporteCompositeKey);
         
+        linhaTransporte.validateLaneEndpoints();
         return linhaTransporte;
         
     }
@@ -141,6 +142,8 @@ public class LinhaTransporteIntegrationMapper implements IntegrationMapperInterf
             LinhaTransporteIntegrationSupportData supportData,
             @Nullable Map<String,MetodoAtualizacaoCampo> camposASobrecrever) {
         
+        // Também valida linhas existentes na carga JSON ou tabular, antes de alterar qualquer parâmetro.
+        entity.validateLaneEndpoints();
         entity.setPrioridade(dto.priority);
         entity.setLeadTimeDias(dto.leadTimeDays);
         /*

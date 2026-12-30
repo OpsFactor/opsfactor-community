@@ -166,6 +166,11 @@ public class LocationDtoService {
         Location location = locationRepository.findById(locationDTO.id)
                 .orElse(new Location(locationDTO.id));
 
+        // O cadastro simples pode omitir o papel existente. Uma instalação informada deve ser compatível com ele.
+        location.updateClassification(
+                locationDTO.locationType == null ? location.getTipoLocationCadastrada() : locationDTO.locationType,
+                locationDTO.facilityType);
+        locationRepository.validateTransportRoles(List.of(location));
         location.setDescricao(locationDTO.description);
         location.setAtivo(locationDTO.active);
         location.setConsideraRestricaoLinhaInbound(locationDTO.applyInboundConstraints);

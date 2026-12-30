@@ -1,9 +1,12 @@
 package com.opsfactor.community.capability.masterdata.network.location.domain;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.opsfactor.community.platform.utility.MetodosUtilidade;
 import lombok.*;
 
 import jakarta.persistence.*;
+import java.util.Arrays;
+import java.util.List;
 
 /**
  * Base JPA das locations Community.
@@ -33,6 +36,69 @@ public class LocationAbstract {
 
     @Enumerated(EnumType.STRING)
     protected TipoLocation tipoLocation;
+
+    /** Instalação física opcional. A ausência mantém o ícone genérico do papel funcional. */
+    @Enumerated(EnumType.STRING)
+    protected FacilityType facilityType;
+
+    /** Classifica a infraestrutura física sem alterar o papel da localidade no planejamento. */
+    public enum FacilityType {
+        @JsonProperty("Factory") FACTORY(false),
+        @JsonProperty("Distribution Center") DISTRIBUTION_CENTER(false),
+        @JsonProperty("Warehouse") WAREHOUSE(false),
+        @JsonProperty("Retail Store") RETAIL_STORE(false),
+        @JsonProperty("Seaport") SEAPORT(true),
+        @JsonProperty("River Port") RIVER_PORT(true),
+        @JsonProperty("Airport") AIRPORT(true),
+        @JsonProperty("Railway Terminal") RAILWAY_TERMINAL(true),
+        @JsonProperty("Multimodal Terminal") MULTIMODAL_TERMINAL(true);
+
+        private final boolean terminal;
+
+        FacilityType(boolean terminal) {
+
+            this.terminal = terminal;
+
+        }
+
+        /** Uma instalação interna pode operar seu próprio terminal. Regiões são agregações. */
+        public boolean accepts(TipoLocation locationType) {
+
+            return switch (locationType == null ? TipoLocation.INTERNA : locationType) {
+                case INTERNA -> true;
+                case CLIENTE_FINAL, DISTRIBUIDOR, FORNECEDOR -> !terminal;
+                case PONTO_TRANSBORDO -> terminal;
+                case REGIAO_COMERCIAL -> false;
+            };
+
+        }
+
+        /** Mesmos nomes externos para arquivos, mensagens de validação e contratos MCP. */
+        public static List<String> allowedNames(TipoLocation locationType) {
+
+            return Arrays.stream(values())
+                    .filter(facility -> facility.accepts(locationType))
+                    .map(MetodosUtilidade::getValorJsonPropertyDeEnum)
+                    .toList();
+
+        }
+
+        /** Valida o par final após resolver campos ignorados ou herdados da própria localidade. */
+        public static void validate(String id, TipoLocation locationType, FacilityType facilityType) {
+
+            if (facilityType == null || facilityType.accepts(locationType)) {
+                return;
+            }
+
+            List<String> allowed = allowedNames(locationType);
+            throw new IllegalArgumentException("Location " + id + " has incompatible facilityType '"
+                    + MetodosUtilidade.getValorJsonPropertyDeEnum(facilityType) + "' for locationType '"
+                    + MetodosUtilidade.getValorJsonPropertyDeEnum(locationType) + "'. "
+                    + (allowed.isEmpty() ? "Leave facilityType empty."
+                    : "Leave facilityType empty or choose one of " + String.join(", ", allowed) + "."));
+
+        }
+    }
 
     protected String descricao;
 

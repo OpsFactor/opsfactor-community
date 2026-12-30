@@ -62,6 +62,93 @@ public class TransportationLane implements Serializable, Versioned {
      */
     private Double leadTimeDias;
 
+    /** Transshipment locations belong only to the physical path between two planning endpoints. */
+    @PrePersist
+    @PreUpdate
+    public void validateLaneEndpoints() {
+
+        if (getLocationOrigem().getTipoLocation() == Location.TipoLocation.PONTO_TRANSBORDO
+                || getLocationDestino().getTipoLocation() == Location.TipoLocation.PONTO_TRANSBORDO) {
+            throw new IllegalArgumentException("Transportation Lane " + getLocationOrigem().getId() + " -> "
+                    + getLocationDestino().getId() + " cannot start or end at a Transshipment Point. Use a Transportation Leg.");
+        }
+
+    }
+
+    /** Runtime view of the shared lane. Never persist a derived cost, availability or duration. */
+    @Transient
+    @Getter(AccessLevel.NONE)
+    private TransportIndex.Plan transportPlan;
+
+    public boolean temRotaAtiva() {
+
+        return transportPlan != null && transportPlan.active() && !transportPlan.routes().isEmpty();
+
+    }
+
+    public Set<String> getGlobalFleetIds() {
+
+        return transportPlan == null ? Set.of() : transportPlan.fleets();
+
+    }
+
+    /** A plain lane retains the original fleet eligibility. */
+    public boolean aceitaModal(ModalTransporte modal) {
+
+        return getAtivo() && (!temRotaAtiva() || transportPlan.routes().stream().anyMatch(route -> route.primaryMode() == modal));
+
+    }
+
+    /** Resolve a full trip, preserving an explicit free trip and rejecting partial prices. */
+    public OptionalDouble custoAlternativa(ModalTransporte modal, String vehicleTypeId) {
+
+        if (getActiveRoutes().size() != 1) return OptionalDouble.empty();
+        return custoAlternativa(getActiveRoutes().getFirst().alternativeNumber(), modal, vehicleTypeId);
+
+    }
+
+    /** Each service is an independent supply decision, including equal-duration alternatives. */
+    public List<TransportNetwork.Quote> getActiveRoutes() {
+
+        return transportPlan == null ? List.of() : transportPlan.routes();
+
+    }
+
+    public OptionalDouble custoAlternativa(Integer routeNumber, ModalTransporte modal, String vehicleTypeId) {
+
+        TransportNetwork.Quote base = getActiveRoutes().stream()
+                .filter(route -> route.alternativeNumber().equals(routeNumber)).findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Unknown or inactive route " + routeNumber));
+        if (modal != null && base.primaryMode() != modal) {
+            throw new IllegalArgumentException("Vehicle mode does not match selected Transportation Lane Route.");
+        }
+        TransportNetwork.Quote quote = vehicleTypeId == null ? base
+                : transportPlan.byVehicle().get(routeNumber).getOrDefault(vehicleTypeId, base);
+        if ("INCOMPLETE".equals(quote.costSource())) {
+            throw new IllegalStateException(getLocationOrigem().getId() + " -> " + getLocationDestino().getId()
+                    + " #" + quote.alternativeNumber() + " " + quote.warning());
+        }
+        return quote.tripCost() == null ? OptionalDouble.empty() : OptionalDouble.of(quote.tripCost());
+
+    }
+
+    /** An explicit material denial takes precedence over all implicit allow lists. */
+    public boolean aceitaMaterial(String material, Boolean registered) {
+
+        if (Boolean.FALSE.equals(registered)) return false;
+        boolean original = Boolean.TRUE.equals(registered) || getHabilitadoProdutosNaoCadastradosLinhaTransporte();
+        return transportPlan == null ? original : transportPlan.permits(material, registered != null, original);
+
+    }
+
+    public boolean temPoliticaMaterial() {
+
+        return transportPlan != null && transportPlan.policy() != null;
+
+    }
+
+
+
     /*
      * Distancia da rota e reservada ao Enterprise, onde pode alimentar mapa,
      * baricentro, frete e analises geograficas. O Community preserva o campo
@@ -133,7 +220,8 @@ public class TransportationLane implements Serializable, Versioned {
      */
     public boolean verificaSeMaterialPodeSerTransferidoNaLinhaTransporte(
             Material material, LocalDateTime dataReferencia, GlobalParameters parametrosGlobais) {
-        if (getHabilitadoProdutosNaoCadastradosLinhaTransporte() || mapaLinhaTransporteProduto.containsKey(material)) {
+        if (aceitaMaterial(material.getId(), mapaLinhaTransporteProduto.containsKey(material)
+                ? mapaLinhaTransporteProduto.get(material).getAtivo() : null)) {
             
             Constantes.StatusProduto statusProduto = material.getStatusProduto(
                     dataReferencia, getLocationDestino(), parametrosGlobais);
@@ -170,6 +258,11 @@ public class TransportationLane implements Serializable, Versioned {
     }
     
     public Integer getLeadTimeDiasInteiro() {
+
+        if (transportPlan != null && (temRotaAtiva() || leadTimeDias == null)
+                && transportPlan.standard().leadTimeDays() != null) {
+            return (int) Math.ceil(transportPlan.standard().leadTimeDays());
+        }
 
         return (int) Math.ceil(getValorLogisticoNaoNegativoOuZero(
                 leadTimeDias,
@@ -248,6 +341,7 @@ public class TransportationLane implements Serializable, Versioned {
     }
     
     public boolean getAtivo() {
+        if (transportPlan != null) return transportPlan.active();
         return (ativo == null) ? true : ativo;
     }
     

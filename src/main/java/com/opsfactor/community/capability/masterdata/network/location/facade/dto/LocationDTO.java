@@ -2,6 +2,7 @@ package com.opsfactor.community.capability.masterdata.network.location.facade.dt
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.opsfactor.community.capability.masterdata.network.location.domain.LocationAbstract.FacilityType;
 import com.opsfactor.community.capability.masterdata.network.location.domain.LocationAbstract.TipoLocation;
 import java.util.HashMap;
 import java.util.Map;
@@ -30,6 +31,7 @@ public class LocationDTO {
      */
     public String id;
     public TipoLocation locationType;
+    public FacilityType facilityType;
     /**
      * Indica se a location participa dos recortes operacionais. Quando o
      * atributo persistido nao foi configurado, o dominio a considera ativa.

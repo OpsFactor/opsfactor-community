@@ -29,6 +29,7 @@ public class LocationIntegrationMapperCommunityTest {
             "description",
             "active",
             "locationType",
+            "facilityType",
             "country",
             "state",
             "city",
@@ -246,7 +247,7 @@ public class LocationIntegrationMapperCommunityTest {
         Assertions.assertNull(locationIntegrationDataDto.latitude);
         Assertions.assertNull(locationIntegrationDataDto.longitude);
         Assertions.assertNull(locationIntegrationDataDto.orderFulfillmentTimeDays);
-        Assertions.assertEquals(13, processedFileRow.getRowSize());
+        Assertions.assertEquals(14, processedFileRow.getRowSize());
         Assertions.assertNull(processedFileRow.getColumnValue(7));
         Assertions.assertEquals(location.getPlanejaProducaoCadastrado(), processedFileRow.getColumnValue(8));
         Assertions.assertEquals(location.getPlanejaSupplyCadastrado(), processedFileRow.getColumnValue(9));
@@ -267,7 +268,7 @@ public class LocationIntegrationMapperCommunityTest {
                 "Location Id",
                 "Description",
                 "Active (True/False or 1/0) : Default = True if empty",
-                "Location Type : 'Internal', 'End Client', 'Supplier', 'Commercial Region' or 'Transshipment Point'. Default = 'Internal'",
+                "Location Type : 'Internal', 'End Client', 'Distributor', 'Supplier', 'Commercial Region' or 'Transshipment Point'. Default = 'Internal'",
                 "Country",
                 "State",
                 "City",
@@ -276,7 +277,8 @@ public class LocationIntegrationMapperCommunityTest {
                 "Available in Supply Planning Book : true/false or 0/1",
                 "Finite production capacity (for constrained plan. default = true) : true/false or 0/1",
                 "Default UOM for supply planning (SNP)",
-                "Safety Stocks considers indirect demand (default = true) : true/false or 0/1"
+                "Safety Stocks considers indirect demand (default = true) : true/false or 0/1",
+                "Facility Type"
         ), processedFileHeaders);
 
         Assertions.assertFalse(processedFileHeaders.stream().anyMatch(processedFileHeader ->
