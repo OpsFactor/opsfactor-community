@@ -113,7 +113,7 @@ class IntegrationMapperHeadersCommunityBoundaryTest {
     void communityIntegrationMappersShouldPublishStableOpenHeaders() {
 
         for (HeaderMapper headerMapper : getCommunityHeaderMappers()) {
-            List<String> processedFileHeaders = headerMapper.integrationMapper().getProcessedFileHeaders(java.util.Locale.ENGLISH);
+            List<String> processedFileHeaders = headerMapper.integrationMapper().getProcessedFileHeaders(Locale.ENGLISH);
 
             /*
              * Headers de XLSX/CSV sao superficie publica. Duplicidade ou texto
@@ -131,6 +131,14 @@ class IntegrationMapperHeadersCommunityBoundaryTest {
                     processedFileHeaders.stream().noneMatch(processedFileHeader ->
                             processedFileHeader == null || processedFileHeader.isBlank()),
                     headerMapper.name() + " must not publish null or blank headers.");
+
+            // O idioma muda os títulos, mantendo a quantidade de colunas e sua identificação unívoca.
+            List<String> portugueseHeaders = headerMapper.integrationMapper()
+                    .getProcessedFileHeaders(Locale.forLanguageTag("pt-BR"));
+            Assertions.assertEquals(processedFileHeaders.size(), portugueseHeaders.size(), headerMapper.name());
+            Assertions.assertEquals(portugueseHeaders.size(), new HashSet<>(portugueseHeaders).size(), headerMapper.name());
+            Assertions.assertTrue(portugueseHeaders.stream().noneMatch(header -> header == null || header.isBlank()),
+                    headerMapper.name());
 
             assertMapperIsSpringComponent(headerMapper);
             assertHeadersAreImmutable(headerMapper, processedFileHeaders);

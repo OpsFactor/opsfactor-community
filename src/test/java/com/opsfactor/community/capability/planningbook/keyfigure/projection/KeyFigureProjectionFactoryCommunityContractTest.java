@@ -13,6 +13,7 @@ import com.opsfactor.community.capability.supplyplanning.configuration.domain.Su
 import com.opsfactor.community.capability.configuration.user.domain.ConfiguredView;
 import com.opsfactor.community.capability.masterdata.network.location.domain.Location;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
+import com.opsfactor.community.capability.supplyplanning.supplyplan.projection.SupplyPlanningProjection;
 import com.opsfactor.community.capability.configuration.projection.parametros.CadastroEParametrosProjection;
 import com.opsfactor.community.capability.configuration.user.projection.ConfiguredViewProjection;
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.projection.SupplyNetworkProjection;
@@ -36,6 +37,7 @@ import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import static org.mockito.Mockito.mock;
 
 /**
  * Valida o contrato Community de key figures publicaveis no Planning Book.
@@ -399,6 +401,23 @@ class KeyFigureProjectionFactoryCommunityContractTest {
         assertRequiresEnterpriseVersionException(
                 keyFigureProjectionFactory,
                 new CustomKeyFigure());
+
+    }
+
+    @Test
+    void importedSupplyDemandUsesTheSupplySnapshotWithoutLoadingOrSplittingADemandPlan() {
+
+        KeyFigureProjection projection = new KeyFigureProjection();
+        projection.supplyPlan = new SupplyPlan();
+        projection.supplyPlan.setImportedFromFiles(true);
+        SupplyPlanningProjection snapshot = mock(SupplyPlanningProjection.class);
+        projection.supplyPlanningProjectionCache = snapshot;
+
+        new KeyFigureProjectionFactory().preparaDemandaDoSupplyPlan(projection);
+
+        Assertions.assertSame(snapshot, projection.supplyPlanningProjectionCache);
+        Assertions.assertNull(projection.demandPlanningProjectionReferenciaCache);
+        Assertions.assertNull(projection.splitTemporalProjectionPorDfuCalendarioDPParaSNPCache);
 
     }
 

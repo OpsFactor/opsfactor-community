@@ -15,7 +15,6 @@ import com.opsfactor.community.capability.masterdata.production.routing.domain.R
 import com.opsfactor.community.capability.masterdata.production.productionversion.domain.ProductionVersion;
 import com.opsfactor.community.capability.masterdata.product.material.domain.Material;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.domain.UnitOfMeasure;
-import com.opsfactor.community.capability.demandplanning.demandplan.domain.DemandPlan;
 import com.opsfactor.community.capability.supplyplanning.distributionplan.domain.DistributionPlanItem;
 import com.opsfactor.community.capability.supplyplanning.productionplan.domain.ProductionPlanItem;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.domain.SupplyPlan;
@@ -36,14 +35,10 @@ import com.opsfactor.community.capability.masterdata.network.supplynetwork.proje
 import com.opsfactor.community.capability.masterdata.network.supplynetwork.projection.SupplyNetworkProjectionFactory;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.projection.UnidadeMedidaProjection;
 import com.opsfactor.community.capability.masterdata.measurement.unitofmeasure.projection.UnidadeMedidaProjectionFactory;
-import com.opsfactor.community.capability.demandplanning.demandplan.projection.DemandPlanningProjection;
-import com.opsfactor.community.capability.demandplanning.demandplan.projection.DemandPlanProjectionFactory;
 import com.opsfactor.community.capability.planningbook.keyfigure.domain.KeyFigureStandardSupplyPlanning;
 import com.opsfactor.community.capability.planningbook.keyfigure.domain.KeyFigureStandardEnum;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.projection.SupplyPlanProjectionFactory;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.projection.SupplyPlanningProjection;
-import com.opsfactor.community.capability.masterdata.calendar.temporalsplit.projection.SplitTemporalProjectionFactory;
-import com.opsfactor.community.capability.masterdata.calendar.temporalsplit.projection.SplitTemporalProjectionPorDfu;
 import com.opsfactor.community.capability.masterdata.network.location.repository.LocationRepository;
 import com.opsfactor.community.capability.supplyplanning.supplyplan.repository.SupplyPlanRepository;
 import com.opsfactor.community.capability.configuration.service.ParametrosGlobaisService;
@@ -152,13 +147,6 @@ public class SupplyPlanFacade {
     private UnidadeMedidaProjectionFactory conversaoUnidadeMedidaProjectionFactory;
 
     /**
-     * Factory da projection de Demand Plan usada para calcular demanda direta
-     * considerada em detalhes de Supply Planning.
-     */
-    @Autowired
-    private DemandPlanProjectionFactory demandPlanProjectionFactory;
-
-    /**
      * Factory da projection de Supply Plan usada para Planning Book e detalhes.
      */
     @Autowired
@@ -169,13 +157,6 @@ public class SupplyPlanFacade {
      */
     @Autowired
     private CadastroEParametrosProjectionFactory cadastroEParametrosProjectionFactory;
-
-    /**
-     * Factory de split temporal operacional. Curvas configuraveis Enterprise
-     * continuam bloqueadas no perfil.
-     */
-    @Autowired
-    private SplitTemporalProjectionFactory splitTemporalProjectionFactory;
 
     /**
      * Factory de safety stock operacional. Otimizacao de politica de estoques
@@ -812,8 +793,6 @@ public class SupplyPlanFacade {
                         materiaisView,
                         cadastroEParametrosProjection));
 
-        DemandPlan demandPlan = supplyPlan.getDemandPlan();
-
         PoliticaEstoquesProjection politicaEstoquesProjection = politicaEstoquesProjectionFactory.getPoliticaEstoquesProjection(
                         supplyPlan.getCalendarioDoSupplyPlan(cadastroEParametrosProjection.getParametrosGlobais()),
                         cadastroEParametrosProjection,
@@ -1375,8 +1354,6 @@ public class SupplyPlanFacade {
         LocationProjection locationProjection = LocationProjectionFactory.getLocationProjectionDePerfilExecucaoSupplyPlan(perfilExecucaoSupplyPlan, cadastroEParametrosProjection);
         MaterialProjection materialProjectionMateriaisView = MaterialProjectionFactory.getProjectionSetMateriais(materiaisView, cadastroEParametrosProjection);
 
-        DemandPlan demandPlan = supplyPlan.getDemandPlan();
-
         PoliticaEstoquesProjection politicaEstoquesProjection = politicaEstoquesProjectionFactory.getPoliticaEstoquesProjection(
                         supplyPlan.getCalendarioDoSupplyPlan(cadastroEParametrosProjection.getParametrosGlobais()),
                         cadastroEParametrosProjection,
@@ -1397,16 +1374,8 @@ public class SupplyPlanFacade {
                 materialProjectionMateriaisView,
                 locationProjection); // precisa ser para todos materiais da view e apenas material filtrado por conta de limitação de como o DTO é gerado mais adiante. se for apenas filtrados ele zera os demais materais do GrupoDTO
 
-        DemandPlanningProjection demandPlanningProjection = demandPlanProjectionFactory.getDemandPlanningProjectionCompleto(
-                demandPlan,
-                location,
-                materiaisView/*Sets.newHashSet(material)*/, // precisa ser para todos materiais da view e apenas material filtrado por conta de limitação de como o DTO é gerado mais adiante. se for apenas filtrados ele zera os demais materais do GrupoDTO
-                false); // Community nao aplica demand catch-up por historico de vendas passado.
-
-        SplitTemporalProjectionPorDfu splitTemporalProjectionPorDfu = splitTemporalProjectionFactory.geraSplitTemporalProjectionPorDfu(
-                demandPlanningProjection.getDemandPlan(),
-                supplyPlan);
-
+        // Os detalhes usam a fotografia de Supply já carregada, inclusive
+        // quando o plano veio de arquivos sem um Demand Plan associado.
         Calendario calendario = supplyPlanningProjection.getCalendario();
         int posicaoPeriodoModificacao = calendario.getPosicaoPeriodo(cellDetailsDTO.period);
         Constantes.TipoPlano tipoPlano = Optional.ofNullable(cellDetailsDTO.tipoPlano).orElse(Constantes.TipoPlano.PLANO_TRABALHO);

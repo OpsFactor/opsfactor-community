@@ -209,8 +209,8 @@ public class PerfilExecucaoSupplyPlanDTO {
     private Boolean associateSalesToInputMaterialsInRetroaction;
 
     /**
-     * Preferencia persistida do perfil para a futura geracao Enterprise de
-     * Profit/Loss. Neste slice ela nao dispara task nem calculo.
+     * Preferência persistida de P&L. O Enterprise associa a opção generatePL
+     * a essa preferência. O Community não executa a rotina financeira.
      */
     private Boolean generateProfitLoss;
 

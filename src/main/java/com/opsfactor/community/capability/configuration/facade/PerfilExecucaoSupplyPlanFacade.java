@@ -665,13 +665,16 @@ public class PerfilExecucaoSupplyPlanFacade {
 
     }
 
+    /** A edição que executa a DRE pode aceitar a opção generatePL no perfil. */
+    protected boolean suportaGeracaoAutomaticaProfitLoss() {
+
+        return false;
+
+    }
+
     /**
-     * Community nao possui motor otimizado nem process chains; portanto estes
-     * campos nao sao uma configuracao alternativa do heuristico. Eles pertencem
-     * aos modelos otimizados Enterprise, incluindo funcao objetivo, penalidades,
-     * priorizacoes, parametrizacao de solver, line scheduling e custos. As
-     * preferencias persistidas de Profit/Loss pertencem ao aggregate Community
-     * e sao consumidas somente pelo futuro motor Enterprise.
+     * Bloqueia parâmetros de otimização, process chain e custos que o motor
+     * heurístico Community não executa. A geração de P&L tem permissão própria.
      */
     private void validaParametrosModeloOtimizadoCommunity(PerfilExecucaoSupplyPlanDTO perfilExecucaoSupplyPlanDTO) {
 
@@ -697,7 +700,9 @@ public class PerfilExecucaoSupplyPlanFacade {
         validaBooleanEnterprise(perfilExecucaoSupplyPlanDTO.getIgnoreMarginConstraintsForUnconstrainedPlan(), "Supply Planning margin optimization");
         validaNumeroEnterprise(perfilExecucaoSupplyPlanDTO.getMetDemandObjectiveValueIncreasePercentage(), "Supply Planning objective function");
         validaNumeroEnterprise(perfilExecucaoSupplyPlanDTO.getMinimumMetDemandObjectiveValue(), "Supply Planning objective function");
-        validaBooleanEnterprise(perfilExecucaoSupplyPlanDTO.getGeneratePL(), "Supply Planning P&L and Cost-to-Serve");
+        if (!suportaGeracaoAutomaticaProfitLoss()) {
+            validaBooleanEnterprise(perfilExecucaoSupplyPlanDTO.getGeneratePL(), "Supply Planning P&L and Cost-to-Serve");
+        }
         validaBooleanEnterprise(perfilExecucaoSupplyPlanDTO.getAssociateSalesToInputMaterialsInRetroaction(), "Supply Planning P&L and Cost-to-Serve");
         validaTextoEnterprisePreenchido(perfilExecucaoSupplyPlanDTO.getOptimizationUom(), "Supply Planning optimizer unit of measure");
         validaCampoEnterprisePreenchido(perfilExecucaoSupplyPlanDTO.getSalesMeasure(), "Supply Planning sales measure optimization");

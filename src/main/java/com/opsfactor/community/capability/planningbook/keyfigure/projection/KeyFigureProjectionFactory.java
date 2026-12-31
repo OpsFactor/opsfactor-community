@@ -939,6 +939,20 @@ public class KeyFigureProjectionFactory {
     }
 
     /**
+     * A demanda importada já está nos períodos do Supply Plan. O arquivo pode
+     * não ter Demand Plan associado e não deve passar por um novo rateio.
+     */
+    void preparaDemandaDoSupplyPlan(KeyFigureProjection keyFigureProjection) {
+
+        if (!keyFigureProjection.supplyPlan.isImportedFromFiles()) {
+            atualizaCacheKeyFigureProjectionComDemandPlanningProjection(keyFigureProjection);
+            atualizaCacheKeyFigureProjectionComSplitTemporalProjectionPorDfuCalendarioDPParaSNP(keyFigureProjection);
+        }
+        atualizaCacheKeyFigureProjectionComSupplyPlanningProjection(keyFigureProjection);
+
+    }
+
+    /**
      * Extrai a demanda direta total para o Supply Planning Book Community.
      *
      * <p>No Community a fonte futura e sempre o Demand Plan. Carteira, sell-in
@@ -950,9 +964,7 @@ public class KeyFigureProjectionFactory {
             KeyFigureInterface keyFigure,
             Constantes.TipoPlano tipoPlano) {
 
-        atualizaCacheKeyFigureProjectionComDemandPlanningProjection(keyFigureProjection);
-        atualizaCacheKeyFigureProjectionComSplitTemporalProjectionPorDfuCalendarioDPParaSNP(keyFigureProjection);
-        atualizaCacheKeyFigureProjectionComSupplyPlanningProjection(keyFigureProjection);
+        preparaDemandaDoSupplyPlan(keyFigureProjection);
 
         SupplyPlanningProjection supplyPlanningProjection = keyFigureProjection.supplyPlanningProjectionCache;
 
@@ -1024,13 +1036,9 @@ public class KeyFigureProjectionFactory {
             KeyFigureInterface keyFigure,
             Constantes.TipoPlano tipoPlano) {
 
-        atualizaCacheKeyFigureProjectionComDemandPlanningProjection(keyFigureProjection);
-        atualizaCacheKeyFigureProjectionComSplitTemporalProjectionPorDfuCalendarioDPParaSNP(keyFigureProjection);
-        atualizaCacheKeyFigureProjectionComSupplyPlanningProjection(keyFigureProjection);
+        preparaDemandaDoSupplyPlan(keyFigureProjection);
 
-        DemandPlanningProjection demandPlanningProjection = keyFigureProjection.demandPlanningProjectionReferenciaCache;
         SupplyPlanningProjection supplyPlanningProjection = keyFigureProjection.supplyPlanningProjectionCache;
-        SplitTemporalProjectionPorDfu splitTemporalProjectionPorDfu = keyFigureProjection.splitTemporalProjectionPorDfuCalendarioDPParaSNPCache;
 
         Location location = supplyPlanningProjection.getLocation();
         Calendario calendario = supplyPlanningProjection.getCalendario();

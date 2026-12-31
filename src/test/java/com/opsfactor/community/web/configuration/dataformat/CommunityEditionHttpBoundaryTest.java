@@ -94,6 +94,8 @@ class CommunityEditionHttpBoundaryTest {
             }
             var error = mvc.perform(get("/api/secured/data/community-boundary-hierarchical").param("format", "xlsx"))
                     .andExpect(status().isNotAcceptable()).andExpect(jsonPath("$.code").value("HIERARCHICAL_EXPORT_NOT_SUPPORTED"))
+                    .andExpect(jsonPath("$.arguments.format").value("XLSX"))
+                    .andExpect(jsonPath("$.arguments.alternatives").value("JSON"))
                     .andReturn().getResponse().getContentAsString();
             assertFalse(error.toLowerCase(Locale.ROOT).contains("arrow"));
             assertFalse(error.toLowerCase(Locale.ROOT).contains("parquet"));

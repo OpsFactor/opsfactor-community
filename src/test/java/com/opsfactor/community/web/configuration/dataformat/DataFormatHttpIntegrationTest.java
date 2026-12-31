@@ -235,6 +235,9 @@ class DataFormatHttpIntegrationTest {
                         .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                         .andExpect(header().doesNotExist("Content-Disposition"))
                         .andExpect(jsonPath("$.code").value("HIERARCHICAL_EXPORT_NOT_SUPPORTED"))
+                        .andExpect(jsonPath("$.arguments.format").value(DataFormat.fromParameter(format).name()))
+                        .andExpect(jsonPath("$.arguments.field").value("details"))
+                        .andExpect(jsonPath("$.arguments.alternatives").value("JSON, Arrow, Parquet"))
                         .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("múltiplos níveis hierárquicos")))
                         .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("details")));
             }

@@ -1670,6 +1670,24 @@ public class SupplyPlanServiceCommunityContractTest {
     }
 
     @Test
+    public void importedSupplyPlanShouldRejectRerunBeforeInitialStockLookupOrReset() throws Exception {
+
+        SupplyPlanService service = new SupplyPlanService();
+        SupplyPlan imported = new SupplyPlan();
+        imported.setId(42L);
+        imported.setImportedFromFiles(true);
+        setField(service, "supplyPlanRepository",
+                getSupplyPlanRepositoryComUmaConsultaCustomFindById(Optional.of(imported)));
+
+        IllegalArgumentException error = Assertions.assertThrows(IllegalArgumentException.class,
+                () -> service.executeSupplyPlan(null, 42L, 999L, null, null, null,
+                        Constantes.TamanhoBucket.MENSAL, null, "Imported plan", "System"));
+
+        Assertions.assertEquals("A Supply Plan imported from files cannot be rerun.", error.getMessage());
+
+    }
+
+    @Test
     public void executeExistingSupplyPlanShouldRejectEnterpriseEngineBeforeRestartArtifacts() throws Exception {
 
         SupplyPlanService supplyPlanService = new SupplyPlanService();

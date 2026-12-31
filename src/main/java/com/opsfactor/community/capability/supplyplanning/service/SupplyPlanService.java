@@ -571,6 +571,11 @@ public class SupplyPlanService {
         SupplyPlan supplyPlanExistente = supplyPlanExistenteOptional.orElse(null);
 
         if (supplyPlanExistente != null) {
+            // A importação grava resultados externos. Rejeitar antes de limpar os
+            // artefatos da execução ou consultar outro plano para o estoque inicial.
+            if (supplyPlanExistente.isImportedFromFiles()) {
+                throw new IllegalArgumentException("A Supply Plan imported from files cannot be rerun.");
+            }
             // O suporte usa consumo em memória e não pode ser recalculado com o sell-in final.
             if (Boolean.TRUE.equals(supplyPlanExistente.getSelloutSupport())) {
                 throw new IllegalArgumentException("Recalculate sell-out replenishment through its Demand Plan.");

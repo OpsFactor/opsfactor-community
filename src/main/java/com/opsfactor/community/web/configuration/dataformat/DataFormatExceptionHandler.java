@@ -33,7 +33,10 @@ public final class DataFormatExceptionHandler {
 
         return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).contentType(MediaType.APPLICATION_JSON)
                 .body(Map.of("status", HttpStatus.NOT_ACCEPTABLE.value(),
-                        "code", "HIERARCHICAL_EXPORT_NOT_SUPPORTED", "message", exception.message(policy)));
+                        "code", "HIERARCHICAL_EXPORT_NOT_SUPPORTED", "message", exception.message(policy),
+                        "arguments", Map.of("format", exception.format().name(), "field", exception.field(),
+                                "alternatives", policy.supports(DataFormat.ARROW) && policy.supports(DataFormat.PARQUET)
+                                        ? "JSON, Arrow, Parquet" : "JSON")));
 
     }
 }
